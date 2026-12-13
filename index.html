@@ -1,18 +1,107 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Synapse</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYNAPSE</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body { font-family: sans-serif; background: #111; color: #fff;
-           text-align: center; padding: 80px 20px; }
-    button { padding: 12px 24px; font-size: 18px; border-radius: 10px; border: 0; }
+    body { margin: 0; padding: 16px; background: #09090b; color: #fafafa; font-family: -apple-system, sans-serif; padding-bottom: 80px; }
+    .logo { font-size: 22px; font-weight: 800; color: #a3e635; margin-bottom: 14px; }
+    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .role-btn { background: #141418; border: 1px solid #27272a; color: #fff; padding: 10px 6px; border-radius: 10px; font-weight: 600; font-size: 12px; }
+    .role-btn.active { background: #a3e635; color: #09090b; border-color: #a3e635; }
+    .card { background: #141418; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+    .desc { color: #a1a1aa; font-size: 13px; line-height: 1.4; }
+    input, textarea { width: 100%; box-sizing: border-box; background: #09090b; border: 1px solid #27272a; color: #fff; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
+    .btn { width: 100%; background: #a3e635; color: #09090b; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141418; border-top: 1px solid #27272a; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0; }
+    .nav button { background: none; border: none; color: #a1a1aa; font-weight: 600; font-size: 12px; padding: 6px; }
+    .nav button.active { color: #a3e635; }
+    .tab { display: none; }
+    .tab.active { display: block; }
   </style>
 </head>
 <body>
-  <h1>Synapse</h1>
-  <p>Ilova ishlayapti ✅</p>
-  <button onclick="alert('Salom!')">Bosing</button>
+  <div class="logo">SYNAPSE</div>
+
+  <div class="roles">
+    <button class="role-btn active" onclick="setRole(this, 'Brend')">Brend</button>
+    <button class="role-btn" onclick="setRole(this, 'SMM')">SMM</button>
+    <button class="role-btn" onclick="setRole(this, 'Mobilograf')">Mobilograf</button>
+  </div>
+
+  <div id="tab-feed" class="tab active">
+    <div id="feedList">
+      <div class="card">
+        <div class="title">Kafe uchun 5 ta dinamik Reels ssenariysi</div>
+        <div class="desc">Minimalist uslub, birinchi 2 soniyada kuchli hook bilan. Byudjet kelishiladi.</div>
+      </div>
+      <div class="card">
+        <div class="title">Toshkentda mobilograf kerak</div>
+        <div class="desc">Kiyim brendi uchun vertikal syomka. Gimbal shart.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-post" class="tab">
+    <div class="card">
+      <div class="title">Yangi g‘oya yoki e’lon</div>
+      <input id="pTitle" type="text" placeholder="Sarlavha..." />
+      <textarea id="pDesc" rows="3" placeholder="Tavsif..."></textarea>
+      <button class="btn" onclick="addPost()">Qo‘shish</button>
+    </div>
+  </div>
+
+  <div id="tab-ai" class="tab">
+    <div class="card">
+      <div class="title">AI-Copilot g‘oya generatori</div>
+      <input id="niche" type="text" placeholder="Sohani yoz (masalan: lavash, kiyim)..." />
+      <button class="btn" onclick="genIdea()">G‘oya chiqarish</button>
+    </div>
+    <div id="aiOut" class="card" style="display:none;"></div>
+  </div>
+
+  <div class="nav">
+    <button class="active" onclick="goTab(this, 'tab-feed')">Lenta</button>
+    <button onclick="goTab(this, 'tab-post')">+ Joylash</button>
+    <button onclick="goTab(this, 'tab-ai')">AI-Copilot</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+    let role = 'Brend';
+    function setRole(el, r) {
+      role = r;
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function goTab(el, id) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      el.classList.add('active');
+    }
+    function addPost() {
+      const t = document.getElementById('pTitle').value.trim();
+      const d = document.getElementById('pDesc').value.trim();
+      if (!t || !d) return;
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = `<div class="title">${t}</div><div class="desc">[${role}] ${d}</div>`;
+      document.getElementById('feedList').prepend(c);
+      document.getElementById('pTitle').value = '';
+      document.getElementById('pDesc').value = '';
+      goTab(document.querySelectorAll('.nav button')[0], 'tab-feed');
+    }
+    function genIdea() {
+      const n = document.getElementById('niche').value.trim() || 'biznes';
+      const out = document.getElementById('aiOut');
+      out.style.display = 'block';
+      out.innerHTML = `<div class="title">"${n}" uchun 3 ta g‘oya</div><div class="desc">1. Hook: "${n}da ko‘pchilik qiladigan xato..."<br/>2. Syomka jarayoni va kontrast kadr.<br/>3. Mijoz natijasi va qisqa CTA.</div>`;
+    }
+  </script>
 </body>
 </html>
