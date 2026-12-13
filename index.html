@@ -1,112 +1,896 @@
 <!DOCTYPE html>
 <html lang="uz">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>
-  Telegram.WebApp.ready();
-  Telegram.WebApp.expand();
-</script>
-  <head>
+<head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYNAPSE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYNAPSE — Creator & Brand Network</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body { margin: 0; padding: 16px; background: #09090b; color: #fafafa; font-family: -apple-system, sans-serif; padding-bottom: 80px; }
-    .logo { font-size: 22px; font-weight: 800; color: #a3e635; margin-bottom: 14px; }
-    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .role-btn { background: #141418; border: 1px solid #27272a; color: #fff; padding: 10px 6px; border-radius: 10px; font-weight: 600; font-size: 12px; }
-    .role-btn.active { background: #a3e635; color: #09090b; border-color: #a3e635; }
-    .card { background: #141418; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
-    .desc { color: #a1a1aa; font-size: 13px; line-height: 1.4; }
-    input, textarea { width: 100%; box-sizing: border-box; background: #09090b; border: 1px solid #27272a; color: #fff; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
-    .btn { width: 100%; background: #a3e635; color: #09090b; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141418; border-top: 1px solid #27272a; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0; }
-    .nav button { background: none; border: none; color: #a1a1aa; font-weight: 600; font-size: 12px; padding: 6px; }
-    .nav button.active { color: #a3e635; }
+    :root {
+      --bg: #070709;
+      --surface: rgba(18, 18, 23, 0.86);
+      --surface-solid: #121217;
+      --surface-2: #1a1a22;
+      --border: rgba(245, 236, 213, 0.09);
+      --border-gold: rgba(229, 193, 88, 0.36);
+      --text: #f7f4eb;
+      --muted: #9e9aa6;
+      --gold: #e5c158;
+      --gold-soft: rgba(229, 193, 88, 0.14);
+      --lime: #b8f241;
+      --lime-soft: rgba(184, 242, 65, 0.14);
+      --ink: #070709;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 98px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Shablon uslubidagi yumshoq S-to‘lqinli premium fon nuri */
+    .ambient-wave {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-wave::before {
+      content: "";
+      position: absolute;
+      top: -12%;
+      right: -18%;
+      width: 340px;
+      height: 520px;
+      background: linear-gradient(160deg, rgba(229, 193, 88, 0.24), rgba(184, 242, 65, 0.16), transparent 72%);
+      filter: blur(54px);
+      border-radius: 48% 52% 62% 38% / 40% 58% 42% 60%;
+      transform: rotate(-14deg);
+    }
+
+    .ambient-wave::after {
+      content: "";
+      position: absolute;
+      bottom: 8%;
+      left: -22%;
+      width: 280px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(229, 193, 88, 0.12), transparent 70%);
+      filter: blur(48px);
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(229, 193, 88, 0.24);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .user-pill {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      max-width: 145px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Shablon ruhidagi minimal hero banner */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(26, 25, 31, 0.9), rgba(14, 14, 18, 0.92));
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -20px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(184, 242, 65, 0.22), rgba(229, 193, 88, 0.14), transparent 70%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .role-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .role-btn {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(229, 193, 88, 0.24);
+    }
+
+    .filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card.vip {
+      border-color: var(--border-gold);
+      background: linear-gradient(165deg, rgba(229, 193, 88, 0.09), rgba(18, 18, 23, 0.92) 58%);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .tag.vip-tag {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .tag.cat-tag {
+      background: var(--lime-soft);
+      color: var(--lime);
+    }
+
+    .price-txt {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .author-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .author-meta strong {
+      color: var(--text);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mini-btn.primary {
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      border-color: transparent;
+    }
+
+    .mini-btn.danger {
+      color: #ff8080;
+      border-color: rgba(255, 128, 128, 0.25);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(9, 9, 12, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      border: none;
+      padding: 13px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(229, 193, 88, 0.22);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      background: var(--surface-solid);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 12, 16, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 2px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
     .tab { display: none; }
     .tab.active { display: block; }
   </style>
 </head>
 <body>
-  <div class="logo">SYNAPSE</div>
+  <div class="ambient-wave"></div>
+  <div id="toast" class="toast"></div>
 
-  <div class="roles">
-    <button class="role-btn active" onclick="setRole(this, 'Brend')">Brend</button>
-    <button class="role-btn" onclick="setRole(this, 'SMM')">SMM</button>
-    <button class="role-btn" onclick="setRole(this, 'Mobilograf')">Mobilograf</button>
-  </div>
-
-  <div id="tab-feed" class="tab active">
-    <div id="feedList">
-      <div class="card">
-        <div class="title">Kafe uchun 5 ta dinamik Reels ssenariysi</div>
-        <div class="desc">Minimalist uslub, birinchi 2 soniyada kuchli hook bilan. Byudjet kelishiladi.</div>
+  <div class="app-wrap">
+    <div class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark">S</div>
+        <div>
+          <div class="brand-name">SYNAPSE</div>
+          <div class="brand-sub">Creator &amp; Brand Network</div>
+        </div>
       </div>
+      <div class="user-pill" id="userBadge">SYNAPSE ID</div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-kicker">Premium Content Hub</div>
+      <div class="hero-title">G‘oyalar, loyihalar va ijrochilar bir joyda</div>
+      <div class="hero-sub">Brendlar, SMM mutaxassislari va mobilograflar uchun tezkor bozor</div>
+    </div>
+
+    <div class="role-strip">
+      <button type="button" class="role-btn active" data-role="Brend" onclick="setRole('Brend')">Brend</button>
+      <button type="button" class="role-btn" data-role="SMM" onclick="setRole('SMM')">SMM</button>
+      <button type="button" class="role-btn" data-role="Mobilograf" onclick="setRole('Mobilograf')">Mobilograf</button>
+    </div>
+
+    <!-- 1. LENTA -->
+    <div id="tab-feed" class="tab active">
+      <div class="filters">
+        <button type="button" class="chip active" data-cat="ALL" onclick="setFilter('ALL')">Barchasi</button>
+        <button type="button" class="chip" data-cat="G‘oya sotuvi" onclick="setFilter('G‘oya sotuvi')">G‘oya sotuvi</button>
+        <button type="button" class="chip" data-cat="Mobilograf" onclick="setFilter('Mobilograf')">Mobilograf</button>
+        <button type="button" class="chip" data-cat="SMM" onclick="setFilter('SMM')">SMM</button>
+        <button type="button" class="chip" data-cat="VIP" onclick="setFilter('VIP')">VIP</button>
+      </div>
+      <div id="feedList"></div>
+    </div>
+
+    <!-- 2. E'LON / G'OYA JOYLASH -->
+    <div id="tab-post" class="tab">
       <div class="card">
-        <div class="title">Toshkentda mobilograf kerak</div>
-        <div class="desc">Kiyim brendi uchun vertikal syomka. Gimbal shart.</div>
+        <div class="card-title" style="margin-bottom: 12px;">Yangi e’lon yoki g‘oya joylash</div>
+
+        <label class="field-label">Yo‘nalish</label>
+        <select id="postCat">
+          <option value="G‘oya sotuvi">G‘oya sotuvi (Reels / Ssenariy)</option>
+          <option value="Mobilograf">Mobilograf kerak / Xizmat</option>
+          <option value="SMM">SMM mutaxassis / Loyiha</option>
+        </select>
+
+        <label class="field-label">Sarlavha *</label>
+        <input id="postTitle" type="text" placeholder="Masalan: Restoran uchun 7 ta kuchli Reels g‘oyasi" />
+
+        <label class="field-label">Tavsif va talablar *</label>
+        <textarea id="postDesc" rows="3" placeholder="Muddat, uslub, syomka joyi yoki ssenariy tafsilotlari..."></textarea>
+
+        <label class="field-label">Narx / Byudjet</label>
+        <input id="postPrice" type="text" placeholder="Masalan: 350 000 so‘m yoki Kelishiladi" />
+
+        <label class="field-label">Aloqa (@username yoki havola) *</label>
+        <input id="postContact" type="text" placeholder="@username" />
+
+        <label class="check-row">
+          <input id="postVip" type="checkbox" />
+          <span>VIP belgi qo‘shish (yuqorida ajralib turadi)</span>
+        </label>
+
+        <button type="button" class="btn-primary" onclick="createPost()">Lentaga joylash</button>
       </div>
     </div>
-  </div>
 
-  <div id="tab-post" class="tab">
-    <div class="card">
-      <div class="title">Yangi g‘oya yoki e’lon</div>
-      <input id="pTitle" type="text" placeholder="Sarlavha..." />
-      <textarea id="pDesc" rows="3" placeholder="Tavsif..."></textarea>
-      <button class="btn" onclick="addPost()">Qo‘shish</button>
-    </div>
-  </div>
+    <!-- 3. AI-COPILOT -->
+    <div id="tab-ai" class="tab">
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 10px;">AI-Copilot — Kontent &amp; Hook generator</div>
+        <label class="field-label">Soha yoki mahsulot</label>
+        <input id="aiNiche" type="text" placeholder="Masalan: lavash, kiyim do‘koni, o‘quv markaz" />
 
-  <div id="tab-ai" class="tab">
-    <div class="card">
-      <div class="title">AI-Copilot g‘oya generatori</div>
-      <input id="niche" type="text" placeholder="Sohani yoz (masalan: lavash, kiyim)..." />
-      <button class="btn" onclick="genIdea()">G‘oya chiqarish</button>
+        <label class="field-label">Format</label>
+        <select id="aiFormat">
+          <option value="Reels / Shorts">Reels / Shorts (15–30 soniya)</option>
+          <option value="Karusel (Photo Dump)">Karusel / Photo Dump</option>
+          <option value="Reklama roligi">Reklama roligi ssenariysi</option>
+        </select>
+
+        <button type="button" class="btn-primary" onclick="runCopilot()">Ssenariy yaratish</button>
+      </div>
+
+      <div id="aiBox" class="card vip" style="display: none;">
+        <div class="card-top">
+          <span class="tag vip-tag">AI-COPILOT</span>
+          <span class="price-txt" id="aiFormatBadge"></span>
+        </div>
+        <div class="card-title" id="aiTitle"></div>
+        <div class="card-desc" id="aiScript"></div>
+        <button type="button" class="btn-primary" onclick="publishAiIdea()">Shu g‘oyani lentaga joylash</button>
+      </div>
     </div>
-    <div id="aiOut" class="card" style="display:none;"></div>
+
+    <!-- 4. KABINET -->
+    <div id="tab-profile" class="tab">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statPosts">0</div>
+          <div class="stat-lbl">Faol e’lonlar</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statRole">Brend</div>
+          <div class="stat-lbl">Joriy rol</div>
+        </div>
+      </div>
+
+      <div class="card vip">
+        <div class="card-top">
+          <span class="tag vip-tag">MONETIZATSIYA</span>
+          <span class="price-txt">SYNAPSE PRO</span>
+        </div>
+        <div class="card-title">Daromadga chiqish mexanizmi</div>
+        <div class="card-desc">1. VIP e’lon joylash (lentada birinchi o‘rinda turish).
+2. SMM &amp; Mobilograf PRO akkaunt (cheksiz e’lon va ustuvorlik).
+3. Safe Deal kelishuv komissiyasi (mijoz va ijrochi o‘rtasida xavfsiz bitim).</div>
+        <button type="button" class="btn-secondary" onclick="resetDemoData()">Boshlang‘ich namuna e’lonlarni tiklash</button>
+      </div>
+    </div>
   </div>
 
   <div class="nav">
-    <button class="active" onclick="goTab(this, 'tab-feed')">Lenta</button>
-    <button onclick="goTab(this, 'tab-post')">+ Joylash</button>
-    <button onclick="goTab(this, 'tab-ai')">AI-Copilot</button>
+    <button type="button" class="nav-btn active" data-tab="tab-feed" onclick="openTab('tab-feed')">Lenta</button>
+    <button type="button" class="nav-btn" data-tab="tab-post" onclick="openTab('tab-post')">+ Joylash</button>
+    <button type="button" class="nav-btn" data-tab="tab-ai" onclick="openTab('tab-ai')">AI-Copilot</button>
+    <button type="button" class="nav-btn" data-tab="tab-profile" onclick="openTab('tab-profile')">Kabinet</button>
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-    let role = 'Brend';
-    function setRole(el, r) {
-      role = r;
-      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
+    const STORAGE_KEY = 'synapse_posts_v2';
+    const ROLE_KEY = 'synapse_role_v2';
+
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1',
+        cat: 'G‘oya sotuvi',
+        title: 'Kafe va Fast-food uchun 5 ta yuqori konversiyali Reels ssenariysi',
+        desc: '1-2 soniyada e’tiborni tortadigan hook, tayyorlanish jarayoni va taqqoslash kadrlari. Tayyor ssenariy + montaj ko‘rsatmasi beriladi.',
+        price: '250 000 so‘m',
+        contact: 'synapse_uz_bot',
+        role: 'SMM',
+        vip: true
+      },
+      {
+        id: 'p2',
+        cat: 'Mobilograf',
+        title: 'Toshkentda kiyim brendi uchun 1 kunlik syomka (Reels + Lookbook)',
+        desc: 'Gimbal bilan silliq kadrlar, tabiiy yorug‘likda ishlash va 10 ta qisqa video topshirish talab etiladi.',
+        price: '800 000 so‘m',
+        contact: 'synapse_uz_bot',
+        role: 'Brend',
+        vip: false
+      }
+    ];
+
+    let state = {
+      role: localStorage.getItem(ROLE_KEY) || 'Brend',
+      filter: 'ALL',
+      posts: loadPosts(),
+      lastAi: null,
+      tgUser: null
+    };
+
+    function loadPosts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_POSTS));
+          return [...DEFAULT_POSTS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_POSTS];
+      } catch (e) {
+        return [...DEFAULT_POSTS];
+      }
     }
-    function goTab(el, id) {
+
+    function savePosts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.posts));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 2400);
+    }
+
+    function initTelegram() {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (u) {
+          state.tgUser = u;
+          const label = u.username ? '@' + u.username : (u.first_name || 'Foydalanuvchi');
+          document.getElementById('userBadge').textContent = label;
+          const contactInput = document.getElementById('postContact');
+          if (u.username && contactInput && !contactInput.value) {
+            contactInput.value = '@' + u.username;
+          }
+        }
+      }
+    }
+
+    function setRole(role) {
+      state.role = role;
+      localStorage.setItem(ROLE_KEY, role);
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.role === role);
+      });
+      document.getElementById('statRole').textContent = role;
+      showToast('Rol tanlandi: ' + role);
+    }
+
+    function setFilter(cat) {
+      state.filter = cat;
+      document.querySelectorAll('.chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.cat === cat);
+      });
+      renderFeed();
+    }
+
+    function openTab(tabId) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      el.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      updateStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function addPost() {
-      const t = document.getElementById('pTitle').value.trim();
-      const d = document.getElementById('pDesc').value.trim();
-      if (!t || !d) return;
-      const c = document.createElement('div');
-      c.className = 'card';
-      c.innerHTML = `<div class="title">${t}</div><div class="desc">[${role}] ${d}</div>`;
-      document.getElementById('feedList').prepend(c);
-      document.getElementById('pTitle').value = '';
-      document.getElementById('pDesc').value = '';
-      goTab(document.querySelectorAll('.nav button')[0], 'tab-feed');
+
+    function cleanUsername(val) {
+      return (val || '').trim().replace(/^@+/, '').replace(/^https?:\/\/t\.me\//i, '');
     }
-    function genIdea() {
-      const n = document.getElementById('niche').value.trim() || 'biznes';
-      const out = document.getElementById('aiOut');
-      out.style.display = 'block';
-      out.innerHTML = `<div class="title">"${n}" uchun 3 ta g‘oya</div><div class="desc">1. Hook: "${n}da ko‘pchilik qiladigan xato..."<br/>2. Syomka jarayoni va kontrast kadr.<br/>3. Mijoz natijasi va qisqa CTA.</div>`;
+
+    function createPost() {
+      const cat = document.getElementById('postCat').value;
+      const title = document.getElementById('postTitle').value.trim();
+      const desc = document.getElementById('postDesc').value.trim();
+      const price = document.getElementById('postPrice').value.trim() || 'Kelishiladi';
+      const contactRaw = document.getElementById('postContact').value.trim();
+      const vip = document.getElementById('postVip').checked;
+
+      if (!title) {
+        showToast('Sarlavha kiriting!');
+        return;
+      }
+      if (!desc) {
+        showToast('Tavsif yozing!');
+        return;
+      }
+
+      const username = cleanUsername(contactRaw) || (state.tgUser && state.tgUser.username) || 'synapse_uz_bot';
+
+      state.posts.unshift({
+        id: 'p_' + Date.now(),
+        cat,
+        title,
+        desc,
+        price,
+        contact: username,
+        role: state.role,
+        vip
+      });
+
+      savePosts();
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postDesc').value = '';
+      document.getElementById('postPrice').value = '';
+      document.getElementById('postVip').checked = false;
+
+      showToast('E’lon lentaga joylandi!');
+      setFilter('ALL');
+      openTab('tab-feed');
     }
+
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      savePosts();
+      renderFeed();
+      updateStats();
+      showToast('E’lon o‘chirildi');
+    }
+
+    function runCopilot() {
+      const niche = (document.getElementById('aiNiche').value || '').trim() || 'biznes';
+      const format = document.getElementById('aiFormat').value;
+
+      const title = `"${niche}" uchun ${format} konsepti`;
+      const script =
+        `1. Hook (0–2s): "${niche}da ko‘pchilik bilmaydigan eng foydali usul qaysi?"\n` +
+        `2. Asosiy kadr (2–12s): Jarayonni yaqin plandan ko‘rsating, ortiqcha gapni kesing.\n` +
+        `3. Natija & CTA (12–20s): Yakuniy natija va "Batafsil ma’lumot uchun yozing" chaqiruvi.`;
+
+      state.lastAi = {
+        cat: 'G‘oya sotuvi',
+        title,
+        desc: script,
+        price: 'Kelishiladi',
+        contact: (state.tgUser && state.tgUser.username) || 'synapse_uz_bot',
+        role: state.role,
+        vip: false
+      };
+
+      document.getElementById('aiFormatBadge').textContent = format;
+      document.getElementById('aiTitle').textContent = title;
+      document.getElementById('aiScript').textContent = script;
+      document.getElementById('aiBox').style.display = 'block';
+      showToast('Ssenariy tayyor!');
+    }
+
+    function publishAiIdea() {
+      if (!state.lastAi) return;
+      state.posts.unshift({ ...state.lastAi, id: 'ai_' + Date.now() });
+      savePosts();
+      showToast('AI g‘oya lentaga joylandi!');
+      setFilter('ALL');
+      openTab('tab-feed');
+    }
+
+    function resetDemoData() {
+      state.posts = [...DEFAULT_POSTS];
+      savePosts();
+      renderFeed();
+      updateStats();
+      showToast('Namuna e’lonlar tiklandi');
+    }
+
+    function updateStats() {
+      document.getElementById('statPosts').textContent = String(state.posts.length);
+      document.getElementById('statRole').textContent = state.role;
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feedList');
+      const sorted = [...state.posts].sort((a, b) => Number(b.vip) - Number(a.vip));
+
+      const filtered = sorted.filter(item => {
+        if (state.filter === 'ALL') return true;
+        if (state.filter === 'VIP') return Boolean(item.vip);
+        return item.cat === state.filter;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card"><div class="card-title">Hozircha bu bo‘limda e’lon yo‘q</div><div class="card-desc">"+ Joylash" bo‘limidan birinchi bo‘lib e’lon qo‘shing.</div></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const tgLink = `https://t.me/${encodeURIComponent(cleanUsername(item.contact) || 'synapse_uz_bot')}`;
+        return `
+          <div class="card ${item.vip ? 'vip' : ''}">
+            <div class="card-top">
+              <div class="pill-row">
+                ${item.vip ? '<span class="tag vip-tag">VIP</span>' : ''}
+                <span class="tag cat-tag">${escapeHtml(item.cat)}</span>
+                <span class="tag">${escapeHtml(item.role)}</span>
+              </div>
+              <div class="price-txt">${escapeHtml(item.price)}</div>
+            </div>
+            <div class="card-title">${escapeHtml(item.title)}</div>
+            <div class="card-desc">${escapeHtml(item.desc)}</div>
+            <div class="card-foot">
+              <div class="author-meta">Aloqa: <strong>@${escapeHtml(cleanUsername(item.contact))}</strong></div>
+              <div class="action-row">
+                <a class="mini-btn primary" href="${tgLink}" target="_blank" rel="noopener">Bog‘lanish</a>
+                <button type="button" class="mini-btn danger" onclick="deletePost('${item.id}')">O‘chirish</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    initTelegram();
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.role === state.role);
+    });
+    updateStats();
+    renderFeed();
   </script>
 </body>
 </html>
