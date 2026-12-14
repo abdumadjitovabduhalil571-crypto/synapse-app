@@ -29,6 +29,9 @@ async function db(query, options = {}) {
   return text ? JSON.parse(text) : [];
 }
 
+// Shikoyatni adminga bot orqali yuborish
+const lastReport = new Map();
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const user = getUser(req.headers['x-telegram-init-data']);
@@ -50,11 +53,34 @@ module.exports = async (req, res) => {
 
     if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
 
+    if (req.method === 'POST' && req.query.report) {
+      const id = String(req.query.report);
+      if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
+      if (Date.now() - (lastReport.get(user.id) || 0) < 60000) return send(429, { error: '1 daqiqadan keyin urinib ko‘ring' });
+      const [p] = await db('?select=*&id=eq.' + id);
+      if (!p) return send(404, { error: 'E’lon topilmadi' });
+      const who = user.username ? '@' + user.username : 'ID ' + user.id;
+      const r = await fetch('https://api.telegram.org/bot' + process.env.BOT_TOKEN.trim() + '/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: String(process.env.ADMIN_ID || '').trim(),
+          text: 'SHIKOYAT\nE’lon #' + p.id + ': ' + p.title + '\nEgasi: @' + p.contact + '\nShikoyatchi: ' + who
+        })
+      });
+      if (!r.ok) return send(502, { error: 'Shikoyat yuborilmadi' });
+      lastReport.set(user.id, Date.now());
+      return send(200, { ok: true });
+    }
+
     if (req.method === 'POST') {
       const b = req.body || {};
       const str = v => String(v || '').trim();
       const title = str(b.title), desc = str(b.desc), price = str(b.price) || 'Kelishiladi';
-      const contact = str(b.contact).replace(/^https?:\/\/t\.me\//i, '').replace(/^@+/, '') || user.username || '';
+      // Oddiy foydalanuvchi faqat o'z username'i bilan joylaydi
+      const typed = str(b.contact).replace(/^https?:\/\/t\.me\//i, '').replace(/^@+/, '');
+      const contact = isAdmin ? (typed || user.username || '') : (user.username || '');
+      if (!contact) return send(400, { error: 'Telegram sozlamalarida username o‘rnating' });
 
       if (!CATS.includes(b.cat) || !ROLES.includes(b.role)) return send(400, { error: 'Yo‘nalish noto‘g‘ri' });
       if (!title || title.length > 120) return send(400, { error: 'Sarlavha 1–120 belgi bo‘lsin' });
