@@ -2,6 +2,8 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>SYNAPSE — Creator & Brand Network</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -50,8 +52,9 @@ img{display:block;max-width:100%}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#d6ff6e,#9bd327);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:19px;flex:0 0 auto}
 .brand-name{font-weight:900;letter-spacing:2px;font-size:15px}
-.brand-sub{font-size:9.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap}
-.langs{display:flex;gap:6px;flex:0 0 auto}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langs .key:first-child{padding:7px 10px}
+.langs{display:flex;gap:5px;flex:0 0 auto}
 .langs .key{padding:7px 9px;font-size:11px;border-radius:10px;box-shadow:0 3px 0 var(--key-edge)}
 .langs .key:active,.langs .key.on:active{transform:translateY(3px)}
 
@@ -161,6 +164,16 @@ label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:2
 .plan-price{font-size:22px;font-weight:900;color:var(--gold);margin:2px 0 8px}
 a.link{color:var(--lime);text-decoration:none;font-weight:700}
 .sk{height:120px;border-radius:18px;margin-bottom:12px}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.cta .key{padding:13px 8px;font-size:12.5px;line-height:1.25;min-width:0}
+.cta .full{grid-column:1/-1}
+.cta .mobi{background:linear-gradient(180deg,#3a6df0,#2349b8);border-color:rgba(255,255,255,.25);color:#fff;box-shadow:0 4px 0 #11265f,0 7px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.cta .mobi:active{box-shadow:0 0 0 #11265f,0 2px 4px rgba(0,0,0,.4)}
+.tpl{background:var(--s2);border:1px solid rgba(184,242,65,.25);border-radius:14px;padding:12px;margin:2px 0 12px}
+.tpl .tip{font-size:12px;color:var(--lime);margin-bottom:10px;line-height:1.5}
+.cnt{font-size:11px;color:var(--muted);text-align:right;margin:-6px 2px 10px}
+.fav{color:var(--red)}
+#viewer img{touch-action:pinch-zoom}
 </style>
 </head>
 <body>
@@ -294,7 +307,15 @@ const D = {
   s_post2: ['Reels uchun mobilograf: 10 ta video', 'Мобилограф: 10 Reels', 'Mobile videographer: 10 Reels'], s_post2d: ['Restoran va do‘konlar uchun tezkor syomka va montaj, 24 soatda tayyor.', 'Быстрая съёмка и монтаж для ресторанов и магазинов, готово за 24 часа.', 'Quick shooting and editing for restaurants and shops, ready in 24h.'],
   s_bio1: ['Instagram va Telegram uchun kontent reja, postlar va reklama.', 'Контент-план, посты и реклама для Instagram и Telegram.', 'Content plans, posts and ads for Instagram and Telegram.'], s_bio2: ['Reels, stories va mahsulot syomkasi. iPhone + gimbal.', 'Reels, stories и предметная съёмка. iPhone + стабилизатор.', 'Reels, stories and product shots. iPhone + gimbal.'],
   s_bio3: ['Kosmetika va moda reklamalarida ishtirok etaman.', 'Участвую в рекламе косметики и одежды.', 'I appear in cosmetics and fashion ads.'], s_bio4: ['Safar va lifestyle blogger, 20k obunachi.', 'Тревел и лайфстайл блогер, 20k подписчиков.', 'Travel and lifestyle blogger, 20k followers.'],
-  s_art1: ['Kech Toshkent', 'Вечерний Ташкент', 'Tashkent evening'], s_art2: ['Portret', 'Портрет', 'Portrait']
+  s_art1: ['Kech Toshkent', 'Вечерний Ташкент', 'Tashkent evening'], s_art2: ['Portret', 'Портрет', 'Portrait'],
+  btn_need: ['➕ Ijrochi kerak', '➕ Нужен исполнитель', '➕ Need a specialist'], btn_offer: ['➕ Xizmat e’loni', '➕ Предложить услугу', '➕ Offer a service'],
+  btn_portfolio: ['➕ Portfolio qo‘shish', '➕ Добавить в портфолио', '➕ Add to portfolio'], btn_sell: ['➕ Rasm sotuvga qo‘yish', '➕ Выставить картину', '➕ Sell an artwork'],
+  btn_order: ['➕ Rasm buyurtmasi', '➕ Заказать картину', '➕ Commission art'], btn_mobi: ['📱 Mobilograf e’loni', '📱 Объявление для мобилографа', '📱 Mobile videographer post'],
+  need_artist: ['Rasm sotish uchun profil turi “Rassom” bo‘lishi kerak', 'Для продажи картин тип профиля должен быть «Художник»', 'Your profile type must be “Artist” to sell artworks'],
+  tpl_title: ['Shablon: {c}', 'Шаблон: {c}', 'Template: {c}'], tpl_fill: ['Namuna matn qo‘yish', 'Вставить пример', 'Insert a sample'], tpl_free: ['Qo‘shimcha izoh', 'Дополнительно', 'Additional notes'],
+  fav_add: ['♡ Saqlab qo‘yish', '♡ Сохранить', '♡ Save for later'], fav_del: ['♥ Saqlanganlardan olish', '♥ Убрать из сохранённых', '♥ Remove from saved'], f_fav: ['♥ Saqlangan', '♥ Сохранённые', '♥ Saved'],
+  refreshed: ['Yangilandi', 'Обновлено', 'Refreshed'], draft_ok: ['Qoralama tiklandi', 'Черновик восстановлен', 'Draft restored'], e_long: ['Matn juda uzun, qisqartiring', 'Текст слишком длинный, сократите', 'Text is too long, shorten it']
+
 };
 const CAT = {
   'SMM-menejer': ['SMM-менеджер', 'SMM manager'], 'Marketolog': ['Маркетолог', 'Marketer'], 'Targetolog': ['Таргетолог', 'Ads specialist'], 'Kontent-menejer': ['Контент-менеджер', 'Content manager'],
@@ -408,12 +429,13 @@ function shell() {
   $('root').innerHTML = `
   <div class="topbar">
     <div class="brand"><div class="brand-mark">S</div><div style="min-width:0"><div class="brand-name">SYNAPSE</div><div class="brand-sub">${esc(t('tagline'))}</div></div></div>
-    <div class="langs">${LANGS.map((l, i) => '<button type="button" class="key ' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('')}</div>
+    <div class="langs"><button type="button" class="key" data-act="refresh" aria-label="refresh">↻</button>${LANGS.map((l, i) => '<button type="button" class="key ' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('')}</div>
   </div>
 
   <div id="tab-feed" class="tab">
     <div class="hero"><div class="hero-tag">${esc(t('hero_tag'))}</div><div class="hero-h">${esc(t('hero_h'))}</div><div class="stats" id="homeStats"></div></div>
     <div class="tiles" id="homeRoles"></div>
+    <div class="cta" id="feedCta"></div>
     <div id="homeRows"></div>
     <div class="sec-title">${esc(t('all_posts'))}</div>
     <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
@@ -425,6 +447,7 @@ function shell() {
 
   <div id="tab-people" class="tab">
     <div class="seg" id="peopleSeg"></div>
+    <div class="cta" id="peopleCta"></div>
     <div class="row2"><input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}"><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"></div>
     <div class="chips" id="peopleGroups"></div>
     <div class="chips" id="peopleSpecs"></div>
@@ -433,6 +456,7 @@ function shell() {
   </div>
 
   <div id="tab-art" class="tab">
+    <div class="cta" id="artCta"></div>
     <input id="artSearch" type="search" placeholder="${esc(t('search_art'))}" value="${esc(S.art.q)}">
     <div class="chips" id="artStyles"></div>
     <div id="artList"></div>
@@ -449,6 +473,7 @@ function shell() {
   buildFeedCats();
   renderFeedTypes();
   renderHomeTiles();
+  renderCtas();
   showTab(S.tab, true);
 }
 
@@ -470,7 +495,7 @@ function showTab(tab, keep) {
   document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
   if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
-  if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); }
+  if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
   if (tab === 'post') renderPostForm();
   if (tab === 'pay') { renderPay(); loadFeed().then(() => { if (S.tab === 'pay' && !document.querySelector('#payRef')) renderPay(); }); }
   if (tab === 'me') loadMe();
@@ -520,7 +545,7 @@ function buildFeedCats() {
   $('feedCat').value = S.feed.cat;
 }
 function renderFeedTypes() {
-  const ty = [['', 'f_all'], ['need', 'f_need'], ['offer', 'f_offer'], ['vip', 'f_vip']];
+  const ty = [['', 'f_all'], ['need', 'f_need'], ['offer', 'f_offer'], ['vip', 'f_vip'], ['fav', 'f_fav']];
   $('feedTypes').innerHTML = ty.map(([v, k]) => '<button type="button" class="key ' + (S.feed.type === v ? 'on' : '') + '" data-act="feed-type" data-v="' + v + '">' + esc(t(k)) + '</button>').join('');
 }
 async function loadFeed() {
@@ -536,7 +561,7 @@ const skeleton = n => Array.from({ length: n }, () => '<div class="sk ph"></div>
 function postCard(p, sample) {
   const loc = [p.city, p.format].filter(Boolean).join(' · ');
   return `<div class="card tap ${p.vip ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-post" data-id="' + Number(p.id) + '"'}>
-    <div class="card-top"><div class="pills">${sample ? '<span class="tag sample">' + esc(t('sample')) + '</span>' : ''}${p.vip ? '<span class="tag gold">VIP</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(p.plan.toUpperCase()) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'f_need' : 'f_offer'))}</span></div><div class="price">${esc(p.price)}</div></div>
+    <div class="card-top"><div class="pills">${sample ? '<span class="tag sample">' + esc(t('sample')) + '</span>' : ''}${p.vip ? '<span class="tag gold">VIP</span>' : ''}${FAV.has(p.id) ? '<span class="tag fav">♥</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(p.plan.toUpperCase()) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'f_need' : 'f_offer'))}</span></div><div class="price">${esc(p.price)}</div></div>
     <div class="title">${esc(p.title)}</div>
     <div class="desc">${esc(p.desc.length > 150 ? p.desc.slice(0, 150) + '…' : p.desc)}</div>
     ${loc ? '<div class="sub">📍 ' + esc(loc) + '</div>' : ''}
@@ -553,6 +578,7 @@ function renderFeed() {
   const q = norm(f.q).replace(/^@/, ''), city = norm(f.city);
   const list = f.posts.filter(p => {
     if (f.type === 'vip' && !p.vip) return false;
+    if (f.type === 'fav' && !FAV.has(p.id)) return false;
     if (f.type === 'need' && p.role !== 'Brend') return false;
     if (f.type === 'offer' && p.role === 'Brend') return false;
     if (f.cat && p.cat !== f.cat) return false;
@@ -562,6 +588,12 @@ function renderFeed() {
   });
   const filtered = !!(q || city || f.cat || f.type);
   box.innerHTML = list.length ? list.map(p => postCard(p)).join('') : (filtered ? '<div class="empty">' + esc(t('no_found')) + '</div>' : '<div class="empty">' + esc(t('no_posts')) + '</div>');
+  const tk = f.cat ? tplFor(f.cat) : '';
+  if (f.cat && !list.length && tk && !f.type && !q && !city) {
+    const sp = TPL[tk].sample;
+    $('feedSamples').innerHTML = sampleHead() + postCard({ cat: f.cat, role: 'Brend', title: tx(sp.title), desc: tx(sp.desc), price: sp.price, city: 'Toshkent', format: t('f_mixed'), vip: false }, true);
+    return;
+  }
   $('feedSamples').innerHTML = (!filtered && f.posts.length < 2) ? sampleHead() + [
     postCard({ cat: 'Targetolog', role: 'Brend', title: t('s_post1'), desc: t('s_post1d'), price: '3 000 000', city: 'Toshkent', format: t('f_mixed'), vip: false }, true),
     postCard({ cat: 'Mobilograf', role: 'Ijrochi', title: t('s_post2'), desc: t('s_post2d'), price: '1 200 000', city: 'Toshkent', format: t('f_remote'), vip: false }, true)].join('') : '';
@@ -583,6 +615,7 @@ function openPost(id) {
     <div class="hint" style="margin-top:12px">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b>. ${esc(t('safe_hint'))}</div>
     <button type="button" class="key gold btn block" data-act="tg" data-v="${esc(p.contact)}">${esc(t('write_tg'))}</button>
     <button type="button" class="key btn block" data-act="share" data-id="${Number(p.id)}">${esc(t('share'))}</button>
+    <button type="button" class="key btn block ${FAV.has(p.id) ? 'fav' : ''}" data-act="fav" data-id="${Number(p.id)}">${esc(FAV.has(p.id) ? t('fav_del') : t('fav_add'))}</button>
   </div>
   <button type="button" class="key btn block" data-act="report-post" data-id="${Number(p.id)}">${esc(t('report_long'))}</button>`);
 }
@@ -603,6 +636,7 @@ function renderPeopleFilters() {
     $('peopleSpecs').style.display = 'flex';
     $('peopleSpecs').innerHTML = chip('people-spec', '', t('hammasi'), !p.spec) + S.meta.groups.face.items.map(i => chip('people-spec', i, cat(i), p.spec === i)).join('');
   }
+  renderCtas();
 }
 async function loadPeople() {
   const p = S.people, seq = ++p.seq;
@@ -695,7 +729,8 @@ function closeSheet() {
   try { if (tgApp && tgApp.BackButton) tgApp.BackButton.hide(); } catch (e) {}
 }
 function viewImage(id, capt) {
-  $('viewerImg').src = img(id);
+  const vi = $('viewerImg'); vi.src = img(id, 't');
+  const big = new Image(); big.onload = () => { if ($('viewer').classList.contains('open')) vi.src = big.src; }; big.src = img(id);
   $('viewerCap').textContent = capt || '';
   $('viewer').classList.add('open');
 }
@@ -748,15 +783,163 @@ function openArt(id) {
     <button type="button" class="key btn block" data-act="report" data-type="work" data-id="${Number(w.id)}">${esc(t('report_long'))}</button>`);
 }
 
-// ============ E'LON BERISH ============
+// ============ SARALANGANLAR (faqat shu telefonda) ============
+const FAV = new Set((() => { try { return JSON.parse(localStorage.getItem('syn_fav') || '[]'); } catch (e) { return []; } })());
+const saveFav = () => { try { localStorage.setItem('syn_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
+
+// ============ SHABLONLAR: har yo'nalish uchun alohida tartib ============
+const tx = a => a[LI] || a[0];
+const TPL = {
+  mobi: {
+    name: ['Mobilograf', 'Мобилограф', 'Mobile videographer'],
+    tip: ['Mobilograf e’loni: video soni, davomiylik, platforma va muddatni aniq yozing. Aniq e’lonlarga tezroq javob beriladi.', 'Объявление для мобилографа: укажите количество видео, длительность, платформу и срок. На чёткие объявления отвечают быстрее.', 'Mobile videographer post: state video count, length, platform and deadline. Clear posts get answers faster.'],
+    fields: [
+      { k: 'platform', l: ['Platforma', 'Платформа', 'Platform'], o: ['Instagram Reels', 'TikTok', 'YouTube Shorts', 'Telegram', 'Stories'] },
+      { k: 'count', l: ['Video soni', 'Количество видео', 'Number of videos'], ph: ['Masalan: 10 ta', 'Например: 10', 'E.g. 10'] },
+      { k: 'dur', l: ['Davomiyligi', 'Длительность', 'Length'], ph: ['15–30 soniya', '15–30 сек', '15–30 sec'] },
+      { k: 'edit', l: ['Montaj', 'Монтаж', 'Editing'], o: [['Montaj bilan', 'С монтажом', 'With editing'], ['Montajsiz', 'Без монтажа', 'No editing']] },
+      { k: 'gear', l: ['Texnika', 'Техника', 'Equipment'], ph: ['iPhone, gimbal, mikrofon', 'iPhone, стабилизатор, микрофон', 'iPhone, gimbal, mic'] },
+      { k: 'where', l: ['Syomka joyi', 'Место съёмки', 'Shooting location'], ph: ['Toshkent, restoran', 'Ташкент, ресторан', 'Tashkent, restaurant'] },
+      { k: 'ready', l: ['Tayyor bo‘lish muddati', 'Срок готовности', 'Turnaround'], ph: ['24–48 soat', '24–48 часа', '24–48 hours'] }
+    ],
+    sample: { title: ['Restoran uchun mobilograf: 10 ta Reels', 'Мобилограф для ресторана: 10 Reels', 'Mobile videographer for a restaurant: 10 Reels'], desc: ['Taom va zal syomkasi, trenddagi musiqa bilan montaj. Rasmiy matn va logotip brenddan beriladi.', 'Съёмка блюд и зала, монтаж с трендовой музыкой. Текст и логотип предоставит бренд.', 'Dish and venue shooting, edited with trending music. Brand supplies text and logo.'], price: '1 500 000' }
+  },
+  media: {
+    name: ['Foto va video', 'Фото и видео', 'Photo & video'],
+    tip: ['Syomka turi, hajmi va texnikani yozing. Namunalarni portfolioga qo‘shing.', 'Укажите тип съёмки, объём и технику. Добавьте примеры в портфолио.', 'State shoot type, volume and equipment. Add samples to your portfolio.'],
+    fields: [
+      { k: 'kind', l: ['Ish turi', 'Тип работы', 'Work type'], o: [['Syomka', 'Съёмка', 'Shooting'], ['Montaj', 'Монтаж', 'Editing'], ['Dron', 'Дрон', 'Drone'], ['Foto', 'Фото', 'Photo']] },
+      { k: 'vol', l: ['Hajm', 'Объём', 'Volume'], ph: ['Masalan: 1 kun syomka', 'Например: 1 день съёмки', 'E.g. 1 shooting day'] },
+      { k: 'gear', l: ['Texnika', 'Техника', 'Equipment'], ph: ['Kamera, linzalar, yorug‘lik', 'Камера, объективы, свет', 'Camera, lenses, lights'] },
+      { k: 'ready', l: ['Muddat', 'Срок', 'Turnaround'], ph: ['3 kun', '3 дня', '3 days'] }
+    ],
+    sample: { title: ['Mahsulot katalogi uchun fotograf', 'Фотограф для каталога товаров', 'Photographer for a product catalog'], desc: ['50 ta mahsulot, oq fon va lifestyle kadrlar. Retush kiradi.', '50 товаров, белый фон и лайфстайл-кадры. Ретушь включена.', '50 products, white background and lifestyle shots. Retouching included.'], price: '2 000 000' }
+  },
+  smm: {
+    name: ['SMM va marketing', 'SMM и маркетинг', 'SMM & marketing'],
+    tip: ['Platformalar, vazifalar va hisobot turini yozing: natija shunda o‘lchanadigan bo‘ladi.', 'Укажите платформы, задачи и тип отчёта, чтобы результат можно было измерить.', 'List platforms, tasks and report type so results can be measured.'],
+    fields: [
+      { k: 'plat', l: ['Platformalar', 'Платформы', 'Platforms'], ph: ['Instagram, Telegram', 'Instagram, Telegram', 'Instagram, Telegram'] },
+      { k: 'tasks', l: ['Vazifalar', 'Задачи', 'Tasks'], ph: ['Kontent reja, postlar, reklama', 'Контент-план, посты, реклама', 'Content plan, posts, ads'] },
+      { k: 'vol', l: ['Hajm (oyiga)', 'Объём (в месяц)', 'Volume (per month)'], ph: ['12 post, 20 stories', '12 постов, 20 stories', '12 posts, 20 stories'] },
+      { k: 'rep', l: ['Hisobot', 'Отчёт', 'Report'], o: [['Haftalik', 'Еженедельный', 'Weekly'], ['Oylik', 'Ежемесячный', 'Monthly'], ['Kerak emas', 'Не нужен', 'Not needed']] }
+    ],
+    sample: { title: ['Kafe uchun SMM-menejer', 'SMM-менеджер для кафе', 'SMM manager for a cafe'], desc: ['Instagram va Telegram yuritish, oyiga hisobot, reklama byudjeti alohida.', 'Ведение Instagram и Telegram, ежемесячный отчёт, рекламный бюджет отдельно.', 'Run Instagram and Telegram, monthly report, ad budget separate.'], price: '3 000 000' }
+  },
+  design: {
+    name: ['Dizayn', 'Дизайн', 'Design'],
+    tip: ['Nimalar kerakligi, fayl formati va tuzatishlar sonini yozing.', 'Укажите, что нужно, формат файлов и число правок.', 'State deliverables, file formats and number of revisions.'],
+    fields: [
+      { k: 'what', l: ['Nima kerak', 'Что нужно', 'Deliverables'], ph: ['Logo, banner, post shabloni', 'Логотип, баннер, шаблон поста', 'Logo, banner, post template'] },
+      { k: 'files', l: ['Fayl formati', 'Формат файлов', 'File formats'], ph: ['PNG, PDF, Figma', 'PNG, PDF, Figma', 'PNG, PDF, Figma'] },
+      { k: 'rev', l: ['Tuzatishlar soni', 'Число правок', 'Revisions'], ph: ['3 martagacha', 'до 3', 'up to 3'] },
+      { k: 'ready', l: ['Muddat', 'Срок', 'Deadline'], ph: ['5 kun', '5 дней', '5 days'] }
+    ],
+    sample: { title: ['Yangi brend uchun logo va brendbuk', 'Логотип и брендбук для нового бренда', 'Logo and brand book for a new brand'], desc: ['3 ta variant, ranglar va shriftlar, ijtimoiy tarmoq uchun shablonlar.', '3 варианта, цвета и шрифты, шаблоны для соцсетей.', '3 options, colors and fonts, social media templates.'], price: '2 500 000' }
+  },
+  face: {
+    name: ['Brend yuzi', 'Лицо бренда', 'Brand face'],
+    tip: ['Syomka turi, sana va to‘lov shaklini yozing. Talablarni aniq va hurmat bilan yozing.', 'Укажите тип съёмки, дату и форму оплаты. Требования формулируйте чётко и уважительно.', 'State shoot type, date and payment form. Write requirements clearly and respectfully.'],
+    fields: [
+      { k: 'shoot', l: ['Syomka turi', 'Тип съёмки', 'Shoot type'], o: [['Reklama', 'Реклама', 'Advertising'], ['Fotosessiya', 'Фотосессия', 'Photoshoot'], ['Video', 'Видео', 'Video'], ['Tadbir', 'Мероприятие', 'Event']] },
+      { k: 'req', l: ['Talablar', 'Требования', 'Requirements'], ph: ['Tajriba, til, tashqi ko‘rinish', 'Опыт, язык, внешность', 'Experience, language, look'] },
+      { k: 'date', l: ['Sana', 'Дата', 'Date'], ph: ['20-dekabr', '20 декабря', 'Dec 20'] },
+      { k: 'pay', l: ['To‘lov turi', 'Тип оплаты', 'Pay type'], o: [['Soatiga', 'Почасовая', 'Hourly'], ['Kuniga', 'За день', 'Daily'], ['Loyiha uchun', 'За проект', 'Per project']] }
+    ],
+    sample: { title: ['Kosmetika reklamasi uchun model', 'Модель для рекламы косметики', 'Model for a cosmetics ad'], desc: ['1 kunlik syomka studiyada, kiyim va grim brenddan.', 'Один день съёмок в студии, одежда и грим от бренда.', 'One-day studio shoot, wardrobe and makeup from the brand.'], price: '800 000' }
+  },
+  art: {
+    name: ['Rassom', 'Художник', 'Artist'],
+    tip: ['Material, o‘lcham va muddatni yozing. Tayyor ishlarni “San’at” bo‘limida sotuvga qo‘yishingiz mumkin.', 'Укажите материал, размер и срок. Готовые работы можно выставить в разделе «Арт».', 'State material, size and deadline. Finished works can be listed in the Art section.'],
+    fields: [
+      { k: 'mat', l: ['Material', 'Материал', 'Material'], ph: ['Moybo‘yoq, tuval', 'Масло, холст', 'Oil on canvas'] },
+      { k: 'size', l: ['O‘lcham', 'Размер', 'Size'], ph: ['50×70 sm', '50×70 см', '50×70 cm'] },
+      { k: 'style', l: ['Uslub', 'Стиль', 'Style'], ph: ['Portret, peyzaj', 'Портрет, пейзаж', 'Portrait, landscape'] },
+      { k: 'ready', l: ['Muddat', 'Срок', 'Deadline'], ph: ['2 hafta', '2 недели', '2 weeks'] }
+    ],
+    sample: { title: ['Kafe devori uchun rasm', 'Картина для стены кафе', 'Painting for a cafe wall'], desc: ['Zamonaviy uslubda katta tuval, ranglar interyerga mos bo‘lsin.', 'Большой холст в современном стиле, цвета под интерьер.', 'Large modern-style canvas, colors matching the interior.'], price: '2 000 000' }
+  }
+};
+function tplFor(c) {
+  if (c === 'Mobilograf' || c === 'Reels-maker') return 'mobi';
+  if (c === 'Rassom (buyurtma)') return 'art';
+  if (!S.meta) return '';
+  const g = Object.entries(S.meta.groups).find(([, v]) => v.items.includes(c));
+  return g ? ({ smm: 'smm', media: 'media', design: 'design', face: 'face', art: 'art' }[g[0]] || '') : '';
+}
+
+// ============ HAR BO'LIMDA ALOHIDA "POST" TUGMALARI ============
+const MOBI_CATS = ['Mobilograf', 'Reels-maker'];
+function renderCtas() {
+  if (!$('feedCta')) return;
+  const k = (act, label, extra, cls) => '<button type="button" class="key ' + (cls || '') + '" data-act="' + act + '" ' + (extra || '') + '>' + esc(label) + '</button>';
+  $('feedCta').innerHTML = k('post-for', t('btn_need'), 'data-role="Brend" data-cat="' + esc(S.feed.cat) + '"', 'gold') + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(S.feed.cat) + '"') + k('post-for', t('btn_mobi'), 'data-role="Brend" data-cat="Mobilograf"', 'mobi full');
+  const p = S.people, showMobi = p.group === 'media' || MOBI_CATS.includes(p.spec);
+  $('peopleCta').innerHTML = k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(p.spec) + '"', 'gold') + k('goto-portfolio', t('btn_portfolio')) + (showMobi ? k('post-for', t('btn_mobi'), 'data-role="Ijrochi" data-cat="Mobilograf"', 'mobi full') : '');
+  $('artCta').innerHTML = k('goto-sell', t('btn_sell'), '', 'gold') + k('post-for', t('btn_order'), 'data-role="Brend" data-cat="Rassom (buyurtma)"');
+}
+function openPostFor(cat, role) {
+  S.pf = { cat: cat || '', role: role || 'Brend', x: {}, fresh: true };
+  $('postBox').innerHTML = '';
+  openTab('post');
+}
+function goPortfolio() {
+  S.meTab = 'works';
+  if (!(S.me && S.me.profile)) { S.meTab = 'profile'; toast(t('first_profile')); }
+  openTab('me');
+}
+function goSell() {
+  const pr = S.me && S.me.profile;
+  if (pr && pr.kind !== 'artist') { S.meTab = 'profile'; toast(t('need_artist')); return openTab('me'); }
+  S.meTab = pr ? 'works' : 'profile';
+  if (!pr) { if (!S.draft) resetDraft(); S.draft.kind = 'artist'; S.draft.specs = []; }
+  openTab('me');
+}
+
+// ============ E'LON BERISH (shablonli) ============
+S.pf = { cat: '', role: 'Brend', x: {}, fresh: false };
+const DRAFT_KEY = 'syn_pf';
+let draftTm;
+function saveDraft() {
+  clearTimeout(draftTm);
+  draftTm = setTimeout(() => {
+    if (!$('postTitle')) return;
+    const v = id => ($(id) ? $(id).value : '');
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ cat: v('postCat'), role: v('postType'), title: v('postTitle'), desc: v('postDesc'), price: v('postPrice'), city: v('postCity'), format: v('postFormat'), deadline: v('postDeadline'), x: S.pf.x })); } catch (e) {}
+  }, 400);
+}
+function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { return null; } }
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+function cnt() { const d = $('postDesc'), c = $('postCnt'); if (d && c) c.textContent = d.value.length + ' / 1100'; }
+
+function extrasHtml(catName) {
+  const key = tplFor(catName);
+  if (!key) return '';
+  const T = TPL[key];
+  const fs = T.fields.map(f => {
+    const id = key + '.' + f.k, val = S.pf.x[id] || '';
+    if (f.o) {
+      const opts = f.o.map(o => typeof o === 'string' ? o : tx(o));
+      return '<label class="f">' + esc(tx(f.l)) + '</label><select data-x="' + id + '"><option value="">' + esc(t('f_none')) + '</option>' + opts.map(o => '<option ' + (o === val ? 'selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+    }
+    return '<label class="f">' + esc(tx(f.l)) + '</label><input data-x="' + id + '" type="text" maxlength="80" placeholder="' + esc(tx(f.ph || ['', '', ''])) + '" value="' + esc(val) + '">';
+  }).join('');
+  return '<div class="tpl"><div class="title" style="font-size:13px;margin-bottom:6px">' + esc(t('tpl_title', { c: tx(T.name) })) + '</div><div class="tip">' + esc(tx(T.tip)) + '</div>' + fs +
+    '<button type="button" class="key btn sm" data-act="tpl-sample">' + esc(t('tpl_fill')) + '</button></div>';
+}
+function renderExtras() { const b = $('postExtra'); if (b) b.innerHTML = extrasHtml($('postCat').value); }
+
 function renderPostForm() {
   if ($('postTitle')) return; // yozilayotgan matn o'chib ketmasin
+  let pf = S.pf, dr = null;
+  if (!pf.fresh) { dr = loadDraft(); if (dr) { pf = S.pf = { cat: dr.cat, role: dr.role, x: dr.x || {}, fresh: false }; } }
   $('postBox').innerHTML = `<div class="card"><div class="title" style="margin-bottom:12px">${esc(t('new_post'))}</div>
     <label class="f">${esc(t('post_type'))}</label>
     <select id="postType"><option value="Brend">${esc(t('ty_need'))}</option><option value="Ijrochi">${esc(t('ty_offer'))}</option></select>
     <label class="f">${esc(t('direction'))}</label><select id="postCat">${S.catOpts}</select>
+    <div id="postExtra"></div>
     <label class="f">${esc(t('f_title'))}</label><input id="postTitle" type="text" maxlength="120" placeholder="${esc(t('f_title_ph'))}">
-    <label class="f">${esc(t('f_desc'))}</label><textarea id="postDesc" maxlength="1500" placeholder="${esc(t('f_desc_ph'))}"></textarea>
+    <label class="f">${esc(t('tpl_free'))} *</label><textarea id="postDesc" maxlength="1100" placeholder="${esc(t('f_desc_ph'))}"></textarea><div class="cnt" id="postCnt">0 / 1100</div>
     <label class="f">${esc(t('f_price'))}</label><input id="postPrice" type="text" maxlength="60" placeholder="${esc(t('f_price_ph'))}">
     <label class="f">${esc(t('f_loc'))}</label><input id="postCity" type="text" maxlength="60" placeholder="${esc(t('f_loc_ph'))}">
     <label class="f">${esc(t('f_fmt'))}</label><select id="postFormat"><option value="">${esc(t('f_none'))}</option><option value="Ofisda">${esc(t('f_office'))}</option><option value="Masofaviy">${esc(t('f_remote'))}</option><option value="Aralash">${esc(t('f_mixed'))}</option></select>
@@ -764,19 +947,37 @@ function renderPostForm() {
     <label class="f">${esc(t('f_contact'))}</label><input id="postContact" type="text" ${S.isAdmin ? '' : 'readonly'} value="${S.user && S.user.username ? '@' + esc(S.user.username) : ''}" placeholder="${esc(t('need_username'))}">
     ${S.isAdmin ? '<label class="chk"><input id="postVip" type="checkbox"><span>' + esc(t('vip_admin')) + '</span></label>' : ''}
     <button type="button" class="key gold btn block" data-act="create-post">${esc(t('publish'))}</button></div>`;
+  if (pf.cat && [...$('postCat').options].some(o => o.value === pf.cat)) $('postCat').value = pf.cat;
+  $('postType').value = pf.role || 'Brend';
+  if (dr) {
+    ['Title', 'Desc', 'Price', 'City', 'Deadline'].forEach(n => { $('post' + n).value = dr[n.toLowerCase()] || ''; });
+    $('postFormat').value = dr.format || '';
+    if (dr.title || dr.desc) toast(t('draft_ok'));
+  }
+  pf.fresh = false;
+  renderExtras(); cnt();
+}
+function composeDesc() {
+  const key = tplFor($('postCat').value), lines = [];
+  if (key) TPL[key].fields.forEach(f => { const v = (S.pf.x[key + '.' + f.k] || '').trim(); if (v) lines.push('• ' + tx(f.l) + ': ' + v); });
+  const free = $('postDesc').value.trim();
+  return { lines, text: lines.join('\n') + (lines.length && free ? '\n\n' : '') + free };
 }
 async function createPost() {
   const v = id => $(id).value.trim();
   if (!v('postTitle')) return toast(t('need_title'));
-  if (!v('postDesc')) return toast(t('need_desc'));
+  const d = composeDesc();
+  if (!d.text) return toast(t('need_desc'));
+  if (d.text.length > 1500) return toast(t('e_long'));
   const ok = await run(() => api('/api/posts', 'POST', {
-    cat: v('postCat'), role: v('postType'), title: v('postTitle'), desc: v('postDesc'), price: v('postPrice'),
+    cat: v('postCat'), role: v('postType'), title: v('postTitle'), desc: d.text, price: v('postPrice'),
     contact: v('postContact').replace(/^@+/, ''), vip: !!($('postVip') && $('postVip').checked),
     city: v('postCity'), format: v('postFormat'), deadline: v('postDeadline')
   }), t('posted_ok'));
   if (!ok) return;
+  clearDraft(); S.pf = { cat: '', role: 'Brend', x: {}, fresh: false };
   $('postBox').innerHTML = '';
-  S.feed.type = ''; S.feed.cat = ''; renderFeedTypes(); if ($('feedCat')) $('feedCat').value = '';
+  S.feed.type = ''; S.feed.cat = ''; renderFeedTypes(); if ($('feedCat')) $('feedCat').value = ''; renderCtas();
   S.feed.loaded = false;
   openTab('feed');
 }
@@ -883,8 +1084,18 @@ function draw(im, max, square) {
   let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0, w, h;
   if (square) { const s = Math.min(sw, sh); sx = (sw - s) / 2; sy = (sh - s) / 2; sw = sh = s; w = h = Math.min(max, s); }
   else { const k = Math.min(1, max / Math.max(sw, sh)); w = Math.round(sw * k); h = Math.round(sh * k); }
+  // ikki bosqichda kichraytirish: tiniqroq natija
+  let src = im, cx = sx, cy = sy, cw = sw, ch = sh;
+  while (cw / 2 > w * 1.5) {
+    const nw = Math.round(cw / 2), nh = Math.round(ch / 2);
+    const m = document.createElement('canvas'); m.width = nw; m.height = nh;
+    const mx = m.getContext('2d'); mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high';
+    mx.drawImage(src, cx, cy, cw, ch, 0, 0, nw, nh);
+    src = m; cx = 0; cy = 0; cw = nw; ch = nh;
+  }
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(src, cx, cy, cw, ch, 0, 0, w, h);
   return c;
 }
 function jpeg(c, q, maxBytes) {
@@ -896,8 +1107,8 @@ function jpeg(c, q, maxBytes) {
 async function prep(file, avatarMode) {
   if (!file || !/^image\//.test(file.type)) throw new Error(t('e_open'));
   const im = await readImage(file);
-  if (avatarMode) return { full: jpeg(draw(im, 420, true), 0.8, 140 * 1024), thumb: jpeg(draw(im, 112, true), 0.75, 12 * 1024) };
-  return { full: jpeg(draw(im, 1100), 0.8, 400 * 1024), thumb: jpeg(draw(im, 360), 0.72, 100 * 1024) };
+  if (avatarMode) return { full: jpeg(draw(im, 480, true), 0.84, 160 * 1024), thumb: jpeg(draw(im, 168, true), 0.8, 24 * 1024) };
+  return { full: jpeg(draw(im, 1280), 0.84, 400 * 1024), thumb: jpeg(draw(im, 520), 0.8, 110 * 1024) };
 }
 
 // ============ TARIFLAR VA TO'LOV ============
@@ -1017,7 +1228,35 @@ const A = {
     const ok = el.dataset.v === '1';
     if (confirm(ok ? t('adm_conf') : t('adm_conf_no')) && await run(() => api('/api/posts?act=decide', 'POST', { id: Number(el.dataset.id), ok }), t('done'))) { await loadFeed(); renderPay(); }
   },
-  'setup-pay': () => run(() => api('/api/posts?act=setup', 'POST', {}), t('adm_done'))
+  'setup-pay': () => run(() => api('/api/posts?act=setup', 'POST', {}), t('adm_done')),
+  'post-for': el => openPostFor(el.dataset.cat, el.dataset.role),
+  'goto-portfolio': () => goPortfolio(),
+  'goto-sell': () => goSell(),
+  'tpl-sample': () => {
+    const key = tplFor($('postCat').value); if (!key) return;
+    const sp = TPL[key].sample;
+    if (!$('postTitle').value.trim()) $('postTitle').value = tx(sp.title);
+    if (!$('postDesc').value.trim()) $('postDesc').value = tx(sp.desc);
+    if (!$('postPrice').value.trim()) $('postPrice').value = sp.price;
+    cnt(); saveDraft();
+  },
+  fav: el => {
+    const id = Number(el.dataset.id);
+    if (FAV.has(id)) FAV.delete(id); else FAV.add(id);
+    saveFav();
+    el.textContent = FAV.has(id) ? t('fav_del') : t('fav_add');
+    el.classList.toggle('fav', FAV.has(id));
+    renderFeed();
+  },
+  refresh: () => {
+    if (S.tab === 'feed') { S.feed.loaded = false; renderFeed(); loadFeed(); loadHome(); }
+    else if (S.tab === 'people') { S.people.loaded = false; renderPeople(); loadPeople(); }
+    else if (S.tab === 'art') { S.art.loaded = false; renderArt(); loadArt(); }
+    else if (S.tab === 'me') loadMe();
+    else if (S.tab === 'pay') loadFeed().then(() => renderPay());
+    toast(t('refreshed'));
+  }
+
 };
 
 document.addEventListener('click', e => {
@@ -1029,11 +1268,16 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const x = e.target;
+  if (x.dataset.x != null) { S.pf.x[x.dataset.x] = x.value; saveDraft(); }
+  else if (/^post(Title|Desc|Price|City|Deadline)$/.test(x.id)) { saveDraft(); if (x.id === 'postDesc') cnt(); }
   if (x.dataset.f && S.draft) S.draft[x.dataset.f] = x.type === 'checkbox' ? x.checked : x.value;
   if (x.dataset.w) S.wdraft[x.dataset.w] = x.value;
 });
 document.addEventListener('change', async e => {
   const x = e.target;
+  if (x.id === 'postCat') { renderExtras(); saveDraft(); }
+  else if (x.id === 'postType' || x.id === 'postFormat') saveDraft();
+  if (x.dataset.x != null) { S.pf.x[x.dataset.x] = x.value; saveDraft(); }
   if (x.dataset.f && S.draft && x.type === 'checkbox') S.draft[x.dataset.f] = x.checked;
   if (x.dataset.w) S.wdraft[x.dataset.w] = x.value;
   if (x.dataset.file && x.files[0]) {
