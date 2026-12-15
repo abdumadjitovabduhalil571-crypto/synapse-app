@@ -218,6 +218,8 @@ return async (req, res) => {
       }
 
       if (q.art) {
+        if (q.fresh) cache.delete('plans');
+        else res.setHeader('Cache-Control', 'public, s-maxage=6, stale-while-revalidate=30');
         const works = await db('works?select=*&section=eq.art&order=created_at.desc&limit=150');
         const ids = [...new Set(works.map(w => w.user_id))];
         const profs = ids.length ? await db('profiles?select=*&hidden=eq.false&user_id=in.(' + ids.join(',') + ')') : [];
@@ -240,8 +242,12 @@ return async (req, res) => {
 
       // Profillar ro'yxati (Ijrochilar / Brend yuzi)
       const kind = KINDS.includes(q.kind) ? q.kind : 'specialist';
-      const rows = await memo('rows:' + kind, 8000, () => db('profiles?select=*&hidden=eq.false&kind=eq.' + kind + '&order=created_at.desc&limit=500'));
-      const planMap = await plans();
+      if (q.fresh) { cache.delete('rows:' + kind); cache.delete('plans'); }
+      else res.setHeader('Cache-Control', 'public, s-maxage=6, stale-while-revalidate=30');
+      const [rows, planMap] = await Promise.all([
+        memo('rows:' + kind, 8000, () => db('profiles?select=*&hidden=eq.false&kind=eq.' + kind + '&order=created_at.desc&limit=500')),
+        plans()
+      ]);
       const s = lc(q.q), city = lc(q.city), spec = String(q.spec || '');
       const group = meta.GROUPS[q.group];
       const list = rows
@@ -308,20 +314,21 @@ return async (req, res) => {
         kind, name, bio, city: city || null, specialties: specs, experience: experience || null, price_from: price_from || null,
         params: params || null, links: links || null, avatar_id: avatarId, hidden: b.hidden === true, updated_at: new Date().toISOString()
       };
-      if (old) await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
-      else {
+      if (old) {
+        await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
+        if (!isAdmin) await notify(adminId(), 'PROFIL YANGILANDI\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
+      } else {
         await db('profiles', post({ ...data, user_id: uid, username: user.username }));
         await notify(adminId(), 'YANGI PROFIL\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
       }
       return send(200, { ok: true });
     }
-
-    if (act === 'work') {
+        if (act === 'work') {
       const [p] = await db('profiles?select=*&user_id=eq.' + uid);
       if (!p) return send(400, { error: 'Avval profil yarating' });
       const section = SECTION[p.kind];
       const title = clean(b.title, 80), description = clean(b.description, 500);
-            const price = section === 'art' ? clean(b.price, 40) : '';
+      const price = section === 'art' ? clean(b.price, 40) : '';
       const style = section === 'art' ? clean(b.style, 40) : '';
       if (!title || title.length > 80) return send(400, { error: 'Nomi 1–80 belgi bo‘lsin' });
       if (description.length > 500 || price.length > 40) return send(400, { error: 'Matn juda uzun' });
@@ -342,6 +349,7 @@ return async (req, res) => {
         await db('images?id=eq.' + imageId, { method: 'DELETE' }).catch(() => {});
         throw e;
       }
+      if (!isAdmin) await notify(adminId(), 'YANGI ISH\n' + p.name + ' (@' + p.username + ')\n' + title + (price ? ' · ' + price : ''));
       return send(201, { ok: true });
     }
 
@@ -567,12 +575,19 @@ async function webhook(update) {
     await rpc('refund_payment', { p_id: p.id });
     return notify(m.chat.id, p.method === 'stars' ? 'Stars qaytarildi, xizmat bekor qilindi.' : 'Xizmat bekor qilindi. Pulni kartadan o‘zingiz qaytaring.');
   }
-  if (m.chat.type === 'private') return reply(L.unknown, kb);
+  if (m.chat.type === 'private') {
+    if (text && !text.startsWith('/') && String(m.from.id) !== adminId()) {
+      await notify(adminId(), 'XABAR (bot)\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id) + ' (' + String(m.from.first_name || '').slice(0, 40) + ')\n\n' + text.slice(0, 1500));
+      return reply(L.supportSent, kb);
+    }
+    return reply(L.unknown, kb);
+  }
 }
 
 // Shikoyatni adminga bot orqali yuborish
 const lastReport = new Map();
 const botSeen = new Map(); // bot: bir foydalanuvchiga juda tez-tez javob bermaslik
+const lastFb = new Map();
 let feedC = null; // lenta uchun qisqa xotira (4 soniya)
 
 module.exports = async (req, res) => {
@@ -639,6 +654,15 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST' && act) {
       const b = req.body || {};
+
+      if (act === 'feedback') {
+        const text = String(b.text || '').trim().slice(0, 1000);
+        if (text.length < 5) return send(400, { error: 'Kamida 5 belgi yozing' });
+        if (Date.now() - (lastFb.get(user.id) || 0) < 30000) return send(429, { error: '1 daqiqadan keyin urinib ko‘ring' });
+        lastFb.set(user.id, Date.now()); if (lastFb.size > 5000) lastFb.clear();
+        await notify(adminId(), 'SHIKOYAT / TAKLIF\nKimdan: ' + (user.username ? '@' + user.username : user.id) + ' (' + String(user.first_name || '').slice(0, 40) + ')\n\n' + text);
+        return send(200, { ok: true });
+      }
 
       if (act === 'setup' && isAdmin) {
         await tg('setWebhook', {
@@ -764,6 +788,7 @@ module.exports = async (req, res) => {
           city: city || null, deadline: deadline || null, format: format || null
         })
       });
+      if (!isAdmin) await notify(adminId(), 'YANGI E’LON\n' + b.cat + ' · ' + (b.role === 'Brend' ? 'kerak' : 'xizmat') + '\n' + title + '\n' + price + '\nAloqa: @' + contact + '\nKim: ' + (user.username ? '@' + user.username : user.id));
       return send(201, { ok: true });
     }
 
