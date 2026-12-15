@@ -44,6 +44,14 @@ const PLAN_RANK = { pro: 4, middle: 2, free: 0 };
 const MAX_FULL = 420 * 1024; // bayt
 const MAX_THUMB = 120 * 1024;
 const lastReport = new Map();
+const cache = new Map(); // qisqa muddatli xotira: bazaga takroriy so'rovlarni kamaytiradi
+async function memo(key, ttl, fn) {
+  const c = cache.get(key);
+  if (c && Date.now() - c.t < ttl) return c.v;
+  const v = await fn();
+  cache.set(key, { t: Date.now(), v });
+  return v;
+}
 
 // Telegram foydalanuvchisini tekshirish
 function getUser(initData) {
@@ -86,13 +94,13 @@ async function notify(chat, text) {
 
 async function plans() {
   try {
-    const rows = await db('subs?select=user_id,plan&expires_at=gt.' + new Date().toISOString());
+    const rows = await memo('plans', 20000, () => db('subs?select=user_id,plan&expires_at=gt.' + new Date().toISOString()));
     return new Map(rows.map(r => [String(r.user_id), r.plan]));
   } catch (e) { return new Map(); }
 }
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max + 1);
-const avatarUrl = p => (p.avatar_id ? '/api/people?img=' + p.avatar_id + '&s=t' : null);
+const avatarUrl = p => (p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null);
 const lc = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
 
 // Base64 rasmni tekshiradi: faqat JPEG va kichik hajm
@@ -138,7 +146,7 @@ return async (req, res) => {
     if (req.method === 'GET') {
       if (q.meta) return send(200, { groups: meta.GROUPS, feedCats: meta.FEED_CATS, worksLimit: meta.WORKS_LIMIT });
 
-      if (q.home) {
+      if (q.home) return send(200, await memo('home', 15000, async () => {
         const [ps, ws, posts] = await Promise.all([
           db('profiles?select=*&hidden=eq.false&order=created_at.desc&limit=500'),
           db('works?select=id,user_id,section,title,price,image_id,status&order=created_at.desc&limit=500'),
@@ -152,11 +160,11 @@ return async (req, res) => {
         }));
         const art = ws.filter(w => w.section === 'art' && w.status !== 'sold' && byId.has(String(w.user_id))).slice(0, 10)
           .map(w => ({ id: w.id, title: w.title, price: w.price, image_id: w.image_id, artist: byId.get(String(w.user_id)).name }));
-        return send(200, {
+        return {
           stats: { profiles: ps.length, works: ws.length, posts: posts.length, artists: ps.filter(p => p.kind === 'artist').length },
           profiles: newest, art
-        });
-      }
+        };
+      }));
 
       if (q.me) {
         if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
@@ -206,7 +214,7 @@ return async (req, res) => {
 
       // Profillar ro'yxati (Ijrochilar / Brend yuzi)
       const kind = KINDS.includes(q.kind) ? q.kind : 'specialist';
-      const rows = await db('profiles?select=*&hidden=eq.false&kind=eq.' + kind + '&order=created_at.desc&limit=500');
+      const rows = await memo('rows:' + kind, 8000, () => db('profiles?select=*&hidden=eq.false&kind=eq.' + kind + '&order=created_at.desc&limit=500'));
       const planMap = await plans();
       const s = lc(q.q), city = lc(q.city), spec = String(q.spec || '');
       const group = meta.GROUPS[q.group];
@@ -237,6 +245,7 @@ return async (req, res) => {
     if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
     const b = req.body || {};
     const act = String(q.act || '');
+    cache.clear();
     const uid = Number(user.id);
 
     if (act === 'profile') {
@@ -262,10 +271,10 @@ return async (req, res) => {
 
       let avatarId = old ? old.avatar_id : null;
       if (b.avatar) {
-        const f = checkImage(b.avatar, 150 * 1024);
-        if (!f) return send(400, { error: 'Rasm noto‘g‘ri yoki juda katta' });
-        const [row] = await db('images', post({ user_id: uid, full: f, thumb: f }, 'return=representation'));
-        avatarId = row.id;
+        const av = typeof b.avatar === 'string' ? { full: b.avatar, thumb: b.avatar } : b.avatar;
+        const newId = await saveImage(uid, av && av.full, av && av.thumb);
+        if (!newId) return send(400, { error: 'Rasm noto‘g‘ri yoki juda katta' });
+        avatarId = newId;
         if (old && old.avatar_id) await db('images?id=eq.' + old.avatar_id, { method: 'DELETE' }).catch(() => {});
       }
 
@@ -519,11 +528,15 @@ module.exports = async (req, res) => {
 
   try {
     if (req.method === 'GET') {
-      const rows = await db('posts?select=*&order=vip.desc,created_at.desc&limit=200');
+      const [rows, subsAll] = await Promise.all([
+        db('posts?select=*&order=vip.desc,created_at.desc&limit=200'),
+        db('subs?select=*&expires_at=gt.' + new Date().toISOString()).catch(() => null)
+      ]);
       // Tolov jadvali hali yaratilmagan bo'lsa ham lenta ishlayveradi
       let subs = [], pay = null;
       try {
-        subs = await db('subs?select=*&expires_at=gt.' + new Date().toISOString());
+        if (!subsAll) throw new Error('subs yo‘q');
+        subs = subsAll;
         const mine = user && subs.find(s => String(s.user_id) === String(user.id));
         pay = {
           products: PRODUCTS, limits: LIMITS,
