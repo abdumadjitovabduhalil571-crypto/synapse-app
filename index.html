@@ -1,668 +1,1312 @@
-// SYNAPSE: yagona server fayli (Vercel: api/posts.js)
-// Ichida: kasblar ro'yxati, profillar/portfolio/rasmlar, e'lonlar lentasi, to'lov va tariflar.
-const crypto = require('crypto');
-
-// ====== 1) Kasblar va limitlar ======
-const meta = (() => {
-// Yo'nalishlar ro'yxati. Yangi kasb qo'shish: tegishli items ichiga yozing, boshqa joyga tegmang.
-const GROUPS = {
-  smm: {
-    title: 'SMM va marketing', kind: 'specialist',
-    items: ['SMM-menejer', 'Marketolog', 'Targetolog', 'Kontent-menejer', 'Kopirayter', 'Ssenarist', 'Community-menejer', 'Influencer-menejer']
-  },
-  media: {
-    title: 'Foto va video', kind: 'specialist',
-    items: ['Mobilograf', 'Videograf', 'Fotograf', 'Montajchi', 'Dron-operator', 'Reels-maker']
-  },
-  design: {
-    title: 'Dizayn', kind: 'specialist',
-    items: ['Grafik dizayner', 'Motion-dizayner', 'UI/UX dizayner', 'Logo va brend-dizayner', '3D-dizayner', 'Illyustrator']
-  },
-  face: {
-    title: 'Brend yuzi', kind: 'face',
-    items: ['Model', 'Blogger', 'UGC-kreator', 'Aktyor', 'Diktor', 'Boshlovchi (MC)', 'Brend elchisi']
-  },
-  art: {
-    title: 'Rassomlar', kind: 'artist',
-    items: ['Moybo‘yoq', 'Akril', 'Akvarel', 'Grafika', 'Portret', 'Raqamli san‘at', 'Kalligrafiya', 'Boshqa']
-  }
-};
-
-const kindItems = kind => Object.values(GROUPS).filter(g => g.kind === kind).flatMap(g => g.items);
-
-// Lentadagi e'lon kategoriyalari: barcha kasblar + rasm buyurtmasi
-const FEED_CATS = [...kindItems('specialist'), ...GROUPS.face.items, 'Rassom (buyurtma)'];
-
-// Tarif bo'yicha portfoliodagi ishlar soni
-const WORKS_LIMIT = { free: 6, middle: 20, pro: 60 };
-
-return { GROUPS, FEED_CATS, WORKS_LIMIT, kindItems };
-
-})();
-
-// ====== 2) Profillar, portfolio, rasmlar (so'rovlar: /api/posts?r=people) ======
-const peopleHandler = (() => {
-
-const KINDS = ['specialist', 'face', 'artist'];
-const SECTION = { specialist: 'portfolio', face: 'photo', artist: 'art' };
-const PLAN_RANK = { pro: 4, middle: 2, free: 0 };
-const MAX_FULL = 420 * 1024; // bayt
-const MAX_THUMB = 120 * 1024;
-const lastReport = new Map();
-
-// Telegram foydalanuvchisini tekshirish
-function getUser(initData) {
-  if (!initData || !process.env.BOT_TOKEN) return null;
-  const params = new URLSearchParams(initData);
-  const hash = params.get('hash');
-  if (!hash) return null;
-  params.delete('hash');
-  const check = [...params.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
-  const secret = crypto.createHmac('sha256', 'WebAppData').update(process.env.BOT_TOKEN.trim()).digest();
-  const sign = crypto.createHmac('sha256', secret).update(check).digest('hex');
-  if (sign.length !== hash.length || !crypto.timingSafeEqual(Buffer.from(sign), Buffer.from(hash))) return null;
-  if (Date.now() / 1000 - Number(params.get('auth_date')) > 86400) return null;
-  try { return JSON.parse(params.get('user')); } catch (e) { return null; }
-}
-
-async function db(path, options = {}) {
-  const url = process.env.SUPABASE_URL.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = process.env.SUPABASE_KEY.trim();
-  const headers = { apikey: key, 'Content-Type': 'application/json', ...options.headers };
-  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
-  const r = await fetch(url + '/rest/v1/' + path, { ...options, headers });
-  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()));
-  const text = await r.text();
-  return text ? JSON.parse(text) : [];
-}
-
-const post = (data, prefer) => ({ method: 'POST', body: JSON.stringify(data), headers: prefer ? { Prefer: prefer } : {} });
-const patch = data => ({ method: 'PATCH', body: JSON.stringify(data) });
-const rpc = (name, data) => db('rpc/' + name, post(data));
-const adminId = () => String(process.env.ADMIN_ID || '').trim();
-
-async function notify(chat, text) {
-  try {
-    await fetch('https://api.telegram.org/bot' + process.env.BOT_TOKEN.trim() + '/sendMessage', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text })
-    });
-  } catch (e) { console.error(e); }
-}
-
-async function plans() {
-  try {
-    const rows = await db('subs?select=user_id,plan&expires_at=gt.' + new Date().toISOString());
-    return new Map(rows.map(r => [String(r.user_id), r.plan]));
-  } catch (e) { return new Map(); }
-}
-
-const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max + 1);
-const avatarUrl = p => (p.avatar_id ? '/api/people?img=' + p.avatar_id + '&s=t' : null);
-const lc = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
-
-// Base64 rasmni tekshiradi: faqat JPEG va kichik hajm
-function checkImage(b64, max) {
-  const s = String(b64 || '').replace(/^data:image\/jpeg;base64,/, '');
-  if (!s || !/^[A-Za-z0-9+/]+=*$/.test(s)) return null;
-  const buf = Buffer.from(s, 'base64');
-  if (buf.length < 100 || buf.length > max) return null;
-  if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) return null;
-  return s;
-}
-
-async function saveImage(userId, full, thumb) {
-  const f = checkImage(full, MAX_FULL);
-  const t = checkImage(thumb, MAX_THUMB);
-  if (!f || !t) return null;
-  const [row] = await db('images', post({ user_id: userId, full: f, thumb: t }, 'return=representation'));
-  return row.id;
-}
-
-return async (req, res) => {
-  const q = req.query || {};
-  const send = (code, data) => res.status(code).json(data);
-
-  try {
-    // Rasm berish: ochiq, brauzer 1 yil saqlaydi
-    if (q.img) {
-      const id = String(q.img);
-      if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
-      const col = q.s === 't' ? 'thumb' : 'full';
-      const [row] = await db('images?select=' + col + '&id=eq.' + id);
-      if (!row) { res.setHeader('Cache-Control', 'no-store'); return send(404, { error: 'Rasm topilmadi' }); }
-      res.setHeader('Content-Type', 'image/jpeg');
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-      return res.status(200).end(Buffer.from(row[col], 'base64'));
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYNAPSE — Creator & Brand Network</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: rgba(18, 18, 23, 0.86);
+      --surface-solid: #121217;
+      --surface-2: #1a1a22;
+      --border: rgba(245, 236, 213, 0.09);
+      --border-gold: rgba(229, 193, 88, 0.36);
+      --text: #f7f4eb;
+      --muted: #9e9aa6;
+      --gold: #e5c158;
+      --gold-soft: rgba(229, 193, 88, 0.14);
+      --lime: #b8f241;
+      --lime-soft: rgba(184, 242, 65, 0.14);
+      --ink: #070709;
     }
 
-    res.setHeader('Cache-Control', 'no-store');
-    const user = getUser(req.headers['x-telegram-init-data']);
-    const isAdmin = !!user && String(user.id) === adminId();
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
 
-    // ---------- O'QISH ----------
-    if (req.method === 'GET') {
-      if (q.meta) return send(200, { groups: meta.GROUPS, feedCats: meta.FEED_CATS, worksLimit: meta.WORKS_LIMIT });
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 98px;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-      if (q.me) {
-        if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
-        const [profile] = await db('profiles?select=*&user_id=eq.' + Number(user.id));
-        const works = profile ? await db('works?select=*&user_id=eq.' + Number(user.id) + '&order=created_at.desc') : [];
-        const plan = (await plans()).get(String(user.id)) || 'free';
-        return send(200, {
-          plan, limit: meta.WORKS_LIMIT[plan], username: user.username || '',
-          profile: profile ? { ...profile, avatar: avatarUrl(profile) } : null,
-          works: works.map(w => ({ ...w, image_id: w.image_id }))
-        });
-      }
+    /* Shablon uslubidagi yumshoq S-to‘lqinli premium fon nuri */
+    .ambient-wave {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
 
-      if (q.profile) {
-        const id = String(q.profile);
-        if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
-        const [p] = await db('profiles?select=*&user_id=eq.' + id);
-        if (!p || (p.hidden && !isAdmin && !(user && String(user.id) === id))) return send(404, { error: 'Profil topilmadi' });
-        const works = await db('works?select=*&user_id=eq.' + id + '&order=created_at.desc');
-        const plan = (await plans()).get(id) || 'free';
-        return send(200, {
-          profile: { ...p, avatar: avatarUrl(p), plan }, works,
-          mine: !!user && String(user.id) === id, isAdmin
-        });
-      }
+    .ambient-wave::before {
+      content: "";
+      position: absolute;
+      top: -12%;
+      right: -18%;
+      width: 340px;
+      height: 520px;
+      background: linear-gradient(160deg, rgba(229, 193, 88, 0.24), rgba(184, 242, 65, 0.16), transparent 72%);
+      filter: blur(54px);
+      border-radius: 48% 52% 62% 38% / 40% 58% 42% 60%;
+      transform: rotate(-14deg);
+    }
 
-      if (q.art) {
-        const works = await db('works?select=*&section=eq.art&order=created_at.desc&limit=150');
-        const ids = [...new Set(works.map(w => w.user_id))];
-        const profs = ids.length ? await db('profiles?select=*&hidden=eq.false&user_id=in.(' + ids.join(',') + ')') : [];
-        const byId = new Map(profs.map(p => [String(p.user_id), p]));
-        const planMap = await plans();
-        const s = lc(q.q), style = String(q.style || '');
-        const items = works
-          .filter(w => byId.has(String(w.user_id)))
-          .map(w => {
-            const p = byId.get(String(w.user_id));
-            return {
-              id: w.id, title: w.title, description: w.description, price: w.price, style: w.style, status: w.status,
-              image_id: w.image_id, artist: { id: p.user_id, city: p.city, name: p.name, username: p.username, verified: p.verified, plan: planMap.get(String(p.user_id)) || 'free', avatar: avatarUrl(p) }
-            };
-          })
-          .filter(w => (!style || w.style === style) && (!s || lc([w.title, w.description, w.style, w.artist.name].join(' ')).includes(s)))
-          .sort((a, b) => (a.status === 'sold') - (b.status === 'sold') || PLAN_RANK[b.artist.plan] - PLAN_RANK[a.artist.plan]);
-        return send(200, { items: items.slice(0, 80) });
-      }
+    .ambient-wave::after {
+      content: "";
+      position: absolute;
+      bottom: 8%;
+      left: -22%;
+      width: 280px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(229, 193, 88, 0.12), transparent 70%);
+      filter: blur(48px);
+    }
 
-      // Profillar ro'yxati (Ijrochilar / Brend yuzi)
-      const kind = KINDS.includes(q.kind) ? q.kind : 'specialist';
-      const rows = await db('profiles?select=*&hidden=eq.false&kind=eq.' + kind + '&order=created_at.desc&limit=500');
-      const planMap = await plans();
-      const s = lc(q.q), city = lc(q.city), spec = String(q.spec || '');
-      const group = meta.GROUPS[q.group];
-      const list = rows
-        .filter(p => !group || p.specialties.some(x => group.items.includes(x)))
-        .filter(p => !spec || p.specialties.includes(spec))
-        .filter(p => !city || lc(p.city).includes(city))
-        .filter(p => !s || lc([p.name, p.bio, p.city, p.username, p.specialties.join(' ')].join(' ')).includes(s))
-        .map(p => ({ p, plan: planMap.get(String(p.user_id)) || 'free' }))
-        .sort((a, b) => (PLAN_RANK[b.plan] + b.p.verified) - (PLAN_RANK[a.plan] + a.p.verified))
-        .slice(0, 60);
-      const ids = list.map(x => x.p.user_id);
-      const works = ids.length ? await db('works?select=id,user_id,image_id&user_id=in.(' + ids.join(',') + ')&order=created_at.desc&limit=600') : [];
-      return send(200, {
-        items: list.map(({ p, plan }) => {
-          const mine = works.filter(w => String(w.user_id) === String(p.user_id));
-          return {
-            id: p.user_id, kind: p.kind, name: p.name, username: p.username, city: p.city, specialties: p.specialties,
-            bio: p.bio.length > 130 ? p.bio.slice(0, 130) + '…' : p.bio, experience: p.experience, price_from: p.price_from,
-            params: p.params, verified: p.verified, plan, avatar: avatarUrl(p),
-            worksCount: mine.length, previews: mine.slice(0, 3).map(w => w.image_id)
-          };
-        })
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(229, 193, 88, 0.24);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .user-pill {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      max-width: 145px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Shablon ruhidagi minimal hero banner */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(26, 25, 31, 0.9), rgba(14, 14, 18, 0.92));
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -20px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(184, 242, 65, 0.22), rgba(229, 193, 88, 0.14), transparent 70%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .role-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .role-btn {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(229, 193, 88, 0.24);
+    }
+
+    .filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card.vip {
+      border-color: var(--border-gold);
+      background: linear-gradient(165deg, rgba(229, 193, 88, 0.09), rgba(18, 18, 23, 0.92) 58%);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .tag.vip-tag {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .tag.cat-tag {
+      background: var(--lime-soft);
+      color: var(--lime);
+    }
+
+    .price-txt {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .author-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .author-meta strong {
+      color: var(--text);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mini-btn.primary {
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      border-color: transparent;
+    }
+
+    .mini-btn.danger {
+      color: #ff8080;
+      border-color: rgba(255, 128, 128, 0.25);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(9, 9, 12, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      border: none;
+      padding: 13px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(229, 193, 88, 0.22);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      background: var(--surface-solid);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 12, 16, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 2px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
+    .plan-btn { margin-top: 8px; }
+    .plan-price { font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 6px; }
+    a.link { color: var(--lime); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .nav { grid-template-columns: repeat(5, 1fr); }
+    .nav-btn { font-size: 10.5px; }
+    .hero-card { padding: 13px 16px; }
+    .hero-title { font-size: 17px; }
+    input[type="search"] { -webkit-appearance: none; appearance: none; }
+    a.link { color: var(--lime); }
+    .plan-btn { margin-top: 8px; }
+    .plan-price { font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 6px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+    .seg .role-btn { padding: 10px 6px; }
+    .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .pcard { display: block; cursor: pointer; }
+    .p-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .avatar { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: 0 0 auto; border: 1px solid var(--border-gold); display: grid; place-items: center; font-weight: 800; color: var(--gold); font-size: 20px; overflow: hidden; }
+    .avatar.big { width: 84px; height: 84px; font-size: 30px; }
+    .p-name { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .p-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .ver { color: var(--lime); font-size: 13px; }
+    .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 4px; }
+    .thumbs img, .grid2 img.w { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--surface-2); display: block; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .art-item { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 6px 6px 9px; cursor: pointer; }
+    .art-item .t { font-size: 13px; font-weight: 700; margin: 7px 4px 2px; line-height: 1.3; }
+    .art-item .m { font-size: 11px; color: var(--muted); margin: 0 4px; }
+    .art-item .pr { font-size: 12px; color: var(--gold); font-weight: 800; margin: 3px 4px 0; }
+    .ribbon { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.75); color: #ff8080; border: 1px solid rgba(255,128,128,.4); padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; }
+    .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 200; overflow-y: auto; padding: 14px 14px 40px; display: none; }
+    .sheet.open { display: block; }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .viewer { position: fixed; inset: 0; background: #000; z-index: 300; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 10px; }
+    .viewer.open { display: flex; }
+    .viewer img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; }
+    .viewer .cap { color: var(--text); font-size: 14px; margin-top: 12px; text-align: center; max-width: 92%; }
+    .file-btn { display: block; text-align: center; background: var(--surface-2); border: 1px dashed var(--border-gold); color: var(--gold); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; cursor: pointer; }
+    .file-btn input { display: none; }
+    .preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; margin-bottom: 12px; display: block; background: var(--surface-2); }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .grow { flex: 1; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 10px; }
+    .work-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .work-row img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
+.grow{min-width:0}
+  </style>
+</head>
+<body>
+  <div class="ambient-wave"></div>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-wrap">
+    <div class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark">S</div>
+        <div>
+          <div class="brand-name">SYNAPSE</div>
+          <div class="brand-sub">Creator &amp; Brand Network</div>
+        </div>
+      </div>
+      <div class="user-pill" id="userBadge">SYNAPSE</div>
+    </div>
+
+    <!-- LENTA: e'lonlar va vakansiyalar -->
+    <div id="tab-feed" class="tab active">
+      <input id="feedSearch" type="search" placeholder="Qidirish: kafe, montaj, @username..." />
+      <div class="filters" id="feedTypes"></div>
+      <input id="feedCity" type="search" placeholder="Shahar bo‘yicha" style="margin-top:8px" />
+      <select id="feedCat"></select>
+      <div id="feedList"></div>
+    </div>
+
+    <!-- IJROCHILAR va BREND YUZI -->
+    <div id="tab-people" class="tab">
+      <div class="seg" id="peopleSeg"></div>
+      <div class="row">
+        <input id="pq" class="grow" type="search" placeholder="Ism yoki kalit so‘z" />
+        <input id="pcity" class="grow" type="search" placeholder="Shahar" />
+      </div>
+      <div class="filters" id="peopleGroups"></div>
+      <div class="filters" id="peopleSpecs"></div>
+      <div id="peopleList"></div>
+    </div>
+
+    <!-- SAN'AT -->
+    <div id="tab-art" class="tab">
+      <input id="artSearch" type="search" placeholder="Rasm yoki rassom nomi" />
+      <div class="filters" id="artStyles"></div>
+      <div id="artList"></div>
+    </div>
+
+    <!-- E'LON JOYLASH -->
+    <div id="tab-post" class="tab">
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 12px;">Yangi e’lon</div>
+        <label class="field-label">E’lon turi</label>
+        <select id="postType">
+          <option value="Brend">Kerak: ijrochi / xodim qidiryapman</option>
+          <option value="Ijrochi">Xizmat: o‘z xizmatimni taklif qilaman</option>
+        </select>
+        <label class="field-label">Yo‘nalish</label>
+        <select id="postCat"></select>
+        <label class="field-label">Sarlavha *</label>
+        <input id="postTitle" type="text" maxlength="120" placeholder="Masalan: Kafe uchun SMM-menejer kerak" />
+        <label class="field-label">Tavsif va talablar *</label>
+        <textarea id="postDesc" rows="4" maxlength="1500" placeholder="Vazifalar, muddat, talablar, ish joyi..."></textarea>
+        <label class="field-label">Narx / Byudjet</label>
+        <input id="postPrice" type="text" maxlength="60" placeholder="Masalan: 3 000 000 so‘m yoki Kelishiladi" />
+        <label class="field-label">Joylashuv (shahar, manzil)</label>
+        <input id="postCity" type="text" maxlength="60" placeholder="Masalan: Toshkent, Chilonzor" />
+        <label class="field-label">Ish formati</label>
+        <select id="postFormat"><option value="">Ko‘rsatilmagan</option><option>Ofisda</option><option>Masofaviy</option><option>Aralash</option></select>
+        <label class="field-label">Muddat</label>
+        <input id="postDeadline" type="text" maxlength="60" placeholder="Masalan: 20-dekabrgacha yoki Doimiy" />
+        <label class="field-label">Aloqa (Telegram username)</label>
+        <input id="postContact" type="text" />
+        <label class="check-row" id="vipRow" style="display:none"><input id="postVip" type="checkbox" /><span>VIP belgi (faqat admin)</span></label>
+        <button type="button" class="btn-primary" id="postBtn" data-act="create-post">Lentaga joylash</button>
+      </div>
+    </div>
+
+    <!-- KABINET -->
+    <div id="tab-me" class="tab">
+      <div class="subtabs" id="meTabs"></div>
+      <div id="meBody"></div>
+    </div>
+  </div>
+
+  <div id="sheet" class="sheet"></div>
+  <div id="viewer" class="viewer" data-act="close-viewer"><img id="viewerImg" alt=""><div class="cap" id="viewerCap"></div></div>
+
+  <div class="nav">
+    <button type="button" class="nav-btn active" data-act="tab" data-v="feed">Lenta</button>
+    <button type="button" class="nav-btn" data-act="tab" data-v="people">Ijrochilar</button>
+    <button type="button" class="nav-btn" data-act="tab" data-v="art">San’at</button>
+    <button type="button" class="nav-btn" data-act="tab" data-v="post">+ E’lon</button>
+    <button type="button" class="nav-btn" data-act="tab" data-v="me">Kabinet</button>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const norm = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
+    const tgApp = window.Telegram && window.Telegram.WebApp;
+    const KIND = { specialist: 'Mutaxassis', face: 'Brend yuzi', artist: 'Rassom' };
+    const money = n => Number(n).toLocaleString('ru-RU') + ' so‘m';
+    const img = (id, s) => '/api/posts?r=people&img=' + Number(id) + (s ? '&s=' + s : '');
+
+    const S = {
+      meta: null, tab: 'feed', busy: false, initData: '', user: null, isAdmin: false, pay: null,
+      feed: { posts: [], type: '', cat: '', q: '', city: '', loaded: false, error: '' },
+      people: { kind: 'specialist', group: '', spec: '', q: '', city: '', items: [], loaded: false, error: '', seq: 0 },
+      art: { style: '', q: '', items: [], loaded: false, error: '', seq: 0 },
+      me: null, meError: '', meTab: 'profile', draft: null, wdraft: { title: '', description: '', price: '', style: '', image: null, prev: '' },
+      vipPost: null
+    };
+
+    // ---------- umumiy ----------
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    async function api(url, method, body) {
+      const r = await fetch(url, {
+        method: method || 'GET',
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData },
+        body: body ? JSON.stringify(body) : undefined,
+        cache: 'no-store'
       });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Xatolik (' + r.status + ')');
+      return d;
     }
 
-    // ---------- YOZISH ----------
-    if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
-    const b = req.body || {};
-    const act = String(q.act || '');
-    const uid = Number(user.id);
-
-    if (act === 'profile') {
-      if (!user.username || !/^[A-Za-z0-9_]{4,32}$/.test(user.username)) return send(400, { error: 'Telegram sozlamalarida username o‘rnating, keyin qayta urinib ko‘ring' });
-      const kind = b.kind;
-      if (!KINDS.includes(kind)) return send(400, { error: 'Profil turini tanlang' });
-      const name = clean(b.name, 60), bio = clean(b.bio, 800), city = clean(b.city, 40);
-      const experience = clean(b.experience, 60), price_from = clean(b.price_from, 60), links = clean(b.links, 300);
-      const params = kind === 'face' ? clean(b.params, 120) : '';
-      if (name.length < 2 || name.length > 60) return send(400, { error: 'Ism 2–60 belgi bo‘lsin' });
-      if (bio.length < 10 || bio.length > 800) return send(400, { error: 'O‘zingiz haqingizda kamida 10 belgi yozing (ko‘pi bilan 800)' });
-      if (city.length > 40 || experience.length > 60 || price_from.length > 60 || links.length > 300 || params.length > 120) return send(400, { error: 'Maydonlardan biri juda uzun' });
-      const allowed = meta.kindItems(kind);
-      const specs = [...new Set(Array.isArray(b.specialties) ? b.specialties : [])];
-      if (!specs.length || specs.length > 4 || !specs.every(x => allowed.includes(x))) return send(400, { error: 'Yo‘nalishni 1–4 ta tanlang' });
-
-      const [old] = await db('profiles?select=*&user_id=eq.' + uid);
-      if (!old && b.agree !== true) return send(400, { error: 'Qoidalarga rozilik bildiring' });
-      if (old && old.kind !== kind) {
-        const own = await db('works?select=id&user_id=eq.' + uid + '&limit=1');
-        if (own.length) return send(400, { error: 'Profil turini o‘zgartirish uchun avval ishlaringizni o‘chiring' });
-      }
-
-      let avatarId = old ? old.avatar_id : null;
-      if (b.avatar) {
-        const f = checkImage(b.avatar, 150 * 1024);
-        if (!f) return send(400, { error: 'Rasm noto‘g‘ri yoki juda katta' });
-        const [row] = await db('images', post({ user_id: uid, full: f, thumb: f }, 'return=representation'));
-        avatarId = row.id;
-        if (old && old.avatar_id) await db('images?id=eq.' + old.avatar_id, { method: 'DELETE' }).catch(() => {});
-      }
-
-      const data = {
-        kind, name, bio, city: city || null, specialties: specs, experience: experience || null, price_from: price_from || null,
-        params: params || null, links: links || null, avatar_id: avatarId, hidden: b.hidden === true, updated_at: new Date().toISOString()
-      };
-      if (old) await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
-      else {
-        await db('profiles', post({ ...data, user_id: uid, username: user.username }));
-        await notify(adminId(), 'YANGI PROFIL\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
-      }
-      return send(200, { ok: true });
-    }
-
-    if (act === 'work') {
-      const [p] = await db('profiles?select=*&user_id=eq.' + uid);
-      if (!p) return send(400, { error: 'Avval profil yarating' });
-      const section = SECTION[p.kind];
-      const title = clean(b.title, 80), description = clean(b.description, 500);
-      const price = section === 'art' ? clean(b.price, 40) : '';
-      const style = section === 'art' ? clean(b.style, 40) : '';
-      if (!title || title.length > 80) return send(400, { error: 'Nomi 1–80 belgi bo‘lsin' });
-      if (description.length > 500 || price.length > 40) return send(400, { error: 'Matn juda uzun' });
-      if (section === 'art' && !meta.GROUPS.art.items.includes(style)) return send(400, { error: 'Rasm turini tanlang' });
-
-      const plan = (await plans()).get(String(uid)) || 'free';
-      const limit = meta.WORKS_LIMIT[plan];
-      const mine = await db('works?select=id,created_at&user_id=eq.' + uid);
-      if (mine.length >= limit) return send(429, { error: 'Ishlar limiti tugadi (' + limit + ' ta). Tariflar bo‘limiga qarang' });
-      const since = Date.now() - 3600000;
-      if (!isAdmin && mine.filter(w => new Date(w.created_at).getTime() > since).length >= 10) return send(429, { error: 'Bir soatda 10 tagacha ish qo‘shish mumkin' });
-
-      const imageId = await saveImage(uid, b.image && b.image.full, b.image && b.image.thumb);
-      if (!imageId) return send(400, { error: 'Rasm noto‘g‘ri yoki juda katta' });
+    async function run(fn, okMsg) {
+      if (S.busy) return false;
+      S.busy = true;
       try {
-        await db('works', post({ user_id: uid, section, title, description: description || null, price: price || null, style: style || null, image_id: imageId }));
+        const r = await fn();
+        if (okMsg) toast(okMsg);
+        return r === undefined ? true : r;
       } catch (e) {
-        await db('images?id=eq.' + imageId, { method: 'DELETE' }).catch(() => {});
-        throw e;
+        toast(e.message);
+        return false;
+      } finally {
+        S.busy = false;
       }
-      return send(201, { ok: true });
     }
 
-    if (act === 'workstatus') {
-      if (!/^\d+$/.test(String(b.id)) || !['active', 'sold'].includes(b.status)) return send(400, { error: 'Noto‘g‘ri so‘rov' });
-      await db('works?id=eq.' + Number(b.id) + '&user_id=eq.' + uid, patch({ status: b.status }));
-      return send(200, { ok: true });
+    function openTg(u) {
+      const url = 'https://t.me/' + encodeURIComponent(u);
+      if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(url);
+      else window.open(url, '_blank');
     }
 
-    if (act === 'delwork') {
-      const ok = await rpc('remove_work', { p_id: Number(b.id), p_user: uid, p_admin: isAdmin });
-      return ok === true ? send(200, { ok: true }) : send(403, { error: 'Faqat o‘z ishingizni o‘chira olasiz' });
+    function allSpecialistGroups() { return Object.entries(S.meta.groups).filter(([, g]) => g.kind === 'specialist'); }
+
+    // ---------- tablar ----------
+    function openTab(tab) {
+      closeSheet();
+      S.tab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.v === tab));
+      if (tab === 'feed') loadFeed();
+      if (tab === 'people') { renderPeopleFilters(); loadPeople(); }
+      if (tab === 'art') { renderArtFilters(); loadArt(); }
+      if (tab === 'post') preparePostForm();
+      if (tab === 'me') loadMe();
+      window.scrollTo({ top: 0 });
     }
 
-    if (act === 'delprofile') {
-      const target = isAdmin && b.userId ? Number(b.userId) : uid;
-      await rpc('remove_profile', { p_user: target });
-      return send(200, { ok: true });
+    // ---------- LENTA ----------
+    function buildFeedCats() {
+      const groups = Object.values(S.meta.groups).filter(g => g.kind !== 'artist');
+      const opts = groups.map(g => '<optgroup label="' + esc(g.title) + '">' + g.items.map(i => '<option>' + esc(i) + '</option>').join('') + '</optgroup>').join('') + '<option>Rassom (buyurtma)</option>';
+      $('postCat').innerHTML = opts;
+      $('feedCat').innerHTML = '<option value="">Barcha yo‘nalishlar</option>' + opts;
     }
 
-    if (act === 'verify') {
-      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
-      await db('profiles?user_id=eq.' + Number(b.userId), patch({ verified: b.on === true }));
-      return send(200, { ok: true });
+    function renderFeedTypes() {
+      const t = [['', 'Barchasi'], ['need', 'Kerak'], ['offer', 'Xizmat'], ['vip', 'VIP']];
+      $('feedTypes').innerHTML = t.map(([v, n]) => '<button type="button" class="chip ' + (S.feed.type === v ? 'active' : '') + '" data-act="feed-type" data-v="' + v + '">' + n + '</button>').join('');
     }
 
-    if (act === 'report') {
-      if (Date.now() - (lastReport.get(uid) || 0) < 60000) return send(429, { error: '1 daqiqadan keyin urinib ko‘ring' });
-      const type = b.type === 'work' ? 'work' : 'profile';
-      const id = Number(b.id);
-      let line;
-      if (type === 'work') {
-        const [w] = await db('works?select=*&id=eq.' + id);
-        if (!w) return send(404, { error: 'Topilmadi' });
-        const [o] = await db('profiles?select=name,username&user_id=eq.' + w.user_id);
-        line = 'Ish #' + w.id + ': ' + w.title + '\nEgasi: ' + (o ? o.name + ' @' + o.username : w.user_id);
+    async function loadFeed() {
+      try {
+        const d = await api('/api/posts');
+        S.feed.posts = d.posts; S.pay = d.pay; S.isAdmin = d.isAdmin; S.feed.error = '';
+      } catch (e) { S.feed.error = e.message; }
+      S.feed.loaded = true;
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const f = S.feed, box = $('feedList');
+      if (!f.loaded || f.error) {
+        box.innerHTML = '<div class="card"><div class="card-title">' + (f.loaded ? esc(f.error) : 'Yuklanmoqda...') + '</div></div>';
+        return;
+      }
+      const q = norm(f.q).replace(/^@/, '');
+      const list = f.posts.filter(p => {
+        if (f.type === 'vip' && !p.vip) return false;
+        if (f.type === 'need' && p.role !== 'Brend') return false;
+        if (f.type === 'offer' && p.role === 'Brend') return false;
+        if (f.cat && p.cat !== f.cat) return false;
+        if (f.city && !norm(p.city).includes(norm(f.city))) return false;
+        if (q && !norm([p.title, p.desc, p.contact, p.price, p.cat].join(' ')).includes(q)) return false;
+        return true;
+      });
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">' + (q || f.cat || f.type ? 'Hech narsa topilmadi.' : 'Hozircha e’lon yo‘q. “+ E’lon” orqali birinchi bo‘lib joylang.') + '</div>';
+        return;
+      }
+      box.innerHTML = list.map(p => `
+        <div class="card ${p.vip ? 'vip' : ''}" data-act="open-post" data-id="${Number(p.id)}" style="cursor:pointer">
+          <div class="card-top">
+            <div class="pill-row">
+              ${p.vip ? '<span class="tag vip-tag">VIP</span>' : ''}
+              ${p.plan ? '<span class="tag vip-tag">' + esc(p.plan.toUpperCase()) + '</span>' : ''}
+              <span class="tag cat-tag">${esc(p.cat)}</span>
+              <span class="tag">${p.role === 'Brend' ? 'Kerak' : 'Xizmat'}</span>
+            </div>
+            <div class="price-txt">${esc(p.price)}</div>
+          </div>
+          <div class="card-title">${esc(p.title)}</div>
+          <div class="card-desc">${esc(p.desc.length > 160 ? p.desc.slice(0, 160) + '…' : p.desc)}</div>
+          ${p.city || p.format ? '<div class="p-sub" style="margin-top:6px">📍 ' + esc([p.city, p.format].filter(Boolean).join(' · ')) + '</div>' : ''}
+          <div class="card-foot">
+            <div class="author-meta">Aloqa: <strong>@${esc(p.contact)}</strong></div>
+            <div class="action-row" style="flex-wrap:wrap;justify-content:flex-end">
+              <button type="button" class="mini-btn primary" data-act="tg" data-v="${esc(p.contact)}">Bog‘lanish</button>
+              <button type="button" class="mini-btn" data-act="report-post" data-id="${Number(p.id)}">Shikoyat</button>
+              ${p.mine && !p.vip ? '<button type="button" class="mini-btn" data-act="vip-post" data-id="' + Number(p.id) + '">VIP qilish</button>' : ''}
+              ${p.canDelete ? '<button type="button" class="mini-btn danger" data-act="del-post" data-id="' + Number(p.id) + '">O‘chirish</button>' : ''}
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function openPost(id) {
+      const p = S.feed.posts.find(x => x.id === id);
+      if (!p) return;
+      const row = (k, v) => v ? '<div class="card-desc" style="margin-bottom:8px"><strong style="color:var(--text)">' + k + ':</strong> ' + esc(v) + '</div>' : '';
+      const date = p.created ? new Date(p.created).toLocaleDateString('ru-RU') : '';
+      openSheet(`<div class="card ${p.vip ? 'vip' : ''}">
+        <div class="pill-row" style="margin-bottom:10px">${p.vip ? '<span class="tag vip-tag">VIP</span>' : ''}${p.plan ? '<span class="tag vip-tag">' + esc(p.plan.toUpperCase()) + '</span>' : ''}<span class="tag cat-tag">${esc(p.cat)}</span><span class="tag">${p.role === 'Brend' ? 'Ijrochi kerak' : 'Xizmat taklifi'}</span></div>
+        <div class="card-title" style="font-size:18px;margin-bottom:8px">${esc(p.title)}</div>
+        <div class="price-txt" style="font-size:17px;margin-bottom:12px">${esc(p.price)}</div>
+        ${row('Joylashuv', p.city)}${row('Ish formati', p.format)}${row('Muddat', p.deadline)}${row('Joylangan', date)}
+        <div class="card-title" style="margin:12px 0 6px;font-size:13px">Batafsil</div>
+        <div class="card-desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
+        <div class="hint" style="margin-top:12px">Aloqa: <strong>@${esc(p.contact)}</strong>. Pul o‘tkazishdan oldin kelishuvni yozma tasdiqlang.</div>
+        <button type="button" class="btn-primary" data-act="tg" data-v="${esc(p.contact)}">Telegram’da yozish</button>
+        <button type="button" class="btn-secondary" data-act="share" data-id="${Number(p.id)}">Ulashish</button>
+      </div>
+      <button type="button" class="btn-secondary" data-act="report-post" data-id="${Number(p.id)}">Shikoyat qilish</button>`);
+    }
+
+    function preparePostForm() {
+      $('vipRow').style.display = S.isAdmin ? 'flex' : 'none';
+      const c = $('postContact');
+      c.readOnly = !S.isAdmin;
+      if (!c.value && S.user && S.user.username) c.value = '@' + S.user.username;
+      if (!S.user || !S.user.username) c.placeholder = 'Telegram sozlamalarida username o‘rnating';
+    }
+
+    async function createPost() {
+      const v = id => $(id).value.trim();
+      if (!v('postTitle')) return toast('Sarlavha kiriting!');
+      if (!v('postDesc')) return toast('Tavsif yozing!');
+      const ok = await run(() => api('/api/posts', 'POST', {
+        cat: v('postCat'), role: v('postType'), title: v('postTitle'), desc: v('postDesc'), price: v('postPrice'),
+        contact: v('postContact').replace(/^@+/, ''), vip: $('postVip').checked,
+        city: v('postCity'), format: v('postFormat'), deadline: v('postDeadline')
+      }), 'E’lon lentaga joylandi!');
+      if (!ok) return;
+      ['postTitle', 'postDesc', 'postPrice', 'postCity', 'postDeadline'].forEach(id => { $(id).value = ''; });
+      $('postVip').checked = false;
+      S.feed.type = ''; S.feed.cat = ''; $('feedCat').value = '';
+      renderFeedTypes();
+      openTab('feed');
+    }
+
+    // ---------- IJROCHILAR / BREND YUZI ----------
+    function renderPeopleFilters() {
+      const p = S.people;
+      $('peopleSeg').innerHTML = [['specialist', 'Mutaxassislar'], ['face', 'Brend yuzi']].map(([k, n]) =>
+        '<button type="button" class="role-btn ' + (p.kind === k ? 'active' : '') + '" data-act="people-kind" data-v="' + k + '">' + n + '</button>').join('');
+      const chip = (act, v, n, on) => '<button type="button" class="chip ' + (on ? 'active' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(n) + '</button>';
+      if (p.kind === 'specialist') {
+        const gs = allSpecialistGroups();
+        $('peopleGroups').innerHTML = chip('people-group', '', 'Barchasi', !p.group) + gs.map(([k, g]) => chip('people-group', k, g.title, p.group === k)).join('');
+        const g = S.meta.groups[p.group];
+        $('peopleSpecs').innerHTML = g ? chip('people-spec', '', 'Hammasi', !p.spec) + g.items.map(i => chip('people-spec', i, i, p.spec === i)).join('') : '';
+        $('peopleSpecs').style.display = g ? 'flex' : 'none';
+        $('peopleGroups').style.display = 'flex';
       } else {
-        const [p] = await db('profiles?select=*&user_id=eq.' + id);
-        if (!p) return send(404, { error: 'Topilmadi' });
-        line = 'Profil: ' + p.name + ' @' + p.username + ' (ID ' + p.user_id + ')';
+        $('peopleGroups').style.display = 'none';
+        $('peopleSpecs').style.display = 'flex';
+        $('peopleSpecs').innerHTML = chip('people-spec', '', 'Hammasi', !p.spec) + S.meta.groups.face.items.map(i => chip('people-spec', i, i, p.spec === i)).join('');
       }
-      lastReport.set(uid, Date.now());
-      await notify(adminId(), 'SHIKOYAT\n' + line + '\nShikoyatchi: ' + (user.username ? '@' + user.username : uid));
-      return send(200, { ok: true });
     }
 
-    return send(403, { error: 'Ruxsat yo‘q' });
-  } catch (e) {
-    console.error(e);
-    return send(500, { error: 'Baza bilan aloqa yo‘q' });
-  }
-};
-
-})();
-
-// ====== 3) E'lonlar lentasi, to'lov, tariflar ======
-
-const POST_TYPES = ['Brend', 'Ijrochi']; // Brend = kerak, Ijrochi = xizmat taklif qiladi
-
-// NARXLAR VA LIMITLAR: shu yerdan o'zgartirasiz
-const PRODUCTS = {
-  vip: { name: 'VIP e’lon', stars: 25, uzs: 7000 },
-  middle: { name: 'Middle (30 kun)', stars: 70, uzs: 19000 },
-  pro: { name: 'Pro (30 kun)', stars: 160, uzs: 45000 }
-};
-const LIMITS = { free: 3, middle: 10, pro: 30 }; // 24 soatda e'lon soni
-
-// Telegram foydalanuvchisini tekshirish (soxtalashtirib bo'lmaydi)
-function getUser(initData) {
-  if (!initData || !process.env.BOT_TOKEN) return null;
-  const params = new URLSearchParams(initData);
-  const hash = params.get('hash');
-  if (!hash) return null;
-  params.delete('hash');
-  const check = [...params.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
-  const secret = crypto.createHmac('sha256', 'WebAppData').update(process.env.BOT_TOKEN.trim()).digest();
-  const sign = crypto.createHmac('sha256', secret).update(check).digest('hex');
-  if (sign.length !== hash.length || !crypto.timingSafeEqual(Buffer.from(sign), Buffer.from(hash))) return null;
-  if (Date.now() / 1000 - Number(params.get('auth_date')) > 86400) return null;
-  try { return JSON.parse(params.get('user')); } catch (e) { return null; }
-}
-
-async function db(path, options = {}) {
-  const url = process.env.SUPABASE_URL.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = process.env.SUPABASE_KEY.trim();
-  const headers = { apikey: key, 'Content-Type': 'application/json', ...options.headers };
-  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
-  const r = await fetch(url + '/rest/v1/' + path, { ...options, headers });
-  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()));
-  const text = await r.text();
-  return text ? JSON.parse(text) : [];
-}
-
-const post = data => ({ method: 'POST', body: JSON.stringify(data) });
-const patch = data => ({ method: 'PATCH', body: JSON.stringify(data) });
-const rpc = (name, data) => db('rpc/' + name, post(data));
-const adminId = () => String(process.env.ADMIN_ID || '').trim();
-
-async function tg(method, data) {
-  const r = await fetch('https://api.telegram.org/bot' + process.env.BOT_TOKEN.trim() + '/' + method, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-  });
-  const out = await r.json().catch(() => ({}));
-  if (!r.ok || out.ok === false) throw new Error('Telegram ' + method + ': ' + (out.description || r.status));
-  return out.result;
-}
-const notify = (chat, text) => tg('sendMessage', { chat_id: chat, text }).catch(e => console.error(e));
-
-const hookSecret = () => crypto.createHmac('sha256', process.env.BOT_TOKEN.trim()).update('webhook').digest('hex');
-
-async function activeSub(userId) {
-  const [s] = await db('subs?select=*&user_id=eq.' + Number(userId) + '&expires_at=gt.' + new Date().toISOString());
-  return s || null;
-}
-
-// Sotib olish mumkinligini tekshiradi, xato bo'lsa matn qaytaradi
-async function cannotBuy(userId, product, postId) {
-  if (!PRODUCTS[product]) return 'Bunday tarif yo‘q';
-  if (product === 'vip') {
-    const [p] = await db('posts?select=*&id=eq.' + Number(postId) + '&user_id=eq.' + Number(userId));
-    if (!p) return 'E’lon topilmadi';
-    if (p.vip) return 'Bu e’lon allaqachon VIP';
-  } else if (product === 'middle') {
-    const s = await activeSub(userId);
-    if (s && s.plan === 'pro') return 'Sizda Pro faol';
-  }
-  return null;
-}
-
-// Telegram'dan keladigan xabarlar (to'lov shu yerga tushadi)
-async function webhook(update) {
-  const q = update.pre_checkout_query;
-  if (q) {
-    const [product, postId] = String(q.invoice_payload).split(':');
-    let error = await cannotBuy(q.from.id, product, postId);
-    if (!error && (q.currency !== 'XTR' || q.total_amount !== PRODUCTS[product].stars)) error = 'Narx o‘zgargan, qaytadan urinib ko‘ring';
-    return tg('answerPreCheckoutQuery', { pre_checkout_query_id: q.id, ok: !error, ...(error && { error_message: error }) });
-  }
-
-  const m = update.message;
-  if (!m || !m.from) return;
-  const paid = m.successful_payment;
-
-  if (paid) {
-    const [product, postId] = String(paid.invoice_payload).split(':');
-    const charge = paid.telegram_payment_charge_id;
-    const find = () => db('payments?select=*&charge_id=eq.' + encodeURIComponent(charge));
-    let [row] = await find();
-    if (!row) {
-      await db('payments', post({
-        user_id: m.from.id, username: m.from.username || null, product, post_id: Number(postId) || null,
-        method: 'stars', amount: paid.total_amount, charge_id: charge
-      }));
-      [row] = await find();
-    }
-    if (row.status !== 'pending') return;
-    try {
-      await rpc('apply_payment', { p_id: row.id });
-    } catch (e) {
-      // Xizmatni berib bo'lmasa, Stars qaytariladi
-      if (!/post_topilmadi|pro_faol/.test(e.message)) throw e;
-      await tg('refundStarPayment', { user_id: m.from.id, telegram_payment_charge_id: charge });
-      await db('payments?id=eq.' + row.id, patch({ status: 'refunded' }));
-      return notify(m.chat.id, 'Xizmatni yoqib bo‘lmadi, Stars qaytarildi.');
-    }
-    await notify(m.chat.id, 'To‘lov qabul qilindi ✅ ' + PRODUCTS[product].name + ' yoqildi.');
-    return notify(adminId(), 'YANGI TO‘LOV #' + row.id + '\n' + PRODUCTS[product].name + ': ' + paid.total_amount + ' Stars\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id));
-  }
-
-  const text = String(m.text || '');
-  const cmd = text.split(/[\s@]/)[0];
-  if (cmd === '/start') return notify(m.chat.id, 'SYNAPSE’ga xush kelibsiz! Pastdagi Synapse tugmasini bosing.\n/terms - shartlar\n/paysupport - to‘lov bo‘yicha yordam');
-  if (cmd === '/terms') return notify(m.chat.id, 'Shartlar: VIP e’lonni lentada yuqoriga chiqaradi. Middle va Pro 30 kun amal qiladi, avtomatik uzaytirilmaydi. Xizmat yoqilmasa, pul qaytariladi. SYNAPSE e’lon egalari o‘rtasidagi bitimga kafil emas. Yordam: /paysupport');
-  if (cmd === '/paysupport' || cmd === '/support') {
-    const rest = text.slice(cmd.length).trim();
-    if (!rest) return notify(m.chat.id, 'Muammoni shunday yozing:\n/paysupport muammo matni');
-    await notify(adminId(), 'YORDAM so‘rovi\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id) + '\n' + rest);
-    return notify(m.chat.id, 'So‘rovingiz adminga yuborildi.');
-  }
-  if (cmd === '/refund' && String(m.from.id) === adminId()) {
-    const id = Number(text.split(/\s+/)[1]);
-    const [p] = id ? await db('payments?select=*&id=eq.' + id) : [];
-    if (!p || p.status !== 'paid') return notify(m.chat.id, 'Bunday to‘langan to‘lov topilmadi. Namuna: /refund 12');
-    if (p.method === 'stars') await tg('refundStarPayment', { user_id: p.user_id, telegram_payment_charge_id: p.charge_id });
-    await rpc('refund_payment', { p_id: p.id });
-    return notify(m.chat.id, p.method === 'stars' ? 'Stars qaytarildi, xizmat bekor qilindi.' : 'Xizmat bekor qilindi. Pulni kartadan o‘zingiz qaytaring.');
-  }
-}
-
-// Shikoyatni adminga bot orqali yuborish
-const lastReport = new Map();
-
-module.exports = async (req, res) => {
-  if (req.query.r === 'people') return peopleHandler(req, res);
-  res.setHeader('Cache-Control', 'no-store');
-  const act = String(req.query.act || '');
-
-  if (req.query.hook) {
-    if (req.method !== 'POST' || !process.env.BOT_TOKEN || req.headers['x-telegram-bot-api-secret-token'] !== hookSecret()) return res.status(401).json({});
-    try {
-      await webhook(req.body || {});
-      return res.status(200).json({ ok: true });
-    } catch (e) {
-      console.error(e);
-      return res.status(500).json({}); // Telegram qayta yuboradi
-    }
-  }
-
-  const user = getUser(req.headers['x-telegram-init-data']);
-  const isAdmin = !!user && String(user.id) === String(process.env.ADMIN_ID || '').trim();
-  const send = (code, data) => res.status(code).json(data);
-
-  try {
-    if (req.method === 'GET') {
-      const rows = await db('posts?select=*&order=vip.desc,created_at.desc&limit=200');
-      // Tolov jadvali hali yaratilmagan bo'lsa ham lenta ishlayveradi
-      let subs = [], pay = null;
+    async function loadPeople() {
+      const p = S.people, seq = ++p.seq;
+      const qs = new URLSearchParams({ kind: p.kind });
+      if (p.group && p.kind === 'specialist') qs.set('group', p.group);
+      if (p.spec) qs.set('spec', p.spec);
+      if (p.q) qs.set('q', p.q);
+      if (p.city) qs.set('city', p.city);
       try {
-        subs = await db('subs?select=*&expires_at=gt.' + new Date().toISOString());
-        const mine = user && subs.find(s => String(s.user_id) === String(user.id));
-        pay = {
-          products: PRODUCTS, limits: LIMITS,
-          me: mine ? { plan: mine.plan, expires: mine.expires_at, vipLeft: mine.vip_left } : { plan: 'free' },
-          card: user && process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null,
-          pending: isAdmin ? await db('payments?select=*&status=eq.pending&method=eq.card&order=created_at.asc') : []
-        };
+        const d = await api('/api/posts?r=people&' + qs.toString());
+        if (seq !== p.seq) return;
+        p.items = d.items; p.error = '';
+      } catch (e) { if (seq !== p.seq) return; p.error = e.message; }
+      p.loaded = true;
+      renderPeople();
+    }
+
+    function avatarHtml(p, big) {
+      const cls = 'avatar' + (big ? ' big' : '');
+      return p.avatar ? '<img class="' + cls + '" src="' + esc(p.avatar) + '" alt="" loading="lazy">' : '<div class="' + cls + '">' + esc(String(p.name || '?').slice(0, 1).toUpperCase()) + '</div>';
+    }
+
+    function pcard(p) {
+      const th = p.previews.map(id => '<img src="' + img(id, 't') + '" loading="lazy" alt="">').join('');
+      return `<div class="card pcard ${p.plan === 'pro' ? 'vip' : ''}" data-act="open-profile" data-id="${Number(p.id)}">
+        <div class="p-head">${avatarHtml(p)}
+          <div class="grow" style="min-width:0">
+            <div class="p-name">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div>
+            <div class="p-sub">${esc(p.specialties.join(' · '))}</div>
+            <div class="p-sub">${[p.city, p.experience].filter(Boolean).map(esc).join(' · ')}</div>
+          </div>
+          ${p.plan !== 'free' ? '<span class="tag vip-tag">' + esc(p.plan.toUpperCase()) + '</span>' : ''}
+        </div>
+        <div class="card-desc" style="margin-bottom:6px">${esc(p.bio)}</div>
+        ${th ? '<div class="thumbs">' + th + '</div>' : ''}
+        <div class="card-foot">
+          <div class="author-meta">${p.price_from ? '<strong>' + esc(p.price_from) + '</strong>' : 'Narx kelishiladi'}</div>
+          <span class="mini-btn primary">Profilni ko‘rish</span>
+        </div></div>`;
+    }
+
+    function renderPeople() {
+      const p = S.people, box = $('peopleList');
+      if (p.error) { box.innerHTML = '<div class="card"><div class="card-title">' + esc(p.error) + '</div></div>'; return; }
+      if (!p.loaded) { box.innerHTML = '<div class="empty">Yuklanmoqda...</div>'; return; }
+      if (!p.items.length) {
+        box.innerHTML = '<div class="empty">Hozircha hech kim topilmadi.<br>Birinchi bo‘lib Kabinet → Profil orqali o‘z profilingizni yarating.</div>';
+        return;
+      }
+      box.innerHTML = p.items.map(pcard).join('');
+    }
+
+    // ---------- SAN'AT ----------
+    function renderArtFilters() {
+      const chip = (v, n, on) => '<button type="button" class="chip ' + (on ? 'active' : '') + '" data-act="art-style" data-v="' + esc(v) + '">' + esc(n) + '</button>';
+      $('artStyles').innerHTML = chip('', 'Barchasi', !S.art.style) + S.meta.groups.art.items.map(i => chip(i, i, S.art.style === i)).join('');
+    }
+
+    async function loadArt() {
+      const a = S.art, seq = ++a.seq;
+      const qs = new URLSearchParams({ art: '1' });
+      if (a.style) qs.set('style', a.style);
+      if (a.q) qs.set('q', a.q);
+      try {
+        const d = await api('/api/posts?r=people&' + qs.toString());
+        if (seq !== a.seq) return;
+        a.items = d.items; a.error = '';
+      } catch (e) { if (seq !== a.seq) return; a.error = e.message; }
+      a.loaded = true;
+      renderArt();
+    }
+
+    function artItem(w) {
+      return `<div class="art-item" data-act="open-art" data-id="${Number(w.id)}">
+        <img class="w" src="${img(w.image_id, 't')}" loading="lazy" alt="">
+        ${w.status === 'sold' ? '<span class="ribbon">Sotildi</span>' : ''}
+        <div class="t">${esc(w.title)}</div>
+        <div class="m">${esc(w.artist.name)}${w.artist.verified ? ' <span class="ver">✔</span>' : ''}</div>
+        <div class="pr">${w.price ? esc(w.price) : 'Narx kelishiladi'}</div></div>`;
+    }
+
+    function renderArt() {
+      const a = S.art, box = $('artList');
+      if (a.error) { box.innerHTML = '<div class="card"><div class="card-title">' + esc(a.error) + '</div></div>'; return; }
+      if (!a.loaded) { box.innerHTML = '<div class="empty">Yuklanmoqda...</div>'; return; }
+      box.innerHTML = a.items.length ? '<div class="grid2">' + a.items.map(artItem).join('') + '</div>'
+        : '<div class="empty">Hozircha rasm yo‘q.<br>Rassomlar Kabinet → Profil orqali profil ochib, rasmlarini joylashi mumkin.</div>';
+    }
+
+    // ---------- oyna (sheet) va rasm ko'rgich ----------
+    function openSheet(html) {
+      const sh = $('sheet');
+      sh.innerHTML = '<div class="sheet-top"><button type="button" class="mini-btn" data-act="close-sheet">← Orqaga</button></div>' + html;
+      sh.classList.add('open');
+      sh.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {}
+    }
+
+    function closeSheet() {
+      $('viewer').classList.remove('open');
+      $('sheet').classList.remove('open');
+      document.body.style.overflow = '';
+      try { if (tgApp && tgApp.BackButton) tgApp.BackButton.hide(); } catch (e) {}
+    }
+
+    function viewImage(id, cap) {
+      $('viewerImg').src = img(id);
+      $('viewerCap').textContent = cap || '';
+      $('viewer').classList.add('open');
+    }
+
+    async function openProfile(id) {
+      openSheet('<div class="empty">Yuklanmoqda...</div>');
+      try {
+        const d = await api('/api/posts?r=people&profile=' + Number(id));
+        const p = d.profile;
+        const isArt = p.kind === 'artist';
+        const works = d.works.map(w => `<div class="art-item" data-act="view" data-img="${Number(w.image_id)}" data-cap="${esc(w.title + (w.price ? ' · ' + w.price : ''))}">
+          <img class="w" src="${img(w.image_id, 't')}" loading="lazy" alt="">
+          ${w.status === 'sold' ? '<span class="ribbon">Sotildi</span>' : ''}
+          <div class="t">${esc(w.title)}</div>${w.price ? '<div class="pr">' + esc(w.price) + '</div>' : ''}</div>`).join('');
+        const line = (k, v) => v ? '<div class="card-desc" style="margin-bottom:6px"><strong style="color:var(--text)">' + k + ':</strong> ' + esc(v) + '</div>' : '';
+        $('sheet').innerHTML = '<div class="sheet-top"><button type="button" class="mini-btn" data-act="close-sheet">← Orqaga</button></div>' + `
+          <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
+            <div class="p-head">${avatarHtml(p, true)}
+              <div class="grow" style="min-width:0">
+                <div class="p-name" style="font-size:18px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div>
+                <div class="p-sub">${KIND[p.kind]}${p.plan !== 'free' ? ' · ' + esc(p.plan.toUpperCase()) : ''}</div>
+              </div></div>
+            <div class="pill-row" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat-tag">' + esc(x) + '</span>').join('')}</div>
+            ${line('Shahar', p.city)}${line('Tajriba', p.experience)}${line(isArt ? 'Asarlar narxi' : 'Narx', p.price_from)}${line('Parametrlar', p.params)}${line('Boshqa havolalar', p.links)}
+            <div class="card-desc" style="margin-top:10px">${esc(p.bio)}</div>
+            ${d.mine ? '<div class="hint">Bu sizning profilingiz. Tahrirlash: Kabinet → Profil.</div>'
+              : '<button type="button" class="btn-primary" data-act="tg" data-v="' + esc(p.username) + '">Telegram’da yozish</button>'}
+          </div>
+          <div class="card-title" style="margin:6px 2px 10px">${isArt ? 'Rasmlar' : p.kind === 'face' ? 'Suratlar' : 'Portfolio'} (${d.works.length})</div>
+          ${works ? '<div class="grid2">' + works + '</div>' : '<div class="empty">Hali ish qo‘shilmagan.</div>'}
+          ${d.mine ? '' : '<button type="button" class="btn-secondary" data-act="report" data-type="profile" data-id="' + Number(p.user_id) + '">Shikoyat qilish</button>'}
+          ${d.isAdmin ? `<div class="card" style="margin-top:12px"><div class="card-title">Admin</div>
+            <div class="row"><button type="button" class="mini-btn primary" data-act="verify" data-id="${Number(p.user_id)}" data-on="${p.verified ? 0 : 1}">${p.verified ? 'Tasdiqni olish' : 'Tasdiqlash ✔'}</button>
+            <button type="button" class="mini-btn danger" data-act="admin-del-profile" data-id="${Number(p.user_id)}">Profilni o‘chirish</button></div></div>` : ''}`;
       } catch (e) {
-        console.error(e);
+        $('sheet').innerHTML = '<div class="sheet-top"><button type="button" class="mini-btn" data-act="close-sheet">← Orqaga</button></div><div class="card"><div class="card-title">' + esc(e.message) + '</div></div>';
       }
-      return send(200, {
-        isAdmin, pay,
-        posts: rows.map(p => ({
-          id: p.id, cat: p.cat, role: p.role, title: p.title, desc: p.description,
-          price: p.price, contact: p.contact, vip: p.vip,
-          city: p.city, deadline: p.deadline, format: p.format, created: p.created_at,
-          plan: (subs.find(s => String(s.user_id) === String(p.user_id)) || {}).plan || null,
-          mine: !!user && String(p.user_id) === String(user.id),
-          canDelete: !!user && (isAdmin || String(p.user_id) === String(user.id))
-        }))
+    }
+
+    function openArt(id) {
+      const w = S.art.items.find(x => x.id === id);
+      if (!w) return;
+      openSheet(`
+        <img class="preview" style="max-height:none" src="${img(w.image_id)}" alt="" data-act="view" data-img="${Number(w.image_id)}" data-cap="${esc(w.title)}">
+        <div class="card">
+          <div class="pill-row" style="margin-bottom:8px"><span class="tag cat-tag">${esc(w.style || 'Rasm')}</span>${w.status === 'sold' ? '<span class="tag">Sotilgan</span>' : ''}</div>
+          <div class="card-title" style="font-size:17px">${esc(w.title)}</div>
+          <div class="price-txt" style="margin:4px 0 8px;font-size:16px">${w.price ? esc(w.price) : 'Narx kelishiladi'}</div>
+          ${w.description ? '<div class="card-desc">' + esc(w.description) + '</div>' : ''}
+          <div class="p-head" style="cursor:pointer" data-act="open-profile" data-id="${Number(w.artist.id)}">${avatarHtml(w.artist)}
+            <div><div class="p-name">${esc(w.artist.name)} ${w.artist.verified ? '<span class="ver">✔</span>' : ''}</div><div class="p-sub">${w.artist.city ? '📍 ' + esc(w.artist.city) + ' · ' : ''}Rassom profilini ko‘rish →</div></div></div>
+          ${w.status === 'sold' ? '' : '<button type="button" class="btn-primary" data-act="tg" data-v="' + esc(w.artist.username) + '">Sotib olish uchun yozish</button>'}
+          <div class="hint" style="margin-top:10px">To‘lov va yetkazib berish kelishuvi rassom bilan o‘rtasida. Oldindan pul yuborishdan oldin ishonchni tekshiring.</div>
+        </div>
+        <button type="button" class="btn-secondary" data-act="report" data-type="work" data-id="${Number(w.id)}">Shikoyat qilish</button>`);
+    }
+
+    // ---------- KABINET ----------
+    async function loadMe() {
+      renderMeTabs();
+      $('meBody').innerHTML = '<div class="empty">Yuklanmoqda...</div>';
+      try {
+        S.me = await api('/api/posts?r=people&me=1');
+        S.meError = '';
+        if (!S.draft) resetDraft();
+      } catch (e) { S.meError = e.message; S.me = null; }
+      renderMe();
+    }
+
+    function renderMeTabs() {
+      $('meTabs').innerHTML = [['profile', 'Profil'], ['works', 'Ishlarim'], ['plan', 'Tarif']].map(([k, n]) =>
+        '<button type="button" class="role-btn ' + (S.meTab === k ? 'active' : '') + '" data-act="me-tab" data-v="' + k + '">' + n + '</button>').join('');
+    }
+
+    function resetDraft() {
+      const p = S.me && S.me.profile;
+      S.draft = p
+        ? { kind: p.kind, name: p.name, city: p.city || '', bio: p.bio, specs: [...p.specialties], experience: p.experience || '', price_from: p.price_from || '', params: p.params || '', links: p.links || '', hidden: p.hidden, agree: true, avatar: '', prev: p.avatar || '' }
+        : { kind: 'specialist', name: (S.user && S.user.first_name) || '', city: '', bio: '', specs: [], experience: '', price_from: '', params: '', links: '', hidden: false, agree: false, avatar: '', prev: '' };
+    }
+
+    function renderMe() {
+      renderMeTabs();
+      const box = $('meBody');
+      if (S.meError && S.meTab !== 'plan') { box.innerHTML = '<div class="card"><div class="card-title">' + esc(S.meError) + '</div></div>'; return; }
+      if (S.meTab === 'profile') box.innerHTML = profileForm();
+      if (S.meTab === 'works') box.innerHTML = worksTab();
+      if (S.meTab === 'plan') { box.innerHTML = planTab(); }
+    }
+
+    function specChips() {
+      const d = S.draft;
+      const gs = Object.values(S.meta.groups).filter(g => g.kind === d.kind);
+      return gs.map(g => (gs.length > 1 ? '<div class="field-label">' + esc(g.title) + '</div>' : '') +
+        '<div class="chips-wrap">' + g.items.map(i => '<button type="button" class="chip ' + (d.specs.includes(i) ? 'active' : '') + '" data-act="spec" data-v="' + esc(i) + '">' + esc(i) + '</button>').join('') + '</div>').join('');
+    }
+
+    function profileForm() {
+      const d = S.draft, p = S.me.profile;
+      const kinds = [['specialist', 'Mutaxassis'], ['face', 'Brend yuzi'], ['artist', 'Rassom']];
+      const hasWorks = S.me.works.length > 0;
+      const f = (key, label, ph, max, tag) => '<label class="field-label">' + label + '</label>' +
+        (tag === 'ta' ? '<textarea data-f="' + key + '" rows="5" maxlength="' + max + '" placeholder="' + ph + '">' + esc(d[key]) + '</textarea>'
+          : '<input data-f="' + key + '" type="text" maxlength="' + max + '" placeholder="' + ph + '" value="' + esc(d[key]) + '" />');
+      return `<div class="card">
+        <div class="card-title" style="margin-bottom:6px">${p ? 'Profilni tahrirlash' : 'Profil yaratish'}</div>
+        <div class="hint">Profilingiz hamma uchun ochiq. Brendlar sizni topadi va Telegram orqali yozadi.${S.me.username ? '' : ' <strong style="color:#ff8080">Avval Telegram sozlamalarida username o‘rnating.</strong>'}</div>
+        <label class="field-label">Kim sifatida?</label>
+        <div class="subtabs">${kinds.map(([k, n]) => '<button type="button" class="role-btn ' + (d.kind === k ? 'active' : '') + '" data-act="kind" data-v="' + k + '">' + n + '</button>').join('')}</div>
+        ${hasWorks ? '<div class="hint">Turni o‘zgartirish uchun avval ishlaringizni o‘chiring.</div>' : ''}
+        <label class="file-btn"><input type="file" accept="image/*" data-file="avatar">Profil rasmi: tanlash</label>
+        <img id="avPrev" class="preview" style="max-height:120px;${d.prev ? '' : 'display:none'}" src="${esc(d.prev)}" alt="">
+        ${f('name', 'Ism *', 'Ismingiz yoki studiya nomi', 60)}
+        <label class="field-label">${d.kind === 'artist' ? 'Qaysi turda ishlaysiz?' : 'Yo‘nalish'} * (4 tagacha)</label>
+        <div id="specBox">${specChips()}</div>
+        ${f('bio', 'O‘zingiz haqingizda *', 'Nima qila olasiz, qaysi brendlar bilan ishlagansiz, uslubingiz (kamida 10 belgi)', 800, 'ta')}
+        ${f('city', 'Shahar', 'Toshkent', 40)}
+        ${f('experience', 'Tajriba', 'Masalan: 3 yil', 60)}
+        ${f('price_from', d.kind === 'artist' ? 'Asarlar narxi (taxminan)' : 'Narx (dan)', 'Masalan: 500 000 so‘mdan', 60)}
+        ${d.kind === 'face' ? f('params', 'Parametrlar', 'Bo‘y, yosh, kiyim o‘lchami, soch/ko‘z rangi', 120) : ''}
+        ${f('links', 'Boshqa havolalar', 'Instagram: @nom, TikTok: @nom', 300)}
+        <label class="check-row"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>Profilni vaqtincha yashirish</span></label>
+        ${p ? '' : '<label class="check-row"><input type="checkbox" data-f="agree"><span>18 yoshdan kattaman. Joylagan rasm va ishlarim o‘zimga tegishli, qoidalarga roziman.</span></label>'}
+        <button type="button" class="btn-primary" data-act="save-profile">${p ? 'Saqlash' : 'Profilni yaratish'}</button>
+        ${p ? '<button type="button" class="btn-secondary" data-act="open-profile" data-id="' + Number(p.user_id) + '">Profilim qanday ko‘rinadi</button><button type="button" class="btn-secondary" style="color:#ff8080" data-act="del-profile">Profilni butunlay o‘chirish</button>' : ''}
+      </div>`;
+    }
+
+    function worksTab() {
+      const m = S.me, p = m.profile;
+      if (!p) return '<div class="card"><div class="card-title">Avval profil yarating</div><div class="card-desc">Ish qo‘shish uchun profil kerak.</div><button type="button" class="btn-primary" data-act="me-tab" data-v="profile">Profil yaratish</button></div>';
+      const w = S.wdraft, isArt = p.kind === 'artist';
+      const word = isArt ? 'rasm' : p.kind === 'face' ? 'surat' : 'ish';
+      const list = m.works.map(x => `<div class="work-row">
+        <img src="${img(x.image_id, 't')}" alt="">
+        <div class="grow" style="min-width:0"><div class="p-name" style="font-size:13px">${esc(x.title)}</div>
+        <div class="p-sub">${x.price ? esc(x.price) : ''}${x.status === 'sold' ? ' · Sotilgan' : ''}</div></div>
+        <div class="action-row" style="flex-direction:column">
+          ${isArt ? '<button type="button" class="mini-btn" data-act="sold" data-id="' + Number(x.id) + '" data-v="' + (x.status === 'sold' ? 'active' : 'sold') + '">' + (x.status === 'sold' ? 'Sotuvda' : 'Sotildi') + '</button>' : ''}
+          <button type="button" class="mini-btn danger" data-act="del-work" data-id="${Number(x.id)}">O‘chirish</button></div></div>`).join('');
+      return `<div class="card">
+        <div class="card-title" style="margin-bottom:4px">Yangi ${word} qo‘shish</div>
+        <div class="hint">${m.works.length} / ${m.limit} ta (${m.plan.toUpperCase()} tarifi). Rasm avtomatik kichraytiriladi.</div>
+        <label class="file-btn"><input type="file" accept="image/*" data-file="work">Rasm tanlash</label>
+        <img id="wPrev" class="preview" style="${w.prev ? '' : 'display:none'}" src="${esc(w.prev)}" alt="">
+        <label class="field-label">Nomi *</label>
+        <input data-w="title" type="text" maxlength="80" value="${esc(w.title)}" placeholder="${isArt ? 'Masalan: Samarqand kechasi' : 'Masalan: Kafe uchun Reels'}">
+        ${isArt ? `<label class="field-label">Turi *</label>
+        <select data-w="style"><option value="">Tanlang</option>${S.meta.groups.art.items.map(i => '<option ' + (w.style === i ? 'selected' : '') + '>' + esc(i) + '</option>').join('')}</select>
+        <label class="field-label">Narxi</label>
+        <input data-w="price" type="text" maxlength="40" value="${esc(w.price)}" placeholder="Masalan: 800 000 so‘m">` : ''}
+        <label class="field-label">Tavsif</label>
+        <textarea data-w="description" rows="3" maxlength="500" placeholder="Qisqacha: material, o‘lcham, qaysi brend uchun...">${esc(w.description)}</textarea>
+        <button type="button" class="btn-primary" data-act="add-work">Qo‘shish</button>
+      </div>
+      <div class="card"><div class="card-title" style="margin-bottom:10px">Mening ishlarim (${m.works.length})</div>${list || '<div class="empty">Hali hech narsa yo‘q.</div>'}</div>`;
+    }
+
+    // ---------- rasmni tayyorlash (brauzerda kichraytirish) ----------
+    function readImage(file) {
+      return new Promise((ok, no) => {
+        const u = URL.createObjectURL(file), im = new Image();
+        im.onload = () => { URL.revokeObjectURL(u); ok(im); };
+        im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Rasmni ochib bo‘lmadi. JPG yoki PNG tanlang')); };
+        im.src = u;
       });
     }
-
-    if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
-
-    if (req.method === 'POST' && act) {
-      const b = req.body || {};
-
-      if (act === 'setup' && isAdmin) {
-        await tg('setWebhook', {
-          url: 'https://' + req.headers.host + '/api/posts?hook=1',
-          secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query']
-        });
-        return send(200, { ok: true });
-      }
-
-      if (act === 'decide' && isAdmin) {
-        const [p] = await db('payments?select=*&method=eq.card&status=eq.pending&id=eq.' + Number(b.id));
-        if (!p) return send(404, { error: 'To‘lov topilmadi' });
-        if (b.ok === true) await rpc('apply_payment', { p_id: p.id });
-        else await db('payments?id=eq.' + p.id, patch({ status: 'rejected' }));
-        await notify(p.user_id, b.ok === true ? 'To‘lov tasdiqlandi ✅ ' + PRODUCTS[p.product].name + ' yoqildi.' : 'To‘lov tasdiqlanmadi. Yordam: /paysupport');
-        return send(200, { ok: true });
-      }
-
-      if (act === 'usevip') {
-        const ok = await rpc('use_vip', { p_user: user.id, p_post: Number(b.postId) }).catch(e => { if (/post_topilmadi/.test(e.message)) return false; throw e; });
-        return ok === true ? send(200, { ok: true }) : send(400, { error: 'Bepul VIP qolmagan yoki e’lon allaqachon VIP' });
-      }
-
-      if (act === 'invoice' || act === 'card') {
-        const postId = b.product === 'vip' ? Number(b.postId) || 0 : 0;
-        const error = await cannotBuy(user.id, b.product, postId);
-        if (error) return send(400, { error });
-        const item = PRODUCTS[b.product];
-
-        if (act === 'invoice') {
-          const link = await tg('createInvoiceLink', {
-            title: item.name, description: 'SYNAPSE: ' + item.name,
-            payload: b.product + ':' + postId, currency: 'XTR',
-            prices: [{ label: item.name, amount: item.stars }]
-          });
-          return send(200, { link });
-        }
-
-        if (!process.env.PAY_CARD) return send(400, { error: 'Karta orqali to‘lov yoqilmagan' });
-        const ref = String(b.ref || '').trim();
-        if (ref.length < 3 || ref.length > 100) return send(400, { error: 'Ismingiz va to‘lov vaqtini yozing' });
-        const waiting = await db('payments?select=*&status=eq.pending&method=eq.card&user_id=eq.' + Number(user.id));
-        if (waiting.some(w => w.product === b.product && (w.post_id || 0) === postId)) return send(400, { error: 'Bu to‘lov tekshirilmoqda' });
-        if (waiting.length >= 3) return send(429, { error: 'Avvalgi to‘lovlar tekshirilishini kuting' });
-        await db('payments', post({
-          user_id: user.id, username: user.username || null, product: b.product, post_id: postId || null,
-          method: 'card', amount: item.uzs, ref
-        }));
-        await notify(adminId(), 'KARTA TO‘LOVI kutilmoqda\n' + item.name + ': ' + item.uzs + ' so‘m\nKimdan: ' + (user.username ? '@' + user.username : user.id) + '\nIzoh: ' + ref + '\nBankda tekshirib, ilovadagi Tariflar bo‘limida tasdiqlang.');
-        return send(200, { ok: true });
-      }
-
-      return send(403, { error: 'Ruxsat yo‘q' });
+    function draw(im, max, square) {
+      let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0, w, h;
+      if (square) { const s = Math.min(sw, sh); sx = (sw - s) / 2; sy = (sh - s) / 2; sw = sh = s; w = h = Math.min(max, s); }
+      else { const k = Math.min(1, max / Math.max(sw, sh)); w = Math.round(sw * k); h = Math.round(sh * k); }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+      x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+      return c;
+    }
+    function jpeg(c, q, maxBytes) {
+      let url;
+      do { url = c.toDataURL('image/jpeg', q); q -= 0.1; } while (url.length * 0.75 > maxBytes && q > 0.25);
+      if (url.length * 0.75 > maxBytes) throw new Error('Rasm juda og‘ir, boshqasini tanlang');
+      return url.split(',')[1];
+    }
+    async function prep(file, avatar) {
+      if (!file || !/^image\//.test(file.type)) throw new Error('Rasm tanlang');
+      const im = await readImage(file);
+      if (avatar) { const b = jpeg(draw(im, 400, true), 0.8, 140 * 1024); return { full: b, thumb: b }; }
+      return { full: jpeg(draw(im, 1100), 0.8, 400 * 1024), thumb: jpeg(draw(im, 360), 0.72, 100 * 1024) };
     }
 
-    if (req.method === 'POST' && req.query.report) {
-      const id = String(req.query.report);
-      if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
-      if (Date.now() - (lastReport.get(user.id) || 0) < 60000) return send(429, { error: '1 daqiqadan keyin urinib ko‘ring' });
-      const [p] = await db('posts?select=*&id=eq.' + id);
-      if (!p) return send(404, { error: 'E’lon topilmadi' });
-      const who = user.username ? '@' + user.username : 'ID ' + user.id;
-      const r = await fetch('https://api.telegram.org/bot' + process.env.BOT_TOKEN.trim() + '/sendMessage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: String(process.env.ADMIN_ID || '').trim(),
-          text: 'SHIKOYAT\nE’lon #' + p.id + ': ' + p.title + '\nEgasi: @' + p.contact + '\nShikoyatchi: ' + who
-        })
-      });
-      if (!r.ok) return send(502, { error: 'Shikoyat yuborilmadi' });
-      lastReport.set(user.id, Date.now());
-      return send(200, { ok: true });
+    // ---------- TARIF va TO'LOV ----------
+    function payButtons(key, postId) {
+      const p = S.pay.products[key];
+      return '<button type="button" class="btn-primary plan-btn" data-act="buy" data-v="' + key + '" data-id="' + postId + '">⭐ ' + p.stars + ' Stars bilan to‘lash</button>' +
+        (S.pay.card ? '<button type="button" class="btn-secondary" data-act="show-card" data-v="' + key + '" data-id="' + postId + '">Karta orqali: ' + money(p.uzs) + '</button><div id="card-' + key + '"></div>' : '');
     }
 
-    if (req.method === 'POST') {
-      const b = req.body || {};
-      const str = v => String(v || '').trim();
-      const title = str(b.title), desc = str(b.desc), price = str(b.price) || 'Kelishiladi';
-      // Oddiy foydalanuvchi faqat o'z username'i bilan joylaydi
-      const typed = str(b.contact).replace(/^https?:\/\/t\.me\//i, '').replace(/^@+/, '');
-      const contact = isAdmin ? (typed || user.username || '') : (user.username || '');
-      if (!contact) return send(400, { error: 'Telegram sozlamalarida username o‘rnating' });
+    function planTab() {
+      const pay = S.pay;
+      if (!pay) return '<div class="card"><div class="card-title">To‘lov bo‘limi hali sozlanmagan</div></div>' + (S.isAdmin ? guide() : '');
+      const me = pay.me, lim = pay.limits, wl = S.meta.worksLimit;
+      const until = me.expires ? new Date(me.expires).toLocaleDateString('ru-RU') : '';
+      const vipPost = S.feed.posts.find(p => p.id === S.vipPost && p.mine && !p.vip);
+      const plan = (key, name, text) => '<div class="card ' + (key === 'pro' ? 'vip' : '') + '"><div class="card-title">' + name + '</div><div class="plan-price">⭐ ' + pay.products[key].stars + ' / 30 kun</div><div class="card-desc">' + text + '</div>' + (key === 'middle' && me.plan === 'pro' ? '' : payButtons(key, 0)) + '</div>';
+      return '<div class="card"><div class="card-title">Tarifingiz: ' + me.plan.toUpperCase() + '</div><div class="card-desc">' +
+        (until ? 'Amal qiladi: ' + until + ' gacha' : 'Bepul: 24 soatda ' + lim.free + ' ta e’lon, portfolioda ' + wl.free + ' ta ish') + (me.plan === 'pro' ? '\nBepul VIP: ' + me.vipLeft + ' ta' : '') + '</div></div>' +
+        (vipPost ? '<div class="card vip"><div class="card-title">VIP: ' + esc(vipPost.title) + '</div><div class="card-desc">E’lon lentada yuqorida turadi.</div>' +
+          (me.plan === 'pro' && me.vipLeft > 0 ? '<button type="button" class="btn-primary plan-btn" data-act="use-vip" data-id="' + vipPost.id + '">Pro’dagi bepul VIP (' + me.vipLeft + ')</button>' : payButtons('vip', vipPost.id)) + '</div>'
+          : '<div class="card"><div class="card-title">VIP e’lon: ⭐ ' + pay.products.vip.stars + '</div><div class="card-desc">Lentada o‘z e’loningiz ostidagi “VIP qilish” tugmasini bosing.</div></div>') +
+        plan('middle', 'Middle', lim.middle + ' ta e’lon / 24 soat\nPortfolioda ' + wl.middle + ' ta ish\nMIDDLE belgisi, ro‘yxatda yuqoriroq') +
+        plan('pro', 'Pro', lim.pro + ' ta e’lon / 24 soat\nPortfolioda ' + wl.pro + ' ta ish\nPRO belgisi, ro‘yxatda eng yuqorida\n3 ta bepul VIP e’lon') +
+        '<div class="card"><div class="card-desc">To‘lov qilish orqali shartlarga rozilik bildirasiz: tarif 30 kun amal qiladi va avtomatik uzaytirilmaydi. To‘liq matn: botda /terms. Yordam: /paysupport\n\nQoidalar: faqat o‘zingizga tegishli rasm va ishlarni joylang. 18 yoshgacha bo‘lganlar profil ochmasin. Haqoratli va qonunga zid materiallar o‘chiriladi. SYNAPSE e’lon va rasm sotuvida vositachi emas: kelishuv tomonlar o‘rtasida.</div></div>' +
+        (S.isAdmin ? adminBlock() + guide() : '');
+    }
 
-      if (!meta.FEED_CATS.includes(b.cat) || !POST_TYPES.includes(b.role)) return send(400, { error: 'Yo‘nalish noto‘g‘ri' });
-      if (!title || title.length > 120) return send(400, { error: 'Sarlavha 1–120 belgi bo‘lsin' });
-      if (!desc || desc.length > 1500) return send(400, { error: 'Tavsif 1–1500 belgi bo‘lsin' });
-      if (price.length > 60) return send(400, { error: 'Narx juda uzun' });
-      const city = str(b.city), deadline = str(b.deadline), format = str(b.format);
-      if (city.length > 60 || deadline.length > 60) return send(400, { error: 'Shahar yoki muddat juda uzun' });
-      if (!['', 'Ofisda', 'Masofaviy', 'Aralash'].includes(format)) return send(400, { error: 'Ish formati noto‘g‘ri' });
-      if (!/^[A-Za-z0-9_]{4,32}$/.test(contact)) return send(400, { error: 'Telegram @username kiriting' });
+    function adminBlock() {
+      const list = (S.pay.pending || []).map(p => '<div class="card"><div class="card-title">' + esc(p.product.toUpperCase()) + ': ' + money(p.amount) + '</div><div class="card-desc">' + esc(p.username ? '@' + p.username : p.user_id) + '\n' + esc(p.ref) + '</div><div class="action-row"><button type="button" class="mini-btn primary" data-act="decide" data-id="' + Number(p.id) + '" data-v="1">Pul tushdi</button><button type="button" class="mini-btn danger" data-act="decide" data-id="' + Number(p.id) + '" data-v="0">Rad etish</button></div></div>').join('');
+      return '<div class="card vip"><div class="card-title">Admin</div><button type="button" class="btn-primary" data-act="setup-pay">Stars to‘lovini ulash</button></div>' + list;
+    }
 
-      // Tarif bo'yicha kunlik limit
-      if (!isAdmin) {
-        const sub = await activeSub(user.id).catch(() => null);
-        const limit = LIMITS[sub ? sub.plan : 'free'];
-        const since = new Date(Date.now() - 86400000).toISOString();
-        const recent = await db('posts?select=id&user_id=eq.' + Number(user.id) + '&created_at=gte.' + since);
-        if (recent.length >= limit) return send(429, { error: '24 soatlik limit tugadi (' + limit + ' ta). Tariflar bo‘limiga qarang' });
+    function guide() {
+      const link = (u, t) => '<a class="link" href="' + u + '" target="_blank" rel="noopener">' + t + '</a>';
+      return '<div class="card"><div class="card-title">Sozlash qo‘llanmasi (faqat sizga ko‘rinadi)</div><div class="card-desc">1. ' + link('https://supabase.com/dashboard', 'Supabase') + ': SQL Editor’da tolov.sql, keyin bolimlar.sql ni Run qiling.\n2. ' + link('https://github.com/abdumadjitovabduhalil571-crypto/synapse-app', 'GitHub') + ': api/posts.js, api/people.js, api/_meta.js, index.html.\n3. Narxlar: api/posts.js tepasidagi PRODUCTS. Ishlar limiti va kasblar: api/_meta.js.\n4. Karta (ixtiyoriy): ' + link('https://vercel.com/synapse-app2/synapse-app-fp1y/settings/environment-variables', 'Vercel') + 'da PAY_CARD va PAY_NAME.\n5. Stars daromadi: ' + link('https://fragment.com', 'fragment.com') + '\n6. Pul qaytarish: botga /refund va to‘lov raqami.\n7. Profilni tasdiqlash ✔: profil sahifasi pastidagi Admin tugmasi.</div></div>';
+    }
+
+    // ---------- harakatlar ----------
+    const A = {
+      tab: el => openTab(el.dataset.v),
+      'close-sheet': () => closeSheet(),
+      'close-viewer': () => $('viewer').classList.remove('open'),
+      tg: el => openTg(el.dataset.v),
+      view: el => viewImage(el.dataset.img, el.dataset.cap),
+      'feed-type': el => { S.feed.type = el.dataset.v; renderFeedTypes(); renderFeed(); },
+      'create-post': () => createPost(),
+      'report-post': async el => { if (confirm('Bu e’lon ustidan shikoyat qilasizmi?')) await run(() => api('/api/posts?report=' + Number(el.dataset.id), 'POST'), 'Shikoyat adminga yuborildi'); },
+      'del-post': async el => { if (await run(() => api('/api/posts?id=' + Number(el.dataset.id), 'DELETE'), 'E’lon o‘chirildi')) loadFeed(); },
+      'vip-post': el => { S.vipPost = Number(el.dataset.id); S.meTab = 'plan'; openTab('me'); },
+      'people-kind': el => { S.people.kind = el.dataset.v; S.people.group = ''; S.people.spec = ''; renderPeopleFilters(); loadPeople(); },
+      'people-group': el => { S.people.group = el.dataset.v; S.people.spec = ''; renderPeopleFilters(); loadPeople(); },
+      'people-spec': el => { S.people.spec = el.dataset.v; renderPeopleFilters(); loadPeople(); },
+      'art-style': el => { S.art.style = el.dataset.v; renderArtFilters(); loadArt(); },
+      'open-profile': el => openProfile(Number(el.dataset.id)),
+      'open-post': el => openPost(Number(el.dataset.id)),
+      share: el => {
+        const p = S.feed.posts.find(x => x.id === Number(el.dataset.id)); if (!p) return;
+        const u = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/synapse_uz_bot/app') + '&text=' + encodeURIComponent(p.title + ' — ' + p.price);
+        if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u, '_blank');
+      },
+      'open-art': el => openArt(Number(el.dataset.id)),
+      report: async el => { if (confirm('Shikoyat adminga yuboriladi. Davom etasizmi?')) await run(() => api('/api/posts?r=people&act=report', 'POST', { type: el.dataset.type, id: Number(el.dataset.id) }), 'Shikoyat adminga yuborildi'); },
+      verify: async el => { if (await run(() => api('/api/posts?r=people&act=verify', 'POST', { userId: Number(el.dataset.id), on: el.dataset.on === '1' }), 'Bajarildi')) openProfile(Number(el.dataset.id)); },
+      'admin-del-profile': async el => { if (confirm('Profil va barcha rasmlari o‘chirilsinmi?') && await run(() => api('/api/posts?r=people&act=delprofile', 'POST', { userId: Number(el.dataset.id) }), 'Profil o‘chirildi')) { closeSheet(); loadPeople(); } },
+      'me-tab': el => { S.meTab = el.dataset.v; renderMe(); },
+      kind: el => { S.draft.kind = el.dataset.v; S.draft.specs = []; $('meBody').innerHTML = profileForm(); },
+      spec: el => {
+        const d = S.draft, v = el.dataset.v, i = d.specs.indexOf(v);
+        if (i >= 0) d.specs.splice(i, 1);
+        else if (d.specs.length >= 4) return toast('4 tadan ko‘p tanlab bo‘lmaydi');
+        else d.specs.push(v);
+        el.classList.toggle('active', d.specs.includes(v));
+      },
+      'save-profile': async () => {
+        const d = S.draft;
+        if (d.name.trim().length < 2) return toast('Ismingizni yozing');
+        if (!d.specs.length) return toast('Yo‘nalishni tanlang');
+        if (d.bio.trim().length < 10) return toast('O‘zingiz haqingizda kamida 10 belgi yozing');
+        const body = { kind: d.kind, name: d.name, city: d.city, bio: d.bio, specialties: d.specs, experience: d.experience, price_from: d.price_from, params: d.params, links: d.links, hidden: d.hidden, agree: d.agree };
+        if (d.avatar) body.avatar = d.avatar;
+        if (await run(() => api('/api/posts?r=people&act=profile', 'POST', body), 'Profil saqlandi ✅')) { S.draft = null; await loadMe(); }
+      },
+      'del-profile': async () => { if (confirm('Profil va hamma rasmlaringiz o‘chiriladi. Davom etasizmi?') && await run(() => api('/api/posts?r=people&act=delprofile', 'POST', {}), 'Profil o‘chirildi')) { S.draft = null; await loadMe(); } },
+      'add-work': async () => {
+        const w = S.wdraft;
+        if (!w.image) return toast('Avval rasm tanlang');
+        if (!w.title.trim()) return toast('Nomini yozing');
+        if (S.me.profile.kind === 'artist' && !w.style) return toast('Rasm turini tanlang');
+        const ok = await run(() => api('/api/posts?r=people&act=work', 'POST', { title: w.title, description: w.description, price: w.price, style: w.style, image: w.image }), 'Qo‘shildi ✅');
+        if (ok) { S.wdraft = { title: '', description: '', price: '', style: '', image: null, prev: '' }; await loadMe(); }
+      },
+      'del-work': async el => { if (confirm('O‘chirilsinmi?') && await run(() => api('/api/posts?r=people&act=delwork', 'POST', { id: Number(el.dataset.id) }), 'O‘chirildi')) loadMe(); },
+      sold: async el => { if (await run(() => api('/api/posts?r=people&act=workstatus', 'POST', { id: Number(el.dataset.id), status: el.dataset.v }), 'Yangilandi')) loadMe(); },
+      buy: async el => {
+        const d = await run(() => api('/api/posts?act=invoice', 'POST', { product: el.dataset.v, postId: Number(el.dataset.id) }));
+        if (!d) return;
+        tgApp.openInvoice(d.link, st => { if (st === 'paid') { toast('To‘lov qabul qilindi!'); setTimeout(() => { loadFeed().then(() => { if (S.tab === 'me') renderMe(); }); }, 2500); } });
+      },
+      'show-card': el => {
+        const c = S.pay.card, k = el.dataset.v;
+        $('card-' + k).innerHTML = '<div class="card-desc" style="margin-top:10px">' + money(S.pay.products[k].uzs) + ' o‘tkazing:\n<strong>' + esc(c.number) + '</strong>\n' + esc(c.name) + '\nSMS kod va CVV’ni hech kimga bermang.</div><input id="payRef" type="text" placeholder="Ismingiz va to‘lov vaqti" /><button type="button" class="btn-primary" data-act="send-card" data-v="' + k + '" data-id="' + Number(el.dataset.id) + '">To‘lov qildim</button>';
+      },
+      'send-card': async el => {
+        const ref = $('payRef').value.trim();
+        if (await run(() => api('/api/posts?act=card', 'POST', { product: el.dataset.v, postId: Number(el.dataset.id), ref }), 'Yuborildi. Admin tekshiradi.')) { await loadFeed(); renderMe(); }
+      },
+      'use-vip': async el => { if (await run(() => api('/api/posts?act=usevip', 'POST', { postId: Number(el.dataset.id) }), 'E’lon VIP bo‘ldi!')) { await loadFeed(); renderMe(); } },
+      decide: async el => {
+        const ok = el.dataset.v === '1';
+        if (confirm(ok ? 'Pul kartaga tushganini tekshirdingizmi?' : 'Rad etilsinmi?') && await run(() => api('/api/posts?act=decide', 'POST', { id: Number(el.dataset.id), ok }), 'Bajarildi')) { await loadFeed(); renderMe(); }
+      },
+      'setup-pay': () => run(() => api('/api/posts?act=setup', 'POST', {}), 'Stars to‘lovi ulandi ✅')
+    };
+
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-act]');
+      if (!el || !A[el.dataset.act]) return;
+      e.preventDefault();
+      A[el.dataset.act](el, e);
+    });
+
+    // forma maydonlari
+    document.addEventListener('input', e => {
+      const t = e.target;
+      if (t.dataset.f && S.draft) S.draft[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value;
+      if (t.dataset.w) S.wdraft[t.dataset.w] = t.value;
+    });
+    document.addEventListener('change', async e => {
+      const t = e.target;
+      if (t.dataset.f && S.draft && t.type === 'checkbox') S.draft[t.dataset.f] = t.checked;
+      if (t.dataset.w) S.wdraft[t.dataset.w] = t.value;
+      if (t.dataset.file && t.files[0]) {
+        const file = t.files[0], avatar = t.dataset.file === 'avatar';
+        t.value = '';
+        try {
+          const out = await prep(file, avatar);
+          const url = 'data:image/jpeg;base64,' + out.thumb;
+          if (avatar) { S.draft.avatar = out.full; S.draft.prev = url; const el = $('avPrev'); el.src = url; el.style.display = 'block'; }
+          else { S.wdraft.image = out; S.wdraft.prev = url; const el = $('wPrev'); el.src = url; el.style.display = 'block'; }
+        } catch (err) { toast(err.message); }
       }
+    });
 
-      await db('posts', {
-        method: 'POST',
-        body: JSON.stringify({
-          user_id: user.id, cat: b.cat, role: b.role, title, description: desc,
-          price, contact, vip: isAdmin && b.vip === true,
-          city: city || null, deadline: deadline || null, format: format || null
-        })
-      });
-      return send(201, { ok: true });
-    }
+    let timer;
+    const debounce = fn => () => { clearTimeout(timer); timer = setTimeout(fn, 350); };
+    $('feedSearch').addEventListener('input', e => { S.feed.q = e.target.value; renderFeed(); });
+    $('feedCity').addEventListener('input', e => { S.feed.city = e.target.value.trim(); renderFeed(); });
+    $('feedCat').addEventListener('change', e => { S.feed.cat = e.target.value; renderFeed(); });
+    $('pq').addEventListener('input', debounce(() => { S.people.q = $('pq').value.trim(); loadPeople(); }));
+    $('pcity').addEventListener('input', debounce(() => { S.people.city = $('pcity').value.trim(); loadPeople(); }));
+    $('artSearch').addEventListener('input', debounce(() => { S.art.q = $('artSearch').value.trim(); loadArt(); }));
+    try { if (tgApp && tgApp.BackButton) tgApp.BackButton.onClick(() => { if ($('viewer').classList.contains('open')) $('viewer').classList.remove('open'); else closeSheet(); }); } catch (e) {}
 
-    if (req.method === 'DELETE') {
-      const id = String(req.query.id || '');
-      if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
-      const owner = isAdmin ? '' : '&user_id=eq.' + Number(user.id);
-      const gone = await db('posts?id=eq.' + id + owner, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
-      if (!gone.length) return send(403, { error: 'Faqat o‘z e’loningizni o‘chira olasiz' });
-      return send(200, { ok: true });
-    }
-
-    return send(405, { error: 'Ruxsat yo‘q' });
-  } catch (e) {
-    console.error(e);
-    return send(500, { error: 'Baza bilan aloqa yo‘q' });
-  }
-};
+    // ---------- ishga tushirish ----------
+    (async function init() {
+      if (tgApp) {
+        tgApp.ready(); tgApp.expand();
+        S.initData = tgApp.initData || '';
+        const u = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+        if (u) { S.user = u; $('userBadge').textContent = u.username ? '@' + u.username : (u.first_name || 'SYNAPSE'); }
+      }
+      renderFeedTypes();
+      try {
+        S.meta = await api('/api/posts?r=people&meta=1');
+      } catch (e) {
+        $('feedList').innerHTML = '<div class="card"><div class="card-title">Server bilan aloqa yo‘q. Keyinroq urinib ko‘ring.</div></div>';
+        return;
+      }
+      buildFeedCats();
+      loadFeed();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') loadFeed(); });
+      setInterval(() => { if (!document.hidden && S.tab === 'feed') loadFeed(); }, 30000);
+    })();
+  </script>
+</body>
+</html>
