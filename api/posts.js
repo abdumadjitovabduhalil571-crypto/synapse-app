@@ -79,6 +79,18 @@ async function db(path, options = {}) {
   return text ? JSON.parse(text) : [];
 }
 
+// Qatorlar sonini tez hisoblash (butun ro'yxatni yuklamasdan)
+async function dbCount(path) {
+  const url = process.env.SUPABASE_URL.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+  const key = process.env.SUPABASE_KEY.trim();
+  const headers = { apikey: key, Prefer: 'count=exact', 'Range-Unit': 'items', Range: '0-0' };
+  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
+  const r = await fetch(url + '/rest/v1/' + path, { headers });
+  const m = /\/(\d+)$/.exec(r.headers.get('content-range') || '');
+  if (!r.ok && r.status !== 206 || !m) throw new Error('count');
+  return Number(m[1]);
+}
+
 const post = (data, prefer) => ({ method: 'POST', body: JSON.stringify(data), headers: prefer ? { Prefer: prefer } : {} });
 const patch = data => ({ method: 'PATCH', body: JSON.stringify(data) });
 const rpc = (name, data) => db('rpc/' + name, post(data));
@@ -144,13 +156,24 @@ return async (req, res) => {
 
     // ---------- O'QISH ----------
     if (req.method === 'GET') {
-      if (q.meta) return send(200, { groups: meta.GROUPS, feedCats: meta.FEED_CATS, worksLimit: meta.WORKS_LIMIT });
+      if (q.meta) {
+        res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
+        return send(200, { groups: meta.GROUPS, feedCats: meta.FEED_CATS, worksLimit: meta.WORKS_LIMIT });
+      }
 
+      if (q.home) {
+        if (q.fresh) cache.delete('home');
+        else res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=60');
+      }
       if (q.home) return send(200, await memo('home', 15000, async () => {
-        const [ps, ws, posts] = await Promise.all([
-          db('profiles?select=*&hidden=eq.false&order=created_at.desc&limit=500'),
-          db('works?select=id,user_id,section,title,price,image_id,status&order=created_at.desc&limit=500'),
-          db('posts?select=id&limit=1000').catch(() => [])
+        const [ps, ws, posts, nProfiles, nWorks, nPosts, nArtists] = await Promise.all([
+          db('profiles?select=user_id,name,kind,specialties,verified,avatar_id&hidden=eq.false&order=created_at.desc&limit=300'),
+          db('works?select=id,user_id,section,title,price,image_id,status&order=created_at.desc&limit=300'),
+          Promise.resolve([]),
+          dbCount('profiles?select=user_id&hidden=eq.false').catch(() => null),
+          dbCount('works?select=id').catch(() => null),
+          dbCount('posts?select=id').catch(() => null),
+          dbCount('profiles?select=user_id&hidden=eq.false&kind=eq.artist').catch(() => null)
         ]);
         const byId = new Map(ps.map(p => [String(p.user_id), p]));
         const planMap = await plans();
@@ -161,7 +184,10 @@ return async (req, res) => {
         const art = ws.filter(w => w.section === 'art' && w.status !== 'sold' && byId.has(String(w.user_id))).slice(0, 10)
           .map(w => ({ id: w.id, title: w.title, price: w.price, image_id: w.image_id, artist: byId.get(String(w.user_id)).name }));
         return {
-          stats: { profiles: ps.length, works: ws.length, posts: posts.length, artists: ps.filter(p => p.kind === 'artist').length },
+          stats: {
+            profiles: nProfiles == null ? ps.length : nProfiles, works: nWorks == null ? ws.length : nWorks,
+            posts: nPosts == null ? 0 : nPosts, artists: nArtists == null ? ps.filter(p => p.kind === 'artist').length : nArtists
+          },
           profiles: newest, art
         };
       }));
@@ -295,7 +321,7 @@ return async (req, res) => {
       if (!p) return send(400, { error: 'Avval profil yarating' });
       const section = SECTION[p.kind];
       const title = clean(b.title, 80), description = clean(b.description, 500);
-      const price = section === 'art' ? clean(b.price, 40) : '';
+            const price = section === 'art' ? clean(b.price, 40) : '';
       const style = section === 'art' ? clean(b.style, 40) : '';
       if (!title || title.length > 80) return send(400, { error: 'Nomi 1–80 belgi bo‘lsin' });
       if (description.length > 500 || price.length > 40) return send(400, { error: 'Matn juda uzun' });
@@ -443,6 +469,34 @@ async function cannotBuy(userId, product, postId) {
   return null;
 }
 
+const appUrl = () => String(process.env.APP_URL || 'https://synapse-app-fp1y.vercel.app').trim().replace(/\/+$/, '');
+const BOT = {
+  uz: {
+    open: '🚀 SYNAPSE ni ochish', share: '📣 Do‘stlarga ulashish', shareText: 'SYNAPSE: brend, mutaxassis, brend yuzi va rassomlar bozori',
+    start: 'Salom{name}! 👋\nSYNAPSE: brend, mutaxassis, brend yuzi va rassomlarni birlashtiruvchi onlayn bozor.\n\n⭐ Brend yuzi · 📈 SMM · 🎬 Mobilograf · 🖌 Dizayn · 🎨 Rassomlar\n\nBoshlash uchun pastdagi tugmani bosing 👇',
+    help: 'Yordam ℹ️\n\n1) E’lon berish: ilovada «E’lon» → yo‘nalish tanlang → shablonni to‘ldiring.\n2) Profil: «Kabinet» → profil yarating va portfolio qo‘shing.\n3) Rasmlar avtomatik kichraytiriladi, tiniqligi saqlanadi.\n4) VIP, Middle va Pro: «Tariflar» bo‘limi.\n5) Telegram sozlamalarida @username o‘rnatilgan bo‘lishi kerak.\n\nMuammo bo‘lsa: /paysupport muammo matni\nShartlar: /terms',
+    terms: 'Shartlar: VIP e’lonni lentada yuqoriga chiqaradi. Middle va Pro 30 kun amal qiladi, avtomatik uzaytirilmaydi. Xizmat yoqilmasa, pul qaytariladi. SYNAPSE e’lon egalari o‘rtasidagi bitimga kafil emas. Yordam: /paysupport',
+    supportAsk: 'Muammoni shunday yozing:\n/paysupport muammo matni', supportSent: 'So‘rovingiz adminga yuborildi ✅',
+    unknown: 'Buyruqlar: /help — yordam, /terms — shartlar. Ilovani pastdagi tugma orqali oching 👇'
+  },
+  ru: {
+    open: '🚀 Открыть SYNAPSE', share: '📣 Поделиться с друзьями', shareText: 'SYNAPSE: площадка брендов, специалистов, лиц бренда и художников',
+    start: 'Привет{name}! 👋\nSYNAPSE — онлайн-площадка для брендов, специалистов, лиц бренда и художников.\n\n⭐ Лицо бренда · 📈 SMM · 🎬 Мобилограф · 🖌 Дизайн · 🎨 Художники\n\nНажмите кнопку ниже, чтобы начать 👇',
+    help: 'Помощь ℹ️\n\n1) Объявление: в приложении «Объявл.» → выберите направление → заполните шаблон.\n2) Профиль: «Кабинет» → создайте профиль и добавьте портфолио.\n3) Фото сжимаются автоматически, чёткость сохраняется.\n4) VIP, Middle и Pro: раздел «Тарифы».\n5) В настройках Telegram должен быть задан @username.\n\nЕсли проблема: /paysupport текст проблемы\nУсловия: /terms',
+    terms: 'Условия: VIP поднимает объявление в ленте. Middle и Pro действуют 30 дней и не продлеваются автоматически. Если услугу не удалось включить, деньги возвращаются. SYNAPSE не гарантирует сделки между пользователями. Помощь: /paysupport',
+    supportAsk: 'Опишите проблему так:\n/paysupport текст проблемы', supportSent: 'Ваш запрос отправлен администратору ✅',
+    unknown: 'Команды: /help — помощь, /terms — условия. Откройте приложение кнопкой ниже 👇'
+  },
+  en: {
+    open: '🚀 Open SYNAPSE', share: '📣 Share with friends', shareText: 'SYNAPSE: a marketplace for brands, specialists, brand faces and artists',
+    start: 'Hi{name}! 👋\nSYNAPSE is an online marketplace that connects brands, specialists, brand faces and artists.\n\n⭐ Brand face · 📈 SMM · 🎬 Mobile video · 🖌 Design · 🎨 Artists\n\nTap the button below to start 👇',
+    help: 'Help ℹ️\n\n1) Post: in the app open “Post” → pick a category → fill in the template.\n2) Profile: “Account” → create a profile and add a portfolio.\n3) Images are resized automatically and stay sharp.\n4) VIP, Middle and Pro: the “Plans” section.\n5) A Telegram @username must be set in your Telegram settings.\n\nProblem? /paysupport your message\nTerms: /terms',
+    terms: 'Terms: VIP moves a post to the top of the feed. Middle and Pro last 30 days and do not renew automatically. If a service cannot be activated, you are refunded. SYNAPSE does not guarantee deals between users. Help: /paysupport',
+    supportAsk: 'Describe the problem like this:\n/paysupport your message', supportSent: 'Your request was sent to the admin ✅',
+    unknown: 'Commands: /help for help, /terms for terms. Open the app with the button below 👇'
+  }
+};
+
 // Telegram'dan keladigan xabarlar (to'lov shu yerga tushadi)
 async function webhook(update) {
   const q = update.pre_checkout_query;
@@ -485,13 +539,25 @@ async function webhook(update) {
 
   const text = String(m.text || '');
   const cmd = text.split(/[\s@]/)[0];
-  if (cmd === '/start') return notify(m.chat.id, 'SYNAPSE’ga xush kelibsiz! Pastdagi Synapse tugmasini bosing.\n/terms - shartlar\n/paysupport - to‘lov bo‘yicha yordam');
-  if (cmd === '/terms') return notify(m.chat.id, 'Shartlar: VIP e’lonni lentada yuqoriga chiqaradi. Middle va Pro 30 kun amal qiladi, avtomatik uzaytirilmaydi. Xizmat yoqilmasa, pul qaytariladi. SYNAPSE e’lon egalari o‘rtasidagi bitimga kafil emas. Yordam: /paysupport');
+  const L = BOT[['ru', 'en'].includes(String(m.from.language_code || '').slice(0, 2)) ? String(m.from.language_code).slice(0, 2) : 'uz'];
+  const kb = { inline_keyboard: [[{ text: L.open, web_app: { url: appUrl() } }], [{ text: L.share, url: 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/synapse_uz_bot/app') + '&text=' + encodeURIComponent(L.shareText) }]] };
+  const reply = (txt, markup) => tg('sendMessage', { chat_id: m.chat.id, text: txt, ...(markup && { reply_markup: markup }) }).catch(e => console.error(e));
+  // Spamdan himoya: bir foydalanuvchiga 1,2 soniyada bir marta
+  const now = Date.now();
+  if (now - (botSeen.get(m.from.id) || 0) < 1200 && String(m.from.id) !== adminId()) return;
+  botSeen.set(m.from.id, now);
+  if (botSeen.size > 5000) botSeen.clear();
+  if (cmd === '/start') {
+    await tg('sendChatAction', { chat_id: m.chat.id, action: 'typing' }).catch(() => {});
+    return reply(L.start.replace('{name}', m.from.first_name ? ', ' + String(m.from.first_name).slice(0, 40) : ''), kb);
+  }
+  if (cmd === '/help') return reply(L.help, kb);
+  if (cmd === '/terms') return reply(L.terms);
   if (cmd === '/paysupport' || cmd === '/support') {
     const rest = text.slice(cmd.length).trim();
-    if (!rest) return notify(m.chat.id, 'Muammoni shunday yozing:\n/paysupport muammo matni');
-    await notify(adminId(), 'YORDAM so‘rovi\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id) + '\n' + rest);
-    return notify(m.chat.id, 'So‘rovingiz adminga yuborildi.');
+    if (!rest) return reply(L.supportAsk);
+    await notify(adminId(), 'YORDAM so‘rovi\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id) + '\n' + rest.slice(0, 1500));
+    return reply(L.supportSent);
   }
   if (cmd === '/refund' && String(m.from.id) === adminId()) {
     const id = Number(text.split(/\s+/)[1]);
@@ -501,14 +567,18 @@ async function webhook(update) {
     await rpc('refund_payment', { p_id: p.id });
     return notify(m.chat.id, p.method === 'stars' ? 'Stars qaytarildi, xizmat bekor qilindi.' : 'Xizmat bekor qilindi. Pulni kartadan o‘zingiz qaytaring.');
   }
+  if (m.chat.type === 'private') return reply(L.unknown, kb);
 }
 
 // Shikoyatni adminga bot orqali yuborish
 const lastReport = new Map();
+const botSeen = new Map(); // bot: bir foydalanuvchiga juda tez-tez javob bermaslik
+let feedC = null; // lenta uchun qisqa xotira (4 soniya)
 
 module.exports = async (req, res) => {
   if (req.query.r === 'people') return peopleHandler(req, res);
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'GET' || req.query.hook) feedC = null;
   const act = String(req.query.act || '');
 
   if (req.query.hook) {
@@ -523,15 +593,20 @@ module.exports = async (req, res) => {
   }
 
   const user = getUser(req.headers['x-telegram-init-data']);
-  const isAdmin = !!user && String(user.id) === String(process.env.ADMIN_ID || '').trim();
+    const isAdmin = !!user && String(user.id) === String(process.env.ADMIN_ID || '').trim();
   const send = (code, data) => res.status(code).json(data);
 
   try {
     if (req.method === 'GET') {
-      const [rows, subsAll] = await Promise.all([
-        db('posts?select=*&order=vip.desc,created_at.desc&limit=200'),
-        db('subs?select=*&expires_at=gt.' + new Date().toISOString()).catch(() => null)
-      ]);
+      if (req.query.fresh) feedC = null;
+      if (!feedC || Date.now() - feedC.t > 4000) {
+        const [r, sa] = await Promise.all([
+          db('posts?select=*&order=vip.desc,created_at.desc&limit=200'),
+          db('subs?select=*&expires_at=gt.' + new Date().toISOString()).catch(() => null)
+        ]);
+        feedC = { t: Date.now(), rows: r, subs: sa };
+      }
+      const rows = feedC.rows, subsAll = feedC.subs;
       // Tolov jadvali hali yaratilmagan bo'lsa ham lenta ishlayveradi
       let subs = [], pay = null;
       try {
@@ -570,6 +645,21 @@ module.exports = async (req, res) => {
           url: 'https://' + req.headers.host + '/api/posts?hook=1',
           secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query']
         });
+        // Bot menyusi, buyruqlar va tavsif (3 tilda)
+        const cmds = {
+          uz: [['start', 'Boshlash'], ['help', 'Yordam'], ['terms', 'Shartlar'], ['paysupport', 'To‘lov bo‘yicha yordam']],
+          ru: [['start', 'Начать'], ['help', 'Помощь'], ['terms', 'Условия'], ['paysupport', 'Помощь по оплате']],
+          en: [['start', 'Start'], ['help', 'Help'], ['terms', 'Terms'], ['paysupport', 'Payment support']]
+        };
+        const desc = { uz: BOT.uz.start.replace('{name}', '').split('\n\n')[0].replace('\n', ' '), ru: BOT.ru.start.replace('{name}', '').split('\n\n')[0].replace('\n', ' '), en: BOT.en.start.replace('{name}', '').split('\n\n')[0].replace('\n', ' ') };
+        const jobs = [tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'SYNAPSE', web_app: { url: appUrl() } } })];
+        for (const l of ['uz', 'ru', 'en']) {
+          const lang = l === 'uz' ? {} : { language_code: l };
+          jobs.push(tg('setMyCommands', { commands: cmds[l].map(([command, description]) => ({ command, description })), ...lang }));
+          jobs.push(tg('setMyDescription', { description: desc[l], ...lang }));
+          jobs.push(tg('setMyShortDescription', { short_description: desc[l].slice(0, 120), ...lang }));
+        }
+        await Promise.allSettled(jobs);
         return send(200, { ok: true });
       }
 
