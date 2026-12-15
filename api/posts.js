@@ -1,13 +1,374 @@
+// SYNAPSE: yagona server fayli (Vercel: api/posts.js)
 const crypto = require('crypto');
+const meta = (() => {
+// Yo'nalishlar ro'yxati. Yangi kasb qo'shish: tegishli items ichiga yozing, boshqa joyga tegmang.
+const GROUPS = {
+  smm: {
+    title: 'SMM va marketing', kind: 'specialist',
+    items: ['SMM-menejer', 'Marketolog', 'Targetolog', 'Kontent-menejer', 'Kopirayter', 'Ssenarist', 'Community-menejer', 'Influencer-menejer']
+  },
+  media: {
+    title: 'Foto va video', kind: 'specialist',
+    items: ['Mobilograf', 'Videograf', 'Fotograf', 'Montajchi', 'Dron-operator', 'Reels-maker']
+  },
+  design: {
+    title: 'Dizayn', kind: 'specialist',
+    items: ['Grafik dizayner', 'Motion-dizayner', 'UI/UX dizayner', 'Logo va brend-dizayner', '3D-dizayner', 'Illyustrator']
+  },
+  face: {
+    title: 'Brend yuzi', kind: 'face',
+    items: ['Model', 'Blogger', 'UGC-kreator', 'Aktyor', 'Diktor', 'Boshlovchi (MC)', 'Brend elchisi']
+  },
+  art: {
+    title: 'Rassomlar', kind: 'artist',
+    items: ['Moybo‘yoq', 'Akril', 'Akvarel', 'Grafika', 'Portret', 'Raqamli san‘at', 'Kalligrafiya', 'Boshqa']
+  }
+};
 
-const CATS = ['G‘oya sotuvi', 'Mobilograf', 'SMM'];
-const ROLES = ['Brend', 'SMM', 'Mobilograf'];
+const kindItems = kind => Object.values(GROUPS).filter(g => g.kind === kind).flatMap(g => g.items);
+
+// Lentadagi e'lon kategoriyalari: barcha kasblar + rasm buyurtmasi
+const FEED_CATS = [...kindItems('specialist'), ...GROUPS.face.items, 'Rassom (buyurtma)'];
+
+// Tarif bo'yicha portfoliodagi ishlar soni
+const WORKS_LIMIT = { free: 6, middle: 20, pro: 60 };
+
+return { GROUPS, FEED_CATS, WORKS_LIMIT, kindItems };
+
+})();
+const peopleHandler = (() => {
+
+const KINDS = ['specialist', 'face', 'artist'];
+const SECTION = { specialist: 'portfolio', face: 'photo', artist: 'art' };
+const PLAN_RANK = { pro: 4, middle: 2, free: 0 };
+const MAX_FULL = 420 * 1024; // bayt
+const MAX_THUMB = 120 * 1024;
+const lastReport = new Map();
+
+// Telegram foydalanuvchisini tekshirish
+function getUser(initData) {
+  if (!initData || !process.env.BOT_TOKEN) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get('hash');
+  if (!hash) return null;
+  params.delete('hash');
+  const check = [...params.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(process.env.BOT_TOKEN.trim()).digest();
+  const sign = crypto.createHmac('sha256', secret).update(check).digest('hex');
+  if (sign.length !== hash.length || !crypto.timingSafeEqual(Buffer.from(sign), Buffer.from(hash))) return null;
+  if (Date.now() / 1000 - Number(params.get('auth_date')) > 86400) return null;
+  try { return JSON.parse(params.get('user')); } catch (e) { return null; }
+}
+
+async function db(path, options = {}) {
+  const url = process.env.SUPABASE_URL.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+  const key = process.env.SUPABASE_KEY.trim();
+  const headers = { apikey: key, 'Content-Type': 'application/json', ...options.headers };
+  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
+  const r = await fetch(url + '/rest/v1/' + path, { ...options, headers });
+  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()));
+  const text = await r.text();
+  return text ? JSON.parse(text) : [];
+}
+
+const post = (data, prefer) => ({ method: 'POST', body: JSON.stringify(data), headers: prefer ? { Prefer: prefer } : {} });
+const patch = data => ({ method: 'PATCH', body: JSON.stringify(data) });
+const rpc = (name, data) => db('rpc/' + name, post(data));
+const adminId = () => String(process.env.ADMIN_ID || '').trim();
+
+async function notify(chat, text) {
+  try {
+    await fetch('https://api.telegram.org/bot' + process.env.BOT_TOKEN.trim() + '/sendMessage', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text })
+    });
+  } catch (e) { console.error(e); }
+}
+
+async function plans() {
+  try {
+    const rows = await db('subs?select=user_id,plan&expires_at=gt.' + new Date().toISOString());
+    return new Map(rows.map(r => [String(r.user_id), r.plan]));
+  } catch (e) { return new Map(); }
+}
+
+const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max + 1);
+const avatarUrl = p => (p.avatar_id ? '/api/people?img=' + p.avatar_id + '&s=t' : null);
+const lc = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
+
+// Base64 rasmni tekshiradi: faqat JPEG va kichik hajm
+function checkImage(b64, max) {
+  const s = String(b64 || '').replace(/^data:image\/jpeg;base64,/, '');
+  if (!s || !/^[A-Za-z0-9+/]+=*$/.test(s)) return null;
+  const buf = Buffer.from(s, 'base64');
+  if (buf.length < 100 || buf.length > max) return null;
+  if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) return null;
+  return s;
+}
+
+async function saveImage(userId, full, thumb) {
+  const f = checkImage(full, MAX_FULL);
+  const t = checkImage(thumb, MAX_THUMB);
+  if (!f || !t) return null;
+  const [row] = await db('images', post({ user_id: userId, full: f, thumb: t }, 'return=representation'));
+  return row.id;
+}
+
+return async (req, res) => {
+  const q = req.query || {};
+  const send = (code, data) => res.status(code).json(data);
+
+  try {
+    // Rasm berish: ochiq, brauzer 1 yil saqlaydi
+    if (q.img) {
+      const id = String(q.img);
+      if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
+      const col = q.s === 't' ? 'thumb' : 'full';
+      const [row] = await db('images?select=' + col + '&id=eq.' + id);
+      if (!row) { res.setHeader('Cache-Control', 'no-store'); return send(404, { error: 'Rasm topilmadi' }); }
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      return res.status(200).end(Buffer.from(row[col], 'base64'));
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    const user = getUser(req.headers['x-telegram-init-data']);
+    const isAdmin = !!user && String(user.id) === adminId();
+
+    // ---------- O'QISH ----------
+    if (req.method === 'GET') {
+      if (q.meta) return send(200, { groups: meta.GROUPS, feedCats: meta.FEED_CATS, worksLimit: meta.WORKS_LIMIT });
+
+      if (q.home) {
+        const [ps, ws, posts] = await Promise.all([
+          db('profiles?select=*&hidden=eq.false&order=created_at.desc&limit=500'),
+          db('works?select=id,user_id,section,title,price,image_id,status&order=created_at.desc&limit=500'),
+          db('posts?select=id&limit=1000').catch(() => [])
+        ]);
+        const byId = new Map(ps.map(p => [String(p.user_id), p]));
+        const planMap = await plans();
+        const rank = p => PLAN_RANK[planMap.get(String(p.user_id)) || 'free'] + (p.verified ? 1 : 0);
+        const newest = [...ps].sort((a, b) => rank(b) - rank(a)).slice(0, 10).map(p => ({
+          id: p.user_id, name: p.name, kind: p.kind, spec: p.specialties[0], verified: p.verified, avatar: avatarUrl(p)
+        }));
+        const art = ws.filter(w => w.section === 'art' && w.status !== 'sold' && byId.has(String(w.user_id))).slice(0, 10)
+          .map(w => ({ id: w.id, title: w.title, price: w.price, image_id: w.image_id, artist: byId.get(String(w.user_id)).name }));
+        return send(200, {
+          stats: { profiles: ps.length, works: ws.length, posts: posts.length, artists: ps.filter(p => p.kind === 'artist').length },
+          profiles: newest, art
+        });
+      }
+
+      if (q.me) {
+        if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+        const [profile] = await db('profiles?select=*&user_id=eq.' + Number(user.id));
+        const works = profile ? await db('works?select=*&user_id=eq.' + Number(user.id) + '&order=created_at.desc') : [];
+        const plan = (await plans()).get(String(user.id)) || 'free';
+        return send(200, {
+          plan, limit: meta.WORKS_LIMIT[plan], username: user.username || '',
+          profile: profile ? { ...profile, avatar: avatarUrl(profile) } : null,
+          works: works.map(w => ({ ...w, image_id: w.image_id }))
+        });
+      }
+
+      if (q.profile) {
+        const id = String(q.profile);
+        if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
+        const [p] = await db('profiles?select=*&user_id=eq.' + id);
+        if (!p || (p.hidden && !isAdmin && !(user && String(user.id) === id))) return send(404, { error: 'Profil topilmadi' });
+        const works = await db('works?select=*&user_id=eq.' + id + '&order=created_at.desc');
+        const plan = (await plans()).get(id) || 'free';
+        return send(200, {
+          profile: { ...p, avatar: avatarUrl(p), plan }, works,
+          mine: !!user && String(user.id) === id, isAdmin
+        });
+      }
+
+      if (q.art) {
+        const works = await db('works?select=*&section=eq.art&order=created_at.desc&limit=150');
+        const ids = [...new Set(works.map(w => w.user_id))];
+        const profs = ids.length ? await db('profiles?select=*&hidden=eq.false&user_id=in.(' + ids.join(',') + ')') : [];
+        const byId = new Map(profs.map(p => [String(p.user_id), p]));
+        const planMap = await plans();
+        const s = lc(q.q), style = String(q.style || '');
+        const items = works
+          .filter(w => byId.has(String(w.user_id)))
+          .map(w => {
+            const p = byId.get(String(w.user_id));
+            return {
+              id: w.id, title: w.title, description: w.description, price: w.price, style: w.style, status: w.status,
+              image_id: w.image_id, artist: { id: p.user_id, city: p.city, name: p.name, username: p.username, verified: p.verified, plan: planMap.get(String(p.user_id)) || 'free', avatar: avatarUrl(p) }
+            };
+          })
+          .filter(w => (!style || w.style === style) && (!s || lc([w.title, w.description, w.style, w.artist.name].join(' ')).includes(s)))
+          .sort((a, b) => (a.status === 'sold') - (b.status === 'sold') || PLAN_RANK[b.artist.plan] - PLAN_RANK[a.artist.plan]);
+        return send(200, { items: items.slice(0, 80) });
+      }
+
+      // Profillar ro'yxati (Ijrochilar / Brend yuzi)
+      const kind = KINDS.includes(q.kind) ? q.kind : 'specialist';
+      const rows = await db('profiles?select=*&hidden=eq.false&kind=eq.' + kind + '&order=created_at.desc&limit=500');
+      const planMap = await plans();
+      const s = lc(q.q), city = lc(q.city), spec = String(q.spec || '');
+      const group = meta.GROUPS[q.group];
+      const list = rows
+        .filter(p => !group || p.specialties.some(x => group.items.includes(x)))
+        .filter(p => !spec || p.specialties.includes(spec))
+        .filter(p => !city || lc(p.city).includes(city))
+        .filter(p => !s || lc([p.name, p.bio, p.city, p.username, p.specialties.join(' ')].join(' ')).includes(s))
+        .map(p => ({ p, plan: planMap.get(String(p.user_id)) || 'free' }))
+        .sort((a, b) => (PLAN_RANK[b.plan] + b.p.verified) - (PLAN_RANK[a.plan] + a.p.verified))
+        .slice(0, 60);
+      const ids = list.map(x => x.p.user_id);
+      const works = ids.length ? await db('works?select=id,user_id,image_id&user_id=in.(' + ids.join(',') + ')&order=created_at.desc&limit=600') : [];
+      return send(200, {
+        items: list.map(({ p, plan }) => {
+          const mine = works.filter(w => String(w.user_id) === String(p.user_id));
+          return {
+            id: p.user_id, kind: p.kind, name: p.name, username: p.username, city: p.city, specialties: p.specialties,
+            bio: p.bio.length > 130 ? p.bio.slice(0, 130) + '…' : p.bio, experience: p.experience, price_from: p.price_from,
+            params: p.params, verified: p.verified, plan, avatar: avatarUrl(p),
+            worksCount: mine.length, previews: mine.slice(0, 3).map(w => w.image_id)
+          };
+        })
+      });
+    }
+
+    // ---------- YOZISH ----------
+    if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+    const b = req.body || {};
+    const act = String(q.act || '');
+    const uid = Number(user.id);
+
+    if (act === 'profile') {
+      if (!user.username || !/^[A-Za-z0-9_]{4,32}$/.test(user.username)) return send(400, { error: 'Telegram sozlamalarida username o‘rnating, keyin qayta urinib ko‘ring' });
+      const kind = b.kind;
+      if (!KINDS.includes(kind)) return send(400, { error: 'Profil turini tanlang' });
+      const name = clean(b.name, 60), bio = clean(b.bio, 800), city = clean(b.city, 40);
+      const experience = clean(b.experience, 60), price_from = clean(b.price_from, 60), links = clean(b.links, 300);
+      const params = kind === 'face' ? clean(b.params, 120) : '';
+      if (name.length < 2 || name.length > 60) return send(400, { error: 'Ism 2–60 belgi bo‘lsin' });
+      if (bio.length < 10 || bio.length > 800) return send(400, { error: 'O‘zingiz haqingizda kamida 10 belgi yozing (ko‘pi bilan 800)' });
+      if (city.length > 40 || experience.length > 60 || price_from.length > 60 || links.length > 300 || params.length > 120) return send(400, { error: 'Maydonlardan biri juda uzun' });
+      const allowed = meta.kindItems(kind);
+      const specs = [...new Set(Array.isArray(b.specialties) ? b.specialties : [])];
+      if (!specs.length || specs.length > 4 || !specs.every(x => allowed.includes(x))) return send(400, { error: 'Yo‘nalishni 1–4 ta tanlang' });
+
+      const [old] = await db('profiles?select=*&user_id=eq.' + uid);
+      if (!old && b.agree !== true) return send(400, { error: 'Qoidalarga rozilik bildiring' });
+      if (old && old.kind !== kind) {
+        const own = await db('works?select=id&user_id=eq.' + uid + '&limit=1');
+        if (own.length) return send(400, { error: 'Profil turini o‘zgartirish uchun avval ishlaringizni o‘chiring' });
+      }
+
+      let avatarId = old ? old.avatar_id : null;
+      if (b.avatar) {
+        const f = checkImage(b.avatar, 150 * 1024);
+        if (!f) return send(400, { error: 'Rasm noto‘g‘ri yoki juda katta' });
+        const [row] = await db('images', post({ user_id: uid, full: f, thumb: f }, 'return=representation'));
+        avatarId = row.id;
+        if (old && old.avatar_id) await db('images?id=eq.' + old.avatar_id, { method: 'DELETE' }).catch(() => {});
+      }
+
+      const data = {
+        kind, name, bio, city: city || null, specialties: specs, experience: experience || null, price_from: price_from || null,
+        params: params || null, links: links || null, avatar_id: avatarId, hidden: b.hidden === true, updated_at: new Date().toISOString()
+      };
+      if (old) await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
+      else {
+        await db('profiles', post({ ...data, user_id: uid, username: user.username }));
+        await notify(adminId(), 'YANGI PROFIL\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
+      }
+      return send(200, { ok: true });
+    }
+
+    if (act === 'work') {
+      const [p] = await db('profiles?select=*&user_id=eq.' + uid);
+      if (!p) return send(400, { error: 'Avval profil yarating' });
+      const section = SECTION[p.kind];
+      const title = clean(b.title, 80), description = clean(b.description, 500);
+      const price = section === 'art' ? clean(b.price, 40) : '';
+      const style = section === 'art' ? clean(b.style, 40) : '';
+      if (!title || title.length > 80) return send(400, { error: 'Nomi 1–80 belgi bo‘lsin' });
+      if (description.length > 500 || price.length > 40) return send(400, { error: 'Matn juda uzun' });
+      if (section === 'art' && !meta.GROUPS.art.items.includes(style)) return send(400, { error: 'Rasm turini tanlang' });
+
+      const plan = (await plans()).get(String(uid)) || 'free';
+      const limit = meta.WORKS_LIMIT[plan];
+      const mine = await db('works?select=id,created_at&user_id=eq.' + uid);
+      if (mine.length >= limit) return send(429, { error: 'Ishlar limiti tugadi (' + limit + ' ta). Tariflar bo‘limiga qarang' });
+      const since = Date.now() - 3600000;
+      if (!isAdmin && mine.filter(w => new Date(w.created_at).getTime() > since).length >= 10) return send(429, { error: 'Bir soatda 10 tagacha ish qo‘shish mumkin' });
+
+      const imageId = await saveImage(uid, b.image && b.image.full, b.image && b.image.thumb);
+      if (!imageId) return send(400, { error: 'Rasm noto‘g‘ri yoki juda katta' });
+      try {
+        await db('works', post({ user_id: uid, section, title, description: description || null, price: price || null, style: style || null, image_id: imageId }));
+      } catch (e) {
+        await db('images?id=eq.' + imageId, { method: 'DELETE' }).catch(() => {});
+        throw e;
+      }
+      return send(201, { ok: true });
+    }
+
+    if (act === 'workstatus') {
+      if (!/^\d+$/.test(String(b.id)) || !['active', 'sold'].includes(b.status)) return send(400, { error: 'Noto‘g‘ri so‘rov' });
+      await db('works?id=eq.' + Number(b.id) + '&user_id=eq.' + uid, patch({ status: b.status }));
+      return send(200, { ok: true });
+    }
+
+    if (act === 'delwork') {
+      const ok = await rpc('remove_work', { p_id: Number(b.id), p_user: uid, p_admin: isAdmin });
+      return ok === true ? send(200, { ok: true }) : send(403, { error: 'Faqat o‘z ishingizni o‘chira olasiz' });
+    }
+
+    if (act === 'delprofile') {
+      const target = isAdmin && b.userId ? Number(b.userId) : uid;
+      await rpc('remove_profile', { p_user: target });
+      return send(200, { ok: true });
+    }
+
+    if (act === 'verify') {
+      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
+      await db('profiles?user_id=eq.' + Number(b.userId), patch({ verified: b.on === true }));
+      return send(200, { ok: true });
+    }
+
+    if (act === 'report') {
+      if (Date.now() - (lastReport.get(uid) || 0) < 60000) return send(429, { error: '1 daqiqadan keyin urinib ko‘ring' });
+      const type = b.type === 'work' ? 'work' : 'profile';
+      const id = Number(b.id);
+      let line;
+      if (type === 'work') {
+        const [w] = await db('works?select=*&id=eq.' + id);
+        if (!w) return send(404, { error: 'Topilmadi' });
+        const [o] = await db('profiles?select=name,username&user_id=eq.' + w.user_id);
+        line = 'Ish #' + w.id + ': ' + w.title + '\nEgasi: ' + (o ? o.name + ' @' + o.username : w.user_id);
+      } else {
+        const [p] = await db('profiles?select=*&user_id=eq.' + id);
+        if (!p) return send(404, { error: 'Topilmadi' });
+        line = 'Profil: ' + p.name + ' @' + p.username + ' (ID ' + p.user_id + ')';
+      }
+      lastReport.set(uid, Date.now());
+      await notify(adminId(), 'SHIKOYAT\n' + line + '\nShikoyatchi: ' + (user.username ? '@' + user.username : uid));
+      return send(200, { ok: true });
+    }
+
+    return send(403, { error: 'Ruxsat yo‘q' });
+  } catch (e) {
+    console.error(e);
+    return send(500, { error: 'Baza bilan aloqa yo‘q' });
+  }
+};
+
+})();
+
+const POST_TYPES = ['Brend', 'Ijrochi']; // Brend = kerak, Ijrochi = xizmat taklif qiladi
 
 // NARXLAR VA LIMITLAR: shu yerdan o'zgartirasiz
 const PRODUCTS = {
-  vip: { name: 'VIP e’lon', stars: 50, uzs: 15000 },
-  middle: { name: 'Middle (30 kun)', stars: 150, uzs: 39000 },
-  pro: { name: 'Pro (30 kun)', stars: 350, uzs: 89000 }
+  vip: { name: 'VIP e’lon', stars: 25, uzs: 7000 },
+  middle: { name: 'Middle (30 kun)', stars: 70, uzs: 19000 },
+  pro: { name: 'Pro (30 kun)', stars: 160, uzs: 45000 }
 };
 const LIMITS = { free: 3, middle: 10, pro: 30 }; // 24 soatda e'lon soni
 
@@ -137,6 +498,7 @@ async function webhook(update) {
 const lastReport = new Map();
 
 module.exports = async (req, res) => {
+  if (req.query.r === 'people') return peopleHandler(req, res);
   res.setHeader('Cache-Control', 'no-store');
   const act = String(req.query.act || '');
 
@@ -177,6 +539,7 @@ module.exports = async (req, res) => {
         posts: rows.map(p => ({
           id: p.id, cat: p.cat, role: p.role, title: p.title, desc: p.description,
           price: p.price, contact: p.contact, vip: p.vip,
+          city: p.city, deadline: p.deadline, format: p.format, created: p.created_at,
           plan: (subs.find(s => String(s.user_id) === String(p.user_id)) || {}).plan || null,
           mine: !!user && String(p.user_id) === String(user.id),
           canDelete: !!user && (isAdmin || String(p.user_id) === String(user.id))
@@ -272,10 +635,13 @@ module.exports = async (req, res) => {
       const contact = isAdmin ? (typed || user.username || '') : (user.username || '');
       if (!contact) return send(400, { error: 'Telegram sozlamalarida username o‘rnating' });
 
-      if (!CATS.includes(b.cat) || !ROLES.includes(b.role)) return send(400, { error: 'Yo‘nalish noto‘g‘ri' });
+      if (!meta.FEED_CATS.includes(b.cat) || !POST_TYPES.includes(b.role)) return send(400, { error: 'Yo‘nalish noto‘g‘ri' });
       if (!title || title.length > 120) return send(400, { error: 'Sarlavha 1–120 belgi bo‘lsin' });
       if (!desc || desc.length > 1500) return send(400, { error: 'Tavsif 1–1500 belgi bo‘lsin' });
       if (price.length > 60) return send(400, { error: 'Narx juda uzun' });
+      const city = str(b.city), deadline = str(b.deadline), format = str(b.format);
+      if (city.length > 60 || deadline.length > 60) return send(400, { error: 'Shahar yoki muddat juda uzun' });
+      if (!['', 'Ofisda', 'Masofaviy', 'Aralash'].includes(format)) return send(400, { error: 'Ish formati noto‘g‘ri' });
       if (!/^[A-Za-z0-9_]{4,32}$/.test(contact)) return send(400, { error: 'Telegram @username kiriting' });
 
       // Tarif bo'yicha kunlik limit
@@ -291,7 +657,8 @@ module.exports = async (req, res) => {
         method: 'POST',
         body: JSON.stringify({
           user_id: user.id, cat: b.cat, role: b.role, title, description: desc,
-          price, contact, vip: isAdmin && b.vip === true
+          price, contact, vip: isAdmin && b.vip === true,
+          city: city || null, deadline: deadline || null, format: format || null
         })
       });
       return send(201, { ok: true });
