@@ -536,6 +536,29 @@
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 10px; }
     .work-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
     .work-row img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
+
+    .hero2 { background: linear-gradient(145deg, #1a1a22, #101015); border: 1px solid var(--border-gold); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+    .hero-tag { font-size: 10px; letter-spacing: 1px; font-weight: 800; color: var(--lime); margin-bottom: 6px; }
+    .hero-h { font-size: 17px; font-weight: 800; line-height: 1.25; margin-bottom: 12px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .hero-stats div { background: var(--surface-2); border-radius: 10px; padding: 8px 4px; text-align: center; min-width: 0; }
+    .hero-stats b { display: block; font-size: 16px; color: var(--gold); }
+    .hero-stats span { font-size: 10px; color: var(--muted); }
+    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .roles button { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 12px 4px; font-size: 12px; font-weight: 700; min-width: 0; }
+    .roles button i { display: block; font-style: normal; font-size: 20px; margin-bottom: 4px; }
+    .row-title { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; margin: 4px 2px 8px; }
+    .row-title button { background: none; border: 0; color: var(--gold); font-size: 12px; font-weight: 700; }
+    .hscroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .hscroll::-webkit-scrollbar { display: none; }
+    .mini-p { flex: 0 0 82px; text-align: center; cursor: pointer; min-width: 0; }
+    .mini-p .avatar { margin: 0 auto 6px; }
+    .mini-p .n { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-p .s { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-a { flex: 0 0 120px; cursor: pointer; min-width: 0; }
+    .mini-a img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; background: var(--surface-2); display: block; }
+    .mini-a .n { font-size: 11px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-a .s { font-size: 10px; color: var(--lime); }
 .grow{min-width:0}
   </style>
 </head>
@@ -557,6 +580,13 @@
 
     <!-- LENTA: e'lonlar va vakansiyalar -->
     <div id="tab-feed" class="tab active">
+      <div class="hero2">
+        <div class="hero-tag">JONLI BOZOR · PROFILLAR OCHIQ</div>
+        <div class="hero-h">Brend, mutaxassis, brend yuzi va rassom bir joyda</div>
+        <div class="hero-stats" id="homeStats"></div>
+      </div>
+      <div class="roles" id="homeRoles"></div>
+      <div id="homeRows"></div>
       <input id="feedSearch" type="search" placeholder="Qidirish: kafe, montaj, @username..." />
       <div class="filters" id="feedTypes"></div>
       <input id="feedCity" type="search" placeholder="Shahar bo‘yicha" style="margin-top:8px" />
@@ -698,12 +728,45 @@
       S.tab = tab;
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.v === tab));
-      if (tab === 'feed') loadFeed();
+      if (tab === 'feed') { loadFeed(); loadHome(); }
       if (tab === 'people') { renderPeopleFilters(); loadPeople(); }
       if (tab === 'art') { renderArtFilters(); loadArt(); }
       if (tab === 'post') preparePostForm();
       if (tab === 'me') loadMe();
       window.scrollTo({ top: 0 });
+    }
+
+    // ---------- BOSH SAHIFA (statistika, tezkor bo'limlar, yangi profillar va rasmlar) ----------
+    const ROLES = [
+      ['face', 'Brend yuzi', '⭐', () => { S.people.kind = 'face'; S.people.group = ''; S.people.spec = ''; openTab('people'); }],
+      ['smm', 'SMM va target', '📈', () => { S.people.kind = 'specialist'; S.people.group = 'smm'; S.people.spec = ''; openTab('people'); }],
+      ['media', 'Mobil va video', '🎬', () => { S.people.kind = 'specialist'; S.people.group = 'media'; S.people.spec = ''; openTab('people'); }],
+      ['design', 'Dizayn', '🖌', () => { S.people.kind = 'specialist'; S.people.group = 'design'; S.people.spec = ''; openTab('people'); }],
+      ['art', 'Rassomlar', '🎨', () => openTab('art')],
+      ['need', 'Brend e’lonlari', '📣', () => { S.feed.type = 'need'; renderFeedTypes(); renderFeed(); $('feedSearch').scrollIntoView({ behavior: 'smooth' }); }]
+    ];
+
+    function renderHomeRoles() {
+      $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" data-act="role" data-i="' + i + '"><i>' + r[2] + '</i>' + esc(r[1]) + '</button>').join('');
+    }
+
+    async function loadHome() {
+      try {
+        const d = await api('/api/posts?r=people&home=1');
+        const s = d.stats;
+        $('homeStats').innerHTML = [['profiles', 'Profil'], ['works', 'Ish'], ['artists', 'Rassom'], ['posts', 'E’lon']].map(([k, n]) => '<div><b>' + Number(s[k]) + '</b><span>' + n + '</span></div>').join('');
+        let h = '';
+        if (d.profiles.length) {
+          h += '<div class="row-title">Yangi va tasdiqlangan profillar</div><div class="hscroll">' + d.profiles.map(p => '<div class="mini-p" data-act="open-profile" data-id="' + Number(p.id) + '">' + avatarHtml(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' ✔' : '') + '</div><div class="s">' + esc(p.spec) + '</div></div>').join('') + '</div>';
+        } else {
+          h += '<div class="card"><div class="card-title">Birinchi bo‘ling</div><div class="card-desc">Hali profil yo‘q. Kabinet → Profil orqali o‘zingizni ro‘yxatga qo‘shing: brendlar sizni shu yerdan topadi.</div><button type="button" class="btn-primary" data-act="tab" data-v="me">Profil yaratish</button></div>';
+        }
+        if (d.art.length) {
+          h += '<div class="row-title">Sotuvdagi rasmlar<button type="button" data-act="tab" data-v="art">Hammasi →</button></div><div class="hscroll">' + d.art.map(w => '<div class="mini-a" data-act="open-art-id" data-id="' + Number(w.id) + '"><img src="' + img(w.image_id, 't') + '" loading="lazy" alt=""><div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></div>').join('') + '</div>';
+        }
+        h += '<div class="row-title">Barcha e’lonlar</div>';
+        $('homeRows').innerHTML = h;
+      } catch (e) { $('homeRows').innerHTML = ''; }
     }
 
     // ---------- LENTA ----------
@@ -1188,6 +1251,8 @@
       'people-spec': el => { S.people.spec = el.dataset.v; renderPeopleFilters(); loadPeople(); },
       'art-style': el => { S.art.style = el.dataset.v; renderArtFilters(); loadArt(); },
       'open-profile': el => openProfile(Number(el.dataset.id)),
+      role: el => ROLES[Number(el.dataset.i)][3](),
+      'open-art-id': async el => { S.art.items = S.art.items.length ? S.art.items : (await api('/api/posts?r=people&art=1')).items; openArt(Number(el.dataset.id)); },
       'open-post': el => openPost(Number(el.dataset.id)),
       share: el => {
         const p = S.feed.posts.find(x => x.id === Number(el.dataset.id)); if (!p) return;
@@ -1303,7 +1368,9 @@
         return;
       }
       buildFeedCats();
+      renderHomeRoles();
       loadFeed();
+      loadHome();
       document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') loadFeed(); });
       setInterval(() => { if (!document.hidden && S.tab === 'feed') loadFeed(); }, 30000);
     })();
