@@ -1,1379 +1,1076 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SYNAPSE — Creator & Brand Network</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #070709;
-      --surface: rgba(18, 18, 23, 0.86);
-      --surface-solid: #121217;
-      --surface-2: #1a1a22;
-      --border: rgba(245, 236, 213, 0.09);
-      --border-gold: rgba(229, 193, 88, 0.36);
-      --text: #f7f4eb;
-      --muted: #9e9aa6;
-      --gold: #e5c158;
-      --gold-soft: rgba(229, 193, 88, 0.14);
-      --lime: #b8f241;
-      --lime-soft: rgba(184, 242, 65, 0.14);
-      --ink: #070709;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>SYNAPSE — Creator & Brand Network</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#08090c;--s1:#12141a;--s2:#1a1d25;--s3:#242834;--line:rgba(255,255,255,.08);--text:#f4f5f7;--muted:#98a0ad;--lime:#b8f241;--gold:#e5c158;--red:#ff6b6b;--ink:#0b0d08;--key-top:#2a2e3a;--key-bot:#1d2029;--key-edge:#0a0b0f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 80% -5%,rgba(184,242,65,.10),transparent 60%),radial-gradient(500px 300px at 0% 10%,rgba(229,193,88,.07),transparent 60%);pointer-events:none;z-index:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+img{display:block;max-width:100%}
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 24px max(14px,env(safe-area-inset-left,0px))}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    }
+/* KLAVIATURA TUGMASI: hamma bosiladigan element bosganda tushadi */
+.key{background:linear-gradient(180deg,var(--key-top),var(--key-bot));border:1px solid rgba(255,255,255,.09);border-radius:14px;box-shadow:0 4px 0 var(--key-edge),0 7px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);color:var(--text);font-weight:700;transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease,filter .15s}
+.key:active,.key.pressed{transform:translateY(4px);box-shadow:0 0 0 var(--key-edge),0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05)}
+.key.on{background:linear-gradient(180deg,#cdfb62,#a5dc2c);color:var(--ink);border-color:rgba(255,255,255,.25);box-shadow:0 4px 0 #5f7f12,0 7px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.key.on:active{box-shadow:0 0 0 #5f7f12,0 2px 4px rgba(0,0,0,.4)}
+.key.gold{background:linear-gradient(180deg,#f0d479,#d4aa36);color:var(--ink);box-shadow:0 4px 0 #7d6313,0 7px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.key.gold:active{box-shadow:0 0 0 #7d6313}
+.key.danger{color:var(--red)}
+.tap{cursor:pointer;transition:transform .07s ease,box-shadow .07s ease;box-shadow:0 3px 0 #090a0d;border-radius:18px}
+.tap:active{transform:translateY(3px);box-shadow:0 0 0 #090a0d}
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px 14px 98px;
-      position: relative;
-      overflow-x: hidden;
-    }
+/* Boshlang'ich animatsiya */
+#splash{position:fixed;inset:0;z-index:300;background:var(--bg);display:grid;place-items:center;transition:opacity .5s ease,visibility .5s}
+#splash.off{opacity:0;visibility:hidden}
+.sp-in{text-align:center}
+.sp-logo{width:84px;height:84px;margin:0 auto 18px;border-radius:26px;background:linear-gradient(145deg,#d6ff6e,#9bd327);display:grid;place-items:center;color:var(--ink);font-size:44px;font-weight:900;box-shadow:0 0 0 0 rgba(184,242,65,.5),0 14px 40px rgba(184,242,65,.25);animation:spin-in .8s cubic-bezier(.2,.9,.3,1.2) both,pulse 1.6s .8s ease-out infinite}
+.sp-name{font-size:22px;font-weight:900;letter-spacing:10px;padding-left:10px;animation:fade-up .7s .35s both}
+.sp-sub{margin-top:6px;font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;animation:fade-up .7s .55s both}
+.sp-bar{width:120px;height:3px;border-radius:3px;background:var(--s3);margin:22px auto 0;overflow:hidden;animation:fade-up .7s .7s both}
+.sp-bar i{display:block;height:100%;width:40%;background:var(--lime);border-radius:3px;animation:bar 1s ease-in-out infinite}
+@keyframes spin-in{from{transform:scale(.3) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(184,242,65,.45),0 14px 40px rgba(184,242,65,.25)}100%{box-shadow:0 0 0 26px rgba(184,242,65,0),0 14px 40px rgba(184,242,65,.25)}}
+@keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tab{display:none}.tab.active{display:block;animation:rise .25s ease both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-    /* Shablon uslubidagi yumshoq S-to‘lqinli premium fon nuri */
-    .ambient-wave {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
+/* Yuqori qism */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#d6ff6e,#9bd327);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:19px;flex:0 0 auto}
+.brand-name{font-weight:900;letter-spacing:2px;font-size:15px}
+.brand-sub{font-size:9.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap}
+.langs{display:flex;gap:6px;flex:0 0 auto}
+.langs .key{padding:7px 9px;font-size:11px;border-radius:10px;box-shadow:0 3px 0 var(--key-edge)}
+.langs .key:active,.langs .key.on:active{transform:translateY(3px)}
 
-    .ambient-wave::before {
-      content: "";
-      position: absolute;
-      top: -12%;
-      right: -18%;
-      width: 340px;
-      height: 520px;
-      background: linear-gradient(160deg, rgba(229, 193, 88, 0.24), rgba(184, 242, 65, 0.16), transparent 72%);
-      filter: blur(54px);
-      border-radius: 48% 52% 62% 38% / 40% 58% 42% 60%;
-      transform: rotate(-14deg);
-    }
+/* Umumiy */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;min-width:0}
+.card.vip{border-color:rgba(229,193,88,.5);background:linear-gradient(145deg,#1d1a10,#12141a)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:var(--s3);color:var(--muted);font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.tag.cat{color:var(--lime)}.tag.gold{background:rgba(229,193,88,.16);color:var(--gold)}.tag.sample{background:rgba(255,255,255,.1);color:#fff;letter-spacing:.8px}
+.price{color:var(--gold);font-weight:800;font-size:13px;text-align:right;overflow-wrap:anywhere}
+.title{font-size:15.5px;font-weight:800;margin-bottom:5px;overflow-wrap:anywhere}
+.desc{font-size:13px;color:#c9d0cc;overflow-wrap:anywhere;margin-bottom:8px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{padding:11px 16px;font-size:13px;border-radius:12px;text-align:center}
+.btn.block{display:block;width:100%;margin-top:10px;padding:14px;font-size:14px}
+.btn.sm{padding:8px 12px;font-size:12px;border-radius:10px;box-shadow:0 3px 0 var(--key-edge)}
+.btn.sm:active{transform:translateY(3px)}
+input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;font-size:14px;outline:none;margin-bottom:10px;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(184,242,65,.55)}
+textarea{min-height:96px;resize:vertical}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:2px 2px 6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:4px 0 12px;color:#c9d0cc}
+.chk input{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#b8f241}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 12px}
+.sec-title{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;margin:6px 2px 10px}
+.sec-title button{color:var(--gold);font-size:12px;font-weight:700;padding:4px}
+.row2{display:flex;gap:8px}.row2>*{min-width:0;flex:1}
 
-    .ambient-wave::after {
-      content: "";
-      position: absolute;
-      bottom: 8%;
-      left: -22%;
-      width: 280px;
-      height: 360px;
-      background: radial-gradient(circle, rgba(229, 193, 88, 0.12), transparent 70%);
-      filter: blur(48px);
-    }
+/* Bosh sahifa */
+.hero{background:linear-gradient(145deg,#1b1f13,#101319);border:1px solid rgba(184,242,65,.28);border-radius:20px;padding:16px;margin-bottom:14px;overflow:hidden;position:relative}
+.hero-tag{font-size:10px;letter-spacing:1.4px;font-weight:800;color:var(--lime);margin-bottom:6px}
+.hero-h{font-size:18px;font-weight:900;line-height:1.25;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{background:rgba(255,255,255,.05);border-radius:12px;padding:9px 4px;text-align:center;min-width:0}
+.stats b{display:block;font-size:17px;color:var(--gold)}.stats span{font-size:10px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.tiles .key{padding:14px 4px 12px;font-size:11.5px;min-width:0;line-height:1.2}
+.tiles .ic{display:block;font-size:22px;margin-bottom:6px}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hs::-webkit-scrollbar{display:none}
+.mp{flex:0 0 84px;text-align:center;min-width:0}
+.mp .n{font-size:11px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .s{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma{flex:0 0 124px;min-width:0}
+.ma img{width:124px;height:124px;object-fit:cover;border-radius:14px}
+.ma .n{font-size:11px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma .s{font-size:10.5px;color:var(--lime)}
 
-    .app-wrap {
-      position: relative;
-      z-index: 1;
-    }
+/* Rasm va avatar: kuchsiz internetda ham qotmasin */
+.ph{background:linear-gradient(90deg,var(--s2) 0,var(--s3) 100px,var(--s2) 200px);background-size:400px 100%;animation:shimmer 1.3s linear infinite}
+.av{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:grid;place-items:center;font-weight:900;font-size:21px;color:var(--gold);background:var(--s3);border:2px solid rgba(229,193,88,.45);overflow:hidden}
+.av.big{width:88px;height:88px;font-size:34px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.thumbs img,.grid2 img.w{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--s2)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.art{position:relative;padding:6px 6px 10px;min-width:0;text-align:left;display:block;width:100%}
+.art .t{font-size:13px;font-weight:800;margin:7px 4px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art .m{font-size:11px;color:var(--muted);margin:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art .pr{font-size:12.5px;color:var(--gold);font-weight:800;margin:3px 4px 0}
+.ribbon{position:absolute;top:12px;left:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:0 8px 8px 0;z-index:2}
+.ver{color:var(--lime);font-size:12px}
+.p-head{display:flex;gap:12px;align-items:center;margin-bottom:10px;min-width:0}
+.p-name{font-weight:800;font-size:15px;overflow-wrap:anywhere}
+.preview{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;margin-bottom:12px;background:var(--s2)}
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+/* Filtrlar */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips .key{flex:0 0 auto;padding:8px 13px;font-size:12px;border-radius:11px;box-shadow:0 3px 0 var(--key-edge)}
+.chips .key:active{transform:translateY(3px)}
+.wrap{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.wrap .key{padding:8px 12px;font-size:12px;border-radius:11px;box-shadow:0 3px 0 var(--key-edge)}
+.wrap .key:active{transform:translateY(3px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg .key{padding:12px 6px;font-size:13px}
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+/* Oyna (sheet) va rasm ko'rgich */
+#sheet{position:fixed;inset:0;z-index:150;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px));transform:translateY(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+#sheet.open{transform:none;visibility:visible}
+.sheet-in{max-width:560px;margin:0 auto}
+.sheet-top{margin-bottom:12px}
+#viewer{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#viewer.open{display:flex}
+#viewer img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:10px}
+#viewer p{color:#ddd;font-size:13px;margin-top:12px;text-align:center}
+#viewer .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;padding:10px 16px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:800;font-size:13px;padding:10px 18px;border-radius:999px;z-index:400;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--gold), var(--lime));
-      color: var(--ink);
-      font-weight: 900;
-      font-size: 17px;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 22px rgba(229, 193, 88, 0.24);
-    }
-
-    .brand-name {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 1.6px;
-      color: var(--text);
-    }
-
-    .brand-sub {
-      font-size: 10px;
-      letter-spacing: 1.1px;
-      text-transform: uppercase;
-      color: var(--gold);
-      opacity: 0.9;
-    }
-
-    .user-pill {
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-gold);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--gold);
-      max-width: 145px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Shablon ruhidagi minimal hero banner */
-    .hero-card {
-      background: linear-gradient(145deg, rgba(26, 25, 31, 0.9), rgba(14, 14, 18, 0.92));
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      top: -30px;
-      right: -20px;
-      width: 140px;
-      height: 140px;
-      background: radial-gradient(circle, rgba(184, 242, 65, 0.22), rgba(229, 193, 88, 0.14), transparent 70%);
-      filter: blur(18px);
-      pointer-events: none;
-    }
-
-    .hero-kicker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--lime);
-      margin-bottom: 4px;
-    }
-
-    .hero-title {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 6px;
-    }
-
-    .hero-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .role-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .role-btn {
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 10px 8px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.18s ease;
-    }
-
-    .role-btn.active {
-      background: linear-gradient(135deg, var(--gold), var(--lime));
-      color: var(--ink);
-      border-color: transparent;
-      box-shadow: 0 6px 18px rgba(229, 193, 88, 0.24);
-    }
-
-    .filters {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-
-    .filters::-webkit-scrollbar { display: none; }
-
-    .chip {
-      flex: 0 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--gold-soft);
-      border-color: var(--border-gold);
-      color: var(--gold);
-    }
-
-    .card {
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-
-    .card.vip {
-      border-color: var(--border-gold);
-      background: linear-gradient(165deg, rgba(229, 193, 88, 0.09), rgba(18, 18, 23, 0.92) 58%);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 7px;
-      background: var(--surface-2);
-      color: var(--muted);
-    }
-
-    .tag.vip-tag {
-      background: var(--gold-soft);
-      color: var(--gold);
-    }
-
-    .tag.cat-tag {
-      background: var(--lime-soft);
-      color: var(--lime);
-    }
-
-    .price-txt {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--gold);
-      white-space: nowrap;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.35;
-      margin-bottom: 6px;
-    }
-
-    .card-desc {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.48;
-      margin-bottom: 12px;
-      white-space: pre-line;
-    }
-
-    .card-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-
-    .author-meta {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .author-meta strong {
-      color: var(--text);
-    }
-
-    .action-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .mini-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .mini-btn.primary {
-      background: linear-gradient(135deg, var(--gold), var(--lime));
-      color: var(--ink);
-      border-color: transparent;
-    }
-
-    .mini-btn.danger {
-      color: #ff8080;
-      border-color: rgba(255, 128, 128, 0.25);
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      background: rgba(9, 9, 12, 0.9);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--gold);
-    }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      color: var(--text);
-    }
-
-    .check-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      accent-color: var(--gold);
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, var(--gold), var(--lime));
-      color: var(--ink);
-      border: none;
-      padding: 13px;
-      border-radius: 13px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(229, 193, 88, 0.22);
-    }
-
-    .btn-secondary {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 11px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      background: var(--surface-solid);
-      border: 1px solid var(--gold);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 999;
-      display: none;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .stat-num {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(12, 12, 16, 0.94);
-      backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px 10px;
-      z-index: 50;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 2px;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      color: var(--gold);
-    }
-
-    .plan-btn { margin-top: 8px; }
-    .plan-price { font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 6px; }
-    a.link { color: var(--lime); }
-    .tab { display: none; }
-    .tab.active { display: block; }
-
-    .nav { grid-template-columns: repeat(5, 1fr); }
-    .nav-btn { font-size: 10.5px; }
-    .hero-card { padding: 13px 16px; }
-    .hero-title { font-size: 17px; }
-    input[type="search"] { -webkit-appearance: none; appearance: none; }
-    a.link { color: var(--lime); }
-    .plan-btn { margin-top: 8px; }
-    .plan-price { font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 6px; }
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-    .seg .role-btn { padding: 10px 6px; }
-    .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .pcard { display: block; cursor: pointer; }
-    .p-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-    .avatar { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: 0 0 auto; border: 1px solid var(--border-gold); display: grid; place-items: center; font-weight: 800; color: var(--gold); font-size: 20px; overflow: hidden; }
-    .avatar.big { width: 84px; height: 84px; font-size: 30px; }
-    .p-name { font-size: 15px; font-weight: 800; line-height: 1.25; }
-    .p-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .ver { color: var(--lime); font-size: 13px; }
-    .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 4px; }
-    .thumbs img, .grid2 img.w { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--surface-2); display: block; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .art-item { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 6px 6px 9px; cursor: pointer; }
-    .art-item .t { font-size: 13px; font-weight: 700; margin: 7px 4px 2px; line-height: 1.3; }
-    .art-item .m { font-size: 11px; color: var(--muted); margin: 0 4px; }
-    .art-item .pr { font-size: 12px; color: var(--gold); font-weight: 800; margin: 3px 4px 0; }
-    .ribbon { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.75); color: #ff8080; border: 1px solid rgba(255,128,128,.4); padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; }
-    .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 200; overflow-y: auto; padding: 14px 14px 40px; display: none; }
-    .sheet.open { display: block; }
-    .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .viewer { position: fixed; inset: 0; background: #000; z-index: 300; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 10px; }
-    .viewer.open { display: flex; }
-    .viewer img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; }
-    .viewer .cap { color: var(--text); font-size: 14px; margin-top: 12px; text-align: center; max-width: 92%; }
-    .file-btn { display: block; text-align: center; background: var(--surface-2); border: 1px dashed var(--border-gold); color: var(--gold); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; cursor: pointer; }
-    .file-btn input { display: none; }
-    .preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; margin-bottom: 12px; display: block; background: var(--surface-2); }
-    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .grow { flex: 1; }
-    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 10px; }
-    .work-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-    .work-row img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
-
-    .hero2 { background: linear-gradient(145deg, #1a1a22, #101015); border: 1px solid var(--border-gold); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
-    .hero-tag { font-size: 10px; letter-spacing: 1px; font-weight: 800; color: var(--lime); margin-bottom: 6px; }
-    .hero-h { font-size: 17px; font-weight: 800; line-height: 1.25; margin-bottom: 12px; }
-    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .hero-stats div { background: var(--surface-2); border-radius: 10px; padding: 8px 4px; text-align: center; min-width: 0; }
-    .hero-stats b { display: block; font-size: 16px; color: var(--gold); }
-    .hero-stats span { font-size: 10px; color: var(--muted); }
-    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .roles button { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 12px 4px; font-size: 12px; font-weight: 700; min-width: 0; }
-    .roles button i { display: block; font-style: normal; font-size: 20px; margin-bottom: 4px; }
-    .row-title { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; margin: 4px 2px 8px; }
-    .row-title button { background: none; border: 0; color: var(--gold); font-size: 12px; font-weight: 700; }
-    .hscroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
-    .hscroll::-webkit-scrollbar { display: none; }
-    .mini-p { flex: 0 0 82px; text-align: center; cursor: pointer; min-width: 0; }
-    .mini-p .avatar { margin: 0 auto 6px; }
-    .mini-p .n { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-p .s { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-a { flex: 0 0 120px; cursor: pointer; min-width: 0; }
-    .mini-a img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; background: var(--surface-2); display: block; }
-    .mini-a .n { font-size: 11px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-a .s { font-size: 10px; color: var(--lime); }
-.grow{min-width:0}
-  </style>
+/* Pastki menyu: har biri alohida tugma */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:100;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px max(8px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(8,9,12,0),rgba(8,9,12,.96) 35%)}
+.nav .key{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;font-size:9.5px;border-radius:13px;min-width:0;color:var(--muted);box-shadow:0 4px 0 var(--key-edge)}
+.nav .key span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nav .key svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav .key.on{color:var(--ink)}
+.work-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.work-row:last-child{border:0}
+.work-row img{width:58px;height:58px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:var(--s2)}
+.work-row .grow{flex:1;min-width:0}
+.file{display:block;text-align:center;background:var(--s2);border:2px dashed rgba(229,193,88,.5);color:var(--gold);border-radius:14px;padding:16px;font-size:13px;font-weight:800;margin-bottom:12px;cursor:pointer}
+.file input{display:none}
+.plan-price{font-size:22px;font-weight:900;color:var(--gold);margin:2px 0 8px}
+a.link{color:var(--lime);text-decoration:none;font-weight:700}
+.sk{height:120px;border-radius:18px;margin-bottom:12px}
+</style>
 </head>
 <body>
-  <div class="ambient-wave"></div>
-  <div id="toast" class="toast"></div>
+<div id="splash"><div class="sp-in"><div class="sp-logo">S</div><div class="sp-name">SYNAPSE</div><div class="sp-sub">Creator &amp; Brand Network</div><div class="sp-bar"><i></i></div></div></div>
+<div id="toast" class="toast"></div>
+<div class="app"><div id="root"></div></div>
+<div id="sheet"></div>
+<div id="viewer" data-act="close-viewer"><button type="button" class="key btn sm x" data-act="close-viewer">✕</button><img id="viewerImg" alt=""><p id="viewerCap"></p></div>
+<nav class="nav" id="nav"></nav>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const norm = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
+const tgApp = window.Telegram && window.Telegram.WebApp;
+const P = '/api/posts?r=people';
+const img = (id, s) => P + '&img=' + Number(id) + (s ? '&s=' + s : '');
 
-  <div class="app-wrap">
-    <div class="topbar">
-      <div class="brand-wrap">
-        <div class="brand-mark">S</div>
-        <div>
-          <div class="brand-name">SYNAPSE</div>
-          <div class="brand-sub">Creator &amp; Brand Network</div>
-        </div>
-      </div>
-      <div class="user-pill" id="userBadge">SYNAPSE</div>
-    </div>
+// ============ TILLAR: uz / ru / en ============
+const LANGS = ['uz', 'ru', 'en'];
+const D = {
+  tagline: ['Creator & Brand Network', 'Сеть креаторов и брендов', 'Creator & Brand Network'],
+  n_feed: ['Lenta', 'Лента', 'Feed'], n_people: ['Ijrochilar', 'Талант', 'Talent'], n_art: ['San’at', 'Арт', 'Art'],
+  n_post: ['E’lon', 'Подать', 'Post'], n_pay: ['Tariflar', 'Тарифы', 'Plans'], n_me: ['Kabinet', 'Кабинет', 'Me'],
+  hero_tag: ['JONLI BOZOR · PROFILLAR OCHIQ', 'ЖИВОЙ РЫНОК · ПРОФИЛИ ОТКРЫТЫ', 'LIVE MARKET · OPEN PROFILES'],
+  hero_h: ['Brend, mutaxassis, brend yuzi va rassom bir joyda', 'Бренды, специалисты, лица брендов и художники в одном месте', 'Brands, specialists, brand faces and artists in one place'],
+  st_profiles: ['Profil', 'Профили', 'Profiles'], st_works: ['Ish', 'Работы', 'Works'], st_artists: ['Rassom', 'Художн.', 'Artists'], st_posts: ['E’lon', 'Объявл.', 'Posts'],
+  t_face: ['Brend yuzi', 'Лицо бренда', 'Brand face'], t_smm: ['SMM va target', 'SMM и таргет', 'SMM & ads'], t_media: ['Mobil va video', 'Фото и видео', 'Photo & video'],
+  t_design: ['Dizayn', 'Дизайн', 'Design'], t_art: ['Rassomlar', 'Художники', 'Artists'], t_need: ['Brend e’lonlari', 'Заказы брендов', 'Brand jobs'],
+  new_profiles: ['Yangi va tasdiqlangan profillar', 'Новые и проверенные профили', 'New & verified profiles'],
+  art_sale: ['Sotuvdagi rasmlar', 'Картины в продаже', 'Artworks for sale'], all: ['Hammasi →', 'Все →', 'All →'],
+  all_posts: ['Barcha e’lonlar', 'Все объявления', 'All listings'],
+  first: ['Birinchi bo‘ling', 'Будьте первым', 'Be the first'],
+  first_d: ['Hali profil yo‘q. Kabinet → Profil orqali o‘zingizni qo‘shing: brendlar sizni shu yerdan topadi.', 'Профилей пока нет. Создайте свой в Кабинет → Профиль: бренды найдут вас здесь.', 'No profiles yet. Create yours in Me → Profile so brands can find you.'],
+  create_profile: ['Profil yaratish', 'Создать профиль', 'Create profile'],
+  search_feed: ['Qidirish: kafe, montaj, @username...', 'Поиск: кафе, монтаж, @username...', 'Search: cafe, editing, @username...'],
+  by_city: ['Shahar bo‘yicha', 'По городу', 'By city'], all_dirs: ['Barcha yo‘nalishlar', 'Все направления', 'All categories'],
+  f_all: ['Barchasi', 'Все', 'All'], f_need: ['Kerak', 'Нужны', 'Wanted'], f_offer: ['Xizmat', 'Услуги', 'Services'], f_vip: ['VIP', 'VIP', 'VIP'],
+  no_found: ['Hech narsa topilmadi.', 'Ничего не найдено.', 'Nothing found.'],
+  no_posts: ['Hozircha e’lon yo‘q. “E’lon” orqali birinchi bo‘lib joylang.', 'Объявлений пока нет. Разместите первое через «Подать».', 'No listings yet. Be the first to post.'],
+  contact: ['Bog‘lanish', 'Связаться', 'Contact'], report: ['Shikoyat', 'Жалоба', 'Report'], make_vip: ['VIP qilish', 'Сделать VIP', 'Make VIP'], del: ['O‘chirish', 'Удалить', 'Delete'],
+  contact_l: ['Aloqa', 'Контакт', 'Contact'], need_tag: ['Ijrochi kerak', 'Нужен исполнитель', 'Hiring'], offer_tag: ['Xizmat taklifi', 'Предлагаю услугу', 'Offering'],
+  sample: ['NAMUNA', 'ПРИМЕР', 'SAMPLE'], sample_h: ['Namuna: shunday ko‘rinadi', 'Пример: так это выглядит', 'Sample: how it looks'],
+  sample_t: ['Bu namuna. Haqiqiy e’lonlar shu yerda chiqadi.', 'Это пример. Здесь будут реальные объявления.', 'This is a sample. Real listings appear here.'],
+  detail: ['Batafsil', 'Подробнее', 'Details'], city_l: ['Joylashuv', 'Место', 'Location'], format_l: ['Ish formati', 'Формат работы', 'Work format'], deadline_l: ['Muddat', 'Срок', 'Deadline'], posted: ['Joylangan', 'Размещено', 'Posted'],
+  safe_hint: ['Pul o‘tkazishdan oldin kelishuvni yozma tasdiqlang.', 'Перед переводом денег подтвердите договорённость письменно.', 'Confirm the deal in writing before sending money.'],
+  write_tg: ['Telegram’da yozish', 'Написать в Telegram', 'Message on Telegram'], share: ['Ulashish', 'Поделиться', 'Share'], report_long: ['Shikoyat qilish', 'Пожаловаться', 'Report'],
+  back: ['← Orqaga', '← Назад', '← Back'], loading: ['Yuklanmoqda...', 'Загрузка...', 'Loading...'],
+  // ijrochilar
+  p_spec: ['Mutaxassislar', 'Специалисты', 'Specialists'], p_face: ['Brend yuzi', 'Лицо бренда', 'Brand face'],
+  p_q: ['Ism yoki kalit so‘z', 'Имя или ключевое слово', 'Name or keyword'], p_city: ['Shahar', 'Город', 'City'], hammasi: ['Hammasi', 'Все', 'All'],
+  no_people: ['Hozircha hech kim topilmadi.', 'Пока никого не найдено.', 'Nobody found yet.'],
+  view_profile: ['Profilni ko‘rish', 'Открыть профиль', 'View profile'], price_ask: ['Narx kelishiladi', 'Цена договорная', 'Price negotiable'],
+  // san'at
+  search_art: ['Rasm yoki rassom nomi', 'Картина или имя художника', 'Artwork or artist name'],
+  no_art: ['Hozircha rasm yo‘q. Rassomlar Kabinet orqali profil ochib, rasmlarini joylaydi.', 'Картин пока нет. Художники добавляют работы через Кабинет.', 'No artworks yet. Artists add them via Me.'],
+  sold: ['Sotildi', 'Продано', 'Sold'], on_sale: ['Sotuvda', 'В продаже', 'On sale'], buy_write: ['Sotib olish uchun yozish', 'Написать для покупки', 'Message to buy'], artwork: ['Rasm', 'Картина', 'Artwork'],
+  art_note: ['To‘lov va yetkazib berish kelishuvi rassom bilan o‘rtasida. Oldindan pul yuborishdan oldin ishonchni tekshiring.', 'Оплата и доставка согласуются напрямую с художником. Проверьте надёжность перед предоплатой.', 'Payment and delivery are agreed directly with the artist. Verify trust before prepaying.'],
+  artist_view: ['Rassom profilini ko‘rish →', 'Профиль художника →', 'View artist profile →'], portfolio: ['Portfolio', 'Портфолио', 'Portfolio'], photos: ['Suratlar', 'Фото', 'Photos'], arts: ['Rasmlar', 'Картины', 'Artworks'],
+  no_works: ['Hali ish qo‘shilmagan.', 'Работ пока нет.', 'No works yet.'],
+  // e'lon formasi
+  new_post: ['Yangi e’lon', 'Новое объявление', 'New listing'], post_type: ['E’lon turi', 'Тип объявления', 'Listing type'],
+  ty_need: ['Kerak: ijrochi / xodim qidiryapman', 'Нужен: ищу исполнителя / сотрудника', 'Wanted: looking for a specialist / staff'],
+  ty_offer: ['Xizmat: o‘z xizmatimni taklif qilaman', 'Услуга: предлагаю свои услуги', 'Service: offering my services'],
+  direction: ['Yo‘nalish', 'Направление', 'Category'], f_title: ['Sarlavha *', 'Заголовок *', 'Title *'], f_title_ph: ['Masalan: Kafe uchun SMM-menejer kerak', 'Например: нужен SMM-менеджер для кафе', 'E.g. SMM manager needed for a cafe'],
+  f_desc: ['Tavsif va talablar *', 'Описание и требования *', 'Description & requirements *'], f_desc_ph: ['Vazifalar, muddat, talablar, ish joyi...', 'Задачи, сроки, требования, место работы...', 'Tasks, timing, requirements, location...'],
+  f_price: ['Narx / Byudjet', 'Цена / Бюджет', 'Price / Budget'], f_price_ph: ['Masalan: 3 000 000 so‘m yoki Kelishiladi', 'Например: 3 000 000 сум или договорная', 'E.g. 3,000,000 UZS or negotiable'],
+  f_loc: ['Joylashuv (shahar, manzil)', 'Место (город, адрес)', 'Location (city, address)'], f_loc_ph: ['Masalan: Toshkent, Chilonzor', 'Например: Ташкент, Чиланзар', 'E.g. Tashkent, Chilanzar'],
+  f_fmt: ['Ish formati', 'Формат работы', 'Work format'], f_none: ['Ko‘rsatilmagan', 'Не указан', 'Not specified'], f_office: ['Ofisda', 'В офисе', 'On-site'], f_remote: ['Masofaviy', 'Удалённо', 'Remote'], f_mixed: ['Aralash', 'Смешанный', 'Hybrid'],
+  f_dead: ['Muddat', 'Срок', 'Deadline'], f_dead_ph: ['Masalan: 20-dekabrgacha yoki Doimiy', 'Например: до 20 декабря или постоянно', 'E.g. until Dec 20 or ongoing'],
+  f_contact: ['Aloqa (Telegram username)', 'Контакт (Telegram username)', 'Contact (Telegram username)'], vip_admin: ['VIP belgi (faqat admin)', 'Метка VIP (только админ)', 'VIP badge (admin only)'],
+  publish: ['Lentaga joylash', 'Опубликовать', 'Publish'], need_title: ['Sarlavha kiriting!', 'Введите заголовок!', 'Enter a title!'], need_desc: ['Tavsif yozing!', 'Напишите описание!', 'Write a description!'],
+  posted_ok: ['E’lon lentaga joylandi!', 'Объявление опубликовано!', 'Listing published!'],
+  // kabinet
+  me_profile: ['Profil', 'Профиль', 'Profile'], me_works: ['Ishlarim', 'Мои работы', 'My works'],
+  edit_profile: ['Profilni tahrirlash', 'Редактировать профиль', 'Edit profile'],
+  profile_hint: ['Profilingiz hamma uchun ochiq. Brendlar sizni topadi va Telegram orqali yozadi.', 'Ваш профиль виден всем. Бренды найдут вас и напишут в Telegram.', 'Your profile is public. Brands will find you and message you on Telegram.'],
+  need_username: ['Avval Telegram sozlamalarida username o‘rnating.', 'Сначала установите username в настройках Telegram.', 'First set a username in Telegram settings.'],
+  who: ['Kim sifatida?', 'Кто вы?', 'Who are you?'], k_spec: ['Mutaxassis', 'Специалист', 'Specialist'], k_face: ['Brend yuzi', 'Лицо бренда', 'Brand face'], k_artist: ['Rassom', 'Художник', 'Artist'],
+  kind_lock: ['Turni o‘zgartirish uchun avval ishlaringizni o‘chiring.', 'Чтобы сменить тип, сначала удалите свои работы.', 'Delete your works first to change the type.'],
+  avatar_pick: ['Profil rasmi: tanlash', 'Фото профиля: выбрать', 'Profile photo: choose'], f_name: ['Ism *', 'Имя *', 'Name *'], f_name_ph: ['Ismingiz yoki studiya nomi', 'Ваше имя или название студии', 'Your name or studio'],
+  f_specs: ['(4 tagacha)', '(до 4)', '(up to 4)'], f_style: ['Qaysi turda ishlaysiz? *', 'В каком жанре работаете? *', 'Which styles do you work in? *'], f_dir: ['Yo‘nalish *', 'Направление *', 'Category *'],
+  f_bio: ['O‘zingiz haqingizda *', 'О себе *', 'About you *'], f_bio_ph: ['Nima qila olasiz, qaysi brendlar bilan ishlagansiz, uslubingiz (kamida 10 belgi)', 'Что умеете, с какими брендами работали, ваш стиль (минимум 10 символов)', 'What you do, brands you worked with, your style (min 10 chars)'],
+  f_city2: ['Shahar', 'Город', 'City'], f_exp: ['Tajriba', 'Опыт', 'Experience'], f_exp_ph: ['Masalan: 3 yil', 'Например: 3 года', 'E.g. 3 years'],
+  f_from: ['Narx (dan)', 'Цена (от)', 'Price (from)'], f_from_art: ['Asarlar narxi (taxminan)', 'Цена работ (примерно)', 'Artwork prices (approx.)'], f_from_ph: ['Masalan: 500 000 so‘mdan', 'Например: от 500 000 сум', 'E.g. from 500,000 UZS'],
+  f_params: ['Parametrlar', 'Параметры', 'Parameters'], f_params_ph: ['Bo‘y, yosh, kiyim o‘lchami, soch/ko‘z rangi', 'Рост, возраст, размер одежды, цвет волос/глаз', 'Height, age, clothing size, hair/eye color'],
+  f_links: ['Boshqa havolalar', 'Другие ссылки', 'Other links'], f_links_ph: ['Instagram: @nom, TikTok: @nom', 'Instagram: @name, TikTok: @name', 'Instagram: @name, TikTok: @name'],
+  hide_p: ['Profilni vaqtincha yashirish', 'Временно скрыть профиль', 'Temporarily hide profile'],
+  agree: ['18 yoshdan kattaman. Joylagan rasm va ishlarim o‘zimga tegishli, qoidalarga roziman.', 'Мне есть 18 лет. Загружаемые работы принадлежат мне, с правилами согласен(на).', 'I am 18+. The works I upload are mine and I accept the rules.'],
+  save: ['Saqlash', 'Сохранить', 'Save'], create_p: ['Profilni yaratish', 'Создать профиль', 'Create profile'], view_mine: ['Profilim qanday ko‘rinadi', 'Как выглядит мой профиль', 'Preview my profile'], del_profile: ['Profilni butunlay o‘chirish', 'Удалить профиль полностью', 'Delete profile permanently'],
+  mine_hint: ['Bu sizning profilingiz. Tahrirlash: Kabinet → Profil.', 'Это ваш профиль. Редактирование: Кабинет → Профиль.', 'This is your profile. Edit it in Me → Profile.'],
+  err_name: ['Ismingizni yozing', 'Введите имя', 'Enter your name'], err_spec: ['Yo‘nalishni tanlang', 'Выберите направление', 'Pick a category'], err_bio: ['O‘zingiz haqingizda kamida 10 belgi yozing', 'О себе: минимум 10 символов', 'About you: at least 10 characters'], err_max4: ['4 tadan ko‘p tanlab bo‘lmaydi', 'Нельзя выбрать больше 4', 'You can pick at most 4'],
+  saved_p: ['Profil saqlandi ✅', 'Профиль сохранён ✅', 'Profile saved ✅'], deleted: ['O‘chirildi', 'Удалено', 'Deleted'], done: ['Bajarildi', 'Готово', 'Done'],
+  first_profile: ['Avval profil yarating', 'Сначала создайте профиль', 'Create a profile first'], first_profile_d: ['Ish qo‘shish uchun profil kerak.', 'Для добавления работ нужен профиль.', 'You need a profile to add works.'],
+  add_new: ['Yangi ish qo‘shish', 'Добавить работу', 'Add a work'], add_art: ['Yangi rasm qo‘shish', 'Добавить картину', 'Add artwork'], add_photo: ['Yangi surat qo‘shish', 'Добавить фото', 'Add photo'],
+  count_lim: ['{n} / {m} ta ({p} tarifi). Rasm avtomatik kichraytiriladi.', '{n} / {m} ({p}). Фото автоматически уменьшается.', '{n} / {m} ({p} plan). Photos are resized automatically.'],
+  pick_img: ['Rasm tanlash', 'Выбрать фото', 'Choose photo'], f_wtitle: ['Nomi *', 'Название *', 'Title *'], f_wtitle_art: ['Masalan: Samarqand kechasi', 'Например: Ночь в Самарканде', 'E.g. Night in Samarkand'], f_wtitle_w: ['Masalan: Kafe uchun Reels', 'Например: Reels для кафе', 'E.g. Reels for a cafe'],
+  f_wtype: ['Turi *', 'Жанр *', 'Style *'], choose: ['Tanlang', 'Выберите', 'Choose'], f_wprice: ['Narxi', 'Цена', 'Price'], f_wprice_ph: ['Masalan: 800 000 so‘m', 'Например: 800 000 сум', 'E.g. 800,000 UZS'],
+  f_wdesc: ['Tavsif', 'Описание', 'Description'], f_wdesc_ph: ['Qisqacha: material, o‘lcham, qaysi brend uchun...', 'Кратко: материал, размер, для какого бренда...', 'Briefly: material, size, which brand...'], add: ['Qo‘shish', 'Добавить', 'Add'],
+  my_works: ['Mening ishlarim', 'Мои работы', 'My works'], none_yet: ['Hali hech narsa yo‘q.', 'Пока ничего нет.', 'Nothing yet.'], mark_sold: ['Sotildi', 'Продано', 'Mark sold'], back_sale: ['Sotuvda', 'В продаже', 'Back on sale'],
+  need_img: ['Avval rasm tanlang', 'Сначала выберите фото', 'Choose a photo first'], need_wtitle: ['Nomini yozing', 'Введите название', 'Enter a title'], need_style: ['Rasm turini tanlang', 'Выберите жанр', 'Pick a style'], added: ['Qo‘shildi ✅', 'Добавлено ✅', 'Added ✅'],
+  // admin / verify
+  admin: ['Admin', 'Админ', 'Admin'], verify: ['Tasdiqlash ✔', 'Подтвердить ✔', 'Verify ✔'], unverify: ['Tasdiqni olish', 'Снять подтверждение', 'Remove verification'], del_p_admin: ['Profilni o‘chirish', 'Удалить профиль', 'Delete profile'],
+  confirm_report: ['Shikoyat adminga yuboriladi. Davom etasizmi?', 'Жалоба будет отправлена админу. Продолжить?', 'The report goes to the admin. Continue?'], reported: ['Shikoyat adminga yuborildi', 'Жалоба отправлена админу', 'Report sent to admin'],
+  confirm_del: ['O‘chirilsinmi?', 'Удалить?', 'Delete?'], confirm_delp: ['Profil va hamma rasmlaringiz o‘chiriladi. Davom etasizmi?', 'Профиль и все фото будут удалены. Продолжить?', 'Your profile and all photos will be deleted. Continue?'],
+  // tariflar
+  your_plan: ['Tarifingiz', 'Ваш тариф', 'Your plan'], free_info: ['Bepul: 24 soatda {a} ta e’lon, portfolioda {w} ta ish', 'Бесплатно: {a} объявл. в сутки, {w} работ в портфолио', 'Free: {a} listings / 24h, {w} portfolio works'],
+  valid_until: ['Amal qiladi: {d} gacha', 'Действует до: {d}', 'Valid until: {d}'], vip_left: ['Bepul VIP: {n} ta', 'Бесплатных VIP: {n}', 'Free VIPs: {n}'],
+  per30: ['⭐ {s} / 30 kun', '⭐ {s} / 30 дней', '⭐ {s} / 30 days'], pay_stars: ['⭐ {s} Stars bilan to‘lash', 'Оплатить ⭐ {s} Stars', 'Pay with ⭐ {s} Stars'], pay_card: ['Karta orqali: {s}', 'Картой: {s}', 'By card: {s}'],
+  m_feat: ['{a} ta e’lon / 24 soat\nPortfolioda {w} ta ish\nMIDDLE belgisi, ro‘yxatda yuqoriroq', '{a} объявл. / 24 ч\n{w} работ в портфолио\nМетка MIDDLE, выше в списках', '{a} listings / 24h\n{w} portfolio works\nMIDDLE badge, higher in lists'],
+  p_feat: ['{a} ta e’lon / 24 soat\nPortfolioda {w} ta ish\nPRO belgisi, ro‘yxatda eng yuqorida\n3 ta bepul VIP e’lon', '{a} объявл. / 24 ч\n{w} работ в портфолио\nМетка PRO, самый верх списков\n3 бесплатных VIP', '{a} listings / 24h\n{w} portfolio works\nPRO badge, top of lists\n3 free VIP listings'],
+  vip_card: ['VIP e’lon: ⭐ {s}', 'VIP-объявление: ⭐ {s}', 'VIP listing: ⭐ {s}'], vip_hint: ['Lentada o‘z e’loningiz ostidagi “VIP qilish” tugmasini bosing.', 'Нажмите «Сделать VIP» под своим объявлением в ленте.', 'Tap “Make VIP” under your listing in the feed.'],
+  vip_for: ['VIP: {t}', 'VIP: {t}', 'VIP: {t}'], vip_top: ['E’lon lentada yuqorida turadi.', 'Объявление будет вверху ленты.', 'Your listing stays at the top.'], vip_free: ['Pro’dagi bepul VIP ({n})', 'Бесплатный VIP из Pro ({n})', 'Free VIP from Pro ({n})'],
+  terms: ['To‘lov qilish orqali shartlarga rozilik bildirasiz: tarif 30 kun amal qiladi va avtomatik uzaytirilmaydi. To‘liq matn: botda /terms. Yordam: /paysupport\n\nQoidalar: faqat o‘zingizga tegishli rasm va ishlarni joylang. 18 yoshgacha bo‘lganlar profil ochmasin. Haqoratli va qonunga zid materiallar o‘chiriladi. SYNAPSE e’lon va rasm sotuvida vositachi emas: kelishuv tomonlar o‘rtasida.', 'Оплачивая, вы принимаете условия: тариф действует 30 дней и не продлевается автоматически. Полный текст: /terms в боте. Поддержка: /paysupport\n\nПравила: размещайте только свои работы. Лицам до 18 лет профиль создавать нельзя. Оскорбительные и незаконные материалы удаляются. SYNAPSE не является посредником в сделках: договорённости между сторонами.', 'By paying you accept the terms: a plan lasts 30 days and does not renew automatically. Full text: /terms in the bot. Support: /paysupport\n\nRules: upload only your own work. Under-18s may not create profiles. Offensive or illegal material is removed. SYNAPSE is not an intermediary in deals: agreements are between the parties.'],
+  pay_none: ['To‘lov bo‘limi hali sozlanmagan', 'Раздел оплаты ещё не настроен', 'Payments are not set up yet'],
+  paid_ok: ['To‘lov qabul qilindi!', 'Оплата принята!', 'Payment received!'], vip_done: ['E’lon VIP bo‘ldi!', 'Объявление стало VIP!', 'Listing is now VIP!'],
+  card_do: ['{s} o‘tkazing:', 'Переведите {s}:', 'Transfer {s}:'], card_safe: ['SMS kod va CVV’ni hech kimga bermang.', 'Никому не сообщайте SMS-код и CVV.', 'Never share your SMS code or CVV.'],
+  card_ref: ['Ismingiz va to‘lov vaqti', 'Ваше имя и время платежа', 'Your name and payment time'], card_sent: ['To‘lov qildim', 'Я оплатил(а)', 'I paid'], card_ok: ['Yuborildi. Admin tekshiradi.', 'Отправлено. Админ проверит.', 'Sent. The admin will check.'],
+  adm_stars: ['Stars to‘lovini ulash', 'Подключить оплату Stars', 'Connect Stars payments'], adm_ok: ['Pul tushdi', 'Деньги пришли', 'Money received'], adm_no: ['Rad etish', 'Отклонить', 'Reject'], adm_conf: ['Pul kartaga tushganini tekshirdingizmi?', 'Вы проверили поступление на карту?', 'Did you check the card balance?'], adm_conf_no: ['Rad etilsinmi?', 'Отклонить?', 'Reject?'], adm_done: ['Stars to‘lovi ulandi ✅', 'Оплата Stars подключена ✅', 'Stars payments connected ✅'],
+  guide_t: ['Sozlash qo‘llanmasi (faqat sizga ko‘rinadi)', 'Руководство по настройке (видно только вам)', 'Setup guide (visible only to you)'],
+  guide: ['1. Supabase: SQL Editor’da hammasi.sql ni Run qiling.\n2. GitHub: api/posts.js va index.html ni yangilang.\n3. Narxlar: api/posts.js tepasidagi PRODUCTS. Kasblar va limitlar: _meta qismi.\n4. Karta (ixtiyoriy): Vercel → Environment Variables → PAY_CARD, PAY_NAME.\n5. Stars daromadi: fragment.com\n6. Pul qaytarish: botga /refund va to‘lov raqami.\n7. Profilni tasdiqlash ✔: profil sahifasi pastidagi Admin tugmasi.', '1. Supabase: выполните hammasi.sql в SQL Editor.\n2. GitHub: обновите api/posts.js и index.html.\n3. Цены: PRODUCTS вверху api/posts.js. Профессии и лимиты: раздел _meta.\n4. Карта (по желанию): Vercel → Environment Variables → PAY_CARD, PAY_NAME.\n5. Доход Stars: fragment.com\n6. Возврат: бот /refund и номер платежа.\n7. Подтверждение ✔: кнопка Admin внизу профиля.', '1. Supabase: run hammasi.sql in SQL Editor.\n2. GitHub: update api/posts.js and index.html.\n3. Prices: PRODUCTS at the top of api/posts.js. Categories and limits: _meta section.\n4. Card (optional): Vercel → Environment Variables → PAY_CARD, PAY_NAME.\n5. Stars income: fragment.com\n6. Refunds: bot /refund and the payment number.\n7. Verification ✔: Admin button at the bottom of a profile.'],
+  // xatolar
+  e_tg: ['Ilovani Telegram bot ichidan oching', 'Откройте приложение из Telegram-бота', 'Open the app from the Telegram bot'],
+  e_user: ['Telegram sozlamalarida username o‘rnating, keyin qayta urinib ko‘ring', 'Установите username в настройках Telegram и повторите', 'Set a Telegram username in settings and try again'],
+  e_limit: ['Limit tugadi. Tariflar bo‘limiga qarang', 'Лимит исчерпан. Смотрите раздел «Тарифы»', 'Limit reached. See the Plans section'],
+  e_agree: ['Qoidalarga rozilik bildiring', 'Примите правила', 'Please accept the rules'], e_db: ['Server band. Birozdan keyin urinib ko‘ring', 'Сервер занят. Повторите чуть позже', 'Server busy. Try again shortly'],
+  e_img: ['Rasm noto‘g‘ri yoki juda katta', 'Фото неверное или слишком большое', 'Photo is invalid or too large'], e_wait: ['Biroz kuting va qayta urinib ko‘ring', 'Подождите немного и повторите', 'Wait a moment and try again'], e_net: ['Internet sekin yoki uzilgan. Qayta urinib ko‘ring', 'Медленный интернет. Повторите попытку', 'Slow connection. Please retry'],
+  e_big: ['Rasm juda og‘ir, boshqasini tanlang', 'Фото слишком тяжёлое, выберите другое', 'Photo is too heavy, choose another'], e_open: ['Rasmni ochib bo‘lmadi. JPG yoki PNG tanlang', 'Не удалось открыть фото. Выберите JPG или PNG', 'Could not open the photo. Choose JPG or PNG'],
+  retry: ['Qayta urinish', 'Повторить', 'Retry'], lang_l: ['Til', 'Язык', 'Language'],
+  // namuna
+  s_post1: ['Kafe uchun targetolog kerak', 'Нужен таргетолог для кафе', 'Targeting specialist for a cafe'], s_post1d: ['Instagram va Telegram reklamasini sozlash, oyiga hisobot. Toshkent.', 'Настройка рекламы в Instagram и Telegram, ежемесячный отчёт. Ташкент.', 'Instagram and Telegram ads setup, monthly report. Tashkent.'],
+  s_post2: ['Reels uchun mobilograf: 10 ta video', 'Мобилограф: 10 Reels', 'Mobile videographer: 10 Reels'], s_post2d: ['Restoran va do‘konlar uchun tezkor syomka va montaj, 24 soatda tayyor.', 'Быстрая съёмка и монтаж для ресторанов и магазинов, готово за 24 часа.', 'Quick shooting and editing for restaurants and shops, ready in 24h.'],
+  s_bio1: ['Instagram va Telegram uchun kontent reja, postlar va reklama.', 'Контент-план, посты и реклама для Instagram и Telegram.', 'Content plans, posts and ads for Instagram and Telegram.'], s_bio2: ['Reels, stories va mahsulot syomkasi. iPhone + gimbal.', 'Reels, stories и предметная съёмка. iPhone + стабилизатор.', 'Reels, stories and product shots. iPhone + gimbal.'],
+  s_bio3: ['Kosmetika va moda reklamalarida ishtirok etaman.', 'Участвую в рекламе косметики и одежды.', 'I appear in cosmetics and fashion ads.'], s_bio4: ['Safar va lifestyle blogger, 20k obunachi.', 'Тревел и лайфстайл блогер, 20k подписчиков.', 'Travel and lifestyle blogger, 20k followers.'],
+  s_art1: ['Kech Toshkent', 'Вечерний Ташкент', 'Tashkent evening'], s_art2: ['Portret', 'Портрет', 'Portrait']
+};
+const CAT = {
+  'SMM-menejer': ['SMM-менеджер', 'SMM manager'], 'Marketolog': ['Маркетолог', 'Marketer'], 'Targetolog': ['Таргетолог', 'Ads specialist'], 'Kontent-menejer': ['Контент-менеджер', 'Content manager'],
+  'Kopirayter': ['Копирайтер', 'Copywriter'], 'Ssenarist': ['Сценарист', 'Scriptwriter'], 'Community-menejer': ['Комьюнити-менеджер', 'Community manager'], 'Influencer-menejer': ['Инфлюенсер-менеджер', 'Influencer manager'],
+  'Mobilograf': ['Мобилограф', 'Mobile videographer'], 'Videograf': ['Видеограф', 'Videographer'], 'Fotograf': ['Фотограф', 'Photographer'], 'Montajchi': ['Монтажёр', 'Video editor'], 'Dron-operator': ['Оператор дрона', 'Drone operator'], 'Reels-maker': ['Reels-мейкер', 'Reels maker'],
+  'Grafik dizayner': ['Графический дизайнер', 'Graphic designer'], 'Motion-dizayner': ['Моушн-дизайнер', 'Motion designer'], 'UI/UX dizayner': ['UI/UX дизайнер', 'UI/UX designer'], 'Logo va brend-dizayner': ['Дизайнер логотипов и брендов', 'Logo & brand designer'], '3D-dizayner': ['3D-дизайнер', '3D designer'], 'Illyustrator': ['Иллюстратор', 'Illustrator'],
+  'Model': ['Модель', 'Model'], 'Blogger': ['Блогер', 'Blogger'], 'UGC-kreator': ['UGC-креатор', 'UGC creator'], 'Aktyor': ['Актёр', 'Actor'], 'Diktor': ['Диктор', 'Voice-over artist'], 'Boshlovchi (MC)': ['Ведущий (MC)', 'Host (MC)'], 'Brend elchisi': ['Амбассадор бренда', 'Brand ambassador'],
+  'Moybo‘yoq': ['Масло', 'Oil painting'], 'Akril': ['Акрил', 'Acrylic'], 'Akvarel': ['Акварель', 'Watercolor'], 'Grafika': ['Графика', 'Graphics'], 'Portret': ['Портрет', 'Portrait'], 'Raqamli san‘at': ['Цифровое искусство', 'Digital art'], 'Kalligrafiya': ['Каллиграфия', 'Calligraphy'], 'Boshqa': ['Другое', 'Other'], 'Rassom (buyurtma)': ['Художник (заказ)', 'Artist (commission)'],
+  'SMM va marketing': ['SMM и маркетинг', 'SMM & marketing'], 'Foto va video': ['Фото и видео', 'Photo & video'], 'Dizayn': ['Дизайн', 'Design'], 'Brend yuzi': ['Лицо бренда', 'Brand face'], 'Rassomlar': ['Художники', 'Artists']
+};
+let LI = 0;
+try { const s = localStorage.getItem('syn_lang'); if (s && LANGS.includes(s)) LI = LANGS.indexOf(s); else { const c = ((tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.language_code) || navigator.language || '').slice(0, 2); LI = c === 'ru' ? 1 : c === 'en' ? 2 : 0; } } catch (e) {}
+const t = (k, v) => { let s = (D[k] || [k, k, k])[LI] || D[k][0]; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+const cat = name => (LI && CAT[name] ? CAT[name][LI - 1] : name);
+const errMsg = m => {
+  m = String(m || '');
+  if (!LI && !/Failed to fetch|NetworkError|abort/i.test(m)) return m;
+  const map = [[/Telegram bot ichidan/, 'e_tg'], [/username/, 'e_user'], [/limit/i, 'e_limit'], [/rozilik/, 'e_agree'], [/Baza bilan|Server/, 'e_db'], [/Rasm noto/, 'e_img'], [/daqiqadan keyin|Bir soatda/, 'e_wait'], [/Failed to fetch|NetworkError|abort|Load failed/i, 'e_net']];
+  for (const [re, k] of map) if (re.test(m)) return t(k);
+  return m;
+};
 
-    <!-- LENTA: e'lonlar va vakansiyalar -->
-    <div id="tab-feed" class="tab active">
-      <div class="hero2">
-        <div class="hero-tag">JONLI BOZOR · PROFILLAR OCHIQ</div>
-        <div class="hero-h">Brend, mutaxassis, brend yuzi va rassom bir joyda</div>
-        <div class="hero-stats" id="homeStats"></div>
-      </div>
-      <div class="roles" id="homeRoles"></div>
-      <div id="homeRows"></div>
-      <input id="feedSearch" type="search" placeholder="Qidirish: kafe, montaj, @username..." />
-      <div class="filters" id="feedTypes"></div>
-      <input id="feedCity" type="search" placeholder="Shahar bo‘yicha" style="margin-top:8px" />
-      <select id="feedCat"></select>
-      <div id="feedList"></div>
-    </div>
+// ============ HOLAT ============
+const S = {
+  meta: null, tab: 'feed', busy: false, initData: '', user: null, isAdmin: false, pay: null, home: null,
+  feed: { posts: [], type: '', cat: '', q: '', city: '', loaded: false, error: '' },
+  people: { kind: 'specialist', group: '', spec: '', q: '', city: '', items: [], loaded: false, error: '', seq: 0 },
+  art: { style: '', q: '', items: [], loaded: false, error: '', seq: 0 },
+  me: null, meError: '', meTab: 'profile', draft: null, wdraft: { title: '', description: '', price: '', style: '', image: null, prev: '' },
+  vipPost: null
+};
 
-    <!-- IJROCHILAR va BREND YUZI -->
-    <div id="tab-people" class="tab">
-      <div class="seg" id="peopleSeg"></div>
-      <div class="row">
-        <input id="pq" class="grow" type="search" placeholder="Ism yoki kalit so‘z" />
-        <input id="pcity" class="grow" type="search" placeholder="Shahar" />
-      </div>
-      <div class="filters" id="peopleGroups"></div>
-      <div class="filters" id="peopleSpecs"></div>
-      <div id="peopleList"></div>
-    </div>
+const ICON = {
+  feed: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3.3 2.5 3.5 6"/>',
+  art: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.5-2.5H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  post: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  pay: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>'
+};
+const TABS = ['feed', 'people', 'art', 'post', 'pay', 'me'];
 
-    <!-- SAN'AT -->
-    <div id="tab-art" class="tab">
-      <input id="artSearch" type="search" placeholder="Rasm yoki rassom nomi" />
-      <div class="filters" id="artStyles"></div>
-      <div id="artList"></div>
-    </div>
+// ============ YORDAMCHILAR ============
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
 
-    <!-- E'LON JOYLASH -->
-    <div id="tab-post" class="tab">
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 12px;">Yangi e’lon</div>
-        <label class="field-label">E’lon turi</label>
-        <select id="postType">
-          <option value="Brend">Kerak: ijrochi / xodim qidiryapman</option>
-          <option value="Ijrochi">Xizmat: o‘z xizmatimni taklif qilaman</option>
-        </select>
-        <label class="field-label">Yo‘nalish</label>
-        <select id="postCat"></select>
-        <label class="field-label">Sarlavha *</label>
-        <input id="postTitle" type="text" maxlength="120" placeholder="Masalan: Kafe uchun SMM-menejer kerak" />
-        <label class="field-label">Tavsif va talablar *</label>
-        <textarea id="postDesc" rows="4" maxlength="1500" placeholder="Vazifalar, muddat, talablar, ish joyi..."></textarea>
-        <label class="field-label">Narx / Byudjet</label>
-        <input id="postPrice" type="text" maxlength="60" placeholder="Masalan: 3 000 000 so‘m yoki Kelishiladi" />
-        <label class="field-label">Joylashuv (shahar, manzil)</label>
-        <input id="postCity" type="text" maxlength="60" placeholder="Masalan: Toshkent, Chilonzor" />
-        <label class="field-label">Ish formati</label>
-        <select id="postFormat"><option value="">Ko‘rsatilmagan</option><option>Ofisda</option><option>Masofaviy</option><option>Aralash</option></select>
-        <label class="field-label">Muddat</label>
-        <input id="postDeadline" type="text" maxlength="60" placeholder="Masalan: 20-dekabrgacha yoki Doimiy" />
-        <label class="field-label">Aloqa (Telegram username)</label>
-        <input id="postContact" type="text" />
-        <label class="check-row" id="vipRow" style="display:none"><input id="postVip" type="checkbox" /><span>VIP belgi (faqat admin)</span></label>
-        <button type="button" class="btn-primary" id="postBtn" data-act="create-post">Lentaga joylash</button>
-      </div>
-    </div>
+async function api(url, method, body, tries) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(url, {
+      method: method || 'GET', signal: ctl.signal, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+    return d;
+  } catch (e) {
+    // faqat o'qish so'rovlari tarmoq xatosida bir marta qayta uriniladi
+    if (!method && (tries || 0) < 1 && /abort|fetch|Network|Load failed/i.test(String(e.message))) return api(url, method, body, (tries || 0) + 1);
+    throw e;
+  } finally { clearTimeout(timer); }
+}
 
-    <!-- KABINET -->
-    <div id="tab-me" class="tab">
-      <div class="subtabs" id="meTabs"></div>
-      <div id="meBody"></div>
-    </div>
+async function run(fn, okMsg) {
+  if (S.busy) return false;
+  S.busy = true;
+  try {
+    const r = await fn();
+    if (okMsg) toast(okMsg);
+    return r === undefined ? true : r;
+  } catch (e) { toast(errMsg(e.message)); return false; }
+  finally { S.busy = false; }
+}
+
+function openTg(u) {
+  const url = 'https://t.me/' + encodeURIComponent(u);
+  if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(url); else window.open(url, '_blank');
+}
+const money = n => Number(n).toLocaleString('ru-RU') + (LI === 2 ? ' UZS' : LI === 1 ? ' сум' : ' so‘m');
+const haptic = () => { try { tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+
+// Rasm yuklanishi: shimmer, xatoda qayta urinish
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.remove('ph'); }, true);
+document.addEventListener('error', e => {
+  const im = e.target;
+  if (!im || im.tagName !== 'IMG') return;
+  if (!im.dataset.r) {
+    im.dataset.r = '1';
+    setTimeout(() => { im.src = im.src.replace(/&_r=\d+/, '') + '&_r=' + Date.now(); }, 800);
+  } else {
+    im.classList.remove('ph');
+    im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#242834"/><path d="M30 65l15-18 12 14 8-9 15 13z" fill="#4a5163"/><circle cx="38" cy="38" r="7" fill="#4a5163"/></svg>');
+  }
+}, true);
+const IMG = (src, cls, alt) => '<img class="ph ' + (cls || '') + '" src="' + src + '" alt="' + esc(alt || '') + '" decoding="async">';
+const sv = (a, b, txt) => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="200" y="240" font-size="150" text-anchor="middle" fill="rgba(255,255,255,.55)" font-family="Arial" font-weight="700">' + txt + '</text></svg>');
+function avatar(p, big) {
+  const cls = 'av' + (big ? ' big' : '');
+  return p.avatar ? IMG(p.avatar, cls, p.name) : '<div class="' + cls + '">' + esc(String(p.name || '?').slice(0, 1).toUpperCase()) + '</div>';
+}
+const groupsOf = kind => Object.entries(S.meta.groups).filter(([, g]) => g.kind === kind);
+
+// ============ KARKAS (til o'zgarganda qayta quriladi) ============
+function shell() {
+  $('root').innerHTML = `
+  <div class="topbar">
+    <div class="brand"><div class="brand-mark">S</div><div style="min-width:0"><div class="brand-name">SYNAPSE</div><div class="brand-sub">${esc(t('tagline'))}</div></div></div>
+    <div class="langs">${LANGS.map((l, i) => '<button type="button" class="key ' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('')}</div>
   </div>
 
-  <div id="sheet" class="sheet"></div>
-  <div id="viewer" class="viewer" data-act="close-viewer"><img id="viewerImg" alt=""><div class="cap" id="viewerCap"></div></div>
-
-  <div class="nav">
-    <button type="button" class="nav-btn active" data-act="tab" data-v="feed">Lenta</button>
-    <button type="button" class="nav-btn" data-act="tab" data-v="people">Ijrochilar</button>
-    <button type="button" class="nav-btn" data-act="tab" data-v="art">San’at</button>
-    <button type="button" class="nav-btn" data-act="tab" data-v="post">+ E’lon</button>
-    <button type="button" class="nav-btn" data-act="tab" data-v="me">Kabinet</button>
+  <div id="tab-feed" class="tab">
+    <div class="hero"><div class="hero-tag">${esc(t('hero_tag'))}</div><div class="hero-h">${esc(t('hero_h'))}</div><div class="stats" id="homeStats"></div></div>
+    <div class="tiles" id="homeRoles"></div>
+    <div id="homeRows"></div>
+    <div class="sec-title">${esc(t('all_posts'))}</div>
+    <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
+    <div class="chips" id="feedTypes"></div>
+    <div class="row2"><input id="feedCity" type="search" placeholder="${esc(t('by_city'))}" value="${esc(S.feed.city)}"><select id="feedCat"></select></div>
+    <div id="feedList"></div>
+    <div id="feedSamples"></div>
   </div>
-  <script>
-    const $ = id => document.getElementById(id);
-    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const norm = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
-    const tgApp = window.Telegram && window.Telegram.WebApp;
-    const KIND = { specialist: 'Mutaxassis', face: 'Brend yuzi', artist: 'Rassom' };
-    const money = n => Number(n).toLocaleString('ru-RU') + ' so‘m';
-    const img = (id, s) => '/api/posts?r=people&img=' + Number(id) + (s ? '&s=' + s : '');
 
-    const S = {
-      meta: null, tab: 'feed', busy: false, initData: '', user: null, isAdmin: false, pay: null,
-      feed: { posts: [], type: '', cat: '', q: '', city: '', loaded: false, error: '' },
-      people: { kind: 'specialist', group: '', spec: '', q: '', city: '', items: [], loaded: false, error: '', seq: 0 },
-      art: { style: '', q: '', items: [], loaded: false, error: '', seq: 0 },
-      me: null, meError: '', meTab: 'profile', draft: null, wdraft: { title: '', description: '', price: '', style: '', image: null, prev: '' },
-      vipPost: null
-    };
+  <div id="tab-people" class="tab">
+    <div class="seg" id="peopleSeg"></div>
+    <div class="row2"><input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}"><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"></div>
+    <div class="chips" id="peopleGroups"></div>
+    <div class="chips" id="peopleSpecs"></div>
+    <div id="peopleList"></div>
+    <div id="peopleSamples"></div>
+  </div>
 
-    // ---------- umumiy ----------
-    function toast(msg) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => { el.style.display = 'none'; }, 2800);
-    }
+  <div id="tab-art" class="tab">
+    <input id="artSearch" type="search" placeholder="${esc(t('search_art'))}" value="${esc(S.art.q)}">
+    <div class="chips" id="artStyles"></div>
+    <div id="artList"></div>
+    <div id="artSamples"></div>
+  </div>
 
-    async function api(url, method, body) {
-      const r = await fetch(url, {
-        method: method || 'GET',
-        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData },
-        body: body ? JSON.stringify(body) : undefined,
-        cache: 'no-store'
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || 'Xatolik (' + r.status + ')');
-      return d;
-    }
+  <div id="tab-post" class="tab"><div id="postBox"></div></div>
+  <div id="tab-pay" class="tab"><div id="payBox"></div></div>
+  <div id="tab-me" class="tab"><div class="seg" id="meTabs"></div><div id="meBody"></div></div>`;
 
-    async function run(fn, okMsg) {
-      if (S.busy) return false;
-      S.busy = true;
-      try {
-        const r = await fn();
-        if (okMsg) toast(okMsg);
-        return r === undefined ? true : r;
-      } catch (e) {
-        toast(e.message);
-        return false;
-      } finally {
-        S.busy = false;
-      }
-    }
+  $('nav').innerHTML = TABS.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
+  document.documentElement.lang = LANGS[LI];
+  bindInputs();
+  buildFeedCats();
+  renderFeedTypes();
+  renderHomeTiles();
+  showTab(S.tab, true);
+}
 
-    function openTg(u) {
-      const url = 'https://t.me/' + encodeURIComponent(u);
-      if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(url);
-      else window.open(url, '_blank');
-    }
+function bindInputs() {
+  let tm;
+  const deb = fn => () => { clearTimeout(tm); tm = setTimeout(fn, 320); };
+  $('feedSearch').addEventListener('input', e => { S.feed.q = e.target.value; renderFeed(); });
+  $('feedCity').addEventListener('input', e => { S.feed.city = e.target.value.trim(); renderFeed(); });
+  $('feedCat').addEventListener('change', e => { S.feed.cat = e.target.value; renderFeed(); });
+  $('pq').addEventListener('input', deb(() => { S.people.q = $('pq').value.trim(); loadPeople(); }));
+  $('pcity').addEventListener('input', deb(() => { S.people.city = $('pcity').value.trim(); loadPeople(); }));
+  $('artSearch').addEventListener('input', deb(() => { S.art.q = $('artSearch').value.trim(); loadArt(); }));
+}
 
-    function allSpecialistGroups() { return Object.entries(S.meta.groups).filter(([, g]) => g.kind === 'specialist'); }
+// ============ TABLAR ============
+function showTab(tab, keep) {
+  S.tab = tab;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
+  document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } }
+  if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
+  if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); }
+  if (tab === 'post') renderPostForm();
+  if (tab === 'pay') { renderPay(); loadFeed().then(() => { if (S.tab === 'pay' && !document.querySelector('#payRef')) renderPay(); }); }
+  if (tab === 'me') loadMe();
+}
+function openTab(tab) { closeSheet(); showTab(tab); window.scrollTo({ top: 0 }); }
 
-    // ---------- tablar ----------
-    function openTab(tab) {
-      closeSheet();
-      S.tab = tab;
-      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.v === tab));
-      if (tab === 'feed') { loadFeed(); loadHome(); }
-      if (tab === 'people') { renderPeopleFilters(); loadPeople(); }
-      if (tab === 'art') { renderArtFilters(); loadArt(); }
-      if (tab === 'post') preparePostForm();
-      if (tab === 'me') loadMe();
-      window.scrollTo({ top: 0 });
-    }
+// ============ BOSH SAHIFA ============
+const ROLES = [
+  ['t_face', '⭐', () => { S.people.kind = 'face'; S.people.group = ''; S.people.spec = ''; openTab('people'); }],
+  ['t_smm', '📈', () => { S.people.kind = 'specialist'; S.people.group = 'smm'; S.people.spec = ''; openTab('people'); }],
+  ['t_media', '🎬', () => { S.people.kind = 'specialist'; S.people.group = 'media'; S.people.spec = ''; openTab('people'); }],
+  ['t_design', '🖌', () => { S.people.kind = 'specialist'; S.people.group = 'design'; S.people.spec = ''; openTab('people'); }],
+  ['t_art', '🎨', () => openTab('art')],
+  ['t_need', '📣', () => { S.feed.type = 'need'; renderFeedTypes(); renderFeed(); const f = $('feedSearch'); if (f) f.scrollIntoView({ behavior: 'smooth' }); }]
+];
+function renderHomeTiles() {
+  $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" class="key" data-act="role" data-i="' + i + '"><span class="ic">' + r[1] + '</span>' + esc(t(r[0])) + '</button>').join('');
+}
+async function loadHome() {
+  try { S.home = await api(P + '&home=1'); } catch (e) { return; }
+  if (S.tab === 'feed') renderHome();
+}
+function renderHome() {
+  const d = S.home;
+  if (!d) { $('homeStats').innerHTML = ['profiles', 'works', 'artists', 'posts'].map(k => '<div><b>–</b><span>' + esc(t('st_' + k)) + '</span></div>').join(''); return; }
+  $('homeStats').innerHTML = ['profiles', 'works', 'artists', 'posts'].map(k => '<div><b>' + Number(d.stats[k]) + '</b><span>' + esc(t('st_' + k)) + '</span></div>').join('');
+  let h = '';
+  if (d.profiles.length) {
+    h += '<div class="sec-title">' + esc(t('new_profiles')) + '</div><div class="hs">' + d.profiles.map(p =>
+      '<button type="button" class="mp" data-act="open-profile" data-id="' + Number(p.id) + '">' + avatar(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="s">' + esc(cat(p.spec)) + '</div></button>').join('') + '</div>';
+  } else {
+    h += '<div class="card"><div class="title">' + esc(t('first')) + '</div><div class="desc">' + esc(t('first_d')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="me">' + esc(t('create_profile')) + '</button></div>';
+  }
+  if (d.art.length) {
+    h += '<div class="sec-title">' + esc(t('art_sale')) + '<button type="button" data-act="tab" data-v="art">' + esc(t('all')) + '</button></div><div class="hs">' + d.art.map(w =>
+      '<button type="button" class="ma" data-act="open-art-id" data-id="' + Number(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '<div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></button>').join('') + '</div>';
+  }
+  $('homeRows').innerHTML = h;
+}
 
-    // ---------- BOSH SAHIFA (statistika, tezkor bo'limlar, yangi profillar va rasmlar) ----------
-    const ROLES = [
-      ['face', 'Brend yuzi', '⭐', () => { S.people.kind = 'face'; S.people.group = ''; S.people.spec = ''; openTab('people'); }],
-      ['smm', 'SMM va target', '📈', () => { S.people.kind = 'specialist'; S.people.group = 'smm'; S.people.spec = ''; openTab('people'); }],
-      ['media', 'Mobil va video', '🎬', () => { S.people.kind = 'specialist'; S.people.group = 'media'; S.people.spec = ''; openTab('people'); }],
-      ['design', 'Dizayn', '🖌', () => { S.people.kind = 'specialist'; S.people.group = 'design'; S.people.spec = ''; openTab('people'); }],
-      ['art', 'Rassomlar', '🎨', () => openTab('art')],
-      ['need', 'Brend e’lonlari', '📣', () => { S.feed.type = 'need'; renderFeedTypes(); renderFeed(); $('feedSearch').scrollIntoView({ behavior: 'smooth' }); }]
-    ];
+// ============ LENTA ============
+function buildFeedCats() {
+  const groups = Object.values(S.meta.groups).filter(g => g.kind !== 'artist');
+  const opts = groups.map(g => '<optgroup label="' + esc(cat(g.title)) + '">' + g.items.map(i => '<option value="' + esc(i) + '">' + esc(cat(i)) + '</option>').join('') + '</optgroup>').join('') + '<option value="Rassom (buyurtma)">' + esc(cat('Rassom (buyurtma)')) + '</option>';
+  S.catOpts = opts;
+  $('feedCat').innerHTML = '<option value="">' + esc(t('all_dirs')) + '</option>' + opts;
+  $('feedCat').value = S.feed.cat;
+}
+function renderFeedTypes() {
+  const ty = [['', 'f_all'], ['need', 'f_need'], ['offer', 'f_offer'], ['vip', 'f_vip']];
+  $('feedTypes').innerHTML = ty.map(([v, k]) => '<button type="button" class="key ' + (S.feed.type === v ? 'on' : '') + '" data-act="feed-type" data-v="' + v + '">' + esc(t(k)) + '</button>').join('');
+}
+async function loadFeed() {
+  try {
+    const d = await api('/api/posts');
+    S.feed.posts = d.posts; S.pay = d.pay; S.isAdmin = d.isAdmin; S.feed.error = '';
+  } catch (e) { S.feed.error = errMsg(e.message); }
+  S.feed.loaded = true;
+  if (S.tab === 'feed') renderFeed();
+}
+const skeleton = n => Array.from({ length: n }, () => '<div class="sk ph"></div>').join('');
 
-    function renderHomeRoles() {
-      $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" data-act="role" data-i="' + i + '"><i>' + r[2] + '</i>' + esc(r[1]) + '</button>').join('');
-    }
+function postCard(p, sample) {
+  const loc = [p.city, p.format].filter(Boolean).join(' · ');
+  return `<div class="card tap ${p.vip ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-post" data-id="' + Number(p.id) + '"'}>
+    <div class="card-top"><div class="pills">${sample ? '<span class="tag sample">' + esc(t('sample')) + '</span>' : ''}${p.vip ? '<span class="tag gold">VIP</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(p.plan.toUpperCase()) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'f_need' : 'f_offer'))}</span></div><div class="price">${esc(p.price)}</div></div>
+    <div class="title">${esc(p.title)}</div>
+    <div class="desc">${esc(p.desc.length > 150 ? p.desc.slice(0, 150) + '…' : p.desc)}</div>
+    ${loc ? '<div class="sub">📍 ' + esc(loc) + '</div>' : ''}
+    ${sample ? '' : `<div class="foot"><div class="sub">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b></div>
+      <div class="acts"><button type="button" class="key btn sm gold" data-act="tg" data-v="${esc(p.contact)}">${esc(t('contact'))}</button>${p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
+  </div>`;
+}
 
-    async function loadHome() {
-      try {
-        const d = await api('/api/posts?r=people&home=1');
-        const s = d.stats;
-        $('homeStats').innerHTML = [['profiles', 'Profil'], ['works', 'Ish'], ['artists', 'Rassom'], ['posts', 'E’lon']].map(([k, n]) => '<div><b>' + Number(s[k]) + '</b><span>' + n + '</span></div>').join('');
-        let h = '';
-        if (d.profiles.length) {
-          h += '<div class="row-title">Yangi va tasdiqlangan profillar</div><div class="hscroll">' + d.profiles.map(p => '<div class="mini-p" data-act="open-profile" data-id="' + Number(p.id) + '">' + avatarHtml(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' ✔' : '') + '</div><div class="s">' + esc(p.spec) + '</div></div>').join('') + '</div>';
-        } else {
-          h += '<div class="card"><div class="card-title">Birinchi bo‘ling</div><div class="card-desc">Hali profil yo‘q. Kabinet → Profil orqali o‘zingizni ro‘yxatga qo‘shing: brendlar sizni shu yerdan topadi.</div><button type="button" class="btn-primary" data-act="tab" data-v="me">Profil yaratish</button></div>';
-        }
-        if (d.art.length) {
-          h += '<div class="row-title">Sotuvdagi rasmlar<button type="button" data-act="tab" data-v="art">Hammasi →</button></div><div class="hscroll">' + d.art.map(w => '<div class="mini-a" data-act="open-art-id" data-id="' + Number(w.id) + '"><img src="' + img(w.image_id, 't') + '" loading="lazy" alt=""><div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></div>').join('') + '</div>';
-        }
-        h += '<div class="row-title">Barcha e’lonlar</div>';
-        $('homeRows').innerHTML = h;
-      } catch (e) { $('homeRows').innerHTML = ''; }
-    }
+function renderFeed() {
+  const f = S.feed, box = $('feedList');
+  if (!box) return;
+  if (!f.loaded) { box.innerHTML = skeleton(3); $('feedSamples').innerHTML = ''; return; }
+  if (f.error) { box.innerHTML = '<div class="card"><div class="title">' + esc(f.error) + '</div><button type="button" class="key btn block" data-act="retry-feed">' + esc(t('retry')) + '</button></div>'; return; }
+  const q = norm(f.q).replace(/^@/, ''), city = norm(f.city);
+  const list = f.posts.filter(p => {
+    if (f.type === 'vip' && !p.vip) return false;
+    if (f.type === 'need' && p.role !== 'Brend') return false;
+    if (f.type === 'offer' && p.role === 'Brend') return false;
+    if (f.cat && p.cat !== f.cat) return false;
+    if (city && !norm(p.city).includes(city)) return false;
+    if (q && !norm([p.title, p.desc, p.contact, p.price, p.cat].join(' ')).includes(q)) return false;
+    return true;
+  });
+  const filtered = !!(q || city || f.cat || f.type);
+  box.innerHTML = list.length ? list.map(p => postCard(p)).join('') : (filtered ? '<div class="empty">' + esc(t('no_found')) + '</div>' : '<div class="empty">' + esc(t('no_posts')) + '</div>');
+  $('feedSamples').innerHTML = (!filtered && f.posts.length < 2) ? sampleHead() + [
+    postCard({ cat: 'Targetolog', role: 'Brend', title: t('s_post1'), desc: t('s_post1d'), price: '3 000 000', city: 'Toshkent', format: t('f_mixed'), vip: false }, true),
+    postCard({ cat: 'Mobilograf', role: 'Ijrochi', title: t('s_post2'), desc: t('s_post2d'), price: '1 200 000', city: 'Toshkent', format: t('f_remote'), vip: false }, true)].join('') : '';
+}
+const sampleHead = () => '<div class="sec-title">' + esc(t('sample_h')) + '</div>';
 
-    // ---------- LENTA ----------
-    function buildFeedCats() {
-      const groups = Object.values(S.meta.groups).filter(g => g.kind !== 'artist');
-      const opts = groups.map(g => '<optgroup label="' + esc(g.title) + '">' + g.items.map(i => '<option>' + esc(i) + '</option>').join('') + '</optgroup>').join('') + '<option>Rassom (buyurtma)</option>';
-      $('postCat').innerHTML = opts;
-      $('feedCat').innerHTML = '<option value="">Barcha yo‘nalishlar</option>' + opts;
-    }
+function openPost(id) {
+  const p = S.feed.posts.find(x => x.id === id);
+  if (!p) return;
+  const row = (k, v) => v ? '<div class="desc" style="margin-bottom:8px"><b style="color:var(--text)">' + esc(t(k)) + ':</b> ' + esc(v) + '</div>' : '';
+  const date = p.created ? new Date(p.created).toLocaleDateString(['uz-UZ', 'ru-RU', 'en-GB'][LI]) : '';
+  openSheet(`<div class="card ${p.vip ? 'vip' : ''}">
+    <div class="pills" style="margin-bottom:10px">${p.vip ? '<span class="tag gold">VIP</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(p.plan.toUpperCase()) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'need_tag' : 'offer_tag'))}</span></div>
+    <div class="title" style="font-size:19px;margin-bottom:8px">${esc(p.title)}</div>
+    <div class="price" style="font-size:18px;text-align:left;margin-bottom:12px">${esc(p.price)}</div>
+    ${row('city_l', p.city)}${row('format_l', p.format ? t({ Ofisda: 'f_office', Masofaviy: 'f_remote', Aralash: 'f_mixed' }[p.format]) : '')}${row('deadline_l', p.deadline)}${row('posted', date)}
+    <div class="title" style="margin:12px 0 6px;font-size:13px">${esc(t('detail'))}</div>
+    <div class="desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
+    <div class="hint" style="margin-top:12px">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b>. ${esc(t('safe_hint'))}</div>
+    <button type="button" class="key gold btn block" data-act="tg" data-v="${esc(p.contact)}">${esc(t('write_tg'))}</button>
+    <button type="button" class="key btn block" data-act="share" data-id="${Number(p.id)}">${esc(t('share'))}</button>
+  </div>
+  <button type="button" class="key btn block" data-act="report-post" data-id="${Number(p.id)}">${esc(t('report_long'))}</button>`);
+}
 
-    function renderFeedTypes() {
-      const t = [['', 'Barchasi'], ['need', 'Kerak'], ['offer', 'Xizmat'], ['vip', 'VIP']];
-      $('feedTypes').innerHTML = t.map(([v, n]) => '<button type="button" class="chip ' + (S.feed.type === v ? 'active' : '') + '" data-act="feed-type" data-v="' + v + '">' + n + '</button>').join('');
-    }
+// ============ IJROCHILAR / BREND YUZI ============
+function renderPeopleFilters() {
+  const p = S.people;
+  $('peopleSeg').innerHTML = [['specialist', 'p_spec'], ['face', 'p_face']].map(([k, n]) => '<button type="button" class="key ' + (p.kind === k ? 'on' : '') + '" data-act="people-kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
+  const chip = (act, v, n, on) => '<button type="button" class="key ' + (on ? 'on' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(n) + '</button>';
+  if (p.kind === 'specialist') {
+    $('peopleGroups').style.display = 'flex';
+    $('peopleGroups').innerHTML = chip('people-group', '', t('f_all'), !p.group) + groupsOf('specialist').map(([k, g]) => chip('people-group', k, cat(g.title), p.group === k)).join('');
+    const g = S.meta.groups[p.group];
+    $('peopleSpecs').style.display = g ? 'flex' : 'none';
+    $('peopleSpecs').innerHTML = g ? chip('people-spec', '', t('hammasi'), !p.spec) + g.items.map(i => chip('people-spec', i, cat(i), p.spec === i)).join('') : '';
+  } else {
+    $('peopleGroups').style.display = 'none';
+    $('peopleSpecs').style.display = 'flex';
+    $('peopleSpecs').innerHTML = chip('people-spec', '', t('hammasi'), !p.spec) + S.meta.groups.face.items.map(i => chip('people-spec', i, cat(i), p.spec === i)).join('');
+  }
+}
+async function loadPeople() {
+  const p = S.people, seq = ++p.seq;
+  const qs = new URLSearchParams({ kind: p.kind });
+  if (p.group && p.kind === 'specialist') qs.set('group', p.group);
+  if (p.spec) qs.set('spec', p.spec);
+  if (p.q) qs.set('q', p.q);
+  if (p.city) qs.set('city', p.city);
+  try {
+    const d = await api(P + '&' + qs.toString());
+    if (seq !== p.seq) return;
+    p.items = d.items; p.error = '';
+  } catch (e) { if (seq !== p.seq) return; p.error = errMsg(e.message); }
+  p.loaded = true;
+  if (S.tab === 'people') renderPeople();
+}
+function pcard(p, sample) {
+  const th = (p.previews || []).map(id => IMG(img(id, 't'), '', '')).join('');
+  return `<div class="card tap ${p.plan === 'pro' ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-profile" data-id="' + Number(p.id) + '"'}>
+    <div class="p-head">${sample ? '<div class="av">' + esc(p.name.slice(0, 1)) + '</div>' : avatar(p)}
+      <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div>
+      <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div></div>
+      ${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(p.plan.toUpperCase()) + '</span>' : ''}</div>
+    <div class="desc" style="margin-bottom:4px">${esc(p.bio)}</div>
+    ${th ? '<div class="thumbs">' + th + '</div>' : ''}
+    <div class="foot"><div class="sub"><b style="color:var(--gold)">${p.price_from ? esc(p.price_from) : esc(t('price_ask'))}</b></div><span class="key btn sm gold">${esc(t('view_profile'))}</span></div></div>`;
+}
+function renderPeople() {
+  const p = S.people, box = $('peopleList');
+  if (!box) return;
+  if (p.error) { box.innerHTML = '<div class="card"><div class="title">' + esc(p.error) + '</div><button type="button" class="key btn block" data-act="retry-people">' + esc(t('retry')) + '</button></div>'; return; }
+  if (!p.loaded) { box.innerHTML = skeleton(3); return; }
+  box.innerHTML = p.items.length ? p.items.map(x => pcard(x)).join('') : '<div class="empty">' + esc(t('no_people')) + '</div>';
+  const filtered = !!(p.q || p.city || p.spec || p.group);
+  const sm = p.kind === 'face'
+    ? [{ name: 'Madina', specialties: ['Model'], city: 'Toshkent', experience: '2', bio: t('s_bio3'), price_from: '500 000' }, { name: 'Jasur', specialties: ['Blogger'], city: 'Samarqand', experience: '3', bio: t('s_bio4'), price_from: '' }]
+    : [{ name: 'Dilnoza', specialties: ['SMM-menejer'], city: 'Toshkent', experience: '3', bio: t('s_bio1'), price_from: '2 500 000' }, { name: 'Sardor', specialties: ['Mobilograf'], city: 'Toshkent', experience: '4', bio: t('s_bio2'), price_from: '1 200 000' }];
+  $('peopleSamples').innerHTML = (!filtered && p.items.length < 2) ? sampleHead() + sm.map(x => pcard(x, true)).join('') : '';
+}
 
-    async function loadFeed() {
-      try {
-        const d = await api('/api/posts');
-        S.feed.posts = d.posts; S.pay = d.pay; S.isAdmin = d.isAdmin; S.feed.error = '';
-      } catch (e) { S.feed.error = e.message; }
-      S.feed.loaded = true;
-      renderFeed();
-    }
+// ============ SAN'AT ============
+function renderArtFilters() {
+  const chip = (v, n, on) => '<button type="button" class="key ' + (on ? 'on' : '') + '" data-act="art-style" data-v="' + esc(v) + '">' + esc(n) + '</button>';
+  $('artStyles').innerHTML = chip('', t('f_all'), !S.art.style) + S.meta.groups.art.items.map(i => chip(i, cat(i), S.art.style === i)).join('');
+}
+async function loadArt() {
+  const a = S.art, seq = ++a.seq;
+  const qs = new URLSearchParams({ art: '1' });
+  if (a.style) qs.set('style', a.style);
+  if (a.q) qs.set('q', a.q);
+  try {
+    const d = await api(P + '&' + qs.toString());
+    if (seq !== a.seq) return;
+    a.items = d.items; a.error = '';
+  } catch (e) { if (seq !== a.seq) return; a.error = errMsg(e.message); }
+  a.loaded = true;
+  if (S.tab === 'art') renderArt();
+}
+function artItem(w, sample) {
+  return `<button type="button" class="key art" ${sample ? 'data-act="sample"' : 'data-act="open-art" data-id="' + Number(w.id) + '"'} style="border-radius:16px;font-weight:400">
+    ${w.status === 'sold' ? '<span class="ribbon">' + esc(t('sold')) + '</span>' : ''}${sample ? '<span class="ribbon" style="background:#555">' + esc(t('sample')) + '</span>' : ''}
+    ${IMG(sample ? w.src : img(w.image_id, 't'), 'w', w.title)}
+    <div class="t">${esc(w.title)}</div><div class="m">${esc(w.artist.name)}${w.artist.verified ? ' <span class="ver">✔</span>' : ''}</div><div class="pr">${w.price ? esc(w.price) : esc(t('price_ask'))}</div></button>`;
+}
+function renderArt() {
+  const a = S.art, box = $('artList');
+  if (!box) return;
+  if (a.error) { box.innerHTML = '<div class="card"><div class="title">' + esc(a.error) + '</div><button type="button" class="key btn block" data-act="retry-art">' + esc(t('retry')) + '</button></div>'; return; }
+  if (!a.loaded) { box.innerHTML = skeleton(2); return; }
+  box.innerHTML = a.items.length ? '<div class="grid2">' + a.items.map(w => artItem(w)).join('') + '</div>' : '<div class="empty">' + esc(t('no_art')) + '</div>';
+  const filtered = !!(a.q || a.style);
+  $('artSamples').innerHTML = (!filtered && a.items.length < 2) ? sampleHead() + '<div class="grid2">' + [
+    { title: t('s_art1'), artist: { name: 'Zarina' }, price: '1 800 000', src: sv('#ff9a3c', '#6a1b9a', '🌆') },
+    { title: t('s_art2'), artist: { name: 'Bekzod' }, price: '900 000', src: sv('#3ec1d3', '#1b2a49', '◐') }].map(w => artItem(w, true)).join('') + '</div>' : '';
+}
 
-    function renderFeed() {
-      const f = S.feed, box = $('feedList');
-      if (!f.loaded || f.error) {
-        box.innerHTML = '<div class="card"><div class="card-title">' + (f.loaded ? esc(f.error) : 'Yuklanmoqda...') + '</div></div>';
-        return;
-      }
-      const q = norm(f.q).replace(/^@/, '');
-      const list = f.posts.filter(p => {
-        if (f.type === 'vip' && !p.vip) return false;
-        if (f.type === 'need' && p.role !== 'Brend') return false;
-        if (f.type === 'offer' && p.role === 'Brend') return false;
-        if (f.cat && p.cat !== f.cat) return false;
-        if (f.city && !norm(p.city).includes(norm(f.city))) return false;
-        if (q && !norm([p.title, p.desc, p.contact, p.price, p.cat].join(' ')).includes(q)) return false;
-        return true;
-      });
-      if (!list.length) {
-        box.innerHTML = '<div class="empty">' + (q || f.cat || f.type ? 'Hech narsa topilmadi.' : 'Hozircha e’lon yo‘q. “+ E’lon” orqali birinchi bo‘lib joylang.') + '</div>';
-        return;
-      }
-      box.innerHTML = list.map(p => `
-        <div class="card ${p.vip ? 'vip' : ''}" data-act="open-post" data-id="${Number(p.id)}" style="cursor:pointer">
-          <div class="card-top">
-            <div class="pill-row">
-              ${p.vip ? '<span class="tag vip-tag">VIP</span>' : ''}
-              ${p.plan ? '<span class="tag vip-tag">' + esc(p.plan.toUpperCase()) + '</span>' : ''}
-              <span class="tag cat-tag">${esc(p.cat)}</span>
-              <span class="tag">${p.role === 'Brend' ? 'Kerak' : 'Xizmat'}</span>
-            </div>
-            <div class="price-txt">${esc(p.price)}</div>
-          </div>
-          <div class="card-title">${esc(p.title)}</div>
-          <div class="card-desc">${esc(p.desc.length > 160 ? p.desc.slice(0, 160) + '…' : p.desc)}</div>
-          ${p.city || p.format ? '<div class="p-sub" style="margin-top:6px">📍 ' + esc([p.city, p.format].filter(Boolean).join(' · ')) + '</div>' : ''}
-          <div class="card-foot">
-            <div class="author-meta">Aloqa: <strong>@${esc(p.contact)}</strong></div>
-            <div class="action-row" style="flex-wrap:wrap;justify-content:flex-end">
-              <button type="button" class="mini-btn primary" data-act="tg" data-v="${esc(p.contact)}">Bog‘lanish</button>
-              <button type="button" class="mini-btn" data-act="report-post" data-id="${Number(p.id)}">Shikoyat</button>
-              ${p.mine && !p.vip ? '<button type="button" class="mini-btn" data-act="vip-post" data-id="' + Number(p.id) + '">VIP qilish</button>' : ''}
-              ${p.canDelete ? '<button type="button" class="mini-btn danger" data-act="del-post" data-id="' + Number(p.id) + '">O‘chirish</button>' : ''}
-            </div>
-          </div>
-        </div>`).join('');
-    }
+// ============ OYNA (sheet) va rasm ko'rgich ============
+function openSheet(html) {
+  const sh = $('sheet');
+  sh.innerHTML = '<div class="sheet-in"><div class="sheet-top"><button type="button" class="key btn sm" data-act="close-sheet">' + esc(t('back')) + '</button></div><div id="sheetBody">' + html + '</div></div>';
+  sh.classList.add('open'); sh.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {}
+}
+function setSheet(html) { const b = $('sheetBody'); if (b) b.innerHTML = html; }
+function closeSheet() {
+  $('viewer').classList.remove('open');
+  $('sheet').classList.remove('open');
+  document.body.style.overflow = '';
+  try { if (tgApp && tgApp.BackButton) tgApp.BackButton.hide(); } catch (e) {}
+}
+function viewImage(id, capt) {
+  $('viewerImg').src = img(id);
+  $('viewerCap').textContent = capt || '';
+  $('viewer').classList.add('open');
+}
 
-    function openPost(id) {
-      const p = S.feed.posts.find(x => x.id === id);
-      if (!p) return;
-      const row = (k, v) => v ? '<div class="card-desc" style="margin-bottom:8px"><strong style="color:var(--text)">' + k + ':</strong> ' + esc(v) + '</div>' : '';
-      const date = p.created ? new Date(p.created).toLocaleDateString('ru-RU') : '';
-      openSheet(`<div class="card ${p.vip ? 'vip' : ''}">
-        <div class="pill-row" style="margin-bottom:10px">${p.vip ? '<span class="tag vip-tag">VIP</span>' : ''}${p.plan ? '<span class="tag vip-tag">' + esc(p.plan.toUpperCase()) + '</span>' : ''}<span class="tag cat-tag">${esc(p.cat)}</span><span class="tag">${p.role === 'Brend' ? 'Ijrochi kerak' : 'Xizmat taklifi'}</span></div>
-        <div class="card-title" style="font-size:18px;margin-bottom:8px">${esc(p.title)}</div>
-        <div class="price-txt" style="font-size:17px;margin-bottom:12px">${esc(p.price)}</div>
-        ${row('Joylashuv', p.city)}${row('Ish formati', p.format)}${row('Muddat', p.deadline)}${row('Joylangan', date)}
-        <div class="card-title" style="margin:12px 0 6px;font-size:13px">Batafsil</div>
-        <div class="card-desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
-        <div class="hint" style="margin-top:12px">Aloqa: <strong>@${esc(p.contact)}</strong>. Pul o‘tkazishdan oldin kelishuvni yozma tasdiqlang.</div>
-        <button type="button" class="btn-primary" data-act="tg" data-v="${esc(p.contact)}">Telegram’da yozish</button>
-        <button type="button" class="btn-secondary" data-act="share" data-id="${Number(p.id)}">Ulashish</button>
+async function openProfile(id) {
+  openSheet('<div class="empty">' + esc(t('loading')) + '</div>');
+  try {
+    const d = await api(P + '&profile=' + Number(id));
+    const p = d.profile, isArt = p.kind === 'artist';
+    const worksHtml = d.works.map(w => `<button type="button" class="key art" data-act="view" data-img="${Number(w.image_id)}" data-cap="${esc(w.title + (w.price ? ' · ' + w.price : ''))}" style="border-radius:16px;font-weight:400">
+      ${w.status === 'sold' ? '<span class="ribbon">' + esc(t('sold')) + '</span>' : ''}${IMG(img(w.image_id, 't'), 'w', w.title)}<div class="t">${esc(w.title)}</div>${w.price ? '<div class="pr">' + esc(w.price) + '</div>' : ''}</button>`).join('');
+    const line = (k, v) => v ? '<div class="desc" style="margin-bottom:6px"><b style="color:var(--text)">' + esc(k) + ':</b> ' + esc(v) + '</div>' : '';
+    const kindName = t({ specialist: 'k_spec', face: 'k_face', artist: 'k_artist' }[p.kind]);
+    const pa = p.avatar_id ? { name: p.name, avatar: img(p.avatar_id) } : { name: p.name };
+    setSheet(`
+      <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
+        <div class="p-head">${avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(p.plan.toUpperCase()) : ''}</div></div></div>
+        <div class="pills" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat">' + esc(cat(x)) + '</span>').join('')}</div>
+        ${line(t('f_city2'), p.city)}${line(t('f_exp'), p.experience)}${line(isArt ? t('f_from_art') : t('f_from'), p.price_from)}${line(t('f_params'), p.params)}${line(t('f_links'), p.links)}
+        <div class="desc" style="margin-top:10px;white-space:pre-wrap">${esc(p.bio)}</div>
+        ${d.mine ? '<div class="hint">' + esc(t('mine_hint')) + '</div>' : '<button type="button" class="key gold btn block" data-act="tg" data-v="' + esc(p.username) + '">' + esc(t('write_tg')) + '</button>'}
       </div>
-      <button type="button" class="btn-secondary" data-act="report-post" data-id="${Number(p.id)}">Shikoyat qilish</button>`);
-    }
+      <div class="sec-title">${esc(isArt ? t('arts') : p.kind === 'face' ? t('photos') : t('portfolio'))} (${d.works.length})</div>
+      ${worksHtml ? '<div class="grid2">' + worksHtml + '</div>' : '<div class="empty">' + esc(t('no_works')) + '</div>'}
+      ${d.mine ? '' : '<button type="button" class="key btn block" data-act="report" data-type="profile" data-id="' + Number(p.user_id) + '">' + esc(t('report_long')) + '</button>'}
+      ${d.isAdmin ? `<div class="card" style="margin-top:12px"><div class="title">${esc(t('admin'))}</div>
+        <div class="acts" style="justify-content:flex-start"><button type="button" class="key btn sm gold" data-act="verify" data-id="${Number(p.user_id)}" data-on="${p.verified ? 0 : 1}">${esc(p.verified ? t('unverify') : t('verify'))}</button>
+        <button type="button" class="key btn sm danger" data-act="admin-del-profile" data-id="${Number(p.user_id)}">${esc(t('del_p_admin'))}</button></div></div>` : ''}`);
+  } catch (e) {
+    setSheet('<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>');
+  }
+}
 
-    function preparePostForm() {
-      $('vipRow').style.display = S.isAdmin ? 'flex' : 'none';
-      const c = $('postContact');
-      c.readOnly = !S.isAdmin;
-      if (!c.value && S.user && S.user.username) c.value = '@' + S.user.username;
-      if (!S.user || !S.user.username) c.placeholder = 'Telegram sozlamalarida username o‘rnating';
-    }
+function openArt(id) {
+  const w = S.art.items.find(x => x.id === id);
+  if (!w) return;
+  const ap = { name: w.artist.name, avatar: w.artist.avatar };
+  openSheet(`
+    ${IMG(img(w.image_id), 'preview', w.title).replace('<img', '<img data-act="view" data-img="' + Number(w.image_id) + '" data-cap="' + esc(w.title) + '"')}
+    <div class="card">
+      <div class="pills" style="margin-bottom:8px"><span class="tag cat">${esc(w.style ? cat(w.style) : t('artwork'))}</span>${w.status === 'sold' ? '<span class="tag">' + esc(t('sold')) + '</span>' : ''}</div>
+      <div class="title" style="font-size:18px">${esc(w.title)}</div>
+      <div class="price" style="text-align:left;font-size:17px;margin:4px 0 8px">${w.price ? esc(w.price) : esc(t('price_ask'))}</div>
+      ${w.description ? '<div class="desc">' + esc(w.description) + '</div>' : ''}
+      <button type="button" class="p-head tap" style="width:100%;text-align:left;margin-top:6px" data-act="open-profile" data-id="${Number(w.artist.id)}">${avatar(ap)}
+        <div style="min-width:0"><div class="p-name">${esc(w.artist.name)} ${w.artist.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${w.artist.city ? '📍 ' + esc(w.artist.city) + ' · ' : ''}${esc(t('artist_view'))}</div></div></button>
+      ${w.status === 'sold' ? '' : '<button type="button" class="key gold btn block" data-act="tg" data-v="' + esc(w.artist.username) + '">' + esc(t('buy_write')) + '</button>'}
+      <div class="hint" style="margin-top:10px">${esc(t('art_note'))}</div>
+    </div>
+    <button type="button" class="key btn block" data-act="report" data-type="work" data-id="${Number(w.id)}">${esc(t('report_long'))}</button>`);
+}
 
-    async function createPost() {
-      const v = id => $(id).value.trim();
-      if (!v('postTitle')) return toast('Sarlavha kiriting!');
-      if (!v('postDesc')) return toast('Tavsif yozing!');
-      const ok = await run(() => api('/api/posts', 'POST', {
-        cat: v('postCat'), role: v('postType'), title: v('postTitle'), desc: v('postDesc'), price: v('postPrice'),
-        contact: v('postContact').replace(/^@+/, ''), vip: $('postVip').checked,
-        city: v('postCity'), format: v('postFormat'), deadline: v('postDeadline')
-      }), 'E’lon lentaga joylandi!');
-      if (!ok) return;
-      ['postTitle', 'postDesc', 'postPrice', 'postCity', 'postDeadline'].forEach(id => { $(id).value = ''; });
-      $('postVip').checked = false;
-      S.feed.type = ''; S.feed.cat = ''; $('feedCat').value = '';
-      renderFeedTypes();
-      openTab('feed');
-    }
+// ============ E'LON BERISH ============
+function renderPostForm() {
+  if ($('postTitle')) return; // yozilayotgan matn o'chib ketmasin
+  $('postBox').innerHTML = `<div class="card"><div class="title" style="margin-bottom:12px">${esc(t('new_post'))}</div>
+    <label class="f">${esc(t('post_type'))}</label>
+    <select id="postType"><option value="Brend">${esc(t('ty_need'))}</option><option value="Ijrochi">${esc(t('ty_offer'))}</option></select>
+    <label class="f">${esc(t('direction'))}</label><select id="postCat">${S.catOpts}</select>
+    <label class="f">${esc(t('f_title'))}</label><input id="postTitle" type="text" maxlength="120" placeholder="${esc(t('f_title_ph'))}">
+    <label class="f">${esc(t('f_desc'))}</label><textarea id="postDesc" maxlength="1500" placeholder="${esc(t('f_desc_ph'))}"></textarea>
+    <label class="f">${esc(t('f_price'))}</label><input id="postPrice" type="text" maxlength="60" placeholder="${esc(t('f_price_ph'))}">
+    <label class="f">${esc(t('f_loc'))}</label><input id="postCity" type="text" maxlength="60" placeholder="${esc(t('f_loc_ph'))}">
+    <label class="f">${esc(t('f_fmt'))}</label><select id="postFormat"><option value="">${esc(t('f_none'))}</option><option value="Ofisda">${esc(t('f_office'))}</option><option value="Masofaviy">${esc(t('f_remote'))}</option><option value="Aralash">${esc(t('f_mixed'))}</option></select>
+    <label class="f">${esc(t('f_dead'))}</label><input id="postDeadline" type="text" maxlength="60" placeholder="${esc(t('f_dead_ph'))}">
+    <label class="f">${esc(t('f_contact'))}</label><input id="postContact" type="text" ${S.isAdmin ? '' : 'readonly'} value="${S.user && S.user.username ? '@' + esc(S.user.username) : ''}" placeholder="${esc(t('need_username'))}">
+    ${S.isAdmin ? '<label class="chk"><input id="postVip" type="checkbox"><span>' + esc(t('vip_admin')) + '</span></label>' : ''}
+    <button type="button" class="key gold btn block" data-act="create-post">${esc(t('publish'))}</button></div>`;
+}
+async function createPost() {
+  const v = id => $(id).value.trim();
+  if (!v('postTitle')) return toast(t('need_title'));
+  if (!v('postDesc')) return toast(t('need_desc'));
+  const ok = await run(() => api('/api/posts', 'POST', {
+    cat: v('postCat'), role: v('postType'), title: v('postTitle'), desc: v('postDesc'), price: v('postPrice'),
+    contact: v('postContact').replace(/^@+/, ''), vip: !!($('postVip') && $('postVip').checked),
+    city: v('postCity'), format: v('postFormat'), deadline: v('postDeadline')
+  }), t('posted_ok'));
+  if (!ok) return;
+  $('postBox').innerHTML = '';
+  S.feed.type = ''; S.feed.cat = ''; renderFeedTypes(); if ($('feedCat')) $('feedCat').value = '';
+  S.feed.loaded = false;
+  openTab('feed');
+}
 
-    // ---------- IJROCHILAR / BREND YUZI ----------
-    function renderPeopleFilters() {
-      const p = S.people;
-      $('peopleSeg').innerHTML = [['specialist', 'Mutaxassislar'], ['face', 'Brend yuzi']].map(([k, n]) =>
-        '<button type="button" class="role-btn ' + (p.kind === k ? 'active' : '') + '" data-act="people-kind" data-v="' + k + '">' + n + '</button>').join('');
-      const chip = (act, v, n, on) => '<button type="button" class="chip ' + (on ? 'active' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(n) + '</button>';
-      if (p.kind === 'specialist') {
-        const gs = allSpecialistGroups();
-        $('peopleGroups').innerHTML = chip('people-group', '', 'Barchasi', !p.group) + gs.map(([k, g]) => chip('people-group', k, g.title, p.group === k)).join('');
-        const g = S.meta.groups[p.group];
-        $('peopleSpecs').innerHTML = g ? chip('people-spec', '', 'Hammasi', !p.spec) + g.items.map(i => chip('people-spec', i, i, p.spec === i)).join('') : '';
-        $('peopleSpecs').style.display = g ? 'flex' : 'none';
-        $('peopleGroups').style.display = 'flex';
-      } else {
-        $('peopleGroups').style.display = 'none';
-        $('peopleSpecs').style.display = 'flex';
-        $('peopleSpecs').innerHTML = chip('people-spec', '', 'Hammasi', !p.spec) + S.meta.groups.face.items.map(i => chip('people-spec', i, i, p.spec === i)).join('');
-      }
-    }
+// ============ KABINET ============
+async function loadMe() {
+  renderMeTabs();
+  if (!S.me) $('meBody').innerHTML = skeleton(2);
+  else renderMe();
+  try {
+    S.me = await api(P + '&me=1'); S.meError = '';
+    if (!S.draft) resetDraft();
+  } catch (e) { S.meError = errMsg(e.message); S.me = null; }
+  if (S.tab === 'me') renderMe();
+}
+function renderMeTabs() {
+  $('meTabs').innerHTML = [['profile', 'me_profile'], ['works', 'me_works']].map(([k, n]) => '<button type="button" class="key ' + (S.meTab === k ? 'on' : '') + '" data-act="me-tab" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
+}
+function resetDraft() {
+  const p = S.me && S.me.profile;
+  S.draft = p
+    ? { kind: p.kind, name: p.name, city: p.city || '', bio: p.bio, specs: [...p.specialties], experience: p.experience || '', price_from: p.price_from || '', params: p.params || '', links: p.links || '', hidden: p.hidden, agree: true, avatar: null, prev: p.avatar || '' }
+    : { kind: 'specialist', name: (S.user && S.user.first_name) || '', city: '', bio: '', specs: [], experience: '', price_from: '', params: '', links: '', hidden: false, agree: false, avatar: null, prev: '' };
+}
+function renderMe() {
+  renderMeTabs();
+  const box = $('meBody');
+  if (S.meError) { box.innerHTML = '<div class="card"><div class="title">' + esc(S.meError) + '</div><button type="button" class="key btn block" data-act="retry-me">' + esc(t('retry')) + '</button></div>'; return; }
+  if (!S.me) return;
+  if (!S.draft) resetDraft();
+  box.innerHTML = S.meTab === 'profile' ? profileForm() : worksTab();
+}
+function specChips() {
+  const d = S.draft;
+  const gs = Object.values(S.meta.groups).filter(g => g.kind === d.kind);
+  return gs.map(g => (gs.length > 1 ? '<label class="f">' + esc(cat(g.title)) + '</label>' : '') +
+    '<div class="wrap">' + g.items.map(i => '<button type="button" class="key ' + (d.specs.includes(i) ? 'on' : '') + '" data-act="spec" data-v="' + esc(i) + '">' + esc(cat(i)) + '</button>').join('') + '</div>').join('');
+}
+function profileForm() {
+  const d = S.draft, p = S.me.profile;
+  const kinds = [['specialist', 'k_spec'], ['face', 'k_face'], ['artist', 'k_artist']];
+  const hasWorks = S.me.works.length > 0;
+  const f = (key, label, ph, max, ta) => '<label class="f">' + esc(label) + '</label>' +
+    (ta ? '<textarea data-f="' + key + '" maxlength="' + max + '" placeholder="' + esc(ph) + '">' + esc(d[key]) + '</textarea>'
+      : '<input data-f="' + key + '" type="text" maxlength="' + max + '" placeholder="' + esc(ph) + '" value="' + esc(d[key]) + '">');
+  return `<div class="card">
+    <div class="title" style="margin-bottom:6px">${esc(p ? t('edit_profile') : t('create_profile'))}</div>
+    <div class="hint">${esc(t('profile_hint'))}${S.me.username ? '' : ' <b style="color:var(--red)">' + esc(t('need_username')) + '</b>'}</div>
+    <label class="f">${esc(t('who'))}</label>
+    <div class="seg three">${kinds.map(([k, n]) => '<button type="button" class="key ' + (d.kind === k ? 'on' : '') + '" data-act="kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('')}</div>
+    ${hasWorks ? '<div class="hint">' + esc(t('kind_lock')) + '</div>' : ''}
+    <label class="file"><input type="file" accept="image/*" data-file="avatar">${esc(t('avatar_pick'))}</label>
+    <img id="avPrev" class="preview" style="max-height:130px;width:auto;margin-inline:auto;border-radius:50%;${d.prev ? '' : 'display:none'}" src="${esc(d.prev)}" alt="">
+    ${f('name', t('f_name'), t('f_name_ph'), 60)}
+    <label class="f">${esc(d.kind === 'artist' ? t('f_style') : t('f_dir'))} ${esc(t('f_specs'))}</label>
+    <div id="specBox">${specChips()}</div>
+    ${f('bio', t('f_bio'), t('f_bio_ph'), 800, true)}
+    ${f('city', t('f_city2'), 'Toshkent', 40)}
+    ${f('experience', t('f_exp'), t('f_exp_ph'), 60)}
+    ${f('price_from', d.kind === 'artist' ? t('f_from_art') : t('f_from'), t('f_from_ph'), 60)}
+    ${d.kind === 'face' ? f('params', t('f_params'), t('f_params_ph'), 120) : ''}
+    ${f('links', t('f_links'), t('f_links_ph'), 300)}
+    <label class="chk"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>${esc(t('hide_p'))}</span></label>
+    ${p ? '' : '<label class="chk"><input type="checkbox" data-f="agree"><span>' + esc(t('agree')) + '</span></label>'}
+    <button type="button" class="key gold btn block" data-act="save-profile">${esc(p ? t('save') : t('create_p'))}</button>
+    ${p ? '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(p.user_id) + '">' + esc(t('view_mine')) + '</button><button type="button" class="key danger btn block" data-act="del-profile">' + esc(t('del_profile')) + '</button>' : ''}
+  </div>`;
+}
+function worksTab() {
+  const m = S.me, p = m.profile;
+  if (!p) return '<div class="card"><div class="title">' + esc(t('first_profile')) + '</div><div class="desc">' + esc(t('first_profile_d')) + '</div><button type="button" class="key gold btn block" data-act="me-tab" data-v="profile">' + esc(t('create_profile')) + '</button></div>';
+  const w = S.wdraft, isArt = p.kind === 'artist';
+  const list = m.works.map(x => `<div class="work-row">${IMG(img(x.image_id, 't'), '', x.title)}
+    <div class="grow"><div class="p-name" style="font-size:13px">${esc(x.title)}</div><div class="sub">${esc(x.price || '')}${x.status === 'sold' ? ' · ' + esc(t('sold')) : ''}</div></div>
+    <div class="acts" style="flex-direction:column">${isArt ? '<button type="button" class="key btn sm" data-act="sold" data-id="' + Number(x.id) + '" data-v="' + (x.status === 'sold' ? 'active' : 'sold') + '">' + esc(x.status === 'sold' ? t('back_sale') : t('mark_sold')) + '</button>' : ''}
+    <button type="button" class="key btn sm danger" data-act="del-work" data-id="${Number(x.id)}">${esc(t('del'))}</button></div></div>`).join('');
+  return `<div class="card">
+    <div class="title" style="margin-bottom:4px">${esc(isArt ? t('add_art') : p.kind === 'face' ? t('add_photo') : t('add_new'))}</div>
+    <div class="hint">${esc(t('count_lim', { n: m.works.length, m: m.limit, p: m.plan.toUpperCase() }))}</div>
+    <label class="file"><input type="file" accept="image/*" data-file="work">${esc(t('pick_img'))}</label>
+    <img id="wPrev" class="preview" style="${w.prev ? '' : 'display:none'}" src="${esc(w.prev)}" alt="">
+    <label class="f">${esc(t('f_wtitle'))}</label>
+    <input data-w="title" type="text" maxlength="80" value="${esc(w.title)}" placeholder="${esc(isArt ? t('f_wtitle_art') : t('f_wtitle_w'))}">
+    ${isArt ? `<label class="f">${esc(t('f_wtype'))}</label>
+    <select data-w="style"><option value="">${esc(t('choose'))}</option>${S.meta.groups.art.items.map(i => '<option value="' + esc(i) + '" ' + (w.style === i ? 'selected' : '') + '>' + esc(cat(i)) + '</option>').join('')}</select>
+    <label class="f">${esc(t('f_wprice'))}</label><input data-w="price" type="text" maxlength="40" value="${esc(w.price)}" placeholder="${esc(t('f_wprice_ph'))}">` : ''}
+    <label class="f">${esc(t('f_wdesc'))}</label>
+    <textarea data-w="description" maxlength="500" placeholder="${esc(t('f_wdesc_ph'))}">${esc(w.description)}</textarea>
+    <button type="button" class="key gold btn block" data-act="add-work">${esc(t('add'))}</button>
+  </div>
+  <div class="card"><div class="title" style="margin-bottom:10px">${esc(t('my_works'))} (${m.works.length})</div>${list || '<div class="empty">' + esc(t('none_yet')) + '</div>'}</div>`;
+}
 
-    async function loadPeople() {
-      const p = S.people, seq = ++p.seq;
-      const qs = new URLSearchParams({ kind: p.kind });
-      if (p.group && p.kind === 'specialist') qs.set('group', p.group);
-      if (p.spec) qs.set('spec', p.spec);
-      if (p.q) qs.set('q', p.q);
-      if (p.city) qs.set('city', p.city);
-      try {
-        const d = await api('/api/posts?r=people&' + qs.toString());
-        if (seq !== p.seq) return;
-        p.items = d.items; p.error = '';
-      } catch (e) { if (seq !== p.seq) return; p.error = e.message; }
-      p.loaded = true;
-      renderPeople();
-    }
+// ============ RASMNI TAYYORLASH (brauzerda kichraytirish, EXIF o'chadi) ============
+function readImage(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); ok(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error(t('e_open'))); };
+    im.src = u;
+  });
+}
+function draw(im, max, square) {
+  let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0, w, h;
+  if (square) { const s = Math.min(sw, sh); sx = (sw - s) / 2; sy = (sh - s) / 2; sw = sh = s; w = h = Math.min(max, s); }
+  else { const k = Math.min(1, max / Math.max(sw, sh)); w = Math.round(sw * k); h = Math.round(sh * k); }
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+  return c;
+}
+function jpeg(c, q, maxBytes) {
+  let url;
+  do { url = c.toDataURL('image/jpeg', q); q -= 0.1; } while (url.length * 0.75 > maxBytes && q > 0.25);
+  if (url.length * 0.75 > maxBytes) throw new Error(t('e_big'));
+  return url.split(',')[1];
+}
+async function prep(file, avatarMode) {
+  if (!file || !/^image\//.test(file.type)) throw new Error(t('e_open'));
+  const im = await readImage(file);
+  if (avatarMode) return { full: jpeg(draw(im, 420, true), 0.8, 140 * 1024), thumb: jpeg(draw(im, 112, true), 0.75, 12 * 1024) };
+  return { full: jpeg(draw(im, 1100), 0.8, 400 * 1024), thumb: jpeg(draw(im, 360), 0.72, 100 * 1024) };
+}
 
-    function avatarHtml(p, big) {
-      const cls = 'avatar' + (big ? ' big' : '');
-      return p.avatar ? '<img class="' + cls + '" src="' + esc(p.avatar) + '" alt="" loading="lazy">' : '<div class="' + cls + '">' + esc(String(p.name || '?').slice(0, 1).toUpperCase()) + '</div>';
-    }
+// ============ TARIFLAR VA TO'LOV ============
+function payButtons(key, postId) {
+  const p = S.pay.products[key];
+  return '<button type="button" class="key gold btn block" data-act="buy" data-v="' + key + '" data-id="' + postId + '">' + esc(t('pay_stars', { s: p.stars })) + '</button>' +
+    (S.pay.card ? '<button type="button" class="key btn block" data-act="show-card" data-v="' + key + '" data-id="' + postId + '">' + esc(t('pay_card', { s: money(p.uzs) })) + '</button><div id="card-' + key + '"></div>' : '');
+}
+function renderPay() {
+  if ($('payRef')) return; // karta ma'lumoti yozilayotganda yangilanmasin
+  const pay = S.pay, box = $('payBox');
+  if (!pay) {
+    box.innerHTML = '<div class="card"><div class="title">' + esc(S.feed.loaded ? t('pay_none') : t('loading')) + '</div></div>' + (S.isAdmin ? guide() : '');
+    return;
+  }
+  const me = pay.me, lim = pay.limits, wl = S.meta.worksLimit;
+  const until = me.expires ? new Date(me.expires).toLocaleDateString(['uz-UZ', 'ru-RU', 'en-GB'][LI]) : '';
+  const vipPost = S.feed.posts.find(p => p.id === S.vipPost && p.mine && !p.vip);
+  const plan = (key, name, feat) => '<div class="card ' + (key === 'pro' ? 'vip' : '') + '"><div class="title">' + name + '</div><div class="plan-price">' + esc(t('per30', { s: pay.products[key].stars })) + '</div><div class="desc" style="white-space:pre-line">' + esc(feat) + '</div>' + (key === 'middle' && me.plan === 'pro' ? '' : payButtons(key, 0)) + '</div>';
+  box.innerHTML = '<div class="card"><div class="title">' + esc(t('your_plan')) + ': ' + esc(me.plan.toUpperCase()) + '</div><div class="desc" style="white-space:pre-line;margin:0">' +
+    esc(until ? t('valid_until', { d: until }) : t('free_info', { a: lim.free, w: wl.free })) + (me.plan === 'pro' ? '\n' + esc(t('vip_left', { n: me.vipLeft })) : '') + '</div></div>' +
+    (vipPost ? '<div class="card vip"><div class="title">' + esc(t('vip_for', { t: vipPost.title })) + '</div><div class="desc">' + esc(t('vip_top')) + '</div>' +
+      (me.plan === 'pro' && me.vipLeft > 0 ? '<button type="button" class="key gold btn block" data-act="use-vip" data-id="' + vipPost.id + '">' + esc(t('vip_free', { n: me.vipLeft })) + '</button>' : payButtons('vip', vipPost.id)) + '</div>'
+      : '<div class="card"><div class="title">' + esc(t('vip_card', { s: pay.products.vip.stars })) + '</div><div class="desc">' + esc(t('vip_hint')) + '</div></div>') +
+    plan('middle', 'Middle', t('m_feat', { a: lim.middle, w: wl.middle })) + plan('pro', 'Pro', t('p_feat', { a: lim.pro, w: wl.pro })) +
+    '<div class="card"><div class="desc" style="white-space:pre-line;margin:0">' + esc(t('terms')) + '</div></div>' +
+    (S.isAdmin ? adminBlock() + guide() : '');
+}
+function adminBlock() {
+  const list = (S.pay.pending || []).map(p => '<div class="card"><div class="title">' + esc(p.product.toUpperCase()) + ': ' + esc(money(p.amount)) + '</div><div class="desc">' + esc(p.username ? '@' + p.username : p.user_id) + '\n' + esc(p.ref) + '</div><div class="acts"><button type="button" class="key btn sm gold" data-act="decide" data-id="' + Number(p.id) + '" data-v="1">' + esc(t('adm_ok')) + '</button><button type="button" class="key btn sm danger" data-act="decide" data-id="' + Number(p.id) + '" data-v="0">' + esc(t('adm_no')) + '</button></div></div>').join('');
+  return '<div class="card vip"><div class="title">' + esc(t('admin')) + '</div><button type="button" class="key gold btn block" data-act="setup-pay">' + esc(t('adm_stars')) + '</button></div>' + list;
+}
+function guide() { return '<div class="card"><div class="title">' + esc(t('guide_t')) + '</div><div class="desc" style="white-space:pre-line;margin:0">' + esc(t('guide')) + '</div></div>'; }
 
-    function pcard(p) {
-      const th = p.previews.map(id => '<img src="' + img(id, 't') + '" loading="lazy" alt="">').join('');
-      return `<div class="card pcard ${p.plan === 'pro' ? 'vip' : ''}" data-act="open-profile" data-id="${Number(p.id)}">
-        <div class="p-head">${avatarHtml(p)}
-          <div class="grow" style="min-width:0">
-            <div class="p-name">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div>
-            <div class="p-sub">${esc(p.specialties.join(' · '))}</div>
-            <div class="p-sub">${[p.city, p.experience].filter(Boolean).map(esc).join(' · ')}</div>
-          </div>
-          ${p.plan !== 'free' ? '<span class="tag vip-tag">' + esc(p.plan.toUpperCase()) + '</span>' : ''}
-        </div>
-        <div class="card-desc" style="margin-bottom:6px">${esc(p.bio)}</div>
-        ${th ? '<div class="thumbs">' + th + '</div>' : ''}
-        <div class="card-foot">
-          <div class="author-meta">${p.price_from ? '<strong>' + esc(p.price_from) + '</strong>' : 'Narx kelishiladi'}</div>
-          <span class="mini-btn primary">Profilni ko‘rish</span>
-        </div></div>`;
-    }
+// ============ HARAKATLAR ============
+const A = {
+  tab: el => openTab(el.dataset.v),
+  lang: el => { LI = LANGS.indexOf(el.dataset.v); try { localStorage.setItem('syn_lang', el.dataset.v); } catch (e) {} const keep = S.draft; closeSheet(); $('postBox') && ($('postBox').innerHTML = ''); shell(); },
+  'close-sheet': () => closeSheet(),
+  'close-viewer': () => $('viewer').classList.remove('open'),
+  sample: () => toast(t('sample_t')),
+  tg: el => openTg(el.dataset.v),
+  view: el => viewImage(el.dataset.img, el.dataset.cap),
+  role: el => ROLES[Number(el.dataset.i)][2](),
+  'retry-feed': () => { S.feed.loaded = false; renderFeed(); loadFeed(); },
+  'retry-people': () => { S.people.loaded = false; renderPeople(); loadPeople(); },
+  'retry-art': () => { S.art.loaded = false; renderArt(); loadArt(); },
+  'retry-me': () => loadMe(),
+  'feed-type': el => { S.feed.type = el.dataset.v; renderFeedTypes(); renderFeed(); },
+  'create-post': () => createPost(),
+  'open-post': el => openPost(Number(el.dataset.id)),
+  share: el => {
+    const p = S.feed.posts.find(x => x.id === Number(el.dataset.id)); if (!p) return;
+    const u = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/synapse_uz_bot/app') + '&text=' + encodeURIComponent(p.title + ' — ' + p.price);
+    if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u, '_blank');
+  },
+  'report-post': async el => { if (confirm(t('confirm_report'))) await run(() => api('/api/posts?report=' + Number(el.dataset.id), 'POST'), t('reported')); },
+  'del-post': async el => { if (confirm(t('confirm_del')) && await run(() => api('/api/posts?id=' + Number(el.dataset.id), 'DELETE'), t('deleted'))) { closeSheet(); loadFeed(); } },
+  'vip-post': el => { S.vipPost = Number(el.dataset.id); openTab('pay'); },
+  'people-kind': el => { S.people.kind = el.dataset.v; S.people.group = ''; S.people.spec = ''; S.people.loaded = false; renderPeopleFilters(); renderPeople(); loadPeople(); },
+  'people-group': el => { S.people.group = el.dataset.v; S.people.spec = ''; renderPeopleFilters(); loadPeople(); },
+  'people-spec': el => { S.people.spec = el.dataset.v; renderPeopleFilters(); loadPeople(); },
+  'art-style': el => { S.art.style = el.dataset.v; renderArtFilters(); loadArt(); },
+  'open-profile': el => openProfile(Number(el.dataset.id)),
+  'open-art': el => openArt(Number(el.dataset.id)),
+  'open-art-id': async el => {
+    if (!S.art.items.length) { try { S.art.items = (await api(P + '&art=1')).items; } catch (e) { return toast(errMsg(e.message)); } }
+    openArt(Number(el.dataset.id));
+  },
+  report: async el => { if (confirm(t('confirm_report'))) await run(() => api(P + '&act=report', 'POST', { type: el.dataset.type, id: Number(el.dataset.id) }), t('reported')); },
+  verify: async el => { if (await run(() => api(P + '&act=verify', 'POST', { userId: Number(el.dataset.id), on: el.dataset.on === '1' }), t('done'))) openProfile(Number(el.dataset.id)); },
+  'admin-del-profile': async el => { if (confirm(t('confirm_delp')) && await run(() => api(P + '&act=delprofile', 'POST', { userId: Number(el.dataset.id) }), t('deleted'))) { closeSheet(); S.home = null; loadPeople(); } },
+  'me-tab': el => { S.meTab = el.dataset.v; renderMe(); },
+  kind: el => { if (!S.draft) resetDraft(); S.draft.kind = el.dataset.v; S.draft.specs = []; $('meBody').innerHTML = profileForm(); },
+  spec: el => {
+    const d = S.draft, v = el.dataset.v, i = d.specs.indexOf(v);
+    if (i >= 0) d.specs.splice(i, 1);
+    else if (d.specs.length >= 4) return toast(t('err_max4'));
+    else d.specs.push(v);
+    el.classList.toggle('on', d.specs.includes(v));
+  },
+  'save-profile': async () => {
+    const d = S.draft;
+    if (d.name.trim().length < 2) return toast(t('err_name'));
+    if (!d.specs.length) return toast(t('err_spec'));
+    if (d.bio.trim().length < 10) return toast(t('err_bio'));
+    const body = { kind: d.kind, name: d.name, city: d.city, bio: d.bio, specialties: d.specs, experience: d.experience, price_from: d.price_from, params: d.params, links: d.links, hidden: d.hidden, agree: d.agree };
+    if (d.avatar) body.avatar = d.avatar;
+    if (await run(() => api(P + '&act=profile', 'POST', body), t('saved_p'))) { S.draft = null; S.home = null; await loadMe(); }
+  },
+  'del-profile': async () => { if (confirm(t('confirm_delp')) && await run(() => api(P + '&act=delprofile', 'POST', {}), t('deleted'))) { S.draft = null; S.home = null; await loadMe(); } },
+  'add-work': async () => {
+    const w = S.wdraft;
+    if (!w.image) return toast(t('need_img'));
+    if (!w.title.trim()) return toast(t('need_wtitle'));
+    if (S.me.profile.kind === 'artist' && !w.style) return toast(t('need_style'));
+    const ok = await run(() => api(P + '&act=work', 'POST', { title: w.title, description: w.description, price: w.price, style: w.style, image: w.image }), t('added'));
+    if (ok) { S.wdraft = { title: '', description: '', price: '', style: '', image: null, prev: '' }; S.home = null; await loadMe(); }
+  },
+  'del-work': async el => { if (confirm(t('confirm_del')) && await run(() => api(P + '&act=delwork', 'POST', { id: Number(el.dataset.id) }), t('deleted'))) { S.home = null; loadMe(); } },
+  sold: async el => { if (await run(() => api(P + '&act=workstatus', 'POST', { id: Number(el.dataset.id), status: el.dataset.v }), t('done'))) loadMe(); },
+  buy: async el => {
+    const d = await run(() => api('/api/posts?act=invoice', 'POST', { product: el.dataset.v, postId: Number(el.dataset.id) }));
+    if (!d) return;
+    tgApp.openInvoice(d.link, st => { if (st === 'paid') { toast(t('paid_ok')); setTimeout(() => { loadFeed().then(() => { if (S.tab === 'pay') renderPay(); }); }, 2500); } });
+  },
+  'show-card': el => {
+    const c = S.pay.card, k = el.dataset.v;
+    $('card-' + k).innerHTML = '<div class="card" style="margin-top:10px"><div class="desc">' + esc(t('card_do', { s: money(S.pay.products[k].uzs) })) + '\n<b>' + esc(c.number) + '</b>\n' + esc(c.name) + '\n' + esc(t('card_safe')) + '</div><input id="payRef" type="text" placeholder="' + esc(t('card_ref')) + '"><button type="button" class="key gold btn block" data-act="send-card" data-v="' + k + '" data-id="' + Number(el.dataset.id) + '">' + esc(t('card_sent')) + '</button></div>';
+  },
+  'send-card': async el => {
+    const ref = $('payRef').value.trim();
+    if (await run(() => api('/api/posts?act=card', 'POST', { product: el.dataset.v, postId: Number(el.dataset.id), ref }), t('card_ok'))) { await loadFeed(); const r = $('payRef'); if (r) r.id = 'payRefDone'; renderPay(); }
+  },
+  'use-vip': async el => { if (await run(() => api('/api/posts?act=usevip', 'POST', { postId: Number(el.dataset.id) }), t('vip_done'))) { await loadFeed(); renderPay(); } },
+  decide: async el => {
+    const ok = el.dataset.v === '1';
+    if (confirm(ok ? t('adm_conf') : t('adm_conf_no')) && await run(() => api('/api/posts?act=decide', 'POST', { id: Number(el.dataset.id), ok }), t('done'))) { await loadFeed(); renderPay(); }
+  },
+  'setup-pay': () => run(() => api('/api/posts?act=setup', 'POST', {}), t('adm_done'))
+};
 
-    function renderPeople() {
-      const p = S.people, box = $('peopleList');
-      if (p.error) { box.innerHTML = '<div class="card"><div class="card-title">' + esc(p.error) + '</div></div>'; return; }
-      if (!p.loaded) { box.innerHTML = '<div class="empty">Yuklanmoqda...</div>'; return; }
-      if (!p.items.length) {
-        box.innerHTML = '<div class="empty">Hozircha hech kim topilmadi.<br>Birinchi bo‘lib Kabinet → Profil orqali o‘z profilingizni yarating.</div>';
-        return;
-      }
-      box.innerHTML = p.items.map(pcard).join('');
-    }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !A[el.dataset.act]) return;
+  e.preventDefault();
+  haptic();
+  A[el.dataset.act](el, e);
+});
+document.addEventListener('input', e => {
+  const x = e.target;
+  if (x.dataset.f && S.draft) S.draft[x.dataset.f] = x.type === 'checkbox' ? x.checked : x.value;
+  if (x.dataset.w) S.wdraft[x.dataset.w] = x.value;
+});
+document.addEventListener('change', async e => {
+  const x = e.target;
+  if (x.dataset.f && S.draft && x.type === 'checkbox') S.draft[x.dataset.f] = x.checked;
+  if (x.dataset.w) S.wdraft[x.dataset.w] = x.value;
+  if (x.dataset.file && x.files[0]) {
+    const file = x.files[0], av = x.dataset.file === 'avatar';
+    x.value = '';
+    try {
+      const out = await prep(file, av);
+      const url = 'data:image/jpeg;base64,' + (av ? out.full : out.thumb);
+      if (av) { S.draft.avatar = out; S.draft.prev = url; const el = $('avPrev'); el.src = url; el.style.display = 'block'; }
+      else { S.wdraft.image = out; S.wdraft.prev = url; const el = $('wPrev'); el.src = url; el.style.display = 'block'; }
+    } catch (err) { toast(errMsg(err.message)); }
+  }
+});
+try { if (tgApp && tgApp.BackButton) tgApp.BackButton.onClick(() => { if ($('viewer').classList.contains('open')) $('viewer').classList.remove('open'); else closeSheet(); }); } catch (e) {}
 
-    // ---------- SAN'AT ----------
-    function renderArtFilters() {
-      const chip = (v, n, on) => '<button type="button" class="chip ' + (on ? 'active' : '') + '" data-act="art-style" data-v="' + esc(v) + '">' + esc(n) + '</button>';
-      $('artStyles').innerHTML = chip('', 'Barchasi', !S.art.style) + S.meta.groups.art.items.map(i => chip(i, i, S.art.style === i)).join('');
-    }
-
-    async function loadArt() {
-      const a = S.art, seq = ++a.seq;
-      const qs = new URLSearchParams({ art: '1' });
-      if (a.style) qs.set('style', a.style);
-      if (a.q) qs.set('q', a.q);
-      try {
-        const d = await api('/api/posts?r=people&' + qs.toString());
-        if (seq !== a.seq) return;
-        a.items = d.items; a.error = '';
-      } catch (e) { if (seq !== a.seq) return; a.error = e.message; }
-      a.loaded = true;
-      renderArt();
-    }
-
-    function artItem(w) {
-      return `<div class="art-item" data-act="open-art" data-id="${Number(w.id)}">
-        <img class="w" src="${img(w.image_id, 't')}" loading="lazy" alt="">
-        ${w.status === 'sold' ? '<span class="ribbon">Sotildi</span>' : ''}
-        <div class="t">${esc(w.title)}</div>
-        <div class="m">${esc(w.artist.name)}${w.artist.verified ? ' <span class="ver">✔</span>' : ''}</div>
-        <div class="pr">${w.price ? esc(w.price) : 'Narx kelishiladi'}</div></div>`;
-    }
-
-    function renderArt() {
-      const a = S.art, box = $('artList');
-      if (a.error) { box.innerHTML = '<div class="card"><div class="card-title">' + esc(a.error) + '</div></div>'; return; }
-      if (!a.loaded) { box.innerHTML = '<div class="empty">Yuklanmoqda...</div>'; return; }
-      box.innerHTML = a.items.length ? '<div class="grid2">' + a.items.map(artItem).join('') + '</div>'
-        : '<div class="empty">Hozircha rasm yo‘q.<br>Rassomlar Kabinet → Profil orqali profil ochib, rasmlarini joylashi mumkin.</div>';
-    }
-
-    // ---------- oyna (sheet) va rasm ko'rgich ----------
-    function openSheet(html) {
-      const sh = $('sheet');
-      sh.innerHTML = '<div class="sheet-top"><button type="button" class="mini-btn" data-act="close-sheet">← Orqaga</button></div>' + html;
-      sh.classList.add('open');
-      sh.scrollTop = 0;
-      document.body.style.overflow = 'hidden';
-      try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {}
-    }
-
-    function closeSheet() {
-      $('viewer').classList.remove('open');
-      $('sheet').classList.remove('open');
-      document.body.style.overflow = '';
-      try { if (tgApp && tgApp.BackButton) tgApp.BackButton.hide(); } catch (e) {}
-    }
-
-    function viewImage(id, cap) {
-      $('viewerImg').src = img(id);
-      $('viewerCap').textContent = cap || '';
-      $('viewer').classList.add('open');
-    }
-
-    async function openProfile(id) {
-      openSheet('<div class="empty">Yuklanmoqda...</div>');
-      try {
-        const d = await api('/api/posts?r=people&profile=' + Number(id));
-        const p = d.profile;
-        const isArt = p.kind === 'artist';
-        const works = d.works.map(w => `<div class="art-item" data-act="view" data-img="${Number(w.image_id)}" data-cap="${esc(w.title + (w.price ? ' · ' + w.price : ''))}">
-          <img class="w" src="${img(w.image_id, 't')}" loading="lazy" alt="">
-          ${w.status === 'sold' ? '<span class="ribbon">Sotildi</span>' : ''}
-          <div class="t">${esc(w.title)}</div>${w.price ? '<div class="pr">' + esc(w.price) + '</div>' : ''}</div>`).join('');
-        const line = (k, v) => v ? '<div class="card-desc" style="margin-bottom:6px"><strong style="color:var(--text)">' + k + ':</strong> ' + esc(v) + '</div>' : '';
-        $('sheet').innerHTML = '<div class="sheet-top"><button type="button" class="mini-btn" data-act="close-sheet">← Orqaga</button></div>' + `
-          <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
-            <div class="p-head">${avatarHtml(p, true)}
-              <div class="grow" style="min-width:0">
-                <div class="p-name" style="font-size:18px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div>
-                <div class="p-sub">${KIND[p.kind]}${p.plan !== 'free' ? ' · ' + esc(p.plan.toUpperCase()) : ''}</div>
-              </div></div>
-            <div class="pill-row" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat-tag">' + esc(x) + '</span>').join('')}</div>
-            ${line('Shahar', p.city)}${line('Tajriba', p.experience)}${line(isArt ? 'Asarlar narxi' : 'Narx', p.price_from)}${line('Parametrlar', p.params)}${line('Boshqa havolalar', p.links)}
-            <div class="card-desc" style="margin-top:10px">${esc(p.bio)}</div>
-            ${d.mine ? '<div class="hint">Bu sizning profilingiz. Tahrirlash: Kabinet → Profil.</div>'
-              : '<button type="button" class="btn-primary" data-act="tg" data-v="' + esc(p.username) + '">Telegram’da yozish</button>'}
-          </div>
-          <div class="card-title" style="margin:6px 2px 10px">${isArt ? 'Rasmlar' : p.kind === 'face' ? 'Suratlar' : 'Portfolio'} (${d.works.length})</div>
-          ${works ? '<div class="grid2">' + works + '</div>' : '<div class="empty">Hali ish qo‘shilmagan.</div>'}
-          ${d.mine ? '' : '<button type="button" class="btn-secondary" data-act="report" data-type="profile" data-id="' + Number(p.user_id) + '">Shikoyat qilish</button>'}
-          ${d.isAdmin ? `<div class="card" style="margin-top:12px"><div class="card-title">Admin</div>
-            <div class="row"><button type="button" class="mini-btn primary" data-act="verify" data-id="${Number(p.user_id)}" data-on="${p.verified ? 0 : 1}">${p.verified ? 'Tasdiqni olish' : 'Tasdiqlash ✔'}</button>
-            <button type="button" class="mini-btn danger" data-act="admin-del-profile" data-id="${Number(p.user_id)}">Profilni o‘chirish</button></div></div>` : ''}`;
-      } catch (e) {
-        $('sheet').innerHTML = '<div class="sheet-top"><button type="button" class="mini-btn" data-act="close-sheet">← Orqaga</button></div><div class="card"><div class="card-title">' + esc(e.message) + '</div></div>';
-      }
-    }
-
-    function openArt(id) {
-      const w = S.art.items.find(x => x.id === id);
-      if (!w) return;
-      openSheet(`
-        <img class="preview" style="max-height:none" src="${img(w.image_id)}" alt="" data-act="view" data-img="${Number(w.image_id)}" data-cap="${esc(w.title)}">
-        <div class="card">
-          <div class="pill-row" style="margin-bottom:8px"><span class="tag cat-tag">${esc(w.style || 'Rasm')}</span>${w.status === 'sold' ? '<span class="tag">Sotilgan</span>' : ''}</div>
-          <div class="card-title" style="font-size:17px">${esc(w.title)}</div>
-          <div class="price-txt" style="margin:4px 0 8px;font-size:16px">${w.price ? esc(w.price) : 'Narx kelishiladi'}</div>
-          ${w.description ? '<div class="card-desc">' + esc(w.description) + '</div>' : ''}
-          <div class="p-head" style="cursor:pointer" data-act="open-profile" data-id="${Number(w.artist.id)}">${avatarHtml(w.artist)}
-            <div><div class="p-name">${esc(w.artist.name)} ${w.artist.verified ? '<span class="ver">✔</span>' : ''}</div><div class="p-sub">${w.artist.city ? '📍 ' + esc(w.artist.city) + ' · ' : ''}Rassom profilini ko‘rish →</div></div></div>
-          ${w.status === 'sold' ? '' : '<button type="button" class="btn-primary" data-act="tg" data-v="' + esc(w.artist.username) + '">Sotib olish uchun yozish</button>'}
-          <div class="hint" style="margin-top:10px">To‘lov va yetkazib berish kelishuvi rassom bilan o‘rtasida. Oldindan pul yuborishdan oldin ishonchni tekshiring.</div>
-        </div>
-        <button type="button" class="btn-secondary" data-act="report" data-type="work" data-id="${Number(w.id)}">Shikoyat qilish</button>`);
-    }
-
-    // ---------- KABINET ----------
-    async function loadMe() {
-      renderMeTabs();
-      $('meBody').innerHTML = '<div class="empty">Yuklanmoqda...</div>';
-      try {
-        S.me = await api('/api/posts?r=people&me=1');
-        S.meError = '';
-        if (!S.draft) resetDraft();
-      } catch (e) { S.meError = e.message; S.me = null; }
-      renderMe();
-    }
-
-    function renderMeTabs() {
-      $('meTabs').innerHTML = [['profile', 'Profil'], ['works', 'Ishlarim'], ['plan', 'Tarif']].map(([k, n]) =>
-        '<button type="button" class="role-btn ' + (S.meTab === k ? 'active' : '') + '" data-act="me-tab" data-v="' + k + '">' + n + '</button>').join('');
-    }
-
-    function resetDraft() {
-      const p = S.me && S.me.profile;
-      S.draft = p
-        ? { kind: p.kind, name: p.name, city: p.city || '', bio: p.bio, specs: [...p.specialties], experience: p.experience || '', price_from: p.price_from || '', params: p.params || '', links: p.links || '', hidden: p.hidden, agree: true, avatar: '', prev: p.avatar || '' }
-        : { kind: 'specialist', name: (S.user && S.user.first_name) || '', city: '', bio: '', specs: [], experience: '', price_from: '', params: '', links: '', hidden: false, agree: false, avatar: '', prev: '' };
-    }
-
-    function renderMe() {
-      renderMeTabs();
-      const box = $('meBody');
-      if (S.meError && S.meTab !== 'plan') { box.innerHTML = '<div class="card"><div class="card-title">' + esc(S.meError) + '</div></div>'; return; }
-      if (S.meTab === 'profile') box.innerHTML = profileForm();
-      if (S.meTab === 'works') box.innerHTML = worksTab();
-      if (S.meTab === 'plan') { box.innerHTML = planTab(); }
-    }
-
-    function specChips() {
-      const d = S.draft;
-      const gs = Object.values(S.meta.groups).filter(g => g.kind === d.kind);
-      return gs.map(g => (gs.length > 1 ? '<div class="field-label">' + esc(g.title) + '</div>' : '') +
-        '<div class="chips-wrap">' + g.items.map(i => '<button type="button" class="chip ' + (d.specs.includes(i) ? 'active' : '') + '" data-act="spec" data-v="' + esc(i) + '">' + esc(i) + '</button>').join('') + '</div>').join('');
-    }
-
-    function profileForm() {
-      const d = S.draft, p = S.me.profile;
-      const kinds = [['specialist', 'Mutaxassis'], ['face', 'Brend yuzi'], ['artist', 'Rassom']];
-      const hasWorks = S.me.works.length > 0;
-      const f = (key, label, ph, max, tag) => '<label class="field-label">' + label + '</label>' +
-        (tag === 'ta' ? '<textarea data-f="' + key + '" rows="5" maxlength="' + max + '" placeholder="' + ph + '">' + esc(d[key]) + '</textarea>'
-          : '<input data-f="' + key + '" type="text" maxlength="' + max + '" placeholder="' + ph + '" value="' + esc(d[key]) + '" />');
-      return `<div class="card">
-        <div class="card-title" style="margin-bottom:6px">${p ? 'Profilni tahrirlash' : 'Profil yaratish'}</div>
-        <div class="hint">Profilingiz hamma uchun ochiq. Brendlar sizni topadi va Telegram orqali yozadi.${S.me.username ? '' : ' <strong style="color:#ff8080">Avval Telegram sozlamalarida username o‘rnating.</strong>'}</div>
-        <label class="field-label">Kim sifatida?</label>
-        <div class="subtabs">${kinds.map(([k, n]) => '<button type="button" class="role-btn ' + (d.kind === k ? 'active' : '') + '" data-act="kind" data-v="' + k + '">' + n + '</button>').join('')}</div>
-        ${hasWorks ? '<div class="hint">Turni o‘zgartirish uchun avval ishlaringizni o‘chiring.</div>' : ''}
-        <label class="file-btn"><input type="file" accept="image/*" data-file="avatar">Profil rasmi: tanlash</label>
-        <img id="avPrev" class="preview" style="max-height:120px;${d.prev ? '' : 'display:none'}" src="${esc(d.prev)}" alt="">
-        ${f('name', 'Ism *', 'Ismingiz yoki studiya nomi', 60)}
-        <label class="field-label">${d.kind === 'artist' ? 'Qaysi turda ishlaysiz?' : 'Yo‘nalish'} * (4 tagacha)</label>
-        <div id="specBox">${specChips()}</div>
-        ${f('bio', 'O‘zingiz haqingizda *', 'Nima qila olasiz, qaysi brendlar bilan ishlagansiz, uslubingiz (kamida 10 belgi)', 800, 'ta')}
-        ${f('city', 'Shahar', 'Toshkent', 40)}
-        ${f('experience', 'Tajriba', 'Masalan: 3 yil', 60)}
-        ${f('price_from', d.kind === 'artist' ? 'Asarlar narxi (taxminan)' : 'Narx (dan)', 'Masalan: 500 000 so‘mdan', 60)}
-        ${d.kind === 'face' ? f('params', 'Parametrlar', 'Bo‘y, yosh, kiyim o‘lchami, soch/ko‘z rangi', 120) : ''}
-        ${f('links', 'Boshqa havolalar', 'Instagram: @nom, TikTok: @nom', 300)}
-        <label class="check-row"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>Profilni vaqtincha yashirish</span></label>
-        ${p ? '' : '<label class="check-row"><input type="checkbox" data-f="agree"><span>18 yoshdan kattaman. Joylagan rasm va ishlarim o‘zimga tegishli, qoidalarga roziman.</span></label>'}
-        <button type="button" class="btn-primary" data-act="save-profile">${p ? 'Saqlash' : 'Profilni yaratish'}</button>
-        ${p ? '<button type="button" class="btn-secondary" data-act="open-profile" data-id="' + Number(p.user_id) + '">Profilim qanday ko‘rinadi</button><button type="button" class="btn-secondary" style="color:#ff8080" data-act="del-profile">Profilni butunlay o‘chirish</button>' : ''}
-      </div>`;
-    }
-
-    function worksTab() {
-      const m = S.me, p = m.profile;
-      if (!p) return '<div class="card"><div class="card-title">Avval profil yarating</div><div class="card-desc">Ish qo‘shish uchun profil kerak.</div><button type="button" class="btn-primary" data-act="me-tab" data-v="profile">Profil yaratish</button></div>';
-      const w = S.wdraft, isArt = p.kind === 'artist';
-      const word = isArt ? 'rasm' : p.kind === 'face' ? 'surat' : 'ish';
-      const list = m.works.map(x => `<div class="work-row">
-        <img src="${img(x.image_id, 't')}" alt="">
-        <div class="grow" style="min-width:0"><div class="p-name" style="font-size:13px">${esc(x.title)}</div>
-        <div class="p-sub">${x.price ? esc(x.price) : ''}${x.status === 'sold' ? ' · Sotilgan' : ''}</div></div>
-        <div class="action-row" style="flex-direction:column">
-          ${isArt ? '<button type="button" class="mini-btn" data-act="sold" data-id="' + Number(x.id) + '" data-v="' + (x.status === 'sold' ? 'active' : 'sold') + '">' + (x.status === 'sold' ? 'Sotuvda' : 'Sotildi') + '</button>' : ''}
-          <button type="button" class="mini-btn danger" data-act="del-work" data-id="${Number(x.id)}">O‘chirish</button></div></div>`).join('');
-      return `<div class="card">
-        <div class="card-title" style="margin-bottom:4px">Yangi ${word} qo‘shish</div>
-        <div class="hint">${m.works.length} / ${m.limit} ta (${m.plan.toUpperCase()} tarifi). Rasm avtomatik kichraytiriladi.</div>
-        <label class="file-btn"><input type="file" accept="image/*" data-file="work">Rasm tanlash</label>
-        <img id="wPrev" class="preview" style="${w.prev ? '' : 'display:none'}" src="${esc(w.prev)}" alt="">
-        <label class="field-label">Nomi *</label>
-        <input data-w="title" type="text" maxlength="80" value="${esc(w.title)}" placeholder="${isArt ? 'Masalan: Samarqand kechasi' : 'Masalan: Kafe uchun Reels'}">
-        ${isArt ? `<label class="field-label">Turi *</label>
-        <select data-w="style"><option value="">Tanlang</option>${S.meta.groups.art.items.map(i => '<option ' + (w.style === i ? 'selected' : '') + '>' + esc(i) + '</option>').join('')}</select>
-        <label class="field-label">Narxi</label>
-        <input data-w="price" type="text" maxlength="40" value="${esc(w.price)}" placeholder="Masalan: 800 000 so‘m">` : ''}
-        <label class="field-label">Tavsif</label>
-        <textarea data-w="description" rows="3" maxlength="500" placeholder="Qisqacha: material, o‘lcham, qaysi brend uchun...">${esc(w.description)}</textarea>
-        <button type="button" class="btn-primary" data-act="add-work">Qo‘shish</button>
-      </div>
-      <div class="card"><div class="card-title" style="margin-bottom:10px">Mening ishlarim (${m.works.length})</div>${list || '<div class="empty">Hali hech narsa yo‘q.</div>'}</div>`;
-    }
-
-    // ---------- rasmni tayyorlash (brauzerda kichraytirish) ----------
-    function readImage(file) {
-      return new Promise((ok, no) => {
-        const u = URL.createObjectURL(file), im = new Image();
-        im.onload = () => { URL.revokeObjectURL(u); ok(im); };
-        im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Rasmni ochib bo‘lmadi. JPG yoki PNG tanlang')); };
-        im.src = u;
-      });
-    }
-    function draw(im, max, square) {
-      let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0, w, h;
-      if (square) { const s = Math.min(sw, sh); sx = (sw - s) / 2; sy = (sh - s) / 2; sw = sh = s; w = h = Math.min(max, s); }
-      else { const k = Math.min(1, max / Math.max(sw, sh)); w = Math.round(sw * k); h = Math.round(sh * k); }
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      const x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
-      x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
-      return c;
-    }
-    function jpeg(c, q, maxBytes) {
-      let url;
-      do { url = c.toDataURL('image/jpeg', q); q -= 0.1; } while (url.length * 0.75 > maxBytes && q > 0.25);
-      if (url.length * 0.75 > maxBytes) throw new Error('Rasm juda og‘ir, boshqasini tanlang');
-      return url.split(',')[1];
-    }
-    async function prep(file, avatar) {
-      if (!file || !/^image\//.test(file.type)) throw new Error('Rasm tanlang');
-      const im = await readImage(file);
-      if (avatar) { const b = jpeg(draw(im, 400, true), 0.8, 140 * 1024); return { full: b, thumb: b }; }
-      return { full: jpeg(draw(im, 1100), 0.8, 400 * 1024), thumb: jpeg(draw(im, 360), 0.72, 100 * 1024) };
-    }
-
-    // ---------- TARIF va TO'LOV ----------
-    function payButtons(key, postId) {
-      const p = S.pay.products[key];
-      return '<button type="button" class="btn-primary plan-btn" data-act="buy" data-v="' + key + '" data-id="' + postId + '">⭐ ' + p.stars + ' Stars bilan to‘lash</button>' +
-        (S.pay.card ? '<button type="button" class="btn-secondary" data-act="show-card" data-v="' + key + '" data-id="' + postId + '">Karta orqali: ' + money(p.uzs) + '</button><div id="card-' + key + '"></div>' : '');
-    }
-
-    function planTab() {
-      const pay = S.pay;
-      if (!pay) return '<div class="card"><div class="card-title">To‘lov bo‘limi hali sozlanmagan</div></div>' + (S.isAdmin ? guide() : '');
-      const me = pay.me, lim = pay.limits, wl = S.meta.worksLimit;
-      const until = me.expires ? new Date(me.expires).toLocaleDateString('ru-RU') : '';
-      const vipPost = S.feed.posts.find(p => p.id === S.vipPost && p.mine && !p.vip);
-      const plan = (key, name, text) => '<div class="card ' + (key === 'pro' ? 'vip' : '') + '"><div class="card-title">' + name + '</div><div class="plan-price">⭐ ' + pay.products[key].stars + ' / 30 kun</div><div class="card-desc">' + text + '</div>' + (key === 'middle' && me.plan === 'pro' ? '' : payButtons(key, 0)) + '</div>';
-      return '<div class="card"><div class="card-title">Tarifingiz: ' + me.plan.toUpperCase() + '</div><div class="card-desc">' +
-        (until ? 'Amal qiladi: ' + until + ' gacha' : 'Bepul: 24 soatda ' + lim.free + ' ta e’lon, portfolioda ' + wl.free + ' ta ish') + (me.plan === 'pro' ? '\nBepul VIP: ' + me.vipLeft + ' ta' : '') + '</div></div>' +
-        (vipPost ? '<div class="card vip"><div class="card-title">VIP: ' + esc(vipPost.title) + '</div><div class="card-desc">E’lon lentada yuqorida turadi.</div>' +
-          (me.plan === 'pro' && me.vipLeft > 0 ? '<button type="button" class="btn-primary plan-btn" data-act="use-vip" data-id="' + vipPost.id + '">Pro’dagi bepul VIP (' + me.vipLeft + ')</button>' : payButtons('vip', vipPost.id)) + '</div>'
-          : '<div class="card"><div class="card-title">VIP e’lon: ⭐ ' + pay.products.vip.stars + '</div><div class="card-desc">Lentada o‘z e’loningiz ostidagi “VIP qilish” tugmasini bosing.</div></div>') +
-        plan('middle', 'Middle', lim.middle + ' ta e’lon / 24 soat\nPortfolioda ' + wl.middle + ' ta ish\nMIDDLE belgisi, ro‘yxatda yuqoriroq') +
-        plan('pro', 'Pro', lim.pro + ' ta e’lon / 24 soat\nPortfolioda ' + wl.pro + ' ta ish\nPRO belgisi, ro‘yxatda eng yuqorida\n3 ta bepul VIP e’lon') +
-        '<div class="card"><div class="card-desc">To‘lov qilish orqali shartlarga rozilik bildirasiz: tarif 30 kun amal qiladi va avtomatik uzaytirilmaydi. To‘liq matn: botda /terms. Yordam: /paysupport\n\nQoidalar: faqat o‘zingizga tegishli rasm va ishlarni joylang. 18 yoshgacha bo‘lganlar profil ochmasin. Haqoratli va qonunga zid materiallar o‘chiriladi. SYNAPSE e’lon va rasm sotuvida vositachi emas: kelishuv tomonlar o‘rtasida.</div></div>' +
-        (S.isAdmin ? adminBlock() + guide() : '');
-    }
-
-    function adminBlock() {
-      const list = (S.pay.pending || []).map(p => '<div class="card"><div class="card-title">' + esc(p.product.toUpperCase()) + ': ' + money(p.amount) + '</div><div class="card-desc">' + esc(p.username ? '@' + p.username : p.user_id) + '\n' + esc(p.ref) + '</div><div class="action-row"><button type="button" class="mini-btn primary" data-act="decide" data-id="' + Number(p.id) + '" data-v="1">Pul tushdi</button><button type="button" class="mini-btn danger" data-act="decide" data-id="' + Number(p.id) + '" data-v="0">Rad etish</button></div></div>').join('');
-      return '<div class="card vip"><div class="card-title">Admin</div><button type="button" class="btn-primary" data-act="setup-pay">Stars to‘lovini ulash</button></div>' + list;
-    }
-
-    function guide() {
-      const link = (u, t) => '<a class="link" href="' + u + '" target="_blank" rel="noopener">' + t + '</a>';
-      return '<div class="card"><div class="card-title">Sozlash qo‘llanmasi (faqat sizga ko‘rinadi)</div><div class="card-desc">1. ' + link('https://supabase.com/dashboard', 'Supabase') + ': SQL Editor’da tolov.sql, keyin bolimlar.sql ni Run qiling.\n2. ' + link('https://github.com/abdumadjitovabduhalil571-crypto/synapse-app', 'GitHub') + ': api/posts.js, api/people.js, api/_meta.js, index.html.\n3. Narxlar: api/posts.js tepasidagi PRODUCTS. Ishlar limiti va kasblar: api/_meta.js.\n4. Karta (ixtiyoriy): ' + link('https://vercel.com/synapse-app2/synapse-app-fp1y/settings/environment-variables', 'Vercel') + 'da PAY_CARD va PAY_NAME.\n5. Stars daromadi: ' + link('https://fragment.com', 'fragment.com') + '\n6. Pul qaytarish: botga /refund va to‘lov raqami.\n7. Profilni tasdiqlash ✔: profil sahifasi pastidagi Admin tugmasi.</div></div>';
-    }
-
-    // ---------- harakatlar ----------
-    const A = {
-      tab: el => openTab(el.dataset.v),
-      'close-sheet': () => closeSheet(),
-      'close-viewer': () => $('viewer').classList.remove('open'),
-      tg: el => openTg(el.dataset.v),
-      view: el => viewImage(el.dataset.img, el.dataset.cap),
-      'feed-type': el => { S.feed.type = el.dataset.v; renderFeedTypes(); renderFeed(); },
-      'create-post': () => createPost(),
-      'report-post': async el => { if (confirm('Bu e’lon ustidan shikoyat qilasizmi?')) await run(() => api('/api/posts?report=' + Number(el.dataset.id), 'POST'), 'Shikoyat adminga yuborildi'); },
-      'del-post': async el => { if (await run(() => api('/api/posts?id=' + Number(el.dataset.id), 'DELETE'), 'E’lon o‘chirildi')) loadFeed(); },
-      'vip-post': el => { S.vipPost = Number(el.dataset.id); S.meTab = 'plan'; openTab('me'); },
-      'people-kind': el => { S.people.kind = el.dataset.v; S.people.group = ''; S.people.spec = ''; renderPeopleFilters(); loadPeople(); },
-      'people-group': el => { S.people.group = el.dataset.v; S.people.spec = ''; renderPeopleFilters(); loadPeople(); },
-      'people-spec': el => { S.people.spec = el.dataset.v; renderPeopleFilters(); loadPeople(); },
-      'art-style': el => { S.art.style = el.dataset.v; renderArtFilters(); loadArt(); },
-      'open-profile': el => openProfile(Number(el.dataset.id)),
-      role: el => ROLES[Number(el.dataset.i)][3](),
-      'open-art-id': async el => { S.art.items = S.art.items.length ? S.art.items : (await api('/api/posts?r=people&art=1')).items; openArt(Number(el.dataset.id)); },
-      'open-post': el => openPost(Number(el.dataset.id)),
-      share: el => {
-        const p = S.feed.posts.find(x => x.id === Number(el.dataset.id)); if (!p) return;
-        const u = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/synapse_uz_bot/app') + '&text=' + encodeURIComponent(p.title + ' — ' + p.price);
-        if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u, '_blank');
-      },
-      'open-art': el => openArt(Number(el.dataset.id)),
-      report: async el => { if (confirm('Shikoyat adminga yuboriladi. Davom etasizmi?')) await run(() => api('/api/posts?r=people&act=report', 'POST', { type: el.dataset.type, id: Number(el.dataset.id) }), 'Shikoyat adminga yuborildi'); },
-      verify: async el => { if (await run(() => api('/api/posts?r=people&act=verify', 'POST', { userId: Number(el.dataset.id), on: el.dataset.on === '1' }), 'Bajarildi')) openProfile(Number(el.dataset.id)); },
-      'admin-del-profile': async el => { if (confirm('Profil va barcha rasmlari o‘chirilsinmi?') && await run(() => api('/api/posts?r=people&act=delprofile', 'POST', { userId: Number(el.dataset.id) }), 'Profil o‘chirildi')) { closeSheet(); loadPeople(); } },
-      'me-tab': el => { S.meTab = el.dataset.v; renderMe(); },
-      kind: el => { S.draft.kind = el.dataset.v; S.draft.specs = []; $('meBody').innerHTML = profileForm(); },
-      spec: el => {
-        const d = S.draft, v = el.dataset.v, i = d.specs.indexOf(v);
-        if (i >= 0) d.specs.splice(i, 1);
-        else if (d.specs.length >= 4) return toast('4 tadan ko‘p tanlab bo‘lmaydi');
-        else d.specs.push(v);
-        el.classList.toggle('active', d.specs.includes(v));
-      },
-      'save-profile': async () => {
-        const d = S.draft;
-        if (d.name.trim().length < 2) return toast('Ismingizni yozing');
-        if (!d.specs.length) return toast('Yo‘nalishni tanlang');
-        if (d.bio.trim().length < 10) return toast('O‘zingiz haqingizda kamida 10 belgi yozing');
-        const body = { kind: d.kind, name: d.name, city: d.city, bio: d.bio, specialties: d.specs, experience: d.experience, price_from: d.price_from, params: d.params, links: d.links, hidden: d.hidden, agree: d.agree };
-        if (d.avatar) body.avatar = d.avatar;
-        if (await run(() => api('/api/posts?r=people&act=profile', 'POST', body), 'Profil saqlandi ✅')) { S.draft = null; await loadMe(); }
-      },
-      'del-profile': async () => { if (confirm('Profil va hamma rasmlaringiz o‘chiriladi. Davom etasizmi?') && await run(() => api('/api/posts?r=people&act=delprofile', 'POST', {}), 'Profil o‘chirildi')) { S.draft = null; await loadMe(); } },
-      'add-work': async () => {
-        const w = S.wdraft;
-        if (!w.image) return toast('Avval rasm tanlang');
-        if (!w.title.trim()) return toast('Nomini yozing');
-        if (S.me.profile.kind === 'artist' && !w.style) return toast('Rasm turini tanlang');
-        const ok = await run(() => api('/api/posts?r=people&act=work', 'POST', { title: w.title, description: w.description, price: w.price, style: w.style, image: w.image }), 'Qo‘shildi ✅');
-        if (ok) { S.wdraft = { title: '', description: '', price: '', style: '', image: null, prev: '' }; await loadMe(); }
-      },
-      'del-work': async el => { if (confirm('O‘chirilsinmi?') && await run(() => api('/api/posts?r=people&act=delwork', 'POST', { id: Number(el.dataset.id) }), 'O‘chirildi')) loadMe(); },
-      sold: async el => { if (await run(() => api('/api/posts?r=people&act=workstatus', 'POST', { id: Number(el.dataset.id), status: el.dataset.v }), 'Yangilandi')) loadMe(); },
-      buy: async el => {
-        const d = await run(() => api('/api/posts?act=invoice', 'POST', { product: el.dataset.v, postId: Number(el.dataset.id) }));
-        if (!d) return;
-        tgApp.openInvoice(d.link, st => { if (st === 'paid') { toast('To‘lov qabul qilindi!'); setTimeout(() => { loadFeed().then(() => { if (S.tab === 'me') renderMe(); }); }, 2500); } });
-      },
-      'show-card': el => {
-        const c = S.pay.card, k = el.dataset.v;
-        $('card-' + k).innerHTML = '<div class="card-desc" style="margin-top:10px">' + money(S.pay.products[k].uzs) + ' o‘tkazing:\n<strong>' + esc(c.number) + '</strong>\n' + esc(c.name) + '\nSMS kod va CVV’ni hech kimga bermang.</div><input id="payRef" type="text" placeholder="Ismingiz va to‘lov vaqti" /><button type="button" class="btn-primary" data-act="send-card" data-v="' + k + '" data-id="' + Number(el.dataset.id) + '">To‘lov qildim</button>';
-      },
-      'send-card': async el => {
-        const ref = $('payRef').value.trim();
-        if (await run(() => api('/api/posts?act=card', 'POST', { product: el.dataset.v, postId: Number(el.dataset.id), ref }), 'Yuborildi. Admin tekshiradi.')) { await loadFeed(); renderMe(); }
-      },
-      'use-vip': async el => { if (await run(() => api('/api/posts?act=usevip', 'POST', { postId: Number(el.dataset.id) }), 'E’lon VIP bo‘ldi!')) { await loadFeed(); renderMe(); } },
-      decide: async el => {
-        const ok = el.dataset.v === '1';
-        if (confirm(ok ? 'Pul kartaga tushganini tekshirdingizmi?' : 'Rad etilsinmi?') && await run(() => api('/api/posts?act=decide', 'POST', { id: Number(el.dataset.id), ok }), 'Bajarildi')) { await loadFeed(); renderMe(); }
-      },
-      'setup-pay': () => run(() => api('/api/posts?act=setup', 'POST', {}), 'Stars to‘lovi ulandi ✅')
-    };
-
-    document.addEventListener('click', e => {
-      const el = e.target.closest('[data-act]');
-      if (!el || !A[el.dataset.act]) return;
-      e.preventDefault();
-      A[el.dataset.act](el, e);
-    });
-
-    // forma maydonlari
-    document.addEventListener('input', e => {
-      const t = e.target;
-      if (t.dataset.f && S.draft) S.draft[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value;
-      if (t.dataset.w) S.wdraft[t.dataset.w] = t.value;
-    });
-    document.addEventListener('change', async e => {
-      const t = e.target;
-      if (t.dataset.f && S.draft && t.type === 'checkbox') S.draft[t.dataset.f] = t.checked;
-      if (t.dataset.w) S.wdraft[t.dataset.w] = t.value;
-      if (t.dataset.file && t.files[0]) {
-        const file = t.files[0], avatar = t.dataset.file === 'avatar';
-        t.value = '';
-        try {
-          const out = await prep(file, avatar);
-          const url = 'data:image/jpeg;base64,' + out.thumb;
-          if (avatar) { S.draft.avatar = out.full; S.draft.prev = url; const el = $('avPrev'); el.src = url; el.style.display = 'block'; }
-          else { S.wdraft.image = out; S.wdraft.prev = url; const el = $('wPrev'); el.src = url; el.style.display = 'block'; }
-        } catch (err) { toast(err.message); }
-      }
-    });
-
-    let timer;
-    const debounce = fn => () => { clearTimeout(timer); timer = setTimeout(fn, 350); };
-    $('feedSearch').addEventListener('input', e => { S.feed.q = e.target.value; renderFeed(); });
-    $('feedCity').addEventListener('input', e => { S.feed.city = e.target.value.trim(); renderFeed(); });
-    $('feedCat').addEventListener('change', e => { S.feed.cat = e.target.value; renderFeed(); });
-    $('pq').addEventListener('input', debounce(() => { S.people.q = $('pq').value.trim(); loadPeople(); }));
-    $('pcity').addEventListener('input', debounce(() => { S.people.city = $('pcity').value.trim(); loadPeople(); }));
-    $('artSearch').addEventListener('input', debounce(() => { S.art.q = $('artSearch').value.trim(); loadArt(); }));
-    try { if (tgApp && tgApp.BackButton) tgApp.BackButton.onClick(() => { if ($('viewer').classList.contains('open')) $('viewer').classList.remove('open'); else closeSheet(); }); } catch (e) {}
-
-    // ---------- ishga tushirish ----------
-    (async function init() {
-      if (tgApp) {
-        tgApp.ready(); tgApp.expand();
-        S.initData = tgApp.initData || '';
-        const u = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
-        if (u) { S.user = u; $('userBadge').textContent = u.username ? '@' + u.username : (u.first_name || 'SYNAPSE'); }
-      }
-      renderFeedTypes();
-      try {
-        S.meta = await api('/api/posts?r=people&meta=1');
-      } catch (e) {
-        $('feedList').innerHTML = '<div class="card"><div class="card-title">Server bilan aloqa yo‘q. Keyinroq urinib ko‘ring.</div></div>';
-        return;
-      }
-      buildFeedCats();
-      renderHomeRoles();
-      loadFeed();
-      loadHome();
-      document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') loadFeed(); });
-      setInterval(() => { if (!document.hidden && S.tab === 'feed') loadFeed(); }, 30000);
-    })();
-  </script>
+// ============ ISHGA TUSHIRISH ============
+(async function init() {
+  const started = Date.now();
+  if (tgApp) {
+    try { tgApp.ready(); tgApp.expand(); tgApp.setHeaderColor && tgApp.setHeaderColor('#08090c'); tgApp.setBackgroundColor && tgApp.setBackgroundColor('#08090c'); } catch (e) {}
+    S.initData = tgApp.initData || '';
+    const u = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+    if (u) S.user = u;
+  }
+  const hide = () => { const s = $('splash'); const wait = Math.max(0, 1300 - (Date.now() - started)); setTimeout(() => { s.classList.add('off'); setTimeout(() => s.remove(), 700); }, wait); };
+  try {
+    S.meta = await api(P + '&meta=1');
+  } catch (e) {
+    hide();
+    $('root').innerHTML = '<div class="card" style="margin-top:30px"><div class="title">' + esc(errMsg(e.message)) + '</div><button type="button" class="key btn block" onclick="location.reload()">' + esc(t('retry')) + '</button></div>';
+    return;
+  }
+  shell();
+  hide();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') { loadFeed(); loadHome(); } });
+  setInterval(() => { const ae = document.activeElement; if (!document.hidden && S.tab === 'feed' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) && !$('sheet').classList.contains('open')) loadFeed(); }, 45000);
+})();
+</script>
 </body>
 </html>
