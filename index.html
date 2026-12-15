@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SYNAPSE</title>
+  <title>SYNAPSE — Creator & Brand Network</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #050507;
-      --glass: rgba(255, 255, 255, 0.045);
-      --glass-strong: rgba(255, 255, 255, 0.085);
-      --line: rgba(255, 255, 255, 0.08);
-      --gold: #e7c45b;
+      --bg: #070709;
+      --surface: rgba(18, 18, 23, 0.86);
+      --surface-solid: #121217;
+      --surface-2: #1a1a22;
+      --border: rgba(245, 236, 213, 0.09);
+      --border-gold: rgba(229, 193, 88, 0.36);
+      --text: #f7f4eb;
+      --muted: #9e9aa6;
+      --gold: #e5c158;
+      --gold-soft: rgba(229, 193, 88, 0.14);
       --lime: #b8f241;
-      --ivory: #f7f4eb;
-      --muted: #9e99aa;
-      --ink: #060608;
-      --r-xl: 28px;
-      --r-lg: 22px;
-      --r-pill: 999px;
+      --lime-soft: rgba(184, 242, 65, 0.14);
+      --ink: #070709;
     }
 
     * {
@@ -29,14 +30,17 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
-    html, body {
-      background: var(--bg);
-      color: var(--ivory);
+    body {
+      background-color: var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      padding: 16px 14px 98px;
+      position: relative;
       overflow-x: hidden;
     }
 
-    .bg-aura {
+    /* Shablon uslubidagi yumshoq S-to‘lqinli premium fon nuri */
+    .ambient-wave {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -44,339 +48,371 @@
       overflow: hidden;
     }
 
-    .aura-s {
+    .ambient-wave::before {
+      content: "";
       position: absolute;
-      top: -14%;
-      right: -22%;
-      width: 420px;
-      height: 620px;
-      border-radius: 55% 45% 60% 40% / 38% 62% 38% 62%;
-      background: radial-gradient(circle at 35% 30%, rgba(184, 242, 65, 0.24), rgba(231, 196, 91, 0.20) 48%, transparent 72%);
-      filter: blur(56px);
-      transform: rotate(-18deg);
-      animation: floatWave 9s ease-in-out infinite alternate;
-    }
-
-    .aura-soft {
-      position: absolute;
-      bottom: 6%;
-      left: -25%;
+      top: -12%;
+      right: -18%;
       width: 340px;
-      height: 420px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(231, 196, 91, 0.14), transparent 72%);
-      filter: blur(58px);
+      height: 520px;
+      background: linear-gradient(160deg, rgba(229, 193, 88, 0.24), rgba(184, 242, 65, 0.16), transparent 72%);
+      filter: blur(54px);
+      border-radius: 48% 52% 62% 38% / 40% 58% 42% 60%;
+      transform: rotate(-14deg);
     }
 
-    @keyframes floatWave {
-      0% { transform: rotate(-18deg) translateY(0px); }
-      100% { transform: rotate(-11deg) translateY(18px); }
+    .ambient-wave::after {
+      content: "";
+      position: absolute;
+      bottom: 8%;
+      left: -22%;
+      width: 280px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(229, 193, 88, 0.12), transparent 70%);
+      filter: blur(48px);
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .screen {
+    .app-wrap {
       position: relative;
       z-index: 1;
-      max-width: 520px;
-      margin: 0 auto;
-      animation: fadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #splashScreen {
-      min-height: 100vh;
+    .topbar {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 28px 20px;
-    }
-
-    .splash-s-wrap {
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle, rgba(184, 242, 65, 0.14), rgba(231, 196, 91, 0.08) 60%, transparent 75%);
       margin-bottom: 14px;
     }
 
-    .splash-title {
-      font-size: 32px;
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(229, 193, 88, 0.24);
+    }
+
+    .brand-name {
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: 5px;
-      color: var(--ivory);
+      letter-spacing: 1.6px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .user-pill {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      max-width: 145px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Shablon ruhidagi minimal hero banner */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(26, 25, 31, 0.9), rgba(14, 14, 18, 0.92));
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -20px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(184, 242, 65, 0.22), rgba(229, 193, 88, 0.14), transparent 70%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
       margin-bottom: 6px;
     }
 
-    .splash-sub {
-      font-size: 11px;
-      letter-spacing: 2.6px;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 28px;
-    }
-
-    .lang-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 22px;
-      background: var(--glass);
-      padding: 5px;
-      border-radius: var(--r-pill);
-      border: 1px solid var(--line);
-    }
-
-    .lang-pill {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: var(--r-pill);
+    .hero-sub {
       font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      color: var(--muted);
     }
 
-    .lang-pill.active {
-      background: linear-gradient(135deg, var(--gold), var(--lime));
-      color: var(--ink);
-    }
-
-    .btn-glow {
-      width: 100%;
-      max-width: 300px;
-      border: none;
-      border-radius: var(--r-pill);
-      padding: 15px 24px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--ink);
-      background: linear-gradient(135deg, var(--gold), var(--lime));
-      box-shadow: 0 12px 32px rgba(231, 196, 91, 0.26);
-      cursor: pointer;
-    }
-
-    #authScreen {
-      display: none;
-      padding: 24px 16px 48px;
-    }
-
-    .soft-panel {
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--line);
-      border-radius: var(--r-xl);
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-
-    .h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-    .p-muted { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 16px; }
-
-    .choice-grid {
+    .role-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .choice-pill {
-      background: var(--glass);
-      border: 1px solid var(--line);
-      color: var(--ivory);
-      padding: 12px 6px;
-      border-radius: var(--r-lg);
+    .role-btn {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 12px;
       font-size: 12px;
       font-weight: 700;
-      text-align: center;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--lime));
+      color: var(--ink);
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(229, 193, 88, 0.24);
+    }
+
+    .filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .choice-pill.active {
+    .chip.active {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card.vip {
+      border-color: var(--border-gold);
+      background: linear-gradient(165deg, rgba(229, 193, 88, 0.09), rgba(18, 18, 23, 0.92) 58%);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .tag.vip-tag {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .tag.cat-tag {
+      background: var(--lime-soft);
+      color: var(--lime);
+    }
+
+    .price-txt {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .author-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .author-meta strong {
+      color: var(--text);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mini-btn.primary {
       background: linear-gradient(135deg, var(--gold), var(--lime));
       color: var(--ink);
       border-color: transparent;
     }
 
-    #mainApp {
-      display: none;
-      padding: 14px 14px 104px;
+    .mini-btn.danger {
+      color: #ff8080;
+      border-color: rgba(255, 128, 128, 0.25);
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .brand-mini { display: flex; align-items: center; gap: 10px; }
-    .brand-mini-title { font-size: 17px; font-weight: 800; letter-spacing: 2px; }
-    .brand-mini-sub { font-size: 11px; color: var(--gold); }
-    .top-actions { display: flex; align-items: center; gap: 6px; }
-
-    .pill-btn {
-      background: var(--glass);
-      border: 1px solid var(--line);
-      color: var(--ivory);
-      padding: 7px 12px;
-      border-radius: var(--r-pill);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pill-btn.gold {
-      background: rgba(231, 196, 91, 0.14);
-      border-color: rgba(231, 196, 91, 0.35);
-      color: var(--gold);
-    }
-
-    .flow-card {
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--line);
-      border-radius: var(--r-xl);
-      padding: 16px;
-      margin-bottom: 12px;
-      animation: fadeUp 0.22s ease;
-    }
-
-    .flow-card.vip {
-      background: linear-gradient(145deg, rgba(231, 196, 91, 0.10), rgba(184, 242, 65, 0.04) 55%, rgba(255, 255, 255, 0.03));
-      border-color: rgba(231, 196, 91, 0.28);
-    }
-
-    .row-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tag-soft {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: var(--r-pill);
-      background: rgba(184, 242, 65, 0.14);
-      color: var(--lime);
-    }
-
-    .tag-gold { background: rgba(231, 196, 91, 0.16); color: var(--gold); }
-    .match-score { font-size: 11px; font-weight: 800; color: var(--gold); }
-    .card-h { font-size: 15px; font-weight: 800; line-height: 1.35; margin: 8px 0 5px; }
-    .card-t { font-size: 13px; color: var(--muted); line-height: 1.5; white-space: pre-line; margin-bottom: 12px; }
-    .price-tag { font-size: 13px; font-weight: 800; color: var(--gold); }
-
-    .chip-scroll {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-top: 10px;
-      scrollbar-width: none;
-    }
-
-    .chip-scroll::-webkit-scrollbar { display: none; }
-
-    .f-chip {
-      flex: 0 0 auto;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: var(--r-pill);
+    .field-label {
+      display: block;
       font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
-
-    .f-chip.active {
-      background: var(--glass-strong);
-      color: var(--ivory);
-      border-color: rgba(231, 196, 91, 0.4);
-    }
-
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 
     input, textarea, select {
       width: 100%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--line);
-      color: var(--ivory);
-      padding: 12px 14px;
-      border-radius: 16px;
-      font-size: 13px;
+      background: rgba(9, 9, 12, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
       margin-bottom: 12px;
       outline: none;
     }
 
     input:focus, textarea:focus, select:focus {
-      border-color: rgba(231, 196, 91, 0.55);
-      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--gold);
     }
 
-    .btn-action {
-      width: 100%;
-      border: none;
-      border-radius: var(--r-pill);
-      padding: 13px 18px;
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
       font-size: 13px;
-      font-weight: 800;
-      color: var(--ink);
-      background: linear-gradient(135deg, var(--gold), var(--lime));
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(231, 196, 91, 0.2);
+      color: var(--text);
     }
 
-    .mini-pill {
-      border: 1px solid var(--line);
-      background: var(--glass);
-      color: var(--ivory);
-      padding: 7px 12px;
-      border-radius: var(--r-pill);
-      font-size: 11px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--gold);
     }
 
-    .mini-pill.go {
+    .btn-primary {
+      width: 100%;
       background: linear-gradient(135deg, var(--gold), var(--lime));
       color: var(--ink);
       border: none;
+      padding: 13px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(229, 193, 88, 0.22);
     }
 
-    .deal-sheet {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(10px);
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .deal-sheet.open { display: flex; }
-
-    .deal-panel {
+    .btn-secondary {
       width: 100%;
-      max-width: 500px;
-      background: #0e0e13;
-      border: 1px solid rgba(231, 196, 91, 0.3);
-      border-radius: var(--r-xl);
-      padding: 18px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
     }
 
     .toast {
@@ -384,652 +420,588 @@
       top: 14px;
       left: 14px;
       right: 14px;
-      max-width: 490px;
-      margin: 0 auto;
-      background: #14141c;
-      border: 1px solid rgba(231, 196, 91, 0.45);
-      color: var(--ivory);
-      padding: 11px 16px;
-      border-radius: var(--r-pill);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      z-index: 200;
+      background: var(--surface-solid);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
       display: none;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
 
-    .dock {
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav {
       position: fixed;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      max-width: 500px;
-      margin: 0 auto;
-      background: rgba(16, 16, 22, 0.88);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--line);
-      border-radius: var(--r-pill);
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 12, 16, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 7px 6px;
-      z-index: 80;
+      padding: 8px 4px 10px;
+      z-index: 50;
     }
 
-    .dock-btn {
-      background: transparent;
+    .nav-btn {
+      background: none;
       border: none;
       color: var(--muted);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 2px;
-      border-radius: var(--r-pill);
+      padding: 5px 2px;
       cursor: pointer;
     }
 
-    .dock-btn.active {
-      color: var(--ink);
-      background: linear-gradient(135deg, var(--gold), var(--lime));
+    .nav-btn.active {
+      color: var(--gold);
     }
 
-    .page { display: none; }
-    .page.active { display: block; }
+    .plan-btn { margin-top: 8px; }
+    .plan-price { font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 6px; }
+    a.link { color: var(--lime); }
+    .tab { display: none; }
+    .tab.active { display: block; }
   </style>
 </head>
 <body>
-  <div class="bg-aura">
-    <div class="aura-s"></div>
-    <div class="aura-soft"></div>
-  </div>
-
+  <div class="ambient-wave"></div>
   <div id="toast" class="toast"></div>
 
-  <section id="splashScreen" class="screen">
-    <div class="splash-s-wrap">
-      <svg width="112" height="112" viewBox="0 0 120 120" fill="none">
-        <defs>
-          <linearGradient id="sGrad" x1="18" y1="16" x2="102" y2="104" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#f2d679" />
-            <stop offset="52%" stop-color="#e5c158" />
-            <stop offset="100%" stop-color="#b8f241" />
-          </linearGradient>
-        </defs>
-        <path d="M78 26C56 20 35 30 35 45C35 61 85 57 85 76C85 92 61 101 38 93"
-              stroke="url(#sGrad)" stroke-width="14" stroke-linecap="round" />
-      </svg>
-    </div>
-
-    <div class="splash-title">SYNAPSE</div>
-    <div class="splash-sub">GLOBAL CREATOR &amp; BRAND MARKET</div>
-
-    <div class="lang-row">
-      <button type="button" class="lang-pill active" data-lang="uz" onclick="setLang('uz')">O‘zbek</button>
-      <button type="button" class="lang-pill" data-lang="ru" onclick="setLang('ru')">Русский</button>
-      <button type="button" class="lang-pill" data-lang="en" onclick="setLang('en')">English</button>
-    </div>
-
-    <button type="button" class="btn-glow" id="splashStartBtn" onclick="goAuthOrApp()">Kirish</button>
-  </section>
-
-  <section id="authScreen" class="screen">
-    <div class="soft-panel" style="margin-top: 12px;">
-      <div class="h1" id="authTitle">Ro‘yxatdan o‘tish</div>
-      <div class="p-muted" id="authSub">Ismingiz, @username va yo‘nalishingizni tanlab SYNAPSE’ga kiring.</div>
-
-      <label id="lblName">Ismingiz *</label>
-      <input id="regName" type="text" placeholder="Masalan: Azizbek" />
-
-      <label id="lblHandle">Telegram @username *</label>
-      <input id="regHandle" type="text" placeholder="@username" />
-
-      <label id="lblRole">Kim sifatida kirasiz?</label>
-      <div class="choice-grid">
-        <button type="button" class="choice-pill active" data-role="Brend" onclick="pickRegRole('Brend')">Brend</button>
-        <button type="button" class="choice-pill" data-role="SMM" onclick="pickRegRole('SMM')">SMM</button>
-        <button type="button" class="choice-pill" data-role="Mobilograf" onclick="pickRegRole('Mobilograf')">Mobilograf</button>
-      </div>
-
-      <button type="button" class="btn-action" id="btnFinishReg" onclick="completeRegister()">Davom etish</button>
-    </div>
-  </section>
-
-  <main id="mainApp" class="screen">
-    <div class="top-bar">
-      <div class="brand-mini">
-        <svg width="34" height="34" viewBox="0 0 120 120" fill="none">
-          <path d="M78 26C56 20 35 30 35 45C35 61 85 57 85 76C85 92 61 101 38 93"
-                stroke="url(#sGrad)" stroke-width="15" stroke-linecap="round" />
-        </svg>
+  <div class="app-wrap">
+    <div class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark">S</div>
         <div>
-          <div class="brand-mini-title">SYNAPSE</div>
-          <div class="brand-mini-sub" id="profileSummary">@user · Brend</div>
+          <div class="brand-name">SYNAPSE</div>
+          <div class="brand-sub">Creator &amp; Brand Network</div>
         </div>
       </div>
-
-      <div class="top-actions">
-        <button type="button" class="pill-btn" onclick="syncCloud()" id="syncBtn">↻</button>
-        <button type="button" class="pill-btn" onclick="cycleLang()" id="langCycleBtn">UZ</button>
-        <button type="button" class="pill-btn gold" onclick="openPage('page-plans')" id="topPlanBtn">ODDIY</button>
-      </div>
+      <div class="user-pill" id="userBadge">SYNAPSE ID</div>
     </div>
 
-    <div id="page-feed" class="page active">
-      <div class="flow-card">
-        <div class="row-between" style="margin-bottom: 10px;">
-          <span style="font-size: 14px; font-weight: 800;" id="feedHeading">Lenta</span>
-          <span class="match-score" id="feedCount">0</span>
-        </div>
-        <input id="qInput" type="text" style="margin-bottom: 4px;" placeholder="Qidiruv..." oninput="renderFeed()" />
-        <div class="chip-scroll">
-          <button type="button" class="f-chip active" data-f="ALL" onclick="setFilter('ALL')">All</button>
-          <button type="button" class="f-chip" data-f="Idea" onclick="setFilter('Idea')">Idea</button>
-          <button type="button" class="f-chip" data-f="Mobile" onclick="setFilter('Mobile')">Mobile</button>
-          <button type="button" class="f-chip" data-f="SMM" onclick="setFilter('SMM')">SMM</button>
-          <button type="button" class="f-chip" data-f="VIP" onclick="setFilter('VIP')">VIP</button>
-        </div>
-      </div>
-
-      <div class="flow-card vip">
-        <div class="row-between">
-          <span class="tag-soft tag-gold">LIVE TREND</span>
-          <button type="button" class="mini-pill go" onclick="useTrendTemplate()">Trendga qo‘shilish</button>
-        </div>
-        <div class="card-h">Hook + Jarayon + Natija (15s)</div>
-        <div class="card-t" style="margin-bottom:0;" id="livePulseText">Global bozor aylanmoqda · G‘oyangizni ulashing.</div>
-      </div>
-
-      <div id="feedBox"></div>
+    <div class="hero-card">
+      <div class="hero-kicker">Premium Content Hub</div>
+      <div class="hero-title">G‘oyalar, loyihalar va ijrochilar bir joyda</div>
+      <div class="hero-sub">Brendlar, SMM mutaxassislari va mobilograflar uchun tezkor bozor</div>
     </div>
 
-    <div id="page-post" class="page">
-      <div class="flow-card vip">
-        <div class="card-h" style="margin-top:0;" id="postHeading">Yangi e’lon</div>
-        <label>Yo‘nalish</label>
-        <select id="pCat">
-          <option value="Idea">G‘oya / Ssenariy</option>
-          <option value="Mobile">Mobilografiya</option>
-          <option value="SMM">SMM loyiha</option>
+    <div class="role-strip">
+      <button type="button" class="role-btn active" data-role="Brend" onclick="setRole('Brend')">Brend</button>
+      <button type="button" class="role-btn" data-role="SMM" onclick="setRole('SMM')">SMM</button>
+      <button type="button" class="role-btn" data-role="Mobilograf" onclick="setRole('Mobilograf')">Mobilograf</button>
+    </div>
+
+    <!-- 1. LENTA -->
+    <div id="tab-feed" class="tab active">
+      <input id="search" type="search" placeholder="Qidirish: kafe, montaj, @username..." oninput="renderFeed()" />
+      <div class="filters">
+        <button type="button" class="chip active" data-cat="ALL" onclick="setFilter('ALL')">Barchasi</button>
+        <button type="button" class="chip" data-cat="G‘oya sotuvi" onclick="setFilter('G‘oya sotuvi')">G‘oya sotuvi</button>
+        <button type="button" class="chip" data-cat="Mobilograf" onclick="setFilter('Mobilograf')">Mobilograf</button>
+        <button type="button" class="chip" data-cat="SMM" onclick="setFilter('SMM')">SMM</button>
+        <button type="button" class="chip" data-cat="VIP" onclick="setFilter('VIP')">VIP</button>
+      </div>
+      <div id="feedList"></div>
+    </div>
+
+    <!-- 2. E'LON / G'OYA JOYLASH -->
+    <div id="tab-post" class="tab">
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 12px;">Yangi e’lon yoki g‘oya joylash</div>
+
+        <label class="field-label">Yo‘nalish</label>
+        <select id="postCat">
+          <option value="G‘oya sotuvi">G‘oya sotuvi (Reels / Ssenariy)</option>
+          <option value="Mobilograf">Mobilograf kerak / Xizmat</option>
+          <option value="SMM">SMM mutaxassis / Loyiha</option>
         </select>
-        <label>Sarlavha *</label>
-        <input id="pTitle" type="text" placeholder="Sarlavha..." />
-        <label>Tavsif *</label>
-        <textarea id="pDesc" rows="3" placeholder="Tavsif..."></textarea>
-        <label>Byudjet</label>
-        <input id="pPrice" type="text" placeholder="300 000 UZS" />
-        <button type="button" class="btn-action" onclick="createItem()">Joylashtirish</button>
+
+        <label class="field-label">Sarlavha *</label>
+        <input id="postTitle" type="text" placeholder="Masalan: Restoran uchun 7 ta kuchli Reels g‘oyasi" />
+
+        <label class="field-label">Tavsif va talablar *</label>
+        <textarea id="postDesc" rows="3" placeholder="Muddat, uslub, syomka joyi yoki ssenariy tafsilotlari..."></textarea>
+
+        <label class="field-label">Narx / Byudjet</label>
+        <input id="postPrice" type="text" placeholder="Masalan: 350 000 so‘m yoki Kelishiladi" />
+
+        <label class="field-label">Aloqa (@username yoki havola) *</label>
+        <input id="postContact" type="text" placeholder="@username" />
+
+        <label class="check-row" id="vipRow" style="display:none">
+          <input id="postVip" type="checkbox" />
+          <span>VIP belgi qo‘shish (yuqorida ajralib turadi)</span>
+        </label>
+
+        <button type="button" class="btn-primary" id="postBtn" onclick="createPost()">Lentaga joylash</button>
       </div>
     </div>
 
-    <div id="page-ai" class="page">
-      <div class="flow-card vip">
-        <div class="card-h" style="margin-top:0;">AI-Copilot</div>
-        <label>Soha</label>
-        <input id="aiTopic" type="text" placeholder="Kafe, kiyim, klinika..." />
-        <button type="button" class="btn-action" onclick="genCopilot()">Hook &amp; Ssenariy</button>
+    <!-- 3. AI-COPILOT -->
+    <div id="tab-ai" class="tab">
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 10px;">Tayyor shablon — Kontent &amp; Hook</div>
+        <label class="field-label">Soha yoki mahsulot</label>
+        <input id="aiNiche" type="text" placeholder="Masalan: lavash, kiyim do‘koni, o‘quv markaz" />
+
+        <label class="field-label">Format</label>
+        <select id="aiFormat">
+          <option value="Reels / Shorts">Reels / Shorts (15–30 soniya)</option>
+          <option value="Karusel (Photo Dump)">Karusel / Photo Dump</option>
+          <option value="Reklama roligi">Reklama roligi ssenariysi</option>
+        </select>
+
+        <button type="button" class="btn-primary" onclick="runCopilot()">Ssenariy yaratish</button>
       </div>
-      <div id="aiOutCard" class="flow-card" style="display:none;">
-        <div class="card-h" id="aiOutTitle"></div>
-        <div class="card-t" id="aiOutBody"></div>
-        <button type="button" class="btn-action" onclick="postAiItem()">Lentaga chiqarish</button>
+
+      <div id="aiBox" class="card vip" style="display: none;">
+        <div class="card-top">
+          <span class="tag vip-tag">SHABLON</span>
+          <span class="price-txt" id="aiFormatBadge"></span>
+        </div>
+        <div class="card-title" id="aiTitle"></div>
+        <div class="card-desc" id="aiScript"></div>
+        <button type="button" class="btn-primary" onclick="publishAiIdea()">Shu ssenariyni lentaga joylash</button>
       </div>
     </div>
 
-    <div id="page-news" class="page">
-      <div class="flow-card vip">
-        <span class="tag-soft tag-gold">SYNAPSE</span>
-        <div class="card-h">Match Score &amp; Deal Brief</div>
-        <div class="card-t">Rolingizga mos e’lonlar yuqori moslik bilan chiqadi, "Kelishuv" orqali esa shartlarni bir bosishda yuborasiz.</div>
-      </div>
-
-      <div class="flow-card">
-        <div class="card-h" style="margin-top:0;">Fikrlar</div>
-        <textarea id="fbText" rows="2" placeholder="Fikringiz..."></textarea>
-        <button type="button" class="btn-action" onclick="saveFeedback()">Yuborish</button>
-        <div id="fbList" style="margin-top: 12px;"></div>
-      </div>
-    </div>
-
-    <div id="page-plans" class="page">
-      <div class="flow-card vip">
-        <div class="row-between">
-          <div class="card-h" style="margin:0;">Oddiy · Middle · Pro</div>
-          <span class="price-tag" id="activePlanLabel">ODDIY</span>
+    <!-- 4. KABINET -->
+    <div id="tab-profile" class="tab">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statPosts">0</div>
+          <div class="stat-lbl">Faol e’lonlar</div>
         </div>
-        <div class="card-t" style="margin-top:8px;">Telegram Stars (XTR) orqali tarifni faollashtiring.</div>
-
-        <div class="flow-card" style="margin-bottom:10px;">
-          <div class="row-between"><strong>Oddiy</strong><span class="price-tag">0 ⭐</span></div>
-          <div class="card-t" style="margin:6px 0 10px;">Standart lenta, qidiruv va AI-Copilot.</div>
-          <button type="button" class="mini-pill" onclick="activatePlan('ODDIY', 0)">Tanlash</button>
-        </div>
-
-        <div class="flow-card" style="margin-bottom:10px;">
-          <div class="row-between"><strong>Middle</strong><span class="price-tag">50 ⭐</span></div>
-          <div class="card-t" style="margin:6px 0 10px;">VIP e’lonlar va ustuvor ko‘rinish.</div>
-          <button type="button" class="mini-pill go" onclick="buyPlanStars('MIDDLE', 50)">50 ⭐ To‘lash</button>
-        </div>
-
-        <div class="flow-card" style="margin-bottom:0;">
-          <div class="row-between"><strong>Pro</strong><span class="price-tag">150 ⭐</span></div>
-          <div class="card-t" style="margin:6px 0 10px;">Maksimal VIP ustuvorlik va tezkor kelishuv kartasi.</div>
-          <button type="button" class="mini-pill go" onclick="buyPlanStars('PRO', 150)">150 ⭐ To‘lash</button>
+        <div class="stat-box">
+          <div class="stat-num" id="statRole">Brend</div>
+          <div class="stat-lbl">Joriy rol</div>
         </div>
       </div>
-    </div>
-  </main>
 
-  <div id="dealModal" class="deal-sheet" onclick="closeDealModal(event)">
-    <div class="deal-panel" onclick="event.stopPropagation()">
-      <div class="row-between" style="margin-bottom: 10px;">
-        <div class="card-h" style="margin:0;">Deal Brief</div>
-        <button type="button" class="mini-pill" onclick="hideDealModal()">✕</button>
-      </div>
-      <div class="card-t" id="dealTargetTitle" style="margin-bottom:10px;"></div>
-      <label>Muddat</label>
-      <input id="dealTerm" type="text" placeholder="Masalan: 3 kun" />
-      <label>Kelishilgan summa</label>
-      <input id="dealSum" type="text" placeholder="Masalan: 450 000 UZS" />
-      <a id="dealSendLink" class="btn-action" style="display:block; text-align:center; text-decoration:none;" target="_blank" rel="noopener">Telegram’da yuborish</a>
     </div>
   </div>
 
-  <nav id="bottomDock" class="dock" style="display:none;">
-    <button type="button" class="dock-btn active" data-p="page-feed" onclick="openPage('page-feed')">Lenta</button>
-    <button type="button" class="dock-btn" data-p="page-post" onclick="openPage('page-post')">+ E’lon</button>
-    <button type="button" class="dock-btn" data-p="page-ai" onclick="openPage('page-ai')">AI</button>
-    <button type="button" class="dock-btn" data-p="page-news" onclick="openPage('page-news')">Fikrlar</button>
-    <button type="button" class="dock-btn" data-p="page-plans" onclick="openPage('page-plans')">Tarif</button>
-  </nav>
+  <div class="app-wrap">
+    <div id="tab-pay" class="tab"></div>
+  </div>
+
+  <div class="nav">
+    <button type="button" class="nav-btn active" data-tab="tab-feed" onclick="openTab('tab-feed')">Lenta</button>
+    <button type="button" class="nav-btn" data-tab="tab-post" onclick="openTab('tab-post')">+ Joylash</button>
+    <button type="button" class="nav-btn" data-tab="tab-ai" onclick="openTab('tab-ai')">Ssenariy</button>
+    <button type="button" class="nav-btn" data-tab="tab-pay" onclick="openTab('tab-pay')">Tariflar</button>
+    <button type="button" class="nav-btn" data-tab="tab-profile" onclick="openTab('tab-profile')">Kabinet</button>
+  </div>
 
   <script>
-    const SUPABASE_URL = 'https://pwvqjsstaitzsbobvgrh.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_i3kiu9FbSHcUMte290q7hA_cnORNXcB';
+    const ROLE_KEY = 'synapse_role_v2';
+    let savedRole = 'Brend';
+    try { savedRole = localStorage.getItem(ROLE_KEY) || 'Brend'; } catch (e) {}
 
-    const hasCloud = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    let state = { role: savedRole, filter: 'ALL', posts: [], lastAi: null, tgUser: null, initData: '', loaded: false, error: '', busy: false, pay: null, isAdmin: false, vipPost: null };
 
-    async function sbFetch(path, opts = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...opts,
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation',
-          ...(opts.headers || {})
-        }
+    async function api(method, query, body) {
+      const r = await fetch('/api/posts' + (query || ''), {
+        method,
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': state.initData },
+        body: body ? JSON.stringify(body) : undefined,
+        cache: 'no-store'
       });
-      if (!res.ok) throw new Error('Supabase error');
-      return res.json();
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Xatolik (' + r.status + ')');
+      return data;
     }
 
-    const I18N = {
-      uz: { start: 'Kirish', authTitle: 'Ro‘yxatdan o‘tish', authSub: 'Ismingiz, @username va yo‘nalishingizni tanlab SYNAPSE’ga kiring.', lblName: 'Ismingiz *', lblHandle: 'Telegram @username *', lblRole: 'Kim sifatida kirasiz?', btnFinish: 'Davom etish', feed: 'Lenta', newPost: 'Yangi e’lon', searchPh: 'Qidiruv...', write: 'Yozish', deal: 'Kelishuv', nav: ['Lenta', '+ E’lon', 'AI', 'Fikrlar', 'Tarif'] },
-      ru: { start: 'Войти', authTitle: 'Регистрация', authSub: 'Укажите имя, @username и выберите роль для входа в SYNAPSE.', lblName: 'Ваше имя *', lblHandle: 'Telegram @username *', lblRole: 'Выберите роль', btnFinish: 'Продолжить', feed: 'Лента', newPost: 'Новый пост', searchPh: 'Поиск...', write: 'Написать', deal: 'Сделка', nav: ['Лента', '+ Пост', 'AI', 'Отзывы', 'Тариф'] },
-      en: { start: 'Enter', authTitle: 'Sign Up', authSub: 'Enter your name, @username, and choose your role to join SYNAPSE.', lblName: 'Your name *', lblHandle: 'Telegram @username *', lblRole: 'Choose your role', btnFinish: 'Continue', feed: 'Feed', newPost: 'New Post', searchPh: 'Search...', write: 'Message', deal: 'Deal', nav: ['Feed', '+ Post', 'AI', 'Ideas', 'Plan'] }
-    };
-
-    const K_LANG = 'syn_lang_v1';
-    const K_USER = 'syn_user_v1';
-    const K_PLAN = 'syn_plan_v1';
-    const K_POSTS = 'syn_posts_v1';
-    const K_FB = 'syn_fb_v1';
-
-    const SEED_POSTS = [
-      { id: 's1', cat: 'Idea', role: 'SMM', title: '5 Viral Reels Hooks for Coffee & Street Food', description: 'First 2 seconds visual contrast + ready script + clear CTA.', price: '250 000 UZS', contact: 'synapse_uz_bot', vip: true },
-      { id: 's2', cat: 'Mobile', role: 'Brend', title: 'Mobileographer needed for Apparel Drop (Tashkent)', description: 'Smooth vertical shots, natural light, fast delivery.', price: '750 000 UZS', contact: 'synapse_uz_bot', vip: false }
-    ];
-
-    const SEED_FB = [
-      { id: 'f1', who: '@synapse_uz_bot', msg: 'SYNAPSE — creators and brands connected.' }
-    ];
-
-    function normalizePosts(list) {
-      return (Array.isArray(list) ? list : []).map(p => ({
-        ...p,
-        description: p.description ?? p.desc ?? ''
-      }));
+    async function refresh() {
+      try {
+        const data = await api('GET');
+        state.posts = data.posts;
+        state.pay = data.pay;
+        state.isAdmin = data.isAdmin;
+        state.error = '';
+        document.getElementById('vipRow').style.display = data.isAdmin ? 'flex' : 'none';
+        const contactInput = document.getElementById('postContact');
+        contactInput.readOnly = !data.isAdmin;
+        contactInput.placeholder = 'Telegram username kerak';
+      } catch (e) {
+        state.error = e.message;
+      }
+      state.loaded = true;
+      renderFeed();
+      updateStats();
+      // Karta oynasi ochiq bo‘lsa (bank ilovasidan qaytganda ham) yopilib ketmaydi
+      if (!document.getElementById('payRef')) renderPay();
     }
 
-    let appState = {
-      lang: localStorage.getItem(K_LANG) || 'uz',
-      user: loadJson(K_USER, null),
-      plan: localStorage.getItem(K_PLAN) || 'ODDIY',
-      filter: 'ALL',
-      posts: normalizePosts(loadJson(K_POSTS, SEED_POSTS)),
-      fb: loadJson(K_FB, SEED_FB),
-      regRole: 'Brend',
-      aiDraft: null,
-      activeDealItem: null
-    };
-
-    function loadJson(k, d) {
-      try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch { return d; }
-    }
-    function saveJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
-
-    function toast(msg) {
+    function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => { el.style.display = 'none'; }, 2200);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 2400);
     }
 
-    function cleanHandle(v) {
-      return (v || '').trim().replace(/^@+/, '').replace(/^https?:\/\/t\.me\//i, '');
-    }
-
-    function updatePulse() {
-      const el = document.getElementById('livePulseText');
-      if (!el) return;
-      el.textContent = `Bazada ${appState.posts.length} ta e’lon · ${appState.fb.length} ta fikr · Jonli aylanmoqda`;
-    }
-
-    async function syncCloud() {
-      if (!hasCloud()) return;
-      try {
-        const [remotePosts, remoteFb] = await Promise.all([
-          sbFetch('posts?select=*&order=created_at.desc&limit=50'),
-          sbFetch('feedbacks?select=*&order=created_at.desc&limit=30')
-        ]);
-        if (Array.isArray(remotePosts)) {
-          appState.posts = remotePosts.length ? normalizePosts(remotePosts) : SEED_POSTS;
-          saveJson(K_POSTS, appState.posts);
+    function initTelegram() {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        state.initData = tg.initData || '';
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (u) {
+          state.tgUser = u;
+          const label = u.username ? '@' + u.username : (u.first_name || 'Foydalanuvchi');
+          document.getElementById('userBadge').textContent = label;
+          const contactInput = document.getElementById('postContact');
+          if (u.username && contactInput && !contactInput.value) {
+            contactInput.value = '@' + u.username;
+          }
         }
-        if (Array.isArray(remoteFb) && remoteFb.length) {
-          appState.fb = remoteFb;
-          saveJson(K_FB, remoteFb);
-        }
-        renderFeed();
-        renderFb();
-        updatePulse();
-      } catch {
-        toast('Baza bilan bog‘lanishda xato');
       }
     }
 
-    function applyLang() {
-      const t = I18N[appState.lang] || I18N.uz;
-      document.documentElement.lang = appState.lang;
-      document.getElementById('splashStartBtn').textContent = t.start;
-      document.getElementById('authTitle').textContent = t.authTitle;
-      document.getElementById('authSub').textContent = t.authSub;
-      document.getElementById('lblName').textContent = t.lblName;
-      document.getElementById('lblHandle').textContent = t.lblHandle;
-      document.getElementById('lblRole').textContent = t.lblRole;
-      document.getElementById('btnFinishReg').textContent = t.btnFinish;
-      document.getElementById('feedHeading').textContent = t.feed;
-      document.getElementById('postHeading').textContent = t.newPost;
-      document.getElementById('qInput').placeholder = t.searchPh;
-      document.getElementById('langCycleBtn').textContent = appState.lang.toUpperCase();
-      document.querySelectorAll('.lang-pill').forEach(b => b.classList.toggle('active', b.dataset.lang === appState.lang));
-      document.querySelectorAll('.dock-btn').forEach((b, i) => { if (t.nav[i]) b.textContent = t.nav[i]; });
-      updateHeader();
+    function setRole(role) {
+      state.role = role;
+      try { localStorage.setItem(ROLE_KEY, role); } catch (e) {}
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.role === role);
+      });
+      document.getElementById('statRole').textContent = role;
+      showToast('Rol tanlandi: ' + role);
+    }
+
+    function setFilter(cat) {
+      state.filter = cat;
+      document.querySelectorAll('.chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.cat === cat);
+      });
       renderFeed();
-      updatePulse();
     }
 
-    function setLang(l) { appState.lang = l; localStorage.setItem(K_LANG, l); applyLang(); }
-    function cycleLang() { const o = ['uz', 'ru', 'en']; setLang(o[(o.indexOf(appState.lang) + 1) % o.length]); }
-
-    function goAuthOrApp() {
-      document.getElementById('splashScreen').style.display = 'none';
-      if (appState.user && appState.user.handle) {
-        showMainApp();
-      } else {
-        const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-        if (tgUser) {
-          if (tgUser.first_name) document.getElementById('regName').value = tgUser.first_name;
-          if (tgUser.username) document.getElementById('regHandle').value = '@' + tgUser.username;
-        }
-        document.getElementById('authScreen').style.display = 'block';
-      }
-    }
-
-    function pickRegRole(r) {
-      appState.regRole = r;
-      document.querySelectorAll('.choice-pill').forEach(b => b.classList.toggle('active', b.dataset.role === r));
-    }
-
-    function completeRegister() {
-      const name = document.getElementById('regName').value.trim();
-      const handle = cleanHandle(document.getElementById('regHandle').value);
-      if (!name || !handle) { toast('Ism va @username kiriting'); return; }
-      appState.user = { name, handle, role: appState.regRole };
-      saveJson(K_USER, appState.user);
-      document.getElementById('authScreen').style.display = 'none';
-      showMainApp();
-    }
-
-    function showMainApp() {
-      document.getElementById('mainApp').style.display = 'block';
-      document.getElementById('bottomDock').style.display = 'grid';
-      updateHeader();
-      renderFeed();
-      renderFb();
-      updatePulse();
-      if (hasCloud()) syncCloud();
-    }
-
-    function updateHeader() {
-      const u = appState.user || { handle: 'user', role: 'Brend' };
-      document.getElementById('profileSummary').textContent = `@${u.handle} · ${u.role}`;
-      document.getElementById('topPlanBtn').textContent = appState.plan;
-      document.getElementById('activePlanLabel').textContent = appState.plan;
-    }
-
-    function openPage(id) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.p === id));
-      document.getElementById(id)?.classList.add('active');
+    function openTab(tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      updateStats();
+      if (tabId === 'tab-feed') refresh();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function setFilter(f) {
-      appState.filter = f;
-      document.querySelectorAll('.f-chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
-      renderFeed();
+    function cleanUsername(val) {
+      return (val || '').trim().replace(/^@+/, '').replace(/^https?:\/\/t\.me\//i, '');
     }
 
-    function useTrendTemplate() {
-      openPage('page-post');
-      document.getElementById('pCat').value = 'Idea';
-      document.getElementById('pTitle').value = 'Trend: Hook + Jarayon + Natija (15s)';
-      document.getElementById('pDesc').value = '0-3s kuchli hook, 3-11s jarayon, 11-15s natija va murojaat.';
-    }
-
-    function calcMatch(item) {
-      const r = appState.user?.role || 'Brend';
-      if (r === 'Brend' && (item.cat === 'Idea' || item.cat === 'Mobile')) return 96;
-      if (r === 'SMM' && (item.cat === 'SMM' || item.cat === 'Idea')) return 95;
-      if (r === 'Mobilograf' && item.cat === 'Mobile') return 97;
-      return 84;
-    }
-
-    async function createItem() {
-      const title = document.getElementById('pTitle').value.trim();
-      const description = document.getElementById('pDesc').value.trim();
-      if (!title || !description) { toast('Sarlavha va tavsif kiriting'); return; }
-      const item = {
-        id: 'p_' + Date.now(),
-        cat: document.getElementById('pCat').value,
-        role: appState.user?.role || 'Brend',
-        title,
-        description,
-        price: document.getElementById('pPrice').value.trim() || 'Negotiable',
-        contact: cleanHandle(appState.user?.handle) || 'synapse_uz_bot',
-        vip: appState.plan === 'MIDDLE' || appState.plan === 'PRO'
-      };
-      appState.posts.unshift(item);
-      saveJson(K_POSTS, appState.posts);
-      updatePulse();
-      if (hasCloud()) {
-        try { await sbFetch('posts', { method: 'POST', body: JSON.stringify(item) }); } catch {}
+    async function publish(post) {
+      if (state.busy) return false;
+      state.busy = true;
+      try {
+        await api('POST', '', post);
+        showToast('E’lon lentaga joylandi!');
+        setFilter('ALL');
+        openTab('tab-feed');
+        return true;
+      } catch (e) {
+        showToast(e.message);
+        return false;
+      } finally {
+        state.busy = false;
       }
-      document.getElementById('pTitle').value = '';
-      document.getElementById('pDesc').value = '';
-      document.getElementById('pPrice').value = '';
-      toast('Joylandi');
-      openPage('page-feed');
-      renderFeed();
     }
 
-    function genCopilot() {
-      const topic = (document.getElementById('aiTopic').value || '').trim() || 'SYNAPSE';
-      appState.aiDraft = {
-        title: `${topic} — 3-Step Hook`,
-        description: `0-2s: Hook on ${topic}\n2-12s: Process & contrast\n12-20s: Result + CTA`
-      };
-      document.getElementById('aiOutTitle').textContent = appState.aiDraft.title;
-      document.getElementById('aiOutBody').textContent = appState.aiDraft.description;
-      document.getElementById('aiOutCard').style.display = 'block';
+    async function createPost() {
+      const val = id => document.getElementById(id).value.trim();
+      if (!val('postTitle')) return showToast('Sarlavha kiriting!');
+      if (!val('postDesc')) return showToast('Tavsif yozing!');
+
+      const ok = await publish({
+        cat: val('postCat'),
+        title: val('postTitle'),
+        desc: val('postDesc'),
+        price: val('postPrice'),
+        contact: cleanUsername(val('postContact')),
+        role: state.role,
+        vip: document.getElementById('postVip').checked
+      });
+      if (!ok) return;
+      ['postTitle', 'postDesc', 'postPrice'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('postVip').checked = false;
     }
 
-    async function postAiItem() {
-      if (!appState.aiDraft) return;
-      const item = {
-        id: 'ai_' + Date.now(),
-        cat: 'Idea',
-        role: appState.user?.role || 'SMM',
-        title: appState.aiDraft.title,
-        description: appState.aiDraft.description,
-        price: 'Negotiable',
-        contact: cleanHandle(appState.user?.handle) || 'synapse_uz_bot',
-        vip: appState.plan !== 'ODDIY'
-      };
-      appState.posts.unshift(item);
-      saveJson(K_POSTS, appState.posts);
-      updatePulse();
-      if (hasCloud()) {
-        try { await sbFetch('posts', { method: 'POST', body: JSON.stringify(item) }); } catch {}
-      }
-      toast('Lentaga chiqarildi');
-      openPage('page-feed');
-      renderFeed();
+    function chooseVip(id) {
+      state.vipPost = id;
+      openTab('tab-pay');
+      renderPay();
     }
 
-    async function saveFeedback() {
-      const inp = document.getElementById('fbText');
-      const msg = inp.value.trim();
-      if (!msg) return;
-      const entry = { id: 'f_' + Date.now(), who: '@' + (cleanHandle(appState.user?.handle) || 'user'), msg };
-      appState.fb.unshift(entry);
-      saveJson(K_FB, appState.fb);
-      updatePulse();
-      if (hasCloud()) {
-        try { await sbFetch('feedbacks', { method: 'POST', body: JSON.stringify(entry) }); } catch {}
-      }
-      inp.value = '';
-      renderFb();
-      toast('Saqlandi');
+    const money = n => Number(n).toLocaleString('ru-RU') + ' so‘m';
+
+    function payButtons(key, postId) {
+      const p = state.pay.products[key];
+      return `<button type="button" class="btn-primary plan-btn" onclick="buyStars('${key}', ${postId})">⭐ ${p.stars} Stars bilan to‘lash</button>` +
+        (state.pay.card ? `<button type="button" class="btn-secondary" onclick="showCard('${key}', ${postId})">Karta orqali: ${money(p.uzs)}</button>
+          <div id="card-${key}"></div>` : '');
     }
 
-    function renderFb() {
-      const box = document.getElementById('fbList');
-      box.innerHTML = appState.fb.map(x => `
-        <div class="flow-card" style="padding:12px; margin-bottom:8px;">
-          <span class="tag-soft tag-gold">${esc(x.who)}</span>
-          <div class="card-t" style="margin:6px 0 0;">${esc(x.msg)}</div>
-        </div>
-      `).join('');
-    }
-
-    function activatePlan(name, stars) {
-      appState.plan = name;
-      localStorage.setItem(K_PLAN, name);
-      updateHeader();
-      toast(`${name} (${stars} ⭐)`);
-    }
-
-    function buyPlanStars(name, stars) {
-      const tg = window.Telegram?.WebApp;
-      const url = window.SYNAPSE_INVOICE_LINKS?.[name];
-      if (tg && typeof tg.openInvoice === 'function' && url) {
-        tg.openInvoice(url, st => { if (st === 'paid') activatePlan(name, stars); });
+    function renderPay() {
+      const box = document.getElementById('tab-pay');
+      const pay = state.pay;
+      if (!pay) {
+        box.innerHTML = '<div class="card"><div class="card-title">To‘lov bo‘limi hali sozlanmagan</div></div>' + guide();
         return;
       }
-      activatePlan(name, stars);
+      const me = pay.me, lim = pay.limits;
+      const until = me.expires ? new Date(me.expires).toLocaleDateString('ru-RU') : '';
+      const vipPost = state.posts.find(p => p.id === state.vipPost && p.mine && !p.vip);
+      const plan = (key, name, text) => `<div class="card ${key === 'pro' ? 'vip' : ''}">
+        <div class="card-title">${name}</div>
+        <div class="plan-price">⭐ ${pay.products[key].stars} / 30 kun</div>
+        <div class="card-desc">${text}</div>
+        ${key === 'middle' && me.plan === 'pro' ? '' : payButtons(key, 0)}</div>`;
+
+      box.innerHTML =
+        `<div class="card"><div class="card-title">Tarifingiz: ${me.plan.toUpperCase()}</div>
+          <div class="card-desc">${until ? 'Amal qiladi: ' + until + ' gacha' : 'Bepul: 24 soatda ' + lim.free + ' ta e’lon'}${me.plan === 'pro' ? '\nBepul VIP: ' + me.vipLeft + ' ta' : ''}</div></div>` +
+        (vipPost ? `<div class="card vip"><div class="card-title">VIP: ${escapeHtml(vipPost.title)}</div>
+          <div class="card-desc">E’lon lentada yuqorida turadi.</div>
+          ${me.plan === 'pro' && me.vipLeft > 0 ? `<button type="button" class="btn-primary plan-btn" onclick="useVip(${vipPost.id})">Pro’dagi bepul VIP (${me.vipLeft})</button>` : payButtons('vip', vipPost.id)}</div>`
+          : `<div class="card"><div class="card-title">VIP e’lon: ⭐ ${pay.products.vip.stars}</div><div class="card-desc">Lentada o‘z e’loningiz ostidagi “VIP qilish” tugmasini bosing.</div></div>`) +
+        plan('middle', 'Middle', '24 soatda ' + lim.middle + ' ta e’lon\nE’lonlaringizda MIDDLE belgisi') +
+        plan('pro', 'Pro', '24 soatda ' + lim.pro + ' ta e’lon\nPRO belgisi\n3 ta bepul VIP') +
+        `<div class="card"><div class="card-desc">To‘lov qilish orqali shartlarga rozilik bildirasiz: tarif 30 kun amal qiladi va avtomatik uzaytirilmaydi. Middle’dan Pro’ga o‘tsangiz, qolgan Middle kunlari o‘tmaydi. To‘liq matn: botda /terms. Yordam: /paysupport</div></div>` +
+        (state.isAdmin ? adminBlock() + guide() : '');
     }
 
-    function openDealModal(id) {
-      const item = appState.posts.find(p => p.id === id);
-      if (!item) return;
-      appState.activeDealItem = item;
-      document.getElementById('dealTargetTitle').textContent = `${item.title} (@${item.contact})`;
-      document.getElementById('dealTerm').value = '';
-      document.getElementById('dealSum').value = item.price || '';
-      syncDealLink();
-      document.getElementById('dealModal').classList.add('open');
+    function adminBlock() {
+      const list = state.pay.pending.map(p => `<div class="card">
+        <div class="card-title">${escapeHtml(p.product.toUpperCase())}: ${money(p.amount)}</div>
+        <div class="card-desc">${escapeHtml(p.username ? '@' + p.username : p.user_id)}\n${escapeHtml(p.ref)}</div>
+        <div class="action-row"><button type="button" class="mini-btn primary" onclick="decide(${Number(p.id)}, true)">Pul tushdi</button>
+        <button type="button" class="mini-btn danger" onclick="decide(${Number(p.id)}, false)">Rad etish</button></div></div>`).join('');
+      return `<div class="card vip"><div class="card-title">Admin</div>
+        <button type="button" class="btn-primary" onclick="setupPay()">Stars to‘lovini ulash</button></div>${list}`;
     }
 
-    function syncDealLink() {
-      const item = appState.activeDealItem;
-      if (!item) return;
-      const term = document.getElementById('dealTerm').value.trim() || '-';
-      const sum = document.getElementById('dealSum').value.trim() || '-';
-      const text = encodeURIComponent(`SYNAPSE Deal:\n• ${item.title}\n• Term: ${term}\n• Budget: ${sum}`);
-      document.getElementById('dealSendLink').href = `https://t.me/${encodeURIComponent(item.contact)}?text=${text}`;
+    function guide() {
+      if (!state.isAdmin) return '';
+      const link = (url, text) => `<a class="link" href="${url}" target="_blank" rel="noopener">${text}</a>`;
+      return `<div class="card"><div class="card-title">Sozlash qo‘llanmasi (faqat sizga ko‘rinadi)</div><div class="card-desc">1. ${link('https://supabase.com/dashboard', 'Supabase')}: SQL Editor’da tolov.sql ni Run qiling.
+2. ${link('https://github.com/abdumadjitovabduhalil571-crypto/synapse-app', 'GitHub')}: api/posts.js va index.html ni yangilang.
+3. Botda Start bosing va shu yerda “Stars to‘lovini ulash”ni bosing.
+4. Narxlarni o‘zgartirish: api/posts.js tepasidagi PRODUCTS.
+5. Karta (ixtiyoriy): ${link('https://vercel.com/synapse-app2/synapse-app-fp1y/settings/environment-variables', 'Vercel')}’da PAY_CARD va PAY_NAME qo‘shib, Redeploy qiling.
+6. Stars daromadi: ${link('https://fragment.com', 'fragment.com')}.
+7. Pul qaytarish: botga /refund va to‘lov raqami.</div></div>`;
     }
 
-    document.getElementById('dealTerm').addEventListener('input', syncDealLink);
-    document.getElementById('dealSum').addEventListener('input', syncDealLink);
+    async function payCall(action, body, message) {
+      if (state.busy) return null;
+      state.busy = true;
+      try {
+        const data = await api('POST', '?act=' + action, body);
+        if (message) showToast(message);
+        return data;
+      } catch (e) {
+        showToast(e.message);
+        return null;
+      } finally {
+        state.busy = false;
+      }
+    }
 
-    function hideDealModal() { document.getElementById('dealModal').classList.remove('open'); }
-    function closeDealModal(e) { if (e.target.id === 'dealModal') hideDealModal(); }
+    async function buyStars(product, postId) {
+      const data = await payCall('invoice', { product, postId });
+      if (!data) return;
+      window.Telegram.WebApp.openInvoice(data.link, status => {
+        if (status !== 'paid') return;
+        showToast('To‘lov qabul qilindi!');
+        setTimeout(refresh, 2500);
+      });
+    }
+
+    function showCard(product, postId) {
+      const c = state.pay.card;
+      document.getElementById('card-' + product).innerHTML =
+        `<div class="card-desc" style="margin-top:10px">${money(state.pay.products[product].uzs)} o‘tkazing:\n<strong>${escapeHtml(c.number)}</strong>\n${escapeHtml(c.name)}\nSMS kod va CVV’ni hech kimga bermang.</div>
+         <input id="payRef" type="text" placeholder="Ismingiz va to‘lov vaqti" />
+         <button type="button" class="btn-primary" onclick="sendCard('${product}', ${postId})">To‘lov qildim</button>`;
+    }
+
+    async function sendCard(product, postId) {
+      const ref = document.getElementById('payRef').value.trim();
+      if (await payCall('card', { product, postId, ref }, 'Yuborildi. Admin tekshiradi.')) { document.getElementById('payRef').remove(); renderPay(); refresh(); }
+    }
+
+    async function useVip(postId) {
+      if (await payCall('usevip', { postId }, 'E’lon VIP bo‘ldi!')) refresh();
+    }
+
+    async function decide(id, ok) {
+      if (!confirm(ok ? 'Pul kartaga tushganini tekshirdingizmi?' : 'Rad etilsinmi?')) return;
+      if (await payCall('decide', { id, ok }, 'Bajarildi')) refresh();
+    }
+
+    async function setupPay() {
+      await payCall('setup', {}, 'Stars to‘lovi ulandi ✅');
+    }
+
+    async function reportPost(id) {
+      if (!confirm('Bu e’lon ustidan shikoyat qilasizmi?')) return;
+      try {
+        await api('POST', '?report=' + id);
+        showToast('Shikoyat adminga yuborildi');
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function deletePost(id) {
+      try {
+        await api('DELETE', '?id=' + id);
+        showToast('E’lon o‘chirildi');
+      } catch (e) {
+        showToast(e.message);
+      }
+      refresh();
+    }
+
+    function runCopilot() {
+      const niche = (document.getElementById('aiNiche').value || '').trim() || 'biznes';
+      const format = document.getElementById('aiFormat').value;
+
+      const title = `"${niche}" uchun ${format} konsepti`;
+      const script =
+        `1. Hook (0–2s): "${niche}da ko‘pchilik bilmaydigan eng foydali usul qaysi?"\n` +
+        `2. Asosiy kadr (2–12s): Jarayonni yaqin plandan ko‘rsating, ortiqcha gapni kesing.\n` +
+        `3. Natija & CTA (12–20s): Yakuniy natija va "Batafsil ma’lumot uchun yozing" chaqiruvi.`;
+
+      state.lastAi = {
+        cat: 'G‘oya sotuvi',
+        title,
+        desc: script,
+        price: 'Kelishiladi',
+        contact: (state.tgUser && state.tgUser.username) || '',
+        role: state.role,
+        vip: false
+      };
+
+      document.getElementById('aiFormatBadge').textContent = format;
+      document.getElementById('aiTitle').textContent = title;
+      document.getElementById('aiScript').textContent = script;
+      document.getElementById('aiBox').style.display = 'block';
+      showToast('Ssenariy tayyor!');
+    }
+
+    async function publishAiIdea() {
+      if (!state.lastAi) return;
+      if (await publish(state.lastAi)) state.lastAi = null;
+    }
+
+    function updateStats() {
+      document.getElementById('statPosts').textContent = String(state.posts.length);
+      document.getElementById('statRole').textContent = state.role;
+    }
 
     function renderFeed() {
-      const t = I18N[appState.lang] || I18N.uz;
-      const q = (document.getElementById('qInput')?.value || '').trim().toLowerCase();
-      const box = document.getElementById('feedBox');
-      if (!box) return;
+      const container = document.getElementById('feedList');
+      if (!state.loaded || state.error) {
+        container.innerHTML = `<div class="card"><div class="card-title">${state.loaded ? escapeHtml(state.error) : 'Yuklanmoqda...'}</div></div>`;
+        return;
+      }
 
-      const list = [...appState.posts]
-        .sort((a, b) => Number(b.vip) - Number(a.vip))
-        .filter(p => {
-          const body = p.description ?? p.desc ?? '';
-          const okF = appState.filter === 'ALL' ? true : appState.filter === 'VIP' ? Boolean(p.vip) : p.cat === appState.filter;
-          const okQ = !q || p.title.toLowerCase().includes(q) || body.toLowerCase().includes(q) || (p.contact || '').toLowerCase().includes(q);
-          return okF && okQ;
-        });
+      const norm = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
+      const q = norm(document.getElementById('search').value.trim()).replace(/^@/, '');
+      const found = state.posts.filter(p => !q || norm([p.title, p.desc, p.contact, p.price].join(' ')).includes(q));
 
-      document.getElementById('feedCount').textContent = String(list.length);
+      const filtered = found.filter(item => {
+        if (state.filter === 'ALL') return true;
+        if (state.filter === 'VIP') return Boolean(item.vip);
+        return item.cat === state.filter;
+      });
 
-      box.innerHTML = list.map(p => {
-        const match = calcMatch(p);
-        const u = cleanHandle(p.contact) || 'synapse_uz_bot';
-        const body = p.description ?? p.desc ?? '';
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card"><div class="card-title">${q ? 'Hech narsa topilmadi' : 'Hozircha bu bo‘limda e’lon yo‘q'}</div><div class="card-desc">${q ? 'Boshqa so‘z bilan qidirib ko‘ring.' : '"+ Joylash" bo‘limidan birinchi bo‘lib e’lon qo‘shing.'}</div></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const tgLink = `https://t.me/${encodeURIComponent(cleanUsername(item.contact) || 'synapse_uz_bot')}`;
         return `
-          <article class="flow-card ${p.vip ? 'vip' : ''}">
-            <div class="row-between">
-              <div>
-                ${p.vip ? '<span class="tag-soft tag-gold">VIP</span> ' : ''}
-                <span class="tag-soft">${esc(p.cat)}</span>
+          <div class="card ${item.vip ? 'vip' : ''}">
+            <div class="card-top">
+              <div class="pill-row">
+                ${item.vip ? '<span class="tag vip-tag">VIP</span>' : ''}
+                ${item.plan ? `<span class="tag vip-tag">${item.plan.toUpperCase()}</span>` : ''}
+                <span class="tag cat-tag">${escapeHtml(item.cat)}</span>
+                <span class="tag">${escapeHtml(item.role)}</span>
               </div>
-              <span class="match-score">${match}% Match</span>
+              <div class="price-txt">${escapeHtml(item.price)}</div>
             </div>
-            <div class="card-h">${esc(p.title)}</div>
-            <div class="card-t">${esc(body)}</div>
-            <div class="row-between">
-              <span class="price-tag">${esc(p.price)}</span>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="mini-pill" onclick="openDealModal('${p.id}')">${esc(t.deal)}</button>
-                <a class="mini-pill go" href="https://t.me/${encodeURIComponent(u)}" target="_blank" rel="noopener">${esc(t.write)}</a>
+            <div class="card-title">${escapeHtml(item.title)}</div>
+            <div class="card-desc">${escapeHtml(item.desc)}</div>
+            <div class="card-foot">
+              <div class="author-meta">Aloqa: <strong>@${escapeHtml(cleanUsername(item.contact))}</strong></div>
+              <div class="action-row" style="flex-wrap:wrap;justify-content:flex-end">
+                <a class="mini-btn primary" href="${tgLink}" target="_blank" rel="noopener">Bog‘lanish</a>
+                <button type="button" class="mini-btn" onclick="reportPost(${Number(item.id)})">Shikoyat</button>
+                ${item.mine && !item.vip ? `<button type="button" class="mini-btn" onclick="chooseVip(${Number(item.id)})">VIP qilish</button>` : ''}
+                ${item.canDelete ? `<button type="button" class="mini-btn danger" onclick="deletePost(${Number(item.id)})">O‘chirish</button>` : ''}
               </div>
             </div>
-          </article>
+          </div>
         `;
       }).join('');
     }
 
-    function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    if (window.Telegram?.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-
-    applyLang();
+    initTelegram();
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.role === state.role);
+    });
+    renderFeed();
+    refresh();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    setInterval(() => { if (!document.hidden) refresh(); }, 20000);
   </script>
 </body>
 </html>
