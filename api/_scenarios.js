@@ -165,12 +165,48 @@ function list({ cat = '', style = '', q = '', page = 0, size = 40 } = {}) {
   return { total: items.length, page, items: pageItems };
 }
 
+const CAT_TAGS = {
+  restoran: ['#restoran', '#taom', '#kafe', '#toshkent'], kofe: ['#kofe', '#coffee', '#barista', '#kofeshop'],
+  barber: ['#barbershop', '#soch', '#erkaklar', '#stil'], kiyim: ['#moda', '#kiyim', '#kolleksiya', '#yangikolleksiya'],
+  fitnes: ['#fitnes', '#sport', '#mashqulot', '#zal'], avto: ['#detailing', '#avto', '#tozalash', '#studiya'],
+  uy: ['#uy', '#kochmasmulk', '#xonadon', '#taqdimot'], yangilik: ['#yangilik', '#xizmat', '#elon', '#news'],
+};
+const CAT_CTA = {
+  restoran: 'Stol bron qilish: SYNAPSE botida', kofe: 'Bugungi maxsus taklif: botda', barber: 'Bron qilish: botda',
+  kiyim: 'Kolleksiyani ko‘rish: botda', fitnes: 'Bepul sinov mashg‘uloti: botda', avto: 'Yozilish: botda',
+  uy: 'Ko‘rishga yozilish: botda', yangilik: 'Batafsil ma’lumot: botda',
+};
+const BUDGET = {
+  restoran: '300 000 – 800 000 so‘m', kofe: '200 000 – 500 000 so‘m', barber: '200 000 – 500 000 so‘m',
+  kiyim: '400 000 – 1 000 000 so‘m', fitnes: '300 000 – 700 000 so‘m', avto: '400 000 – 900 000 so‘m',
+  uy: '500 000 – 1 200 000 so‘m', yangilik: '150 000 – 400 000 so‘m',
+};
+const STYLE_EDIT = {
+  '0': ['Rang: kino LUT, kontrast yuqori', 'Tempo: sekin kesmalar (2–3 s)', 'Musiqa: ritmga moslash', 'Matn: oq, yumshoq soya'],
+  '1': ['Tez kesmalar (0,5–1 s)', 'Zoom va sakrash effektlari', 'Trend musiqa ritmiga montaj', 'Matn: katta, rangli'],
+  '2': ['Och ranglar, bo‘sh joy ko‘p', 'Sekin harakat, pauzalar', 'Yumshoq pianino', 'Matn: kichik, toza shrift'],
+};
+
 function get(id) {
   id = Math.floor(Number(id));
   const s = LIST.find(x => x.id === id);
   if (!s) return null;
   const { style, cat, ...rest } = s;
-  return { ...rest, catId: cat, cat: (CATS.find(c => c.id === cat) || {}).name, style: (STYLES.find(x => x.id === style) || {}).name };
+  return {
+    ...rest,
+    catId: cat,
+    cat: (CATS.find(c => c.id === cat) || {}).name,
+    style: (STYLES.find(x => x.id === style) || {}).name,
+    setting: s.location.split(' — ')[0],
+    hook: s.shots[0].text || 'Birinchi kadr diqqatni tortadi',
+    edit: STYLE_EDIT[style] || STYLE_EDIT['1'],
+    caption: s.title + '. ' + s.goal,
+    cta: CAT_CTA[cat] || 'Batafsil: botda',
+    tags: CAT_TAGS[cat] || ['#synapse'],
+    budget: BUDGET[cat] || '—',
+    time: Math.ceil(s.shots.length * 0.5 + 2) + ' soat (syomka + montaj)',
+    checklist: ['Joy va yoritish oldindan sinab ko‘rilgan', 'Aktyor va rekvizit tayyor', 'Har bir kadr uchun kamera rejimi belgilangan', 'Matn va logotip tayyor', 'Ovoz sifati tekshirilgan'],
+  };
 }
 
 module.exports = { TOTAL, CATS, STYLES, list, get };
