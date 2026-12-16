@@ -96,10 +96,10 @@ const patch = data => ({ method: 'PATCH', body: JSON.stringify(data) });
 const rpc = (name, data) => db('rpc/' + name, post(data));
 const adminId = () => String(process.env.ADMIN_ID || '').trim();
 
-async function notify(chat, text) {
+async function notify(chat, text, kb) {
   try {
     await fetch('https://api.telegram.org/bot' + process.env.BOT_TOKEN.trim() + '/sendMessage', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text, ...(kb && { reply_markup: { inline_keyboard: kb } }) })
     });
   } catch (e) { console.error(e); }
 }
@@ -392,7 +392,10 @@ return async (req, res) => {
         line = 'Profil: ' + p.name + ' @' + p.username + ' (ID ' + p.user_id + ')';
       }
       lastReport.set(uid, Date.now());
-      await notify(adminId(), 'SHIKOYAT\n' + line + '\nShikoyatchi: ' + (user.username ? '@' + user.username : uid));
+      const kb = type === 'work'
+        ? [[{ text: '🗑 Ishni o‘chirish', callback_data: 'rw:' + id }, { text: '✅ Qoldirish', callback_data: 'ok' }]]
+        : [[{ text: '🙈 Profilni yashirish', callback_data: 'rh:' + id }, { text: '✅ Qoldirish', callback_data: 'ok' }]];
+      await notify(adminId(), '⚠️ SHIKOYAT\n' + line + '\nShikoyatchi: ' + (user.username ? '@' + user.username : uid) + '\n\nQaror qabul qiling 👇', kb);
       return send(200, { ok: true });
     }
 
@@ -415,6 +418,8 @@ const PRODUCTS = {
   scen: { name: 'Senariylar — 1000 ta', stars: 225, uzs: 55000 }
 };
 const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
+// Senariylar sotuvi: false — bo'lim faqat admin (siz) uchun ochiq. Sotuvni yoqish uchun true qiling.
+const SCEN_SALE = false;
 
 // Senariylar bo'limiga kirish (Supabase: scen_access jadvali)
 async function hasScen(userId) {
@@ -464,7 +469,45 @@ async function tg(method, data) {
   if (!r.ok || out.ok === false) throw new Error('Telegram ' + method + ': ' + (out.description || r.status));
   return out.result;
 }
-const notify = (chat, text) => tg('sendMessage', { chat_id: chat, text }).catch(e => console.error(e));
+const notify = (chat, text, kb) => tg('sendMessage', { chat_id: chat, text, ...(kb && { reply_markup: { inline_keyboard: kb } }) }).catch(e => console.error(e));
+
+// Karta to'lovini tasdiqlash yoki rad etish (ilovadan ham, bot tugmasidan ham)
+async function decidePayment(id, ok) {
+  const [p] = await db('payments?select=*&method=eq.card&status=eq.pending&id=eq.' + Number(id));
+  if (!p) return null;
+  if (ok && p.product === 'scen') { await grantScen(p.user_id, null, 'card'); await db('payments?id=eq.' + p.id, patch({ status: 'paid' })); }
+  else if (ok) await rpc('apply_payment', { p_id: p.id });
+  else await db('payments?id=eq.' + p.id, patch({ status: 'rejected' }));
+  await notify(p.user_id, ok ? 'To‘lov tasdiqlandi ✅ ' + PRODUCTS[p.product].name + ' yoqildi.' : 'To‘lov tasdiqlanmadi. Yordam: /paysupport');
+  return p;
+}
+
+// Admin xabaridagi tugmalar bosilganda
+async function onAdminButton(q) {
+  const answer = text => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: false }).catch(() => {});
+  if (String(q.from.id) !== adminId()) return answer('Ruxsat yo‘q');
+  const [kind, id] = String(q.data || '').split(':');
+  let result = '';
+  try {
+    if (kind === 'pok' || kind === 'pno') {
+      const p = await decidePayment(id, kind === 'pok');
+      result = !p ? 'ℹ️ Bu to‘lov allaqachon ko‘rib chiqilgan' : kind === 'pok' ? '✅ TASDIQLANDI — xizmat yoqildi' : '❌ RAD ETILDI';
+    } else if (kind === 'rp') {
+      const gone = await db('posts?id=eq.' + Number(id), { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+      result = gone.length ? '🗑 E’lon o‘chirildi' : 'ℹ️ E’lon allaqachon yo‘q';
+    } else if (kind === 'rw') {
+      const gone = await db('works?id=eq.' + Number(id), { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+      result = gone.length ? '🗑 Ish o‘chirildi' : 'ℹ️ Ish allaqachon yo‘q';
+    } else if (kind === 'rh') {
+      await db('profiles?user_id=eq.' + Number(id), patch({ hidden: true }));
+      result = '🙈 Profil yashirildi';
+    } else if (kind === 'ok') {
+      result = '✅ Ko‘rib chiqildi — o‘zgarish qilinmadi';
+    } else return answer('Noma’lum amal');
+  } catch (e) { console.error(e); return answer('Xatolik: ' + String(e.message).slice(0, 150)); }
+  await answer(result);
+  if (q.message) await tg('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text: q.message.text + '\n\n' + result }).catch(() => {});
+}
 
 const hookSecret = () => crypto.createHmac('sha256', process.env.BOT_TOKEN.trim()).update('webhook').digest('hex');
 
@@ -481,6 +524,7 @@ async function cannotBuy(userId, product, postId) {
     if (!p) return 'E’lon topilmadi';
     if (p.vip) return 'Bu e’lon allaqachon VIP';
   } else if (product === 'scen') {
+    if (!SCEN_SALE) return 'Senariylar bo‘limi tez kunda ochiladi';
     if (await hasScen(userId)) return 'Senariylar sizda allaqachon ochiq';
   } else if (product === 'middle') {
     const s = await activeSub(userId);
@@ -519,6 +563,7 @@ const BOT = {
 
 // Telegram'dan keladigan xabarlar (to'lov shu yerga tushadi)
 async function webhook(update) {
+  if (update.callback_query) return onAdminButton(update.callback_query);
   const q = update.pre_checkout_query;
   if (q) {
     const [product, postId] = String(q.invoice_payload).split(':');
@@ -560,7 +605,7 @@ async function webhook(update) {
       return notify(m.chat.id, 'Xizmatni yoqib bo‘lmadi, Stars qaytarildi.');
     }
     await notify(m.chat.id, 'To‘lov qabul qilindi ✅ ' + PRODUCTS[product].name + ' yoqildi.');
-    return notify(adminId(), 'YANGI TO‘LOV #' + row.id + '\n' + PRODUCTS[product].name + ': ' + paid.total_amount + ' Stars\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id));
+    return notify(adminId(), '⭐ YANGI TO‘LOV #' + row.id + ' (Stars — avtomatik tasdiqlandi)\n' + PRODUCTS[product].name + ': ' + paid.total_amount + ' Stars\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id) + '\nQaytarish kerak bo‘lsa: /refund ' + row.id);
   }
 
   const text = String(m.text || '');
@@ -657,7 +702,7 @@ module.exports = async (req, res) => {
         subs = subsAll;
         const mine = user && subs.find(s => String(s.user_id) === String(user.id));
         pay = {
-          products: PRODUCTS, limits: LIMITS,
+          products: PRODUCTS, limits: LIMITS, scenSale: SCEN_SALE,
           me: { ...(mine ? { plan: mine.plan, expires: mine.expires_at, vipLeft: mine.vip_left } : { plan: 'free' }), scen: !!user && (isAdmin || await hasScen(user.id)) },
           card: user && process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null,
           pending: isAdmin ? await db('payments?select=*&status=eq.pending&method=eq.card&order=created_at.asc') : []
@@ -688,14 +733,14 @@ module.exports = async (req, res) => {
         if (text.length < 5) return send(400, { error: 'Kamida 5 belgi yozing' });
         if (Date.now() - (lastFb.get(user.id) || 0) < 30000) return send(429, { error: '1 daqiqadan keyin urinib ko‘ring' });
         lastFb.set(user.id, Date.now()); if (lastFb.size > 5000) lastFb.clear();
-        await notify(adminId(), 'SHIKOYAT / TAKLIF\nKimdan: ' + (user.username ? '@' + user.username : user.id) + ' (' + String(user.first_name || '').slice(0, 40) + ')\n\n' + text);
+        await notify(adminId(), '💬 SHIKOYAT / TAKLIF\nKimdan: ' + (user.username ? '@' + user.username : user.id) + ' (' + String(user.first_name || '').slice(0, 40) + ')\n\n' + text, [[{ text: '✅ Ko‘rib chiqildi', callback_data: 'ok' }]]);
         return send(200, { ok: true });
       }
 
       if (act === 'setup' && isAdmin) {
         await tg('setWebhook', {
           url: 'https://' + req.headers.host + '/api/posts?hook=1',
-          secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query']
+          secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query', 'callback_query']
         });
         // Bot menyusi, buyruqlar va tavsif (3 tilda)
         const cmds = {
@@ -716,12 +761,8 @@ module.exports = async (req, res) => {
       }
 
       if (act === 'decide' && isAdmin) {
-        const [p] = await db('payments?select=*&method=eq.card&status=eq.pending&id=eq.' + Number(b.id));
+        const p = await decidePayment(b.id, b.ok === true);
         if (!p) return send(404, { error: 'To‘lov topilmadi' });
-        if (b.ok === true && p.product === 'scen') { await grantScen(p.user_id, null, 'card'); await db('payments?id=eq.' + p.id, patch({ status: 'paid' })); }
-        else if (b.ok === true) await rpc('apply_payment', { p_id: p.id });
-        else await db('payments?id=eq.' + p.id, patch({ status: 'rejected' }));
-        await notify(p.user_id, b.ok === true ? 'To‘lov tasdiqlandi ✅ ' + PRODUCTS[p.product].name + ' yoqildi.' : 'To‘lov tasdiqlanmadi. Yordam: /paysupport');
         return send(200, { ok: true });
       }
 
@@ -755,7 +796,9 @@ module.exports = async (req, res) => {
           user_id: user.id, username: user.username || null, product: b.product, post_id: postId || null,
           method: 'card', amount: item.uzs, ref
         }));
-        await notify(adminId(), 'KARTA TO‘LOVI kutilmoqda\n' + item.name + ': ' + item.uzs + ' so‘m\nKimdan: ' + (user.username ? '@' + user.username : user.id) + '\nIzoh: ' + ref + '\nBankda tekshirib, ilovadagi Tariflar bo‘limida tasdiqlang.');
+        const [np] = await db('payments?select=id&status=eq.pending&method=eq.card&user_id=eq.' + Number(user.id) + '&order=id.desc&limit=1');
+        await notify(adminId(), '💳 KARTA TO‘LOVI kutilmoqda' + (np ? ' #' + np.id : '') + '\n' + item.name + ': ' + item.uzs + ' so‘m\nKimdan: ' + (user.username ? '@' + user.username : user.id) + '\nIzoh: ' + ref + '\n\nKartangizga pul tushganini tekshiring va tanlang 👇',
+          np ? [[{ text: '✅ Pul tushdi — tasdiqlash', callback_data: 'pok:' + np.id }], [{ text: '❌ Rad etish', callback_data: 'pno:' + np.id }]] : null);
         return send(200, { ok: true });
       }
 
@@ -774,7 +817,8 @@ module.exports = async (req, res) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: String(process.env.ADMIN_ID || '').trim(),
-          text: 'SHIKOYAT\nE’lon #' + p.id + ': ' + p.title + '\nEgasi: @' + p.contact + '\nShikoyatchi: ' + who
+          text: '⚠️ SHIKOYAT\nE’lon #' + p.id + ': ' + p.title + '\nEgasi: @' + p.contact + '\nShikoyatchi: ' + who + '\n\nQaror qabul qiling 👇',
+          reply_markup: { inline_keyboard: [[{ text: '🗑 E’lonni o‘chirish', callback_data: 'rp:' + p.id }, { text: '✅ Qoldirish', callback_data: 'ok' }]] }
         })
       });
       if (!r.ok) return send(502, { error: 'Shikoyat yuborilmadi' });

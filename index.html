@@ -1774,7 +1774,7 @@ function renderScen() {
     const pr = S.pay && S.pay.products && S.pay.products.scen;
     box.innerHTML = '<div class="card vip vault"><div class="orb">🔒</div><div class="hero-tag">' + esc(t('n_scen')) + '</div><div class="title" style="font-size:22px;margin:6px 0">' + esc(t('sc_lock_t')) + '</div><div class="desc">' + esc(t('sc_lock_s')) + '</div>' +
       '<div class="feat">' + ['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4', 'sc_f5'].map(k => '<div>' + esc(t(k)) + '</div>').join('') + '</div>' +
-      (pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
+      (S.pay && !S.pay.scenSale ? '<div class="key gold btn block" style="pointer-events:none">' + esc(t('soon_badge')) + '</div>' : pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
       '<div class="sec-title">' + esc(t('sc_sample')) + '</div><div class="teaser">' +
       [['#001', 'Restoran va kafe: Oldin / Keyin', '20 s'], ['#042', 'Kofe-shop: Jarayon ASMR', '25 s'], ['#273', 'Avto detailing: Sinematik reklama', '30 s']].map(x => '<div class="card scn"><div class="n">' + x[0] + '</div><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>';
     return;
