@@ -249,8 +249,85 @@ function build(i) {
   };
 }
 
-const ALL = Array.from({ length: NICHES.length * F.length }, (_, i) => build(i));
-const LIST = ALL.map(s => ({ id: s.id, title: s.title, cat: s.cat, catId: s.catId, format: s.format, dur: s.dur, diff: s.diff }));
-const CATS = NICHES.map(n => ({ id: n.id, name: n.name }));
+const BASE = Array.from({ length: NICHES.length * F.length }, (_, i) => build(i)); // 1000 ta asosiy
 
-module.exports = { ALL, LIST, CATS, get: id => ALL[id - 1] || null };
+// ============ 1 500 000 ta senariy ============
+// Har bir asosiy senariy 1500 ta variantga ega: 10 xil hook × 6 xil muhit × 5 xil uslub × 5 xil davomiylik.
+// Hammasi xotirada saqlanmaydi — ID bo'yicha kerak bo'lganda hisoblanadi.
+const HOOKS = [
+  ['Savol bilan', 'Birinchi soniyada tomoshabinga savol bering: "Siz ham shunday qilasizmi?"'],
+  ['Natija oldin', 'Eng chiroyli natijani birinchi 1 soniyada ko\'rsating, keyin jarayonga qayting'],
+  ['Tovush zarbasi', 'Kutilmagan baland tovush (chertish, shitirlash) bilan boshlang'],
+  ['Raqam bilan', 'Katta raqam bilan oching: "3 soniyada…", "500 ta mijoz…"'],
+  ['POV yozuvi', 'Ekranga "POV:" bilan boshlanadigan bir qator yozuv qo\'ying'],
+  ['Kameraga yaqinlashish', 'Qahramon kameraga juda yaqin kelib gap boshlaydi'],
+  ['Tezkor 5 kadr', 'Birinchi soniyada 5 ta juda qisqa kadr ketma-ket'],
+  ['Mijoz iqtibosi', 'Mijozning bir jumlali fikri bilan boshlang'],
+  ['Ziddiyat', '"Hamma shunday o\'ylaydi… aslida esa" qolipida boshlang'],
+  ['Sekin detal', 'Bitta detalni juda sekin (slow-motion) ko\'rsatib oching']
+];
+const SETTINGS = [
+  ['Kunduzi', 'tabiiy kunduzgi yorug\'lik, deraza yonida', 'day'],
+  ['Kechki', 'kechki iliq chiroqlar, 3000K', 'night'],
+  ['Oltin soat', 'quyosh botishi, orqadan oltin yorug\'lik', 'golden'],
+  ['Studiya', 'studiya fon, 2 ta softboks', 'studio'],
+  ['Ko\'cha', 'ochiq havoda, shahar foni', 'street'],
+  ['Minimal', 'oq/och fon, kam predmet', 'white']
+];
+const STYLES = [
+  ['Sinematik', 'kino uslubi, 24fps, sekin harakatlar', 'orkestr yoki deep ambient', 'kinematik LUT, soyalar chuqur'],
+  ['Dinamik', 'tez kesmalar, ritmga montaj', 'trend phonk / tez beat', 'kontrast yuqori, to\'yingan ranglar'],
+  ['Minimalistik', 'kam kadr, ko\'p bo\'sh joy', 'yumshoq pianino', 'och, past kontrast'],
+  ['Hujjatli', 'jonli intervyu, tabiiy ovoz', 'fon musiqasi juda past', 'tabiiy ranglar'],
+  ['Hazil', 'kulgili vaziyat, mimika', 'trend kulgili audio', 'yorqin, quvnoq']
+];
+const DURS = [0.75, 1, 1.25, 1.5, 2];
+const PER = HOOKS.length * SETTINGS.length * STYLES.length * DURS.length; // 1500
+const TOTAL = BASE.length * PER; // 1 500 000
+
+const parseT = t => { const [a, b] = t.split('–').map(x => { const [m, s] = x.split(':'); return +m * 60 + +s; }); return [a, b]; };
+const fmtT = x => Math.floor(x / 60) + ':' + String(Math.round(x % 60)).padStart(2, '0');
+
+function decode(id) {
+  const k = id - 1, b = k % BASE.length, v = Math.floor(k / BASE.length);
+  return { b, dur: v % 5, style: Math.floor(v / 5) % 5, set: Math.floor(v / 25) % 6, hook: Math.floor(v / 150) };
+}
+function meta(id) {
+  const d = decode(id), base = BASE[d.b], st = STYLES[d.style], dm = DURS[d.dur];
+  const dur = Math.min(90, Math.max(8, Math.round(base.dur * dm)));
+  return { id, base, d, st, dur, title: base.title + ' · ' + st[0], variant: HOOKS[d.hook][0] + ' · ' + SETTINGS[d.set][0] + ' · ' + dur + ' s' };
+}
+function get(id) {
+  id = Math.floor(Number(id)); if (!(id >= 1 && id <= TOTAL)) return null;
+  const m = meta(id), b = m.base, k = m.dur / b.dur, hk = HOOKS[m.d.hook], se = SETTINGS[m.d.set], st = m.st;
+  const shots = b.shots.map((x, i) => { const [a, c] = parseT(x.t); return { ...x, t: fmtT(a * k) + '–' + fmtT(c * k) }; });
+  shots[0] = { ...shots[0], what: hk[1] + '. ' + shots[0].what };
+  return {
+    ...b, id, title: m.title, variant: m.variant, style: st[0], hook: hk[0], setting: se[0], scene: se[2], dur: m.dur,
+    goal: b.goal + ' Uslub: ' + st[1] + '.', location: b.location + ' — ' + se[1], light: se[1], music: st[2], shots,
+    edit: b.edit.map(e => e.startsWith('Rang:') ? 'Rang: ' + st[3] : e),
+    time: b.time
+  };
+}
+// Filtrlar bo'yicha sahifalab ro'yxat (1,5 mln ni bir marta yubormaymiz)
+function list({ cat = '', style = '', q = '', page = 0, size = 40 } = {}) {
+  q = String(q || '').toLowerCase().trim();
+  let bs = BASE.map((x, i) => i).filter(i => !cat || BASE[i].catId === cat);
+  let styles = [0, 1, 2, 3, 4].filter(i => style === '' || String(i) === String(style));
+  if (q) {
+    const sm = styles.filter(i => STYLES[i][0].toLowerCase().includes(q));
+    const bm = bs.filter(i => (BASE[i].cat + ' ' + BASE[i].format).toLowerCase().includes(q));
+    if (bm.length) bs = bm; else if (sm.length) styles = sm; else bs = [];
+  }
+  const vs = []; for (let v = 0; v < PER; v++) if (styles.includes(Math.floor(v / 5) % 5)) vs.push(v);
+  const total = bs.length * vs.length, out = [];
+  for (let n = page * size; n < Math.min(total, (page + 1) * size); n++) {
+    const id = vs[Math.floor(n / bs.length)] * BASE.length + bs[n % bs.length] + 1, m = meta(id);
+    out.push({ id, title: m.title, variant: m.variant, dur: m.dur, diff: m.base.diff, catId: m.base.catId });
+  }
+  return { total, page, items: out };
+}
+const CATS = NICHES.map(n => ({ id: n.id, name: n.name }));
+const STYLE_LIST = STYLES.map((s, i) => ({ id: String(i), name: s[0] }));
+
+module.exports = { TOTAL, CATS, STYLES: STYLE_LIST, list, get };

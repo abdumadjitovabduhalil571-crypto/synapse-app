@@ -437,7 +437,7 @@ const PRODUCTS = {
   vip: { name: 'Uchqun — VIP e’lon', stars: 15, uzs: 4000 },
   middle: { name: 'Parvoz (30 kun)', stars: 49, uzs: 12000 },
   pro: { name: 'Cho‘qqi (30 kun)', stars: 99, uzs: 25000 },
-  scen: { name: 'Senariylar — 1000 ta', stars: 5900, uzs: 1500000 }
+  scen: { name: 'Senariylar — 1 500 000 ta', stars: 225, uzs: 55000 }
 };
 const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
 // Senariylar sotuvi: false — bo'lim faqat admin (siz) uchun ochiq. Sotuvni yoqish uchun true qiling.
@@ -729,7 +729,8 @@ module.exports = async (req, res) => {
       if (!isAdmin && !(await hasScen(user.id))) return send(200, { locked: true });
       const id = Number(req.query.id);
       if (id) { const one = SCN.get(id); return one ? send(200, one) : send(404, { error: 'Topilmadi' }); }
-      return send(200, { cats: SCN.CATS, list: SCN.LIST, owner: isAdmin });
+      const r = SCN.list({ cat: String(req.query.cat || ''), style: String(req.query.style ?? ''), q: String(req.query.q || '').slice(0, 60), page: Math.max(0, Number(req.query.page) || 0) });
+      return send(200, { ...r, all: SCN.TOTAL, cats: SCN.CATS, styles: SCN.STYLES, owner: isAdmin });
     }
     if (req.method === 'GET') {
       if (req.query.fresh) feedC = null;
