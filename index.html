@@ -512,6 +512,63 @@ body.sheet-on .nav{transform:translateY(130%)}
 #cartBox .key.gold{margin-top:12px}
 .cl{display:flex;justify-content:space-between;color:#222;font-size:14px;padding:4px 0}
 .cl.tot{border-top:1px dashed #ddd;margin-top:6px;padding-top:8px;font-size:16px}
+.mchips{position:sticky;top:-12px;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:0 -4px;background:#fff;scrollbar-width:none}
+.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:none;border:1px solid #eee;background:#f7f5f1;color:#111;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px}
+.mg-t{scroll-margin-top:70px}
+.mi-tap{position:relative;cursor:pointer}
+.mi-bdg{position:absolute;left:8px;top:8px;background:#111;color:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800}
+.mi-img.duo{position:relative}
+.mi-img.duo img{position:absolute;width:72%;height:72%;object-fit:cover;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.mi-img.duo img:first-child{left:4%;top:4%}.mi-img.duo img:last-child{right:4%;bottom:4%}
+.mi-d{font-size:12px;color:#777;line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mi-d.full{display:block;-webkit-line-clamp:unset;font-size:15px;margin:10px 0 14px}
+.mi-p i{color:#999;font-style:normal;font-weight:600}
+.mi-add.big,.stp.big{padding:14px 0;font-size:16px;border-radius:14px}
+.stp.big button{width:48px;height:42px}
+#pdp{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s ease}
+#pdp.open{background:rgba(0,0,0,.45)}
+.pdp-card{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+#pdp.open .pdp-card{transform:none}
+.pdp-card .mi-img{aspect-ratio:4/3}
+.pdp-b{padding:16px 18px 22px}
+#avb{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s ease}
+#avb.open{background:rgba(0,0,0,.55)}
+.avb-card{width:100%;max-width:520px;max-height:94vh;overflow-y:auto;background:#14171e;border:1px solid rgba(255,255,255,.08);border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#avb.open .avb-card{transform:none}
+.avb-top{display:flex;flex-direction:column;align-items:center;gap:8px}
+.avb-prev{width:180px;height:180px;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 3px rgba(232,201,135,.6)}
+.avb-prev svg{width:100%;height:100%;display:block}
+.avb-tt{font-weight:800;font-size:17px}
+.avb-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px -4px 10px;padding:0 4px;scrollbar-width:none}
+.avb-tabs::-webkit-scrollbar{display:none}
+.avb-tabs button{flex:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:inherit;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700}
+.avb-tabs button.on{background:#e8c987;color:#111;border-color:#e8c987}
+.avb-opts{display:flex;flex-wrap:wrap;gap:8px;min-height:96px;align-content:flex-start}
+.avb-sw{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.15)}
+.avb-sw.on{border-color:#e8c987;box-shadow:0 0 0 3px rgba(232,201,135,.35)}
+.avb-op{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700}
+.avb-op.on{background:rgba(232,201,135,.18);border-color:#e8c987}
+.avb-row{display:flex;gap:10px;margin-top:14px}.avb-row .btn{flex:1}
+.avb-pick{display:flex;gap:8px;align-items:stretch}.avb-pick>*{flex:1}
+.card.mood{background:linear-gradient(140deg,rgba(232,201,135,.16),rgba(126,226,184,.06) 60%,rgba(255,255,255,.03))}
+.mood-g{font-size:19px;font-weight:800}
+.mood-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.mood-chips span,.mood-chips button{font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:inherit}
+.mood-q{margin-top:10px;font-size:13px;opacity:.75}
+.mood-row{display:flex;gap:8px;margin-top:8px}
+.mood-row button{flex:1;font-size:24px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:transform .15s ease}
+.mood-row button.on{background:rgba(232,201,135,.22);border-color:#e8c987;transform:scale(1.06)}
+.mood-a{margin-top:10px;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.mood-a.idea{background:rgba(232,201,135,.12)}
+.mood-qt{margin-top:12px;font-size:14px;font-style:italic;opacity:.85}
+.mood-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.mood-act .btn{flex:1}
+.mood-tip{margin-top:8px;font-size:13px;opacity:.8;line-height:1.4}
+#homeSoon>.key:only-child,#homeSoon>.key:first-child:last-child{grid-column:1/-1;flex-direction:row;gap:12px;justify-content:flex-start;padding:16px 18px;min-height:0}
+.focus-t{font-size:44px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+#snowBox{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+#snowBox i{position:absolute;top:-10px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.75);animation:snowF linear infinite;will-change:transform}
+@keyframes snowF{to{transform:translate3d(30px,105vh,0)}}
 #coffeeRoot{padding-bottom:80px}
 #cartBar{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:160;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#e8c987,#c9a050);color:#111;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:cbIn .25s ease}
 @keyframes cbIn{from{transform:translateY(20px)}to{transform:none}}
@@ -546,6 +603,7 @@ const D = {
   tagline: ['Creator & Brand Network', 'Сеть креаторов и брендов', 'Creator & Brand Network'],
   soon_badge: ['TEZ KUNDA', 'СКОРО', 'COMING SOON'],
   soon_big: ['Tez kunda ko‘rishamiz', 'Скоро увидимся', 'See you very soon'],
+  avb_make: ['Avatar yaratish', 'Создать аватар', 'Create avatar'],
   tip_t: ['Kun ilhomi', 'Идея дня', 'Idea of the day'],
   coffee_t: ['Kofe', 'Кофе', 'Coffee'],
   coffee_tile: ['Menyu va sitatalar', 'Меню и цитаты', 'Menu & quotes'],
@@ -1093,28 +1151,68 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 // ============ KOFE: menyu + sitatalar taxtasi ============
-// Rasmlar: Pexels (bepul litsenziya). O‘z suratingizni qo‘ysangiz, img/menu/<nom>.jpg avtomatik ustun turadi.
-const PX = id => 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=480&h=480&fit=crop';
+// Rasmlar: img/menu/*.jpg — SYNAPSE uchun noldan chizilgan (internetdan olinmagan)
+// [nom, narx, rasm(lar), tavsif [uz,ru,en], hajm, belgi]
 const MENU = [
-  { t: ['Coffee & Tea', 'Кофе и чай', 'Coffee & Tea'], items: [['Americano', 10000, 15920113], ['Cappuccino', 15000, 6747870], ['Latte', 15000, 5169121], ['3in1', 8000, 7649042], ['Green tea', 5000, 8329305], ['Black tea', 5000, 1493080], ['Lemon tea', 8000, 5942633], ['Water 0,5', 4000, 7765745]] },
-  { t: ['Snacks', 'Закуски', 'Snacks'], items: [['Snickers', 10000, 4187499], ['Bounty', 10000, 5150163], ['Pankie', 5000, 4110541], ['Krember croissant', 5000, 18614240], ['Bruni', 4000, 14770591]] }
+  { id: 'kombo', t: ['🔥 Kombo', '🔥 Комбо', '🔥 Combos'], items: [
+    ['Ertalabki kombo', 13000, ['americano', 'krember-croissant'], ['Americano + Krember croissant. 2 000 so‘m tejaysiz', 'Американо + круассан Krember. Экономия 2 000', 'Americano + Krember croissant. Save 2,000'], '', 'hit'],
+    ['Do‘stlar kombosi', 34000, ['cappuccino', 'bruni'], ['2 ta Cappuccino + 2 ta Bruni. 4 000 so‘m tejaysiz', '2 капучино + 2 брауни. Экономия 4 000', '2 Cappuccino + 2 Bruni. Save 4,000'], '', ''],
+    ['Choy kombo', 10000, ['black-tea', 'pankie'], ['Qora choy + Pankie pechenye. 2 000 so‘m tejaysiz', 'Чёрный чай + печенье Pankie. Экономия 2 000', 'Black tea + Pankie cookies. Save 2,000'], '', 'new']] },
+  { id: 'coffee', t: ['☕ Kofe', '☕ Кофе', '☕ Coffee'], items: [
+    ['Americano', 10000, 'americano', ['Yangi qovurilgan espresso va issiq suv. Kuchli, toza ta’m', 'Свежий эспрессо и горячая вода. Чистый крепкий вкус', 'Fresh espresso and hot water. Clean, bold taste'], '250 ml', ''],
+    ['Cappuccino', 15000, 'cappuccino', ['Espresso, qaynoq sut va qalin ko‘pik, latte-art bilan', 'Эспрессо, горячее молоко и плотная пенка с латте-артом', 'Espresso, steamed milk and thick foam with latte art'], '300 ml', 'hit'],
+    ['Latte', 15000, 'latte', ['Ko‘p sutli, yumshoq va qatlamli kofe', 'Много молока, мягкий слоистый кофе', 'Milky, smooth and layered'], '350 ml', ''],
+    ['3in1', 8000, '3in1', ['Kofe, shakar va qaymoq — tez va shirin', 'Кофе, сахар и сливки — быстро и сладко', 'Coffee, sugar and creamer — quick and sweet'], '200 ml', '']] },
+  { id: 'tea', t: ['🍵 Choy va suv', '🍵 Чай и вода', '🍵 Tea & water'], items: [
+    ['Green tea', 5000, 'green-tea', ['Ko‘k choy barglari, yengil va tetiklantiruvchi', 'Зелёный листовой чай, лёгкий и бодрящий', 'Loose green tea, light and refreshing'], '300 ml', ''],
+    ['Black tea', 5000, 'black-tea', ['Qora choy, qand bilan beriladi', 'Чёрный чай, подаётся с сахаром', 'Black tea, served with sugar cubes'], '250 ml', ''],
+    ['Lemon tea', 8000, 'lemon-tea', ['Qora choy va yangi limon bo‘lagi', 'Чёрный чай со свежим лимоном', 'Black tea with a fresh lemon slice'], '300 ml', ''],
+    ['Water 0,5', 4000, 'water-0-5', ['Gazsiz ichimlik suvi', 'Негазированная питьевая вода', 'Still drinking water'], '0,5 L', '']] },
+  { id: 'snack', t: ['🍫 Shirinliklar', '🍫 Сладости', '🍫 Snacks'], items: [
+    ['Snickers', 10000, 'snickers', ['Yeryong‘oq, karamel va nuga, shokoladda', 'Арахис, карамель и нуга в шоколаде', 'Peanuts, caramel and nougat in chocolate'], '50 g', ''],
+    ['Bounty', 10000, 'bounty', ['Kokos ichli sutli shokolad, 2 dona', 'Кокосовая начинка в шоколаде, 2 шт', 'Coconut filling in milk chocolate, 2 pcs'], '57 g', ''],
+    ['Pankie', 5000, 'pankie', ['Shokolad bo‘lakchali pechenye', 'Печенье с кусочками шоколада', 'Cookies with chocolate chips'], '60 g', ''],
+    ['Krember croissant', 5000, 'krember-croissant', ['Yumshoq kruassan, krem bilan', 'Мягкий круассан с кремом', 'Soft croissant with cream'], '1 dona', 'new'],
+    ['Bruni', 4000, 'bruni', ['Nam shokoladli brauni, yong‘oq bilan', 'Влажный шоколадный брауни с орехами', 'Fudgy chocolate brownie with nuts'], '1 dona', '']] }
 ];
 const MENU_ALL = MENU.flatMap(g => g.items);
+const MENU_BY = Object.fromEntries(MENU_ALL.map(x => [x[0], x]));
+const IMGS = x => [].concat(x[2]).map(k => 'img/menu/' + k + '.jpg');
 const som = n => Number(n).toLocaleString('ru-RU').replace(/ /g, '.') + ' so‘m';
-const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const coffeeTile = () => '<button type="button" class="key" data-act="coffee"><span class="ic">☕</span><b>' + esc(t('coffee_t')) + '</b><em>' + esc(t('coffee_tile')) + '</em></button>';
 const cartQ = n => (S.cart && S.cart[n]) || 0;
 const cartSum = () => MENU_ALL.reduce((a, [n, p]) => a + p * cartQ(n), 0);
 const cartCnt = () => MENU_ALL.reduce((a, [n]) => a + cartQ(n), 0);
+const BADGE = { hit: ['🔥 Xit', '🔥 Хит', '🔥 Hit'], new: ['✨ Yangi', '✨ Новинка', '✨ New'] };
+function picHtml(x) {
+  const im = IMGS(x);
+  return im.length > 1 ? '<div class="mi-img duo"><img src="' + im[0] + '" alt="" loading="lazy"><img src="' + im[1] + '" alt="" loading="lazy"></div>'
+    : '<div class="mi-img"><img src="' + im[0] + '" alt="' + esc(x[0]) + '" loading="lazy"></div>';
+}
+function stepHtml(n, big) {
+  const q = cartQ(n);
+  return q ? '<div class="stp' + (big ? ' big' : '') + '"><button type="button" data-act="c-dec" data-n="' + esc(n) + '" aria-label="-">−</button><b>' + q + '</b><button type="button" data-act="c-inc" data-n="' + esc(n) + '" aria-label="+">+</button></div>'
+    : '<button type="button" class="mi-add' + (big ? ' big' : '') + '" data-act="c-inc" data-n="' + esc(n) + '">' + (big ? esc(t('c_add')) + ' · ' + som(MENU_BY[n][1]) : '+ ' + esc(t('c_add'))) + '</button>';
+}
 function menuHtml() {
-  return MENU.map(g => '<div class="mg-t">' + esc(g.t[LI]) + '</div><div class="mg">' + g.items.map(([n, p, id]) => {
-    const q = cartQ(n);
-    return '<div class="mi' + (q ? ' on' : '') + '"><div class="mi-img"><img src="img/menu/' + slug(n) + '.jpg" alt="' + esc(n) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + PX(id) + '\'"></div>' +
-      '<div class="mi-b"><div class="mi-n">' + esc(n) + '</div><div class="mi-p">' + som(p) + '</div>' +
-      (q ? '<div class="stp"><button type="button" data-act="c-dec" data-n="' + esc(n) + '">−</button><b>' + q + '</b><button type="button" data-act="c-inc" data-n="' + esc(n) + '">+</button></div>'
-         : '<button type="button" class="mi-add" data-act="c-inc" data-n="' + esc(n) + '">+ ' + esc(t('c_add')) + '</button>') + '</div></div>';
+  const chips = '<div class="mchips">' + MENU.map(g => '<button type="button" data-act="c-cat" data-v="' + g.id + '">' + esc(g.t[LI]) + '</button>').join('') + '</div>';
+  return chips + MENU.map(g => '<div class="mg-t" id="mg-' + g.id + '">' + esc(g.t[LI]) + '</div><div class="mg">' + g.items.map(x => {
+    const n = x[0];
+    return '<div class="mi' + (cartQ(n) ? ' on' : '') + '"><div class="mi-tap" data-act="c-pdp" data-n="' + esc(n) + '">' + picHtml(x) +
+      (x[5] ? '<span class="mi-bdg">' + esc(BADGE[x[5]][LI]) + '</span>' : '') + '</div>' +
+      '<div class="mi-b"><div class="mi-n">' + esc(n) + '</div><div class="mi-d">' + esc(x[3][LI]) + '</div><div class="mi-p">' + som(x[1]) + (x[4] ? ' <i>· ' + esc(x[4]) + '</i>' : '') + '</div>' + stepHtml(n) + '</div></div>';
   }).join('') + '</div>').join('');
 }
+function pdpHtml(n) {
+  const x = MENU_BY[n]; if (!x) return '';
+  return '<div class="pdp-card">' + picHtml(x) + '<div class="pdp-b"><div class="mi-n" style="font-size:22px">' + esc(n) + '</div>' +
+    (x[4] ? '<div class="mi-p"><i>' + esc(x[4]) + '</i></div>' : '') + '<div class="mi-d full">' + esc(x[3][LI]) + '</div>' + stepHtml(n, true) + '</div></div>';
+}
+function openPdp(n) {
+  let o = $('pdp'); if (!o) { o = document.createElement('div'); o.id = 'pdp'; o.setAttribute('data-act', 'c-pdp-x'); document.body.appendChild(o); }
+  o.dataset.n = n; o.innerHTML = pdpHtml(n); void o.offsetWidth; o.classList.add('open');
+}
+function closePdp() { const o = $('pdp'); if (o) { o.classList.remove('open'); setTimeout(() => o.remove(), 250); } }
 function cartHtml() {
   const lines = MENU_ALL.filter(([n]) => cartQ(n)).map(([n, p]) => '<div class="cl"><span>' + esc(n) + ' × ' + cartQ(n) + '</span><b>' + som(p * cartQ(n)) + '</b></div>').join('');
   return '<div class="card mcard" id="cartBox"><div class="title" style="font-size:18px;margin:0 0 10px">🧾 ' + esc(t('c_cart')) + '</div>' +
@@ -1130,7 +1228,7 @@ function cartBar() {
   if (!b) { b = document.createElement('button'); b.id = 'cartBar'; b.type = 'button'; b.setAttribute('data-act', 'c-go'); document.body.appendChild(b); }
   b.innerHTML = '<span>🧾 ' + n + ' · ' + som(cartSum()) + '</span><b>' + esc(t('c_order')) + ' →</b>';
 }
-function refreshCoffee() { const sh = $('sheet'), y = sh ? sh.scrollTop : 0; setSheet(coffeeHtml()); if (sh) sh.scrollTop = y; cartBar(); }
+function refreshCoffee() { const sh = $('sheet'), y = sh ? sh.scrollTop : 0; setSheet(coffeeHtml()); if (sh) sh.scrollTop = y; cartBar(); const o = $('pdp'); if (o && o.dataset.n) o.innerHTML = pdpHtml(o.dataset.n); }
 function quoteCard(q, mine, win) {
   const liked = mine.includes(q.id);
   return '<div class="qc' + (win ? ' win' : '') + '"><div class="qc-h"><span class="qc-av">' + esc(String(q.name || '?').slice(0, 1).toUpperCase()) + '</span><b>' + esc(q.name) + '</b>' + (win ? '<span class="tag gold">🏆</span>' : '') + '</div>' +
@@ -1156,6 +1254,100 @@ async function loadQuotes() {
   if ($('coffeeRoot')) refreshCoffee();
 }
 function openCoffee() { S.cart = S.cart || {}; openSheet(coffeeHtml()); cartBar(); loadQuotes(); }
+
+// ============ KAYFIYAT: salom, seriya, Yangi yil, kayfiyat, g'oya, sitata, tavsiya, fokus, konfetti, qor ============
+const tgName = () => { try { return (S.me && S.me.profile && S.me.profile.name) || (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.first_name) || ''; } catch (e) { return ''; } };
+function greet() {
+  const h = new Date().getHours(), n = tgName();
+  const g = h < 5 ? ['Xayrli tun', 'Доброй ночи', 'Good night', '🌙'] : h < 12 ? ['Xayrli tong', 'Доброе утро', 'Good morning', '☀️'] : h < 18 ? ['Xayrli kun', 'Добрый день', 'Good afternoon', '🌤'] : ['Xayrli kech', 'Добрый вечер', 'Good evening', '🌆'];
+  return g[LI] + (n ? ', ' + n : '') + ' ' + g[3];
+}
+function streak() { // ketma-ket kunlar
+  try {
+    const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+    const o = JSON.parse(localStorage.getItem('syn_streak') || '{}');
+    if (o.d !== d) { o.n = o.d === d - 1 ? (o.n || 0) + 1 : 1; o.d = d; localStorage.setItem('syn_streak', JSON.stringify(o)); }
+    return o.n || 1;
+  } catch (e) { return 1; }
+}
+const nyDays = () => { const n = new Date(), ny = new Date(n.getFullYear() + 1, 0, 1); return Math.ceil((ny - n) / 864e5); };
+const MOODS = [
+  ['🔥', ['Zo‘r! Bugun eng qiyin ishni birinchi qiling.', 'Отлично! Сделайте самое сложное первым.', 'Great! Do the hardest task first.']],
+  ['🙂', ['Yaxshi kun. Bitta kichik g‘oyani oxiriga yetkazing.', 'Хороший день. Доведите одну идею до конца.', 'Good day. Finish one small idea.']],
+  ['😴', ['Kofe vaqti ☕ Keyin 25 daqiqalik fokus.', 'Время кофе ☕ Потом 25 минут фокуса.', 'Coffee time ☕ Then a 25-minute focus.']],
+  ['😕', ['Hammasi yaxshi bo‘ladi. 10 daqiqa sayr qilib keling.', 'Всё будет хорошо. Прогуляйтесь 10 минут.', 'It’ll be fine. Take a 10-minute walk.']]
+];
+const QUOTES = [
+  ['Mukammal bo‘lishini kutmang — boshlang.', 'Не ждите идеала — начинайте.', 'Don’t wait for perfect — start.'],
+  ['Kichik qadamlar katta natija beradi.', 'Маленькие шаги дают большой результат.', 'Small steps make big results.'],
+  ['Brend — bu va’da. Uni har kuni bajaring.', 'Бренд — это обещание. Выполняйте его каждый день.', 'A brand is a promise. Keep it daily.'],
+  ['Ijod — mashq qilinadigan odat.', 'Творчество — это привычка, которую тренируют.', 'Creativity is a habit you train.'],
+  ['Bugungi ish — ertangi portfolio.', 'Сегодняшняя работа — завтрашнее портфолио.', 'Today’s work is tomorrow’s portfolio.'],
+  ['Tinglang, keyin yarating.', 'Сначала слушайте, потом создавайте.', 'Listen first, then create.'],
+  ['Sifat — tafsilotlarda.', 'Качество — в деталях.', 'Quality lives in details.']
+];
+const IDEAS = [
+  ['Reels: “1 kun — 1 kadr” seriyasini boshlang', 'Reels: серия «1 день — 1 кадр»', 'Reels: start a “1 day, 1 shot” series'],
+  ['Mijoz bilan “oldin / keyin” video', 'Видео «до / после» с клиентом', 'A before/after video with a client'],
+  ['Ish joyingiz tongi: 15 soniyalik timelapse', 'Утро вашего рабочего места: таймлапс 15 сек', 'Your workspace morning: a 15-sec timelapse'],
+  ['3 ta xato va ularni qanday tuzatish — karusel', '3 ошибки и как их исправить — карусель', '3 mistakes and fixes — a carousel'],
+  ['Bitta mahsulot, uch xil yorug‘lik — taqqoslash', 'Один продукт, три света — сравнение', 'One product, three lights — a comparison'],
+  ['Kofe tayyorlash ASMR — tovush bilan', 'ASMR приготовления кофе — со звуком', 'Coffee-making ASMR with sound'],
+  ['“Bir kunim” — mutaxassis sifatida vlog', '«Мой день» — влог специалиста', '“A day in my life” as a creator'],
+  ['Shahar ko‘chasida 5 soniyalik portretlar', '5-секундные портреты на улице', '5-second street portraits']
+];
+function moodBlock() {
+  const st = streak(), qi = Math.floor(Date.now() / 864e5) % QUOTES.length, h = new Date().getHours();
+  const rec = h < 11 ? ['Ertalabki kombo ☕🥐', 'Утреннее комбо ☕🥐', 'Morning combo ☕🥐'] : h < 17 ? ['Cappuccino ☕', 'Капучино ☕', 'Cappuccino ☕'] : ['Lemon tea 🍋', 'Чай с лимоном 🍋', 'Lemon tea 🍋'];
+  const m = S.mood != null ? MOODS[S.mood] : null;
+  return '<div class="card mood"><div class="mood-g">' + esc(greet()) + '</div>' +
+    '<div class="mood-chips"><span>🔥 ' + st + ' ' + esc(['kun ketma-ket', 'дн. подряд', 'day streak'][LI]) + '</span><span>🎄 ' + esc(['Yangi yilgacha', 'До Нового года', 'New Year in'][LI]) + ' ' + nyDays() + ' ' + esc(['kun', 'дн.', 'days'][LI]) + '</span>' +
+    '<button type="button" data-act="snow">' + (S.snow ? '❄️ ' + esc(['Qor: yoniq', 'Снег: вкл', 'Snow: on'][LI]) : '❄️ ' + esc(['Qor', 'Снег', 'Snow'][LI])) + '</button></div>' +
+    '<div class="mood-q">' + esc(['Kayfiyatingiz qanday?', 'Как настроение?', 'How are you feeling?'][LI]) + '</div>' +
+    '<div class="mood-row">' + MOODS.map((x, i) => '<button type="button" class="' + (S.mood === i ? 'on' : '') + '" data-act="mood" data-v="' + i + '">' + x[0] + '</button>').join('') + '</div>' +
+    (m ? '<div class="mood-a">' + esc(m[1][LI]) + '</div>' : '') +
+    '<div class="mood-qt">“' + esc(QUOTES[qi][LI]) + '”</div>' +
+    '<div class="mood-tip">✦ <b>' + esc(t('tip_t')) + ':</b> ' + esc(TIPS[Math.floor(Date.now() / 864e5) % TIPS.length][LI]) + '</div>' +
+    '<div class="mood-act"><button type="button" class="key btn sm" data-act="idea">🎲 ' + esc(['G‘oya ber', 'Дай идею', 'Give me an idea'][LI]) + '</button>' +
+    '<button type="button" class="key btn sm" data-act="coffee">☕ ' + esc(rec[LI]) + '</button></div>' +
+    (S.idea != null ? '<div class="mood-a idea">💡 ' + esc(IDEAS[S.idea][LI]) + '</div>' : '') + '</div>';
+}
+// konfetti: 1 soniya, 60 ta zarracha, keyin o'zi o'chadi
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight;
+  c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:300'; document.body.appendChild(c);
+  const cols = ['#e8c987', '#ffffff', '#7ee2b8', '#ff8a8a', '#8ab4ff'];
+  const P = [...Array(60)].map(() => ({ x: w / 2, y: h * 0.6, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 14 - 6, r: Math.random() * 6 + 3, c: cols[Math.random() * 5 | 0], a: Math.random() * 6 }));
+  const t0 = performance.now();
+  (function f(t) {
+    const k = (t - t0) / 1200; x.clearRect(0, 0, w, h);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.45; p.a += 0.2; x.save(); x.globalAlpha = Math.max(0, 1 - k); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (k < 1) requestAnimationFrame(f); else c.remove();
+  })(t0);
+}
+// qor: 24 ta CSS zarracha, faqat yoqilganda
+function setSnow(on) {
+  S.snow = on; try { localStorage.setItem('syn_snow', on ? '1' : ''); } catch (e) {}
+  let b = $('snowBox'); if (b) b.remove();
+  if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  b = document.createElement('div'); b.id = 'snowBox';
+  b.innerHTML = [...Array(24)].map((_, i) => '<i style="left:' + (i * 4.2 + Math.random() * 3).toFixed(1) + '%;animation-duration:' + (7 + Math.random() * 7).toFixed(1) + 's;animation-delay:-' + (Math.random() * 10).toFixed(1) + 's;width:' + (3 + Math.random() * 4).toFixed(1) + 'px"></i>').join('');
+  document.body.appendChild(b);
+}
+try { if (localStorage.getItem('syn_snow')) setTimeout(() => setSnow(true), 1500); } catch (e) {}
+// fokus taymer (Note ichida)
+const FOCUS = { end: 0, timer: 0 };
+function focusHtml() {
+  const left = Math.max(0, FOCUS.end - Date.now()), on = left > 0, mm = String(Math.floor(left / 6e4)).padStart(2, '0'), ss = String(Math.floor(left / 1e3) % 60).padStart(2, '0');
+  return '<div class="card focus"><div class="title" style="font-size:17px">⏱ ' + esc(['Fokus taymer', 'Таймер фокуса', 'Focus timer'][LI]) + '</div><div class="focus-t" id="focusT">' + (on ? mm + ':' + ss : '25:00') + '</div>' +
+    '<button type="button" class="key ' + (on ? '' : 'gold ') + 'btn block" data-act="focus">' + esc(on ? ['To‘xtatish', 'Стоп', 'Stop'][LI] : ['25 daqiqa boshlash', 'Старт 25 минут', 'Start 25 minutes'][LI]) + '</button></div>';
+}
+function focusTick() {
+  const el = $('focusT'); const left = FOCUS.end - Date.now();
+  if (left <= 0) { clearInterval(FOCUS.timer); FOCUS.end = 0; if (S.tab === 'me' && S.meTab === 'note') renderMe(); toast(['Fokus tugadi 🎉 Dam oling', 'Фокус завершён 🎉 Отдохните', 'Focus done 🎉 Take a break'][LI]); haptic(); confetti(); return; }
+  if (el) el.textContent = String(Math.floor(left / 6e4)).padStart(2, '0') + ':' + String(Math.floor(left / 1e3) % 60).padStart(2, '0');
+}
 
 // ============ KUN ILHOMI + YANGILIKLAR (Lenta) ============
 const TIPS = [
@@ -1195,7 +1387,7 @@ function renderHome() {
     h += '<div class="sec-title">' + esc(t('art_sale')) + '<button type="button" data-act="tab" data-v="art">' + esc(t('all')) + '</button></div><div class="hs">' + d.art.map(w =>
       '<button type="button" class="ma" data-act="open-art-id" data-id="' + Number(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '<div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></button>').join('') + '</div>';
   }
-  $('homeRows').innerHTML = tipBlock() + newsBlock() + h;
+  $('homeRows').innerHTML = moodBlock() + newsBlock() + h;
 }
 
 // ============ LENTA ============
@@ -1401,7 +1593,7 @@ function openSheet(html) {
 function setSheet(html) { const b = $('sheetBody'); if (b) b.innerHTML = html; }
 function closeSheet() {
   try { PREV.stop(); } catch (e) {}
-  { const cb = document.getElementById('cartBar'); if (cb) cb.remove(); }
+  { const cb = document.getElementById('cartBar'); if (cb) cb.remove(); closePdp(); }
   $('viewer').classList.remove('open');
   $('sheet').classList.remove('open');
   document.body.classList.remove('sheet-on');
@@ -1678,7 +1870,7 @@ function notesGet() { try { const a = JSON.parse(localStorage.getItem('syn_notes
 function notesSet(a) { try { localStorage.setItem('syn_notes', JSON.stringify(a)); } catch (e) {} }
 function noteTab() {
   const L = notesGet(), loc = ['uz-UZ', 'ru-RU', 'en-GB'][LI];
-  return '<div class="card"><div class="title">' + esc(t('note_t')) + '</div><div class="desc" style="margin:0 0 10px">' + esc(t('note_hint')) + '</div>' +
+  return focusHtml() + '<div class="card"><div class="title">' + esc(t('note_t')) + '</div><div class="desc" style="margin:0 0 10px">' + esc(t('note_hint')) + '</div>' +
     '<textarea id="noteIn" maxlength="1000" placeholder="' + esc(t('note_ph')) + '" style="min-height:90px"></textarea>' +
     '<button type="button" class="key gold btn block" data-act="note-add">' + esc(t('note_add')) + '</button></div>' +
     (L.length ? L.map(n => '<div class="card"><div class="desc" style="white-space:pre-line;margin:0;color:var(--text)">' + esc(n.text) + '</div><div class="acts"><span class="tag">' + esc(new Date(n.t).toLocaleDateString(loc)) + '</span><button type="button" class="key btn sm danger" data-act="note-del" data-id="' + Number(n.id) + '">' + esc(t('note_del')) + '</button></div></div>').join('')
@@ -1724,7 +1916,7 @@ function profileForm() {
     <label class="f">${esc(t('who'))}</label>
     <div class="seg three">${kinds.map(([k, n]) => '<button type="button" class="key ' + (d.kind === k ? 'on' : '') + '" data-act="kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('')}</div>
     ${hasWorks ? '<div class="hint">' + esc(t('kind_lock')) + '</div>' : ''}
-    <label class="file"><input type="file" accept="image/*" data-file="avatar">${esc(t('avatar_pick'))}</label>
+    <div class="avb-pick"><label class="file"><input type="file" accept="image/*" data-file="avatar">${esc(t('avatar_pick'))}</label><button type="button" class="key gold btn" data-act="avb-open">✨ ${esc(t('avb_make'))}</button></div>
     <img id="avPrev" class="preview" style="max-height:130px;width:auto;margin-inline:auto;border-radius:50%;${d.prev ? '' : 'display:none'}" src="${esc(d.prev)}" alt="">
     ${f('name', t('f_name'), t('f_name_ph'), 60)}
     <label class="f">${esc(d.kind === 'artist' ? t('f_style') : t('f_dir'))} ${esc(t('f_specs'))}</label>
@@ -1861,6 +2053,10 @@ const A = {
   'scen-style': el => { S.scen.style = el.dataset.v; scenFetch(true); },
   'scen-more': () => { S.scen.page++; scenFetch(false); },
   'prev-toggle': () => PREV.toggle(),
+  mood: el => { S.mood = Number(el.dataset.v); haptic(); renderHome(); },
+  idea: () => { let i; do { i = Math.random() * IDEAS.length | 0; } while (i === S.idea && IDEAS.length > 1); S.idea = i; haptic(); renderHome(); },
+  snow: () => { setSnow(!S.snow); renderHome(); },
+  focus: () => { clearInterval(FOCUS.timer); if (FOCUS.end > Date.now()) FOCUS.end = 0; else { FOCUS.end = Date.now() + 25 * 6e4; FOCUS.timer = setInterval(focusTick, 1000); } haptic(); renderMe(); },
   'note-add': () => {
     const el = $('noteIn'), v = ((el && el.value) || '').trim().slice(0, 1000); if (!v) return;
     const L = notesGet(); L.unshift({ id: Date.now(), text: v, t: Date.now() }); notesSet(L.slice(0, 50)); renderMe();
@@ -1878,12 +2074,15 @@ const A = {
   coffee: () => openCoffee(),
   'c-inc': el => { const n = el.dataset.n; S.cart[n] = Math.min(20, cartQ(n) + 1); haptic(); refreshCoffee(); },
   'c-dec': el => { const n = el.dataset.n; S.cart[n] = Math.max(0, cartQ(n) - 1); haptic(); refreshCoffee(); },
+  'c-pdp': el => openPdp(el.dataset.n),
+  'c-pdp-x': (el, ev) => { if (!ev || ev.target === el) closePdp(); },
+  'c-cat': el => { const g = $('mg-' + el.dataset.v), sh = $('sheet'); if (g && sh) sh.scrollTo({ top: g.offsetTop - 70, behavior: 'smooth' }); },
   'c-go': () => { const c = $('cartBox'); c && c.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'c-order': async el => {
     const items = MENU_ALL.filter(([n]) => cartQ(n)).map(([n]) => ({ n, q: cartQ(n) })); if (!items.length) return;
     const place = (($('cPlace') || {}).value || '').trim(), note = (($('cNote') || {}).value || '').trim(); S.cPlace = place;
     el.disabled = true;
-    try { await api('/api/posts?order=1', 'POST', { type: 'order', items, place, note }); S.cart = {}; toast(t('c_sent')); haptic(); refreshCoffee(); }
+    try { await api('/api/posts?order=1', 'POST', { type: 'order', items, place, note }); S.cart = {}; toast(t('c_sent')); haptic(); confetti(); refreshCoffee(); }
     catch (e) { el.disabled = false; toast(errMsg(e.message)); }
   },
   'c-call': async el => {
@@ -2294,6 +2493,157 @@ async function scenSheet(id) {
     if (el.classList.contains('tap') && !el.classList.contains('key')) drop(el, e);
     jelly(el);
   }, true);
+})();
+
+// ============ AVATAR YARATISH: foydalanuvchi o'z avatarini tanlaydi (SVG → JPEG) ============
+(function () {
+  const SKIN = ['#f6d5bd', '#eec29f', '#dca57c', '#c68a5e', '#9c6640', '#6e4428'];
+  const HAIRC = ['#1b1512', '#3b2417', '#6b4226', '#a8743f', '#d9b26c', '#8f8f8f', '#7a2e1f'];
+  const CLOTH = ['#1f2430', '#e8c987', '#2f6fdf', '#d94b4b', '#2e9e6a', '#f2f2f2', '#7b4fd6', '#f08a24'];
+  const BG = [['#2b2f3a', '#11141a'], ['#f3d58e', '#c9a050'], ['#8ec5ff', '#3d7be0'], ['#ffb3c1', '#e0607e'], ['#a8f0c6', '#2fa36b'], ['#e6e1ff', '#9a87f5'], ['#ffd7a8', '#f07c2a'], ['#ffffff', '#dcd8d0']];
+  const L = (uz, ru, en) => [uz, ru, en];
+  const OPTS = {
+    hair: [L('Qisqa', 'Короткие', 'Short'), L('Yon taroq', 'Набок', 'Side part'), L('Jingalak', 'Кудри', 'Curly'), L('Uzun', 'Длинные', 'Long'), L('Tugun', 'Пучок', 'Bun'), L('Kal', 'Лысый', 'Bald'), L('Ro‘mol', 'Платок', 'Headscarf')],
+    eyes: [L('Oddiy', 'Обычные', 'Normal'), L('Kulgan', 'Смеются', 'Happy'), L('Ko‘z qisish', 'Подмигивание', 'Wink'), L('Katta', 'Большие', 'Big')],
+    mouth: [L('Tabassum', 'Улыбка', 'Smile'), L('Keng kulgi', 'Смех', 'Laugh'), L('Jiddiy', 'Серьёзный', 'Serious'), L('Hayron', 'Удивление', 'Wow')],
+    beard: [L('Yo‘q', 'Нет', 'None'), L('Mo‘ylov', 'Усы', 'Moustache'), L('Qisqa soqol', 'Щетина', 'Stubble'), L('Soqol', 'Борода', 'Beard')],
+    cloth: [L('Futbolka', 'Футболка', 'T-shirt'), L('Xudi', 'Худи', 'Hoodie'), L('Ko‘ylak', 'Рубашка', 'Shirt'), L('Kostyum', 'Костюм', 'Suit'), L('Chopon', 'Чапан', 'Chapan')],
+    acc: [L('Yo‘q', 'Нет', 'None'), L('Ko‘zoynak', 'Очки', 'Glasses'), L('Quyosh ko‘zoynagi', 'Солнечные очки', 'Sunglasses'), L('Quloqchin', 'Наушники', 'Headphones'), L('Do‘ppi', 'Тюбетейка', 'Doppi'), L('Kepka', 'Кепка', 'Cap')]
+  };
+  const TABS = [['skin', L('Teri', 'Кожа', 'Skin')], ['hair', L('Soch', 'Волосы', 'Hair')], ['hairc', L('Soch rangi', 'Цвет волос', 'Hair colour')], ['eyes', L('Ko‘z', 'Глаза', 'Eyes')], ['mouth', L('Lab', 'Рот', 'Mouth')], ['beard', L('Soqol', 'Борода', 'Beard')], ['cloth', L('Kiyim', 'Одежда', 'Clothes')], ['clothc', L('Kiyim rangi', 'Цвет одежды', 'Clothes colour')], ['acc', L('Aksessuar', 'Аксессуар', 'Accessory')], ['bg', L('Fon', 'Фон', 'Background')]];
+  const COLORS = { skin: SKIN, hairc: HAIRC, clothc: CLOTH, bg: BG.map(b => b[1]) };
+  const DEF = { skin: 1, hair: 1, hairc: 0, eyes: 0, mouth: 0, beard: 0, cloth: 1, clothc: 0, acc: 0, bg: 1 };
+
+  const sh = (hex, k) => { // rangni yorituvchi/qoraytiruvchi
+    const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+    return '#' + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);
+  };
+
+  function svg(o) {
+    const s = SKIN[o.skin], hc = HAIRC[o.hairc], cc = CLOTH[o.clothc], [b1, b2] = BG[o.bg];
+    const ink = '#2a1a12';
+    let defs = `<defs>
+      <radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${b1}"/><stop offset="1" stop-color="${b2}"/></radialGradient>
+      <radialGradient id="sk" cx="42%" cy="35%" r="70%"><stop offset="0" stop-color="${sh(s, 0.18)}"/><stop offset=".7" stop-color="${s}"/><stop offset="1" stop-color="${sh(s, -0.18)}"/></radialGradient>
+      <linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${sh(hc, 0.25)}"/><stop offset="1" stop-color="${sh(hc, -0.25)}"/></linearGradient>
+      <linearGradient id="cl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${sh(cc, 0.2)}"/><stop offset=".6" stop-color="${cc}"/><stop offset="1" stop-color="${sh(cc, -0.3)}"/></linearGradient>
+      <clipPath id="cp"><circle cx="256" cy="256" r="256"/></clipPath></defs>`;
+    let g = `<rect width="512" height="512" fill="url(#bg)"/><circle cx="256" cy="140" r="210" fill="#fff" opacity=".07"/>`;
+    // sochning orqa qismi
+    if (o.hair === 3) g += `<path d="M150 210 Q140 380 175 440 L337 440 Q372 380 362 210 Z" fill="url(#hr)"/>`;
+    if (o.hair === 6) g += `<path d="M138 230 Q130 120 256 98 Q382 120 374 230 L392 512 L120 512 Z" fill="url(#cl)"/>`;
+    // tana
+    const body = {
+      0: `<path d="M96 512 Q100 400 196 378 L316 378 Q412 400 416 512 Z" fill="url(#cl)"/><path d="M214 378 Q256 420 298 378" fill="none" stroke="${sh(cc, -0.35)}" stroke-width="7"/>`,
+      1: `<path d="M86 512 Q92 392 196 372 L316 372 Q420 392 426 512 Z" fill="url(#cl)"/><path d="M180 376 Q256 470 332 376 Q300 362 256 362 Q212 362 180 376Z" fill="${sh(cc, -0.25)}"/><path d="M236 430 L232 480 M276 430 L280 480" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`,
+      2: `<path d="M96 512 Q100 400 196 378 L316 378 Q412 400 416 512 Z" fill="url(#cl)"/><path d="M206 374 L256 430 L306 374 L292 364 L256 404 L220 364Z" fill="${sh(cc, 0.35)}"/><path d="M256 430 L256 512" stroke="${sh(cc, -0.3)}" stroke-width="4"/><circle cx="256" cy="458" r="5" fill="${sh(cc, -0.4)}"/><circle cx="256" cy="492" r="5" fill="${sh(cc, -0.4)}"/>`,
+      3: `<path d="M90 512 Q96 396 196 374 L316 374 Q416 396 422 512 Z" fill="url(#cl)"/><path d="M216 374 L256 470 L296 374Z" fill="#f4f4f4"/><path d="M248 400 L264 400 L270 470 L256 492 L242 470Z" fill="#c9a050"/><path d="M196 374 L256 512 L210 512 L170 420 L196 400 L176 384Z" fill="${sh(cc, -0.2)}"/><path d="M316 374 L256 512 L302 512 L342 420 L316 400 L336 384Z" fill="${sh(cc, -0.2)}"/>`,
+      4: `<path d="M86 512 Q92 392 196 372 L316 372 Q420 392 426 512 Z" fill="url(#cl)"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${110 + i * 40} 512 Q${118 + i * 38} 440 ${150 + i * 28} ${392 - Math.abs(i - 3.5) * 4}" stroke="${i % 2 ? '#e8c987' : sh(cc, -0.35)}" stroke-width="9" fill="none" opacity=".8"/>`).join('')}<path d="M206 372 Q256 520 306 372" fill="none" stroke="#e8c987" stroke-width="12"/>`
+    }[o.cloth];
+    g += `<path d="M222 330 L222 386 Q256 404 290 386 L290 330Z" fill="${sh(s, -0.12)}"/>` + body;
+    // quloqlar, bosh
+    g += `<ellipse cx="158" cy="262" rx="20" ry="30" fill="url(#sk)"/><ellipse cx="354" cy="262" rx="20" ry="30" fill="url(#sk)"/>`;
+    g += `<path d="M162 230 Q160 140 256 132 Q352 140 350 230 Q352 330 256 356 Q160 330 162 230Z" fill="url(#sk)"/>`;
+    g += `<ellipse cx="206" cy="290" rx="22" ry="12" fill="#ff7a7a" opacity=".18"/><ellipse cx="306" cy="290" rx="22" ry="12" fill="#ff7a7a" opacity=".18"/>`;
+    // soqol
+    if (o.beard === 2) g += `<path d="M178 270 Q190 345 256 352 Q322 345 334 270 Q320 330 256 336 Q192 330 178 270Z" fill="${hc}" opacity=".35"/>`;
+    if (o.beard === 3) g += `<path d="M172 262 Q176 360 256 372 Q336 360 340 262 Q330 300 300 306 Q256 290 212 306 Q182 300 172 262Z" fill="url(#hr)"/>`;
+    // ko'zlar
+    const eye = (x, wink) => {
+      if (o.eyes === 1 || wink) return `<path d="M${x - 16} 252 Q${x} 238 ${x + 16} 252" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`;
+      const r = o.eyes === 3 ? 15 : 11;
+      return `<ellipse cx="${x}" cy="250" rx="${r + 4}" ry="${r + 2}" fill="#fff"/><circle cx="${x + 2}" cy="251" r="${r - 2}" fill="#3a2414"/><circle cx="${x + 2}" cy="251" r="${(r - 2) * 0.5}" fill="#0d0805"/><circle cx="${x + 6}" cy="246" r="3.2" fill="#fff"/>`;
+    };
+    g += eye(214) + eye(298, o.eyes === 2);
+    g += `<path d="M192 222 Q214 210 236 220" fill="none" stroke="${sh(hc, -0.1)}" stroke-width="8" stroke-linecap="round"/><path d="M276 220 Q298 210 320 222" fill="none" stroke="${sh(hc, -0.1)}" stroke-width="8" stroke-linecap="round"/>`;
+    g += `<path d="M256 258 Q248 288 256 294 Q262 296 268 292" fill="none" stroke="${sh(s, -0.3)}" stroke-width="5" stroke-linecap="round"/>`;
+    // og'iz
+    g += {
+      0: `<path d="M226 312 Q256 334 286 312" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`,
+      1: `<path d="M222 306 Q256 352 290 306 Z" fill="#5a1f1f"/><path d="M230 309 Q256 318 282 309 L280 314 Q256 322 232 314Z" fill="#fff"/>`,
+      2: `<path d="M232 318 L280 318" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`,
+      3: `<ellipse cx="256" cy="318" rx="13" ry="16" fill="#5a1f1f"/>`
+    }[o.mouth];
+    if (o.beard === 1) g += `<path d="M220 302 Q238 288 256 298 Q274 288 292 302 Q274 300 256 306 Q238 300 220 302Z" fill="url(#hr)"/>`;
+    // soch
+    g += {
+      0: `<path d="M160 230 Q150 130 256 118 Q362 130 352 230 Q340 176 300 168 Q256 186 212 168 Q172 176 160 230Z" fill="url(#hr)"/>`,
+      1: `<path d="M158 238 Q140 120 260 112 Q372 124 354 236 Q350 180 320 160 Q250 196 186 176 Q166 196 158 238Z" fill="url(#hr)"/><path d="M200 150 Q260 130 330 158" stroke="${sh(hc, 0.35)}" stroke-width="5" fill="none" opacity=".6"/>`,
+      2: [...Array(14)].map((_, i) => { const a = Math.PI * (1.05 + i * 0.065); return `<circle cx="${256 + 104 * Math.cos(a)}" cy="${222 + 96 * Math.sin(a)}" r="30" fill="url(#hr)"/>`; }).join('') + `<circle cx="256" cy="140" r="40" fill="url(#hr)"/>`,
+      3: `<path d="M150 260 Q140 120 256 114 Q372 120 362 260 Q356 170 300 160 Q256 196 196 166 Q160 186 150 260Z" fill="url(#hr)"/>`,
+      4: `<circle cx="256" cy="92" r="40" fill="url(#hr)"/><path d="M160 230 Q154 128 256 120 Q358 128 352 230 Q340 160 256 150 Q172 160 160 230Z" fill="url(#hr)"/>`,
+      5: `<path d="M196 150 Q256 130 316 150" stroke="#fff" stroke-width="10" fill="none" opacity=".18" stroke-linecap="round"/>`,
+      6: `<path d="M150 236 Q150 112 256 108 Q362 112 362 236 Q350 160 256 154 Q162 160 150 236Z" fill="url(#cl)"/><path d="M150 236 Q170 360 230 372 L282 372 Q342 360 362 236 L372 300 Q352 400 256 404 Q160 400 140 300Z" fill="url(#cl)"/>`
+    }[o.hair];
+    // aksessuar
+    g += {
+      0: '',
+      1: `<g fill="none" stroke="#1a1a1a" stroke-width="6"><rect x="184" y="230" width="60" height="44" rx="14"/><rect x="268" y="230" width="60" height="44" rx="14"/><path d="M244 248 Q256 240 268 248 M184 246 L162 240 M328 246 L350 240"/></g>`,
+      2: `<g><rect x="182" y="228" width="64" height="44" rx="16" fill="#111"/><rect x="266" y="228" width="64" height="44" rx="16" fill="#111"/><path d="M246 246 Q256 238 266 246" stroke="#111" stroke-width="6" fill="none"/><path d="M194 238 L214 236" stroke="#fff" stroke-width="4" opacity=".5" stroke-linecap="round"/></g>`,
+      3: `<path d="M150 250 Q150 92 256 90 Q362 92 362 250" fill="none" stroke="#1d1d1d" stroke-width="16"/><rect x="132" y="232" width="40" height="66" rx="18" fill="#222"/><rect x="340" y="232" width="40" height="66" rx="18" fill="#222"/><rect x="140" y="242" width="10" height="46" rx="5" fill="#e8c987"/>`,
+      4: `<path d="M172 176 Q176 118 256 112 Q336 118 340 176 Q256 160 172 176Z" fill="#141414"/><path d="M180 168 Q256 152 332 168" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M220 130 Q232 150 246 128 M268 128 Q282 150 294 130" stroke="#fff" stroke-width="4" fill="none"/>`,
+      5: `<path d="M164 190 Q166 110 256 106 Q346 110 348 190 Z" fill="url(#cl)"/><path d="M164 186 Q256 176 384 204 Q380 216 352 212 Q256 196 164 200Z" fill="${sh(cc, -0.3)}"/><circle cx="256" cy="110" r="8" fill="${sh(cc, -0.3)}"/>`
+    }[o.acc];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${defs}<g clip-path="url(#cp)">${g}</g></svg>`;
+  }
+
+  const st = () => (S.avb = S.avb || Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem('syn_avb') || '{}'); } catch (e) { return {}; } })(), { tab: 'skin' }));
+  function panel() {
+    const o = st(), tab = o.tab, LIx = LI;
+    const opts = COLORS[tab] ? COLORS[tab].map((c, i) => `<button type="button" class="avb-sw${o[tab] === i ? ' on' : ''}" style="background:${tab === 'bg' ? `linear-gradient(135deg,${BG[i][0]},${BG[i][1]})` : c}" data-act="avb-set" data-k="${tab}" data-v="${i}" aria-label="${i + 1}"></button>`).join('')
+      : OPTS[tab].map((n, i) => `<button type="button" class="avb-op${o[tab] === i ? ' on' : ''}" data-act="avb-set" data-k="${tab}" data-v="${i}">${esc(n[LIx])}</button>`).join('');
+    return `<div class="avb-card"><div class="avb-top"><div class="avb-prev">${svg(o)}</div>
+      <div class="avb-tt">${esc(['Avataringizni yarating', 'Создайте аватар', 'Create your avatar'][LIx])}</div></div>
+      <div class="avb-tabs">${TABS.map(([k, n]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-act="avb-tab" data-v="${k}">${esc(n[LIx])}</button>`).join('')}</div>
+      <div class="avb-opts">${opts}</div>
+      <div class="avb-row"><button type="button" class="key btn" data-act="avb-rnd">🎲 ${esc(['Tasodifiy', 'Случайно', 'Random'][LIx])}</button>
+      <button type="button" class="key gold btn" data-act="avb-save">✓ ${esc(['Saqlash', 'Сохранить', 'Save'][LIx])}</button></div></div>`;
+  }
+  function render() { const o = document.getElementById('avb'); if (o) o.innerHTML = panel(); }
+  function open() {
+    let o = document.getElementById('avb');
+    if (!o) { o = document.createElement('div'); o.id = 'avb'; o.setAttribute('data-act', 'avb-x'); document.body.appendChild(o); }
+    o.innerHTML = panel(); void o.offsetWidth; o.classList.add('open');
+  }
+  function close() { const o = document.getElementById('avb'); if (o) { o.classList.remove('open'); setTimeout(() => o.remove(), 250); } }
+  function toJpegFile(o) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 512;
+        c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        c.toBlob(b => b ? res(new File([b], 'avatar.jpg', { type: 'image/jpeg' })) : rej(new Error('avatar')), 'image/jpeg', 0.92);
+      };
+      img.onerror = () => rej(new Error('avatar'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(o));
+    });
+  }
+  Object.assign(A, {
+    'avb-open': () => open(),
+    'avb-x': (el, ev) => { if (!ev || ev.target === el) close(); },
+    'avb-tab': el => { st().tab = el.dataset.v; render(); },
+    'avb-set': el => { st()[el.dataset.k] = Number(el.dataset.v); haptic(); render(); },
+    'avb-rnd': () => {
+      const o = st(), r = n => Math.floor(Math.random() * n);
+      Object.assign(o, { skin: r(SKIN.length), hair: r(OPTS.hair.length), hairc: r(HAIRC.length), eyes: r(OPTS.eyes.length), mouth: r(2), beard: r(OPTS.beard.length), cloth: r(OPTS.cloth.length), clothc: r(CLOTH.length), acc: r(OPTS.acc.length), bg: r(BG.length) });
+      render();
+    },
+    'avb-save': async el => {
+      const o = st(); el.disabled = true;
+      try {
+        const { tab, ...keep } = o; localStorage.setItem('syn_avb', JSON.stringify(keep));
+      } catch (e) {}
+      try {
+        const out = await prep(await toJpegFile(o), true);
+        const url = 'data:image/jpeg;base64,' + out.full;
+        S.draft.avatar = out; S.draft.prev = url;
+        const p = document.getElementById('avPrev'); if (p) { p.src = url; p.style.display = 'block'; }
+        close(); confetti(); toast(['Avatar tayyor ✅ Profilni saqlang', 'Аватар готов ✅ Сохраните профиль', 'Avatar ready ✅ Save your profile'][LI]);
+      } catch (e) { el.disabled = false; toast(errMsg(e.message)); }
+    }
+  });
+  window.avatarSvg = svg;
 })();
 
 // ============ YUQORIGA TUGMASI: pastga tushganda chiqadi ============

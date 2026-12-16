@@ -495,11 +495,14 @@ const notify = (chat, text, kb) => tg('sendMessage', { chat_id: chat, text, ...(
 
 // Karta to'lovini tasdiqlash yoki rad etish (ilovadan ham, bot tugmasidan ham)
 async function decidePayment(id, ok) {
-  const [p] = await db('payments?select=*&method=eq.card&status=eq.pending&id=eq.' + Number(id));
+  // Atomik "egallash": ikki marta bosilsa ham (bot + ilova) faqat bittasi o'tadi
+  const [p] = await db('payments?method=eq.card&status=eq.pending&id=eq.' + Number(id), { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'processing' }) });
   if (!p) return null;
-  if (ok && p.product === 'scen') { await grantScen(p.user_id, null, 'card'); await db('payments?id=eq.' + p.id, patch({ status: 'paid' })); }
-  else if (ok) await rpc('apply_payment', { p_id: p.id });
-  else await db('payments?id=eq.' + p.id, patch({ status: 'rejected' }));
+  try {
+    if (ok && p.product === 'scen') { await grantScen(p.user_id, null, 'card'); await db('payments?id=eq.' + p.id, patch({ status: 'paid' })); }
+    else if (ok) { await db('payments?id=eq.' + p.id, patch({ status: 'pending' })); await rpc('apply_payment', { p_id: p.id }); }
+    else await db('payments?id=eq.' + p.id, patch({ status: 'rejected' }));
+  } catch (e) { await db('payments?id=eq.' + p.id + '&status=eq.processing', patch({ status: 'pending' })).catch(() => {}); throw e; }
   await notify(p.user_id, ok ? 'To‘lov tasdiqlandi ✅ ' + PRODUCTS[p.product].name + ' yoqildi.' : 'To‘lov tasdiqlanmadi. Yordam: /paysupport');
   return p;
 }
@@ -554,7 +557,7 @@ async function broadcastNews(id) {
 }
 
 const ORDER_RL = new Map();
-const MENU_PRICES = { 'Americano': 10000, 'Cappuccino': 15000, 'Latte': 15000, '3in1': 8000, 'Green tea': 5000, 'Black tea': 5000, 'Lemon tea': 8000, 'Water 0,5': 4000, 'Snickers': 10000, 'Bounty': 10000, 'Pankie': 5000, 'Krember croissant': 5000, 'Bruni': 4000 };
+const MENU_PRICES = { 'Ertalabki kombo': 13000, 'Do‘stlar kombosi': 34000, 'Choy kombo': 10000, 'Americano': 10000, 'Cappuccino': 15000, 'Latte': 15000, '3in1': 8000, 'Green tea': 5000, 'Black tea': 5000, 'Lemon tea': 8000, 'Water 0,5': 4000, 'Snickers': 10000, 'Bounty': 10000, 'Pankie': 5000, 'Krember croissant': 5000, 'Bruni': 4000 };
 async function onAdminButton(q) {
   const answer = text => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: false }).catch(() => {});
   if (String(q.from.id) !== adminId()) return answer('Ruxsat yo‘q');
@@ -564,8 +567,10 @@ async function onAdminButton(q) {
     if (kind === 'ka' || kind === 'kr' || kind === 'kd') {
       const msg = { ka: '✅ Buyurtmangiz qabul qilindi, tayyorlanmoqda ☕', kd: '🔔 Buyurtmangiz tayyor! Olib ketishingiz mumkin.', kr: '❌ Kechirasiz, buyurtmangizni hozir bajara olmaymiz.' }[kind];
       await tg('sendMessage', { chat_id: Number(id), text: msg }).catch(() => {});
+      const oid = Number(String(q.data).split(':')[2]);
+      if (oid) await db('orders?id=eq.' + oid, patch({ status: { ka: 'accepted', kd: 'ready', kr: 'rejected' }[kind] })).catch(() => {});
       result = { ka: '✅ Qabul qilindi', kd: '🔔 Tayyor deb xabar berildi', kr: '❌ Rad etildi' }[kind];
-      if (kind === 'ka') { await answer(result); await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '🔔 Tayyor', callback_data: 'kd:' + id }]] } }).catch(() => {}); return; }
+      if (kind === 'ka') { await answer(result); await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '🔔 Tayyor', callback_data: 'kd:' + String(q.data).split(':').slice(1).join(':') }]] } }).catch(() => {}); return; }
     } else if (kind === 'nx') {
       await db('news?id=eq.' + Number(id) + '&status=eq.draft', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'cancelled' }) });
       result = '❌ Bekor qilindi';
@@ -664,21 +669,24 @@ async function webhook(update) {
     const [product, postId] = String(paid.invoice_payload).split(':');
     const charge = paid.telegram_payment_charge_id;
     if (product === 'scen') {
+      // Telegram webhookni qayta yuborsa ham bitta yozuv qoladi (charge_id unikal)
+      const dup = await db('payments?select=id&charge_id=eq.' + encodeURIComponent(charge)).catch(() => []);
       await grantScen(m.from.id, charge, 'stars');
-      await db('payments', post({ user_id: m.from.id, username: m.from.username || null, product, post_id: null, method: 'stars', amount: paid.total_amount, charge_id: charge, status: 'paid' })).catch(e => console.error(e));
+      if (dup.length) return;
+      await db('payments?on_conflict=charge_id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ user_id: m.from.id, username: m.from.username || null, product, post_id: null, method: 'stars', amount: paid.total_amount, charge_id: charge, status: 'paid' }) }).catch(e => console.error(e));
       await notify(m.chat.id, 'To‘lov qabul qilindi ✅ Professional senariylar bo‘limi siz uchun ochildi.');
       return notify(adminId(), 'YANGI TO‘LOV\nSenariylar: ' + paid.total_amount + ' Stars\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id));
     }
     const find = () => db('payments?select=*&charge_id=eq.' + encodeURIComponent(charge));
     let [row] = await find();
     if (!row) {
-      await db('payments', post({
+      await db('payments?on_conflict=charge_id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({
         user_id: m.from.id, username: m.from.username || null, product, post_id: Number(postId) || null,
         method: 'stars', amount: paid.total_amount, charge_id: charge
-      }));
+      }) }).catch(async e => { if (!(await find()).length) throw e; });
       [row] = await find();
     }
-    if (row.status !== 'pending') return;
+    if (!row || row.status !== 'pending') return;
     try {
       await rpc('apply_payment', { p_id: row.id });
     } catch (e) {
@@ -883,7 +891,13 @@ module.exports = async (req, res) => {
         text = '☕ YANGI BUYURTMA\n👤 ' + who + (place ? '\n📍 ' + place : '') + '\n\n' + lines.join('\n') + '\n\n💰 Jami: ' + sum.toLocaleString('ru-RU').replace(/\u00a0/g, '.') + ' so‘m' + (note ? '\n💬 ' + note : '');
       }
       if (!adminId()) return send(500, { error: 'Admin sozlanmagan' });
-      await tg('sendMessage', { chat_id: adminId(), text, reply_markup: { inline_keyboard: type === 'call' ? [[{ text: '✅ Boryapmiz', callback_data: 'ka:' + user.id }]] : [[{ text: '✅ Qabul', callback_data: 'ka:' + user.id }, { text: '❌ Rad', callback_data: 'kr:' + user.id }]] } });
+      // Bazaga yozib qo'yamiz (orders jadvali bo'lmasa ham buyurtma adminga yetadi)
+      let oid = '';
+      try {
+        const [o] = await db('orders', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ user_id: Number(user.id), username: user.username || null, type, items: type === 'order' ? b.items : null, total: type === 'order' ? Number((text.match(/Jami: ([\d.]+)/) || [])[1]?.replace(/\./g, '') || 0) : 0, place: place || null, note: note || null, status: 'new' }) });
+        if (o && o.id) { oid = ':' + o.id; text = text.replace(/^(☕ YANGI BUYURTMA|🛎 CHAQIRUV)/, '$1 #' + o.id); }
+      } catch (e) { console.error('orders', e.message); }
+      await tg('sendMessage', { chat_id: adminId(), text, reply_markup: { inline_keyboard: type === 'call' ? [[{ text: '✅ Boryapmiz', callback_data: 'ka:' + user.id + oid }]] : [[{ text: '✅ Qabul', callback_data: 'ka:' + user.id + oid }, { text: '❌ Rad', callback_data: 'kr:' + user.id + oid }]] } });
       ORDER_RL.set(user.id, now);
       await tg('sendMessage', { chat_id: user.id, text: type === 'call' ? '🛎 Chaqiruvingiz yuborildi. Hozir kelishadi.' : '🧾 Buyurtmangiz yuborildi:\n\n' + text.split('\n\n').slice(1).join('\n\n') }).catch(() => {});
       return send(200, { ok: true });
