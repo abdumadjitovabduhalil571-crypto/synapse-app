@@ -482,6 +482,9 @@ body.sheet-on .nav{transform:translateY(130%)}
 /* senariy: katta video-namuna */
 .prev.big{max-width:none;width:100%}
 .hero-scn{padding:14px}
+/* senariy: professional taqdimot videosi */
+.demo-vid{width:100%;display:block;border-radius:16px;background:#000;aspect-ratio:9/16;object-fit:cover}
+.hero-scn+.hero-scn{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1901,7 +1904,7 @@ function renderScen() {
     return;
   }
   box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px" id="scenCount"></div>' +
-    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div id="scenHero"></div><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
+    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div id="scenHero"><div class="card hero-scn"><div class="hero-tag">▶ SYNAPSE · SENARIYLAR</div><video class="demo-vid" src="img/senariy-demo.mp4" autoplay muted loop playsinline preload="auto"></video></div></div><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
   loadHero();
@@ -1912,7 +1915,7 @@ async function loadHero() {
   try {
     const x = await api('/api/posts?scen=1&id=' + first.id);
     if (!$('scenHero') || x.locked) return;
-    $('scenHero').innerHTML = '<div class="card hero-scn"><div class="hero-tag">▶ ' + esc(t('sc_prev')) + ' · #' + fmtN(x.id) + '</div><div class="title" style="font-size:18px;margin:2px 0 10px">' + esc(x.format) + '</div><div class="prev big"><canvas id="prevCv"></canvas><button type="button" class="prev-b" id="prevBtn" data-act="prev-toggle">❚❚</button></div></div>';
+    $('scenHero').insertAdjacentHTML('beforeend', '<div class="card hero-scn"><div class="hero-tag">▶ ' + esc(t('sc_prev')) + ' · #' + fmtN(x.id) + '</div><div class="title" style="font-size:18px;margin:2px 0 10px">' + esc(x.format) + '</div><div class="prev big"><canvas id="prevCv"></canvas><button type="button" class="prev-b" id="prevBtn" data-act="prev-toggle">❚❚</button></div></div>');
     PREV.start(x);
   } catch (e) { /* ro'yxat baribir ishlaydi */ }
 }
@@ -2074,6 +2077,7 @@ async function scenSheet(id) {
 function runIntro() {
   let seen = false, mute = false, today = new Date().toDateString(), heardToday = false;
   try { seen = !!localStorage.getItem('syn_seen'); mute = localStorage.getItem('syn_mute') === '1'; heardToday = localStorage.getItem('syn_heard') === today; } catch (e) {}
+  if (/[?&]intro=1/.test(location.search)) seen = false; // har safar ko'rsatish: ...?intro=1
   const skipBtn = $('spSkip'), sndBtn = $('spSnd'), word = $('spWord'), goBtn = $('spGo');
   skipBtn.textContent = t('skip'); goBtn.textContent = ['Boshlash', 'Начать', 'Start'][LI];
   sndBtn.textContent = mute ? '🔇' : '🔊';
