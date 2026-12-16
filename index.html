@@ -495,13 +495,27 @@ body.sheet-on .nav{transform:translateY(130%)}
 .card.mcard{background:#fff!important;border-color:#ececec;color:#111}
 .mcard .title{color:#111}
 .mg-t{font-weight:800;font-size:15px;color:#111;margin:14px 0 8px}
-.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mi{background:#fff;border:1px solid #ececec;border-radius:14px;padding:8px;text-align:center}
-.mi-img{position:relative;aspect-ratio:1/1;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.mi-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
-.mi-ic{font-size:34px;opacity:.3}
-.mi-n{font-size:13px;font-weight:700;color:#111;margin-top:6px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mi{background:#fff;border:1px solid #eee;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.06);transition:transform .2s ease,box-shadow .2s ease}
+.mi.on{border-color:#d9b46a;box-shadow:0 6px 18px rgba(201,160,80,.28)}
+.mi-img{aspect-ratio:1/1;background:#f3f1ec;overflow:hidden}
+.mi-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mi-b{padding:10px 10px 12px}
+.mi-n{font-size:14px;font-weight:800;color:#111}
 .mi-p{font-size:13px;font-weight:700;color:#8a6d2b;margin-top:2px}
+.mi-add{margin-top:8px;width:100%;border:0;border-radius:12px;padding:9px 0;background:#111;color:#fff;font-weight:800;font-size:13px}
+.stp{margin-top:8px;display:flex;align-items:center;justify-content:space-between;background:#f4efe4;border-radius:12px;padding:3px}
+.stp button{width:34px;height:32px;border:0;border-radius:10px;background:#111;color:#fff;font-size:18px;font-weight:800}
+.stp b{color:#111;font-size:15px}
+#cartBox input{width:100%;box-sizing:border-box;margin:10px 0 0;background:#f6f6f6;color:#111;border:1px solid #e6e6e6}
+#cartBox .key.btn:not(.gold){background:#f2f2f2;color:#111}
+#cartBox .key.gold{margin-top:12px}
+.cl{display:flex;justify-content:space-between;color:#222;font-size:14px;padding:4px 0}
+.cl.tot{border-top:1px dashed #ddd;margin-top:6px;padding-top:8px;font-size:16px}
+#coffeeRoot{padding-bottom:80px}
+#cartBar{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:160;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#e8c987,#c9a050);color:#111;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:cbIn .25s ease}
+@keyframes cbIn{from{transform:translateY(20px)}to{transform:none}}
+@media (min-width:700px){#cartBar{left:max(12px,calc(50% - 330px));right:max(12px,calc(50% - 330px))}}
 .qc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .qc.win{border-color:var(--gold)}
 .qc-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -545,6 +559,17 @@ const D = {
   q_done: ['Sitatangiz qo‘shildi ✅', 'Цитата добавлена ✅', 'Quote added ✅'],
   deliv_t: ['Yetkazib berish', 'Доставка', 'Delivery'],
   deliv_s: ['Tez kunda', 'Скоро', 'Coming soon'],
+  c_add: ['Qo‘shish', 'Добавить', 'Add'],
+  c_hint: ['Tanlang, soni belgilang va buyurtma bering', 'Выберите, укажите количество и закажите', 'Pick, set quantity and order'],
+  c_cart: ['Buyurtma', 'Заказ', 'Order'],
+  c_total: ['Jami', 'Итого', 'Total'],
+  c_empty: ['Hali hech narsa tanlanmadi', 'Пока ничего не выбрано', 'Nothing selected yet'],
+  c_place: ['Qayerdasiz? (stol, xona, joy)', 'Где вы? (стол, кабинет)', 'Where are you? (table, room)'],
+  c_note: ['Izoh (shakarsiz, issiq…)', 'Комментарий (без сахара…)', 'Note (no sugar, hot…)'],
+  c_order: ['Buyurtma berish', 'Заказать', 'Place order'],
+  c_call: ['Ofitsiantni chaqirish', 'Позвать официанта', 'Call waiter'],
+  c_sent: ['Buyurtma yuborildi ✅ Botda tasdiq keladi', 'Заказ отправлен ✅ Подтверждение придёт в бот', 'Order sent ✅ Confirmation comes in the bot'],
+  c_called: ['Chaqiruv yuborildi 🛎', 'Вызов отправлен 🛎', 'Call sent 🛎'],
   news_t: ['Yangiliklar', 'Новости', 'News'],
   note_t: ['Note', 'Заметки', 'Notes'],
   note_ph: ['G‘oyangizni yozib qo‘ying…', 'Запишите идею…', 'Write your idea…'],
@@ -1068,16 +1093,44 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 // ============ KOFE: menyu + sitatalar taxtasi ============
+// Rasmlar: Pexels (bepul litsenziya). O‘z suratingizni qo‘ysangiz, img/menu/<nom>.jpg avtomatik ustun turadi.
+const PX = id => 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=480&h=480&fit=crop';
 const MENU = [
-  { t: ['Coffee & Tea', 'Coffee & Tea', 'Coffee & Tea'], items: [['Americano', '10.000', '☕'], ['Cappuccino', '15.000', '☕'], ['Latte', '15.000', '☕'], ['3in1', '8.000', '☕'], ['Green tea', '5.000', '🍵'], ['Black tea', '5.000', '🫖'], ['Lemon tea', '8.000', '🍋'], ['Water 0,5', '4.000', '💧']] },
-  { t: ['Snacks', 'Закуски', 'Snacks'], items: [['Snickers', '10.000', '🍫'], ['Bounty', '10.000', '🥥'], ['Pankie', '5.000', '🍪'], ['Krember croissant', '5.000', '🥐'], ['Bruni', '4.000', '🍰']] }
+  { t: ['Coffee & Tea', 'Кофе и чай', 'Coffee & Tea'], items: [['Americano', 10000, 15920113], ['Cappuccino', 15000, 6747870], ['Latte', 15000, 5169121], ['3in1', 8000, 7649042], ['Green tea', 5000, 8329305], ['Black tea', 5000, 1493080], ['Lemon tea', 8000, 5942633], ['Water 0,5', 4000, 7765745]] },
+  { t: ['Snacks', 'Закуски', 'Snacks'], items: [['Snickers', 10000, 4187499], ['Bounty', 10000, 5150163], ['Pankie', 5000, 4110541], ['Krember croissant', 5000, 18614240], ['Bruni', 4000, 14770591]] }
 ];
+const MENU_ALL = MENU.flatMap(g => g.items);
+const som = n => Number(n).toLocaleString('ru-RU').replace(/ /g, '.') + ' so‘m';
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const coffeeTile = () => '<button type="button" class="key" data-act="coffee"><span class="ic">☕</span><b>' + esc(t('coffee_t')) + '</b><em>' + esc(t('coffee_tile')) + '</em></button>';
+const cartQ = n => (S.cart && S.cart[n]) || 0;
+const cartSum = () => MENU_ALL.reduce((a, [n, p]) => a + p * cartQ(n), 0);
+const cartCnt = () => MENU_ALL.reduce((a, [n]) => a + cartQ(n), 0);
 function menuHtml() {
-  return MENU.map(g => '<div class="mg-t">' + esc(g.t[LI]) + '</div><div class="mg">' + g.items.map(([n, p, ic]) =>
-    '<div class="mi"><div class="mi-img"><span class="mi-ic">' + ic + '</span><img src="img/menu/' + slug(n) + '.jpg" alt="' + esc(n) + '" loading="lazy" onerror="this.remove()"></div><div class="mi-n">' + esc(n) + '</div><div class="mi-p">' + esc(p) + ' so‘m</div></div>').join('') + '</div>').join('');
+  return MENU.map(g => '<div class="mg-t">' + esc(g.t[LI]) + '</div><div class="mg">' + g.items.map(([n, p, id]) => {
+    const q = cartQ(n);
+    return '<div class="mi' + (q ? ' on' : '') + '"><div class="mi-img"><img src="img/menu/' + slug(n) + '.jpg" alt="' + esc(n) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + PX(id) + '\'"></div>' +
+      '<div class="mi-b"><div class="mi-n">' + esc(n) + '</div><div class="mi-p">' + som(p) + '</div>' +
+      (q ? '<div class="stp"><button type="button" data-act="c-dec" data-n="' + esc(n) + '">−</button><b>' + q + '</b><button type="button" data-act="c-inc" data-n="' + esc(n) + '">+</button></div>'
+         : '<button type="button" class="mi-add" data-act="c-inc" data-n="' + esc(n) + '">+ ' + esc(t('c_add')) + '</button>') + '</div></div>';
+  }).join('') + '</div>').join('');
 }
+function cartHtml() {
+  const lines = MENU_ALL.filter(([n]) => cartQ(n)).map(([n, p]) => '<div class="cl"><span>' + esc(n) + ' × ' + cartQ(n) + '</span><b>' + som(p * cartQ(n)) + '</b></div>').join('');
+  return '<div class="card mcard" id="cartBox"><div class="title" style="font-size:18px;margin:0 0 10px">🧾 ' + esc(t('c_cart')) + '</div>' +
+    (lines ? lines + '<div class="cl tot"><span>' + esc(t('c_total')) + '</span><b>' + som(cartSum()) + '</b></div>' : '<div class="mi-p" style="color:#888">' + esc(t('c_empty')) + '</div>') +
+    '<input id="cPlace" maxlength="60" placeholder="' + esc(t('c_place')) + '" value="' + esc(S.cPlace || '') + '">' +
+    '<input id="cNote" maxlength="200" placeholder="' + esc(t('c_note')) + '">' +
+    '<button type="button" class="key gold btn block" data-act="c-order"' + (lines ? '' : ' disabled') + '>☕ ' + esc(t('c_order')) + '</button>' +
+    '<button type="button" class="key btn block" data-act="c-call" style="margin-top:8px">🛎 ' + esc(t('c_call')) + '</button></div>';
+}
+function cartBar() {
+  const n = cartCnt(); let b = $('cartBar');
+  if (!$('coffeeRoot') || !n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'cartBar'; b.type = 'button'; b.setAttribute('data-act', 'c-go'); document.body.appendChild(b); }
+  b.innerHTML = '<span>🧾 ' + n + ' · ' + som(cartSum()) + '</span><b>' + esc(t('c_order')) + ' →</b>';
+}
+function refreshCoffee() { const sh = $('sheet'), y = sh ? sh.scrollTop : 0; setSheet(coffeeHtml()); if (sh) sh.scrollTop = y; cartBar(); }
 function quoteCard(q, mine, win) {
   const liked = mine.includes(q.id);
   return '<div class="qc' + (win ? ' win' : '') + '"><div class="qc-h"><span class="qc-av">' + esc(String(q.name || '?').slice(0, 1).toUpperCase()) + '</span><b>' + esc(q.name) + '</b>' + (win ? '<span class="tag gold">🏆</span>' : '') + '</div>' +
@@ -1086,7 +1139,7 @@ function quoteCard(q, mine, win) {
 function coffeeHtml() {
   const Q = S.quotes || { items: [], winner: null, mine: [] };
   return '<div id="coffeeRoot">' +
-    '<div class="card mcard"><div class="title" style="font-size:22px;margin:0 0 12px">☕ SYNAPSE Kofe</div>' + menuHtml() + '</div>' +
+    '<div class="card mcard"><div class="title" style="font-size:22px;margin:0 0 4px">☕ SYNAPSE Kofe</div><div class="mi-p" style="color:#888;margin-bottom:6px">' + esc(t('c_hint')) + '</div>' + menuHtml() + '</div>' + cartHtml() +
     (Q.winner ? '<div class="card vip"><div class="hero-tag">🏆 ' + esc(t('coffee_win')) + '</div><div class="desc" style="margin:4px 0 8px">' + esc(t('coffee_win_d')) + '</div>' + quoteCard(Q.winner, Q.mine, true) + '</div>' : '') +
     '<div class="card"><div class="title" style="font-size:18px;margin:0 0 10px">' + esc(t('q_t')) + '</div>' +
     '<textarea id="qIn" maxlength="200" placeholder="' + esc(t('q_ph')) + '" style="min-height:70px"></textarea>' +
@@ -1100,9 +1153,9 @@ async function loadQuotes() {
     const d = await api('/api/posts?quotes=1');
     S.quotes = { items: Array.isArray(d.items) ? d.items : [], winner: d.winner || null, mine: Array.isArray(d.mine) ? d.mine : [] };
   } catch (e) { S.quotes = S.quotes || { items: [], winner: null, mine: [] }; }
-  if ($('coffeeRoot')) setSheet(coffeeHtml());
+  if ($('coffeeRoot')) refreshCoffee();
 }
-function openCoffee() { S.quotes = S.quotes || null; openSheet(coffeeHtml()); loadQuotes(); }
+function openCoffee() { S.cart = S.cart || {}; openSheet(coffeeHtml()); cartBar(); loadQuotes(); }
 
 // ============ KUN ILHOMI + YANGILIKLAR (Lenta) ============
 const TIPS = [
@@ -1348,6 +1401,7 @@ function openSheet(html) {
 function setSheet(html) { const b = $('sheetBody'); if (b) b.innerHTML = html; }
 function closeSheet() {
   try { PREV.stop(); } catch (e) {}
+  { const cb = document.getElementById('cartBar'); if (cb) cb.remove(); }
   $('viewer').classList.remove('open');
   $('sheet').classList.remove('open');
   document.body.classList.remove('sheet-on');
@@ -1822,6 +1876,23 @@ const A = {
   },
   'up-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   coffee: () => openCoffee(),
+  'c-inc': el => { const n = el.dataset.n; S.cart[n] = Math.min(20, cartQ(n) + 1); haptic(); refreshCoffee(); },
+  'c-dec': el => { const n = el.dataset.n; S.cart[n] = Math.max(0, cartQ(n) - 1); haptic(); refreshCoffee(); },
+  'c-go': () => { const c = $('cartBox'); c && c.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  'c-order': async el => {
+    const items = MENU_ALL.filter(([n]) => cartQ(n)).map(([n]) => ({ n, q: cartQ(n) })); if (!items.length) return;
+    const place = (($('cPlace') || {}).value || '').trim(), note = (($('cNote') || {}).value || '').trim(); S.cPlace = place;
+    el.disabled = true;
+    try { await api('/api/posts?order=1', 'POST', { type: 'order', items, place, note }); S.cart = {}; toast(t('c_sent')); haptic(); refreshCoffee(); }
+    catch (e) { el.disabled = false; toast(errMsg(e.message)); }
+  },
+  'c-call': async el => {
+    const place = (($('cPlace') || {}).value || '').trim(), note = (($('cNote') || {}).value || '').trim(); S.cPlace = place;
+    el.disabled = true;
+    try { await api('/api/posts?order=1', 'POST', { type: 'call', place, note }); toast(t('c_called')); haptic(); }
+    catch (e) { toast(errMsg(e.message)); }
+    el.disabled = false;
+  },
   'quote-send': async () => {
     const el = $('qIn'), v = ((el && el.value) || '').trim();
     if (v.length < 3) return toast(t('fb_short'));
