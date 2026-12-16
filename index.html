@@ -970,10 +970,16 @@ function movePill() {
   pill.style.width = r.width + 'px'; pill.style.transform = 'translateX(' + (r.left - nr.left) + 'px)';
 }
 addEventListener('resize', () => movePill());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { try { PREV.stop(); } catch (e) {} document.querySelectorAll('.demo-vid').forEach(v => v.pause()); }
+  else if (S.tab === 'scen') document.querySelectorAll('.demo-vid').forEach(v => v.play().catch(() => {}));
+});
 function showTab(tab, keep) {
   const from = TABS.indexOf(S.tab), to = TABS.indexOf(tab);
   document.documentElement.style.setProperty('--dir', to < from ? -1 : 1);
   S.tab = tab;
+  if (tab !== 'scen') { try { PREV.stop(); } catch (e) {} }
+  document.querySelectorAll('.demo-vid').forEach(v => { if (tab === 'scen') v.play().catch(() => {}); else v.pause(); });
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
   document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
   requestAnimationFrame(movePill);
@@ -1940,12 +1946,12 @@ const PREV = {
   raf: 0, playing: false, t0: 0, off: 0, x: null,
   start(x) {
     this.stop(); this.x = x; this.off = 0; const cv = $('prevCv'); if (!cv) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 300; cv.width = w * dpr; cv.height = w * 16 / 9 * dpr;
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1), w = cv.clientWidth || 300; cv.width = w * dpr; cv.height = w * 16 / 9 * dpr;
     this.ctx = cv.getContext('2d'); this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.w = w; this.h = w * 16 / 9;
     this.shots = x.shots.map(s => { const [a, b] = s.t.split('–').map(v => { const [m, q] = v.split(':'); return +m * 60 + +q; }); return { ...s, a, b }; });
     this.play();
   },
-  play() { this.playing = true; this.t0 = performance.now() - this.off * 1000; const loop = () => { if (!this.playing) return; this.draw((performance.now() - this.t0) / 1000); this.raf = requestAnimationFrame(loop); }; loop(); const b = $('prevBtn'); if (b) b.textContent = '❚❚'; },
+  play() { this.playing = true; this.t0 = performance.now() - this.off * 1000; const loop = () => { if (!this.playing) return; const now = performance.now(); if (now - (this.last || 0) >= 33) { this.last = now; this.draw((now - this.t0) / 1000); } this.raf = requestAnimationFrame(loop); }; loop(); const b = $('prevBtn'); if (b) b.textContent = '❚❚'; },
   pause() { this.playing = false; cancelAnimationFrame(this.raf); this.off = (performance.now() - this.t0) / 1000; const b = $('prevBtn'); if (b) b.textContent = '▶'; },
   toggle() { this.playing ? this.pause() : this.play(); },
   stop() { this.playing = false; cancelAnimationFrame(this.raf); },
