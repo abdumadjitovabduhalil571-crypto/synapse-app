@@ -553,13 +553,20 @@ async function broadcastNews(id) {
   return (complete ? '✅ Yuborildi' : '⏸ Vaqt tugadi — davom ettirish uchun tugmani yana bosing') + ': ' + sent + ' ta yetdi, ' + failed + ' ta yetmadi';
 }
 
+const ORDER_RL = new Map();
+const MENU_PRICES = { 'Americano': 10000, 'Cappuccino': 15000, 'Latte': 15000, '3in1': 8000, 'Green tea': 5000, 'Black tea': 5000, 'Lemon tea': 8000, 'Water 0,5': 4000, 'Snickers': 10000, 'Bounty': 10000, 'Pankie': 5000, 'Krember croissant': 5000, 'Bruni': 4000 };
 async function onAdminButton(q) {
   const answer = text => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: false }).catch(() => {});
   if (String(q.from.id) !== adminId()) return answer('Ruxsat yo‘q');
   const [kind, id] = String(q.data || '').split(':');
   let result = '';
   try {
-    if (kind === 'nx') {
+    if (kind === 'ka' || kind === 'kr' || kind === 'kd') {
+      const msg = { ka: '✅ Buyurtmangiz qabul qilindi, tayyorlanmoqda ☕', kd: '🔔 Buyurtmangiz tayyor! Olib ketishingiz mumkin.', kr: '❌ Kechirasiz, buyurtmangizni hozir bajara olmaymiz.' }[kind];
+      await tg('sendMessage', { chat_id: Number(id), text: msg }).catch(() => {});
+      result = { ka: '✅ Qabul qilindi', kd: '🔔 Tayyor deb xabar berildi', kr: '❌ Rad etildi' }[kind];
+      if (kind === 'ka') { await answer(result); await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '🔔 Tayyor', callback_data: 'kd:' + id }]] } }).catch(() => {}); return; }
+    } else if (kind === 'nx') {
       await db('news?id=eq.' + Number(id) + '&status=eq.draft', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'cancelled' }) });
       result = '❌ Bekor qilindi';
     } else if (kind === 'nw') {
@@ -854,6 +861,32 @@ module.exports = async (req, res) => {
         ]);
         return send(200, { items: Array.isArray(items) ? items : [], winner: (Array.isArray(win) && win[0]) || null, mine: (Array.isArray(mine) ? mine : []).map(r => r.quote_id) });
       } catch (e) { return send(200, { items: [], winner: null, mine: [] }); }
+    }
+    // ===== Kofe: buyurtma va chaqirish (narx serverda hisoblanadi) =====
+    if (req.method === 'POST' && req.query.order) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      const now = Date.now(), last = ORDER_RL.get(user.id) || 0;
+      if (now - last < 20000) return send(429, { error: 'Biroz kuting, keyin qayta yuboring' });
+      const b = req.body || {}, type = b.type === 'call' ? 'call' : 'order';
+      const place = String(b.place || '').trim().slice(0, 60), note = String(b.note || '').trim().slice(0, 200);
+      const who = (user.first_name || '') + (user.username ? ' (@' + user.username + ')' : '') + ' · ID ' + user.id;
+      let text;
+      if (type === 'call') {
+        text = '🛎 CHAQIRUV\n👤 ' + who + (place ? '\n📍 ' + place : '') + (note ? '\n💬 ' + note : '');
+      } else {
+        const lines = []; let sum = 0;
+        for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 20)) {
+          const price = MENU_PRICES[String(it.n)], q = Math.max(0, Math.min(20, Math.floor(Number(it.q) || 0)));
+          if (!price || !q) continue; sum += price * q; lines.push('• ' + it.n + ' × ' + q + ' = ' + (price * q).toLocaleString('ru-RU').replace(/\u00a0/g, '.') + ' so‘m');
+        }
+        if (!lines.length) return send(400, { error: 'Savat bo‘sh' });
+        text = '☕ YANGI BUYURTMA\n👤 ' + who + (place ? '\n📍 ' + place : '') + '\n\n' + lines.join('\n') + '\n\n💰 Jami: ' + sum.toLocaleString('ru-RU').replace(/\u00a0/g, '.') + ' so‘m' + (note ? '\n💬 ' + note : '');
+      }
+      if (!adminId()) return send(500, { error: 'Admin sozlanmagan' });
+      await tg('sendMessage', { chat_id: adminId(), text, reply_markup: { inline_keyboard: type === 'call' ? [[{ text: '✅ Boryapmiz', callback_data: 'ka:' + user.id }]] : [[{ text: '✅ Qabul', callback_data: 'ka:' + user.id }, { text: '❌ Rad', callback_data: 'kr:' + user.id }]] } });
+      ORDER_RL.set(user.id, now);
+      await tg('sendMessage', { chat_id: user.id, text: type === 'call' ? '🛎 Chaqiruvingiz yuborildi. Hozir kelishadi.' : '🧾 Buyurtmangiz yuborildi:\n\n' + text.split('\n\n').slice(1).join('\n\n') }).catch(() => {});
+      return send(200, { ok: true });
     }
     if (req.method === 'POST' && req.query.quote) {
       if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
