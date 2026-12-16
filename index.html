@@ -372,40 +372,61 @@ input:focus,select:focus,textarea:focus{background:rgba(255,255,255,.07);border-
 #splash .sp-bar{width:110px;opacity:0;animation:spFade .6s 2.1s forwards}
 #splash.off{opacity:0;transform:scale(1.25);filter:blur(14px);transition:opacity .8s var(--ge),transform .8s var(--ge),filter .8s var(--ge),visibility .8s}
 
-/* ================= YENGIL MOTION (iOS uslubi: tez, nozik, ortiqcha sakrashsiz) ================= */
-:root{--ios:cubic-bezier(.32,.72,0,1)}
-.amb i{opacity:.6}
+/* ================= MOTION v3 — silliq, zamonaviy (iOS 26 uslubi) ================= */
+:root{--ios:cubic-bezier(.32,.72,0,1);--spr:cubic-bezier(.2,.9,.25,1.15);--dir:1}
+.amb i{opacity:.55}
 .amb i:nth-child(1){animation-duration:40s}.amb i:nth-child(2){animation-duration:46s}.amb i:nth-child(3){animation-duration:52s}
-.key{transition:transform .18s ease-out,background .25s,box-shadow .25s,color .2s}
-.key:active,.key.pressed{transform:scale(.97)}
-.chips .key:active,.btn.sm:active,.langs .key:active,.langs .key.on:active{transform:scale(.96)}
-.tap{transition:transform .18s ease-out}
-.tap:active{transform:scale(.99)}
-.jelly,.tap.jelly{animation:softTap .32s var(--ios)}
-@keyframes softTap{0%{transform:scale(.975)}100%{transform:none}}
-.dw i{opacity:.4;animation-duration:.55s!important;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 70%)}
-.dw i.ring{display:none}
-.tab.active{animation:tabSoft .26s var(--ios) both}
+/* bosish: yumshoq bosiladi, prujinadek silliq qaytadi */
+.key,.tap{transition:transform .5s var(--spr),background .3s,box-shadow .3s,color .25s,filter .3s}
+.key:active,.key.pressed,.tap:active{transform:scale(.965);filter:brightness(1.12);transition-duration:.12s}
+.chips .key:active,.btn.sm:active,.langs .key:active,.langs .key.on:active{transform:scale(.95)}
+.jelly,.tap.jelly{animation:none}
+.dw{display:none!important}
+/* sahifalar: tanlangan tomonga silliq suriladi */
+.tab.active{animation:tabSlide .42s var(--ios) both}
 .tab.active>*{animation:none}
-@keyframes tabSoft{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#sheet{transform:translateY(100%);opacity:1;border-radius:0;transition:transform .42s var(--ios),visibility .42s}
+@keyframes tabSlide{from{opacity:0;transform:translateX(calc(var(--dir) * 28px))}to{opacity:1;transform:none}}
+/* pastki menyu: tanlov belgisi tugmalar orasida suzib o'tadi */
+.nav{position:fixed}
+.nav .key,.nav .key.on{background:transparent!important;border-color:transparent;box-shadow:none!important;position:relative;z-index:1;transition:color .3s,transform .5s var(--spr)}
+.nav .key svg,.nav .key.on svg{transition:transform .5s var(--spr);transform:none}
+.nav .key.on svg{transform:translateY(-1px) scale(1.06)}
+.nav-pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;z-index:0;pointer-events:none;background:linear-gradient(160deg,#b4f5df,#5fd8b0 45%,#33b98e);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px -8px rgba(123,224,192,.8);transition:transform .55s var(--spr),width .55s var(--spr)}
+/* sheet: iOS modal — ilova orqaga ketadi, oyna pastdan chiqadi */
+#sheet{top:calc(12px + env(safe-area-inset-top,0px));border-radius:24px 24px 0 0;transform:translateY(102%);opacity:1;transition:transform .5s var(--ios),visibility .5s;box-shadow:0 -10px 40px rgba(0,0,0,.5);border-top:1px solid rgba(255,255,255,.08)}
 #sheet.open{transform:none}
-.nav .key svg,.nav .key.on svg{transition:none;transform:none}
-.nav .key{transition:background .22s,color .2s}
-.adc .ai,.adc .ab{transition:opacity .3s ease}
-.adc.swap .ab,.adc.swap .ai{opacity:0;filter:none;transform:none}
-.adc::after,.hero::after{animation-duration:10s}
+.app,.nav{transition:transform .5s var(--ios),filter .5s var(--ios),border-radius .5s var(--ios)}
+body.sheet-on .app{transform:scale(.93) translateY(6px);filter:brightness(.55);border-radius:22px;overflow:hidden}
+body.sheet-on .nav{transform:translateY(130%)}
+/* reklama: karusel kabi chapga suriladi */
+.adc .ai,.adc .ab{transition:transform .45s var(--ios),opacity .45s var(--ios)}
+.adc.swap .ab,.adc.swap .ai{opacity:0;filter:none;transform:translateX(-22px)}
+.adc.enter .ab,.adc.enter .ai{opacity:0;transform:translateX(22px);transition:none}
+.adc::after,.hero::after{animation-duration:9s}
 .orb{animation:none}
-.sp-orb .d{animation-duration:.9s}
-.sp-word span{filter:blur(4px);transform:translateY(6px);animation-duration:.5s}
-#splash .sp-sub{animation-delay:1.1s}#splash .sp-bar{animation-delay:1.2s}
-.sp-bloom{animation-duration:1.4s}
-#splash.off{transform:none;filter:none;transition:opacity .45s ease,visibility .45s}
+/* intro v3 */
+.sp-orb,.sp-bloom{display:none}
+.sp-mark{width:78px;height:78px;border-radius:24px;display:grid;place-items:center;font-size:40px;font-weight:900;color:#07100d;position:relative;overflow:hidden;background:linear-gradient(150deg,#fff0c2,#e8c987 45%,#c99a36);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 20px 50px -12px rgba(232,201,135,.55);opacity:0;transform:translateY(18px) scale(.86);animation:markIn .9s .1s var(--spr) forwards}
+.sp-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 62%);transform:translateX(-130%);animation:markShine 1.1s .75s var(--ios) forwards}
+@keyframes markIn{to{opacity:1;transform:none}}
+@keyframes markShine{to{transform:translateX(130%)}}
+.sp-word{gap:.42em;margin-top:22px;font-size:26px;clip-path:inset(0 100% 0 0);animation:wipe 1s .55s var(--ios) forwards}
+.sp-word span{opacity:1;filter:none;transform:none;animation:none;background:linear-gradient(100deg,#c99a36 0%,#fff0c2 30%,#e8c987 50%,#c99a36 70%,#fff0c2 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldFlow 3s 1s linear infinite}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes goldFlow{to{background-position:-250% 0}}
+.sp-line{width:0;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,rgba(232,201,135,.8),transparent);animation:lineGrow .9s 1.1s var(--ios) forwards}
+@keyframes lineGrow{to{width:150px}}
+#splash .sp-sub{animation-delay:1.3s}#splash .sp-bar{display:none}
+.sp-go{margin-top:30px;padding:13px 30px;border-radius:999px;font-weight:800;font-size:14px;color:#07100d;background:linear-gradient(160deg,#fff0c2,#e8c987 45%,#c99a36);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 30px -10px rgba(232,201,135,.7);opacity:0;transform:translateY(8px);transition:opacity .4s var(--ios),transform .5s var(--spr);pointer-events:none}
+.sp-go.show{opacity:1;transform:none;pointer-events:auto;animation:goPulse 2s 1s ease-in-out infinite}
+@keyframes goPulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 40px -6px rgba(232,201,135,.95)}}
+#splash.off{opacity:0;transform:scale(1.06);filter:none;transition:opacity .55s var(--ios),transform .6s var(--ios),visibility .6s}
+@media (prefers-reduced-motion:reduce){.sp-word{clip-path:none}}
 </style>
 </head>
 <body>
 <div class="amb"><i></i><i></i><i></i></div>
-<div id="splash"><div class="sp-bloom"></div><div class="sp-in"><svg class="sp-orb" viewBox="0 0 120 120"><defs><filter id="spGoo"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><linearGradient id="spGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset=".45" stop-color="#e8c987"/><stop offset="1" stop-color="#b8862a"/></linearGradient><radialGradient id="spHl" cx=".35" cy=".28" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g filter="url(#spGoo)" fill="url(#spGg)"><circle class="d d1" cx="60" cy="60" r="34"/><circle class="d d2" cx="60" cy="60" r="30"/><circle class="d d3" cx="60" cy="60" r="32"/></g><circle class="fx" cx="60" cy="60" r="36" fill="url(#spHl)"/><text class="fx" x="60" y="73" text-anchor="middle" font-size="38" font-weight="900" fill="#07100d" font-family="-apple-system,Inter,sans-serif">S</text></svg><div class="sp-word" id="spWord"></div><div class="sp-sub">Creator · Brand · Network</div><div class="sp-list" id="spList" style="display:none"></div><div class="sp-bar"><i id="spBar"></i></div></div><button type="button" class="sp-skip" id="spSkip">Skip ›</button><button type="button" class="sp-snd" id="spSnd" aria-label="sound">🔊</button></div>
+<div id="splash"><div class="sp-bloom"></div><div class="sp-in"><svg class="sp-orb" viewBox="0 0 120 120"><defs><filter id="spGoo"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><linearGradient id="spGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset=".45" stop-color="#e8c987"/><stop offset="1" stop-color="#b8862a"/></linearGradient><radialGradient id="spHl" cx=".35" cy=".28" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g filter="url(#spGoo)" fill="url(#spGg)"><circle class="d d1" cx="60" cy="60" r="34"/><circle class="d d2" cx="60" cy="60" r="30"/><circle class="d d3" cx="60" cy="60" r="32"/></g><circle class="fx" cx="60" cy="60" r="36" fill="url(#spHl)"/><text class="fx" x="60" y="73" text-anchor="middle" font-size="38" font-weight="900" fill="#07100d" font-family="-apple-system,Inter,sans-serif">S</text></svg><div class="sp-mark">S</div><div class="sp-word" id="spWord"></div><div class="sp-line"></div><div class="sp-sub">Creator · Brand · Network</div><button type="button" class="sp-go" id="spGo">Boshlash</button><div class="sp-list" id="spList" style="display:none"></div><div class="sp-bar"><i id="spBar"></i></div></div><button type="button" class="sp-skip" id="spSkip">Skip ›</button><button type="button" class="sp-snd" id="spSnd" aria-label="sound">🔊</button></div>
 <div id="toast" class="toast"></div>
 <div class="app"><div id="root"></div></div>
 <div id="sheet"></div>
@@ -684,7 +705,7 @@ setInterval(() => {
   document.querySelectorAll('.tab.active .adc').forEach(el => {
     const list = ADS[el.dataset.ad] || []; if (list.length < 2) return;
     el.classList.add('swap');
-    setTimeout(() => { el.dataset.k = (Number(el.dataset.k || 0) + 1) % list.length; paintAd(el); el.classList.remove('swap'); }, 300);
+    setTimeout(() => { el.dataset.k = (Number(el.dataset.k || 0) + 1) % list.length; paintAd(el); el.classList.remove('swap'); el.classList.add('enter'); void el.offsetWidth; el.classList.remove('enter'); }, 420);
   });
 }, 5500);
 function adSheet() {
@@ -822,7 +843,7 @@ function shell() {
   <div id="tab-pay" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="pay"></button><div id="payBox"></div></div>
   <div id="tab-me" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="me"></button><div class="seg" id="meTabs"></div><div id="meBody"></div></div>`;
 
-  $('nav').innerHTML = TABS.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
+  $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + TABS.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
   document.documentElement.lang = LANGS[LI];
   bindInputs();
   buildFeedCats();
@@ -845,10 +866,20 @@ function bindInputs() {
 }
 
 // ============ TABLAR ============
+function movePill() {
+  const pill = $('navPill'), b = document.querySelector('#nav .key.on'), nav = $('nav');
+  if (!pill || !b) return;
+  const nr = nav.getBoundingClientRect(), r = b.getBoundingClientRect();
+  pill.style.width = r.width + 'px'; pill.style.transform = 'translateX(' + (r.left - nr.left) + 'px)';
+}
+addEventListener('resize', () => movePill());
 function showTab(tab, keep) {
+  const from = TABS.indexOf(S.tab), to = TABS.indexOf(tab);
+  document.documentElement.style.setProperty('--dir', to < from ? -1 : 1);
   S.tab = tab;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
   document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+  requestAnimationFrame(movePill);
   if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
   if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
@@ -1099,7 +1130,7 @@ function renderArt() {
 function openSheet(html) {
   const sh = $('sheet');
   sh.innerHTML = '<div class="sheet-in"><div class="sheet-top"><button type="button" class="key btn sm" data-act="close-sheet">' + esc(t('back')) + '</button></div><div id="sheetBody">' + html + '</div></div>';
-  sh.classList.add('open'); sh.scrollTop = 0;
+  sh.classList.add('open'); sh.scrollTop = 0; document.body.classList.add('sheet-on');
   document.body.style.overflow = 'hidden';
   try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {}
 }
@@ -1107,6 +1138,7 @@ function setSheet(html) { const b = $('sheetBody'); if (b) b.innerHTML = html; }
 function closeSheet() {
   $('viewer').classList.remove('open');
   $('sheet').classList.remove('open');
+  document.body.classList.remove('sheet-on');
   document.body.style.overflow = '';
   try { if (tgApp && tgApp.BackButton) tgApp.BackButton.hide(); } catch (e) {}
 }
@@ -1813,62 +1845,82 @@ async function scenSheet(id) {
 
 // ============ OCHILISH INTRO: vazifalar ketma-ket ============
 function runIntro() {
-  let seen = false, mute = false;
-  try { seen = !!localStorage.getItem('syn_seen'); mute = localStorage.getItem('syn_mute') === '1'; } catch (e) {}
-  const bar = $('spBar'), skipBtn = $('spSkip'), sndBtn = $('spSnd'), word = $('spWord');
-  skipBtn.textContent = t('skip');
+  let seen = false, mute = false, today = new Date().toDateString(), heardToday = false;
+  try { seen = !!localStorage.getItem('syn_seen'); mute = localStorage.getItem('syn_mute') === '1'; heardToday = localStorage.getItem('syn_heard') === today; } catch (e) {}
+  const skipBtn = $('spSkip'), sndBtn = $('spSnd'), word = $('spWord'), goBtn = $('spGo');
+  skipBtn.textContent = t('skip'); goBtn.textContent = ['Boshlash', 'Начать', 'Start'][LI];
   sndBtn.textContent = mute ? '🔇' : '🔊';
-  word.innerHTML = 'SYNAPSE'.split('').map((c, i) => '<span style="animation-delay:' + (600 + i * 45) + 'ms">' + c + '</span>').join('');
-  const total = seen ? 1600 : 2300;
-  bar.style.animation = 'spFill ' + total + 'ms linear forwards';
-  let ctx = null, played = false;
-  // Nafis ovoz: havo "whoosh" + kristall akkord + yumshoq reverb (fayl kerak emas)
-  const synth = () => {
-    const now = ctx.currentTime + .02, out = ctx.createGain(); out.gain.value = .35;
-    const conv = ctx.createConvolver(), len = ctx.sampleRate * 2.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-    conv.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .42;
-    out.connect(ctx.destination); out.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
-    const nb = ctx.createBuffer(1, ctx.sampleRate * 1.1, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    const ns = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain(); ns.buffer = nb; bp.type = 'bandpass'; bp.Q.value = .8;
-    bp.frequency.setValueAtTime(250, now); bp.frequency.exponentialRampToValueAtTime(3600, now + .85);
-    ng.gain.setValueAtTime(0, now); ng.gain.linearRampToValueAtTime(.14, now + .4); ng.gain.exponentialRampToValueAtTime(.001, now + 1.05);
+  word.innerHTML = 'SYNAPSE'.split('').map(c => '<span>' + c + '</span>').join('');
+  // iPhone: ovoz jim rejimda ham media sifatida chalinsin
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  // Ovozni oldindan WAV faylga aylantiramiz — <audio> orqali barcha telefonlarda ishonchli chalinadi
+  const SR = 44100, LEN = 3.2;
+  const build = c => {
+    const now = .02, out = c.createGain(); out.gain.value = .55;
+    const conv = c.createConvolver(), n = SR * 2.2, ir = c.createBuffer(2, n, SR);
+    for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+    conv.buffer = ir; const wet = c.createGain(); wet.gain.value = .4;
+    out.connect(c.destination); out.connect(conv); conv.connect(wet); wet.connect(c.destination);
+    const nb = c.createBuffer(1, SR * 1.1, SR), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const ns = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = nb; bp.type = 'bandpass'; bp.Q.value = .8;
+    bp.frequency.setValueAtTime(250, now); bp.frequency.exponentialRampToValueAtTime(3600, now + .8);
+    ng.gain.setValueAtTime(0, now); ng.gain.linearRampToValueAtTime(.13, now + .38); ng.gain.exponentialRampToValueAtTime(.001, now + 1);
     ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(now); ns.stop(now + 1.1);
     [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
-      const tt = now + .5 + i * .07;
-      [['sine', 1, .18], ['triangle', 2, .03], ['sine', 3.01, .018]].forEach(([type, mul, amp]) => {
-        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f * mul;
-        g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(amp, tt + .012); g.gain.exponentialRampToValueAtTime(.0001, tt + 2.5);
-        o.connect(g); g.connect(out); o.start(tt); o.stop(tt + 2.6);
+      const tt = now + .42 + i * .07;
+      [['sine', 1, .2], ['triangle', 2, .03], ['sine', 3.01, .018]].forEach(([type, mul, amp]) => {
+        const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f * mul;
+        g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(amp, tt + .012); g.gain.exponentialRampToValueAtTime(.0001, tt + 2.4);
+        o.connect(g); g.connect(out); o.start(tt); o.stop(tt + 2.5);
       });
     });
   };
-  const chime = () => {
-    if (mute || played) return;
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const go = () => { if (ctx.state === 'running' && !played) { played = true; synth(); } };
-      if (ctx.state === 'suspended') ctx.resume().then(go, () => {}); else go();
-    } catch (e) {}
+  const wav = buf => {
+    const ch = buf.numberOfChannels, len = buf.length, ab = new ArrayBuffer(44 + len * ch * 2), v = new DataView(ab);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + len * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+    v.setUint32(24, SR, true); v.setUint32(28, SR * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * ch * 2, true);
+    const data = []; for (let k = 0; k < ch; k++) data.push(buf.getChannelData(k));
+    let o = 44; for (let i = 0; i < len; i++) for (let k = 0; k < ch; k++) { const x = Math.max(-1, Math.min(1, data[k][i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); o += 2; }
+    return URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
   };
-  const hap = s => { try { tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred(s || 'soft'); } catch (e) {} };
-  let over = false, resolve; const timers = [];
+  let audio = null;
+  const ready = (async () => {
+    try {
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const c = new OAC(2, SR * LEN, SR); build(c);
+      const buf = await c.startRendering();
+      audio = new Audio(wav(buf)); audio.preload = 'auto'; audio.setAttribute('playsinline', '');
+    } catch (e) {}
+  })();
+  let played = false;
+  const play = async () => {
+    if (mute || played) return true;
+    await ready; if (!audio) return false;
+    try { audio.currentTime = 0; await audio.play(); played = true; try { localStorage.setItem('syn_heard', today); } catch (e) {} return true; } catch (e) { return false; }
+  };
+  const hap = s => { try { tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred(s || 'light'); } catch (e) {} };
+  let over = false, resolve, blocked = false; const timers = [];
   const done = new Promise(r => { resolve = r; });
   const finish = () => {
     if (over) return; over = true; timers.forEach(clearTimeout);
     try { localStorage.setItem('syn_seen', '1'); } catch (e) {}
     resolve();
   };
-  timers.push(setTimeout(() => { chime(); hap('light'); }, 550));
-  'SYNAPSE'.split('').forEach((c, i) => timers.push(setTimeout(() => {}, 0)));
-  timers.push(setTimeout(finish, total));
-  skipBtn.addEventListener('click', () => { chime(); finish(); });
+  const total = seen ? 1900 : 2500;
+  timers.push(setTimeout(async () => { hap('light'); const ok = await play(); if (!ok && !mute) blocked = true; }, 450));
+  timers.push(setTimeout(() => {
+    // Telefon ovozni avtomatik chalishga ruxsat bermasa — kuniga bir marta "Boshlash" tugmasi bilan ovoz chalinadi
+    if (blocked && !heardToday && !played) { goBtn.classList.add('show'); skipBtn.style.display = 'none'; return; }
+    finish();
+  }, total));
+  goBtn.addEventListener('click', async () => { hap('medium'); goBtn.classList.remove('show'); await play(); setTimeout(finish, 650); });
+  skipBtn.addEventListener('click', () => { play(); finish(); });
   sndBtn.addEventListener('click', e => {
     e.stopPropagation(); mute = !mute; sndBtn.textContent = mute ? '🔇' : '🔊';
     try { localStorage.setItem('syn_mute', mute ? '1' : '0'); } catch (x) {}
-    if (!mute) { played = false; chime(); }
+    if (!mute) { played = false; play(); }
   });
-  $('splash').addEventListener('pointerdown', chime, { passive: true });
   return { done, skip: finish };
 }
 
@@ -1881,7 +1933,7 @@ function runIntro() {
     const u = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
     if (u) S.user = u;
   }
-  const hide = () => { const s = $('splash'); if (!s) return; s.classList.add('off'); setTimeout(() => s.remove(), 500); };
+  const hide = () => { const s = $('splash'); if (!s) return; s.classList.add('off'); requestAnimationFrame(movePill); setTimeout(() => s.remove(), 650); };
   // Oldingi ma'lumotlar bo'lsa, darrov ko'rsatamiz; yangisi orqada yuklanadi
   const cachedMeta = cget('meta');
   const freshMeta = api(P + '&meta=1').then(m => { cset('meta', m); return m; });
