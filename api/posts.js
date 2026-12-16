@@ -703,7 +703,9 @@ async function webhook(update) {
   if ((cmd === '/yangilik' || cmd === '/news') && String(m.from.id) === adminId()) {
     const body = text.slice(cmd.length).trim().slice(0, 3500);
     if (body.length < 5) return reply('Namuna: /yangilik Yangi imkoniyat haqida matn...');
-    const [row] = await db('news', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ text: body, status: 'draft' }) });
+    let row;
+    try { [row] = await db('news', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ text: body, status: 'draft' }) }); }
+    catch (e) { return reply('XATO: yangilik saqlanmadi.\n' + String(e.message).slice(0, 300) + '\n\nSupabase’da news jadvali yaratilganmi?'); }
     return tg('sendMessage', { chat_id: m.chat.id, text: 'YANGILIK #' + row.id + ' (qoralama)\n\n' + body + '\n\nHammaga yuborilsinmi? (barcha faol bot foydalanuvchilari)', reply_markup: { inline_keyboard: [[{ text: '📣 Hammaga yuborish', callback_data: 'nw:' + row.id }], [{ text: '❌ Bekor qilish', callback_data: 'nx:' + row.id }]] } }).catch(e => console.error(e));
   }
   if (cmd === '/terms') return reply(L.terms);

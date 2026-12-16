@@ -475,6 +475,14 @@ body.sheet-on .nav{transform:translateY(130%)}
 .amb i:nth-child(2){right:-32vmax}
 .amb i:nth-child(3){left:-12vmax;bottom:-40vmax}
 .card,.key{will-change:auto}
+
+/* splash: harflar birin-ketin yoziladi */
+#splash .sp-word{clip-path:none;animation:none}
+#splash .sp-word span{opacity:0;filter:none;transform:none;animation:typeIn .45s var(--ios) forwards;animation-delay:calc(.5s + var(--i,0) * .13s);background:linear-gradient(100deg,#c99a36 0%,#fff0c2 30%,#e8c987 50%,#c99a36 70%,#fff0c2 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes typeIn{from{opacity:0;transform:translateY(12px) scale(.82);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+/* senariy: katta video-namuna */
+.prev.big{max-width:none;width:100%}
+.hero-scn{padding:14px}
 </style>
 </head>
 <body>
@@ -1894,9 +1902,20 @@ function renderScen() {
     return;
   }
   box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px" id="scenCount"></div>' +
-    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
+    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div id="scenHero"></div><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
+  loadHero();
+}
+async function loadHero() {
+  const first = S.scen.items && S.scen.items[0];
+  if (!first || !$('scenHero')) return;
+  try {
+    const x = await api('/api/posts?scen=1&id=' + first.id);
+    if (!$('scenHero') || x.locked) return;
+    $('scenHero').innerHTML = '<div class="card hero-scn"><div class="hero-tag">▶ ' + esc(t('sc_prev')) + ' · #' + fmtN(x.id) + '</div><div class="title" style="font-size:18px;margin:2px 0 10px">' + esc(x.format) + '</div><div class="prev big"><canvas id="prevCv"></canvas><button type="button" class="prev-b" id="prevBtn" data-act="prev-toggle">❚❚</button></div></div>';
+    PREV.start(x);
+  } catch (e) { /* ro'yxat baribir ishlaydi */ }
 }
 function renderScenList(head) {
   const sc = S.scen; if (!$('scenList')) return;
@@ -1997,6 +2016,7 @@ const PREV = {
   }
 };
 async function scenSheet(id) {
+  const hc = document.querySelector('#scenHero canvas'); if (hc) hc.id = 'heroCv';
   openSheet('<div class="card"><div class="title">' + esc(t('loading')) + '</div></div>');
   let x; try { x = await api('/api/posts?scen=1&id=' + id); } catch (e) { setSheet('<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>'); return; }
   if (x.locked) return closeSheet();
@@ -2059,6 +2079,20 @@ function runIntro() {
   skipBtn.textContent = t('skip'); goBtn.textContent = ['Boshlash', 'Начать', 'Start'][LI];
   sndBtn.textContent = mute ? '🔇' : '🔊';
   word.innerHTML = 'SYNAPSE'.split('').map(c => '<span>' + c + '</span>').join('');
+  // klaviatura tovushi: qisqa shovqin impulsi (fayl kerak emas)
+  let actx = null;
+  const click = () => {
+    if (mute) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const n = Math.floor(actx.sampleRate * 0.022), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 7);
+      const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = .55;
+      src.buffer = buf; src.connect(g).connect(actx.destination); src.start();
+    } catch (e) {}
+    hap('light');
+  };
   // iPhone: ovoz jim rejimda ham media sifatida chalinsin
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   // Ovoz — tayyor MP3 fayl (chime.mp3). Telefonlar ovozni faqat bosish ichida darhol chaqirilganda chaladi,
@@ -2077,6 +2111,7 @@ function runIntro() {
   };
   const hap = s => { try { tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred(s || 'light'); } catch (e) {} };
   let over = false, resolve, blocked = false; const timers = [];
+  [...word.children].forEach((el, i) => { el.style.setProperty('--i', i); timers.push(setTimeout(click, 520 + i * 130)); });
   const done = new Promise(r => { resolve = r; });
   const finish = () => {
     if (over) return; over = true; timers.forEach(clearTimeout);
