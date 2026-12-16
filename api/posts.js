@@ -437,7 +437,7 @@ const PRODUCTS = {
   vip: { name: 'Uchqun — VIP e’lon', stars: 15, uzs: 4000 },
   middle: { name: 'Parvoz (30 kun)', stars: 49, uzs: 12000 },
   pro: { name: 'Cho‘qqi (30 kun)', stars: 99, uzs: 25000 },
-  scen: { name: 'Senariylar — 1000 ta', stars: 225, uzs: 55000 }
+  scen: { name: 'Senariylar — 1 500 000 ta', stars: 225, uzs: 55000 }
 };
 const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
 // Senariylar sotuvi: false — bo'lim faqat admin (siz) uchun ochiq. Sotuvni yoqish uchun true qiling.
@@ -677,6 +677,7 @@ const lastReport = new Map();
 const botSeen = new Map(); // bot: bir foydalanuvchiga juda tez-tez javob bermaslik
 const lastFb = new Map();
 let feedC = null;
+const seenViews = new Set();
 let lastDiag = 0; // bot tekshiruvi tez-tez chaqirilmasin // lenta uchun qisqa xotira (4 soniya)
 
 module.exports = async (req, res) => {
@@ -728,7 +729,8 @@ module.exports = async (req, res) => {
       if (!isAdmin && !(await hasScen(user.id))) return send(200, { locked: true });
       const id = Number(req.query.id);
       if (id) { const one = SCN.get(id); return one ? send(200, one) : send(404, { error: 'Topilmadi' }); }
-      return send(200, { cats: SCN.CATS, list: SCN.LIST, owner: isAdmin });
+      const r = SCN.list({ cat: String(req.query.cat || ''), style: String(req.query.style ?? ''), q: String(req.query.q || '').slice(0, 60), page: Math.max(0, Number(req.query.page) || 0) });
+      return send(200, { ...r, all: SCN.TOTAL, cats: SCN.CATS, styles: SCN.STYLES, owner: isAdmin });
     }
     if (req.method === 'GET') {
       if (req.query.fresh) feedC = null;
@@ -759,7 +761,7 @@ module.exports = async (req, res) => {
         isAdmin, pay,
         posts: rows.map(p => ({
           id: p.id, cat: p.cat, role: p.role, title: p.title, desc: p.description,
-          price: p.price, contact: p.contact, vip: p.vip,
+          price: p.price, contact: p.contact, vip: p.vip, views: p.views || 0,
           city: p.city, deadline: p.deadline, format: p.format, created: p.created_at,
           plan: (subs.find(s => String(s.user_id) === String(p.user_id)) || {}).plan || null,
           mine: !!user && String(p.user_id) === String(user.id),
@@ -769,6 +771,17 @@ module.exports = async (req, res) => {
     }
 
     if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+
+    // E'lon ko'rilganlar soni (bir foydalanuvchi bir e'lonni bir marta sanaladi)
+    if (req.method === 'POST' && req.query.view) {
+      const id = Number(req.query.view), key = user.id + ':' + id;
+      if (id && !seenViews.has(key)) {
+        seenViews.add(key); if (seenViews.size > 50000) seenViews.clear();
+        await rpc('inc_post_view', { p_id: id }).catch(e => console.error(e));
+        feedC = null;
+      }
+      return send(200, { ok: true });
+    }
 
     if (req.method === 'POST' && act) {
       const b = req.body || {};

@@ -422,6 +422,11 @@ body.sheet-on .nav{transform:translateY(130%)}
 @keyframes goPulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 40px -6px rgba(232,201,135,.95)}}
 #splash.off{opacity:0;transform:scale(1.06);filter:none;transition:opacity .55s var(--ios),transform .6s var(--ios),visibility .6s}
 @media (prefers-reduced-motion:reduce){.sp-word{clip-path:none}}
+.meta-l{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.guide video{display:block;width:100%;aspect-ratio:9/16;max-height:70vh;object-fit:contain;border-radius:16px;background:#000;margin-top:10px}
+.prev{position:relative;border-radius:18px;overflow:hidden;background:#000;max-width:340px;margin:6px auto 0}
+.prev canvas{display:block;width:100%;aspect-ratio:9/16}
+.prev-b{position:absolute;right:10px;bottom:16px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.3)}
 </style>
 </head>
 <body>
@@ -452,15 +457,17 @@ const D = {
   help_bot: ['Botga yozish', 'Написать боту', 'Message the bot'],
   help_hint: ['Savolingiz qolsa, botga /paysupport va muammo matnini yozing.', 'Если остались вопросы, напишите боту /paysupport и текст проблемы.', 'Still stuck? Message the bot: /paysupport and your problem.'],
   skip: ['O‘tkazish ›', 'Пропустить ›', 'Skip ›'],
-  n_scen: ['Senariy', 'Сценарии', 'Scripts'], ad_lbl: ['REKLAMA', 'РЕКЛАМА', 'AD'], more_info: ['Batafsil ko‘rish →', 'Подробнее →', 'Details →'],
-  sc_lock_t: ['1000 ta tayyor senariy', '1000 готовых сценариев', '1000 ready-made scripts'], sc_lock_s: ['G‘oyadan syomkagacha: har bir kadr soniyasigacha yozilgan.', 'От идеи до съёмки: каждый кадр расписан по секундам.', 'From idea to shoot: every shot timed to the second.'],
-  sc_f1: ['25 soha × 40 format: restoran, kiyim, avto, ta’lim va boshqalar', '25 ниш × 40 форматов: рестораны, одежда, авто, обучение и др.', '25 niches × 40 formats: food, fashion, auto, education and more'],
+  n_scen: ['Senariy', 'Сценарии', 'Scripts'], sc_guide: ['Video qo‘llanma: senariy bilan syomka', 'Видео-гид: съёмка по сценарию', 'Video guide: shooting with a script'],
+  ago_now: ['hozirgina', 'только что', 'just now'], ago_m: ['{n} daq oldin', '{n} мин назад', '{n} min ago'], ago_h: ['{n} soat oldin', '{n} ч назад', '{n} h ago'], ago_d: ['{n} kun oldin', '{n} дн назад', '{n} d ago'],
+  views_l: ['Ko‘rishlar', 'Просмотры', 'Views'], ad_lbl: ['REKLAMA', 'РЕКЛАМА', 'AD'], more_info: ['Batafsil ko‘rish →', 'Подробнее →', 'Details →'],
+  sc_lock_t: ['1 500 000 ta tayyor senariy', '1 500 000 готовых сценариев', '1,500,000 ready-made scripts'], sc_lock_s: ['G‘oyadan syomkagacha: har bir kadr soniyasigacha yozilgan.', 'От идеи до съёмки: каждый кадр расписан по секундам.', 'From idea to shoot: every shot timed to the second.'],
+  sc_f1: ['25 soha × 40 format × 5 uslub × 10 hook × 6 muhit: har biri o‘zgacha', '25 ниш × 40 форматов × 5 стилей × 10 хуков × 6 локаций', '25 niches × 40 formats × 5 styles × 10 hooks × 6 settings'], sc_prev: ['Amalda qanday ko‘rinadi', 'Как это выглядит', 'How it looks'], sc_prev_n: ['Har bir senariyda video-namuna: kadrlar, kamera harakati va ekrandagi yozuv', 'В каждом сценарии видео-превью: кадры, движение камеры и текст', 'Every script has a preview: shots, camera moves and on-screen text'],
   sc_f2: ['Kadrlar ro‘yxati, kamera harakati, ekrandagi matn', 'Раскадровка, движение камеры, текст на экране', 'Shot list, camera moves, on-screen text'],
   sc_f3: ['Joy, aktyorlar, rekvizit, texnika, yorug‘lik, musiqa', 'Локация, актёры, реквизит, техника, свет, музыка', 'Location, cast, props, gear, light, music'],
   sc_f4: ['Montaj, caption, xeshteg, byudjet va vaqt', 'Монтаж, подпись, хештеги, бюджет и время', 'Editing, caption, hashtags, budget and time'],
   sc_f5: ['Bir marta to‘lov — umrbod kirish', 'Одна оплата — доступ навсегда', 'One payment, lifetime access'],
   sc_sample: ['Ichida nima bor (namuna)', 'Что внутри (пример)', 'What is inside (sample)'], sc_search: ['Soha yoki format', 'Ниша или формат', 'Niche or format'], sc_all: ['Hammasi', 'Все', 'All'],
-  sc_count: ['{n} ta senariy · {c} soha', '{n} сценариев · {c} ниш', '{n} scripts · {c} niches'], sc_owner: [' · egasi sifatida ochiq', ' · открыто владельцу', ' · open for owner'],
+  sc_count: ['{n} ta senariy', '{n} сценариев', '{n} scripts'], sc_owner: [' · egasi sifatida ochiq', ' · открыто владельцу', ' · open for owner'],
   sc_more: ['Yana ko‘rsatish', 'Показать ещё', 'Show more'], sc_copy: ['Senariyni nusxalash', 'Скопировать сценарий', 'Copy script'], sc_copied: ['Nusxalandi', 'Скопировано', 'Copied'],
   sc_tg: ['Senariylarni ochish uchun ilovani Telegram ichida oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram'],
   sc_goal: ['G‘oya', 'Идея', 'Idea'], sc_shots: ['Kadrlar ro‘yxati', 'Раскадровка', 'Shot list'], sc_props: ['Rekvizit', 'Реквизит', 'Props'], sc_gear: ['Texnika', 'Техника', 'Gear'], sc_edit: ['Montaj', 'Монтаж', 'Editing'], sc_cap: ['Caption va CTA', 'Подпись и CTA', 'Caption & CTA'], sc_check: ['Syomkadan oldin', 'Перед съёмкой', 'Before the shoot'],
@@ -658,6 +665,17 @@ const ICON = {
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>'
 };
 const TABS = ['feed', 'people', 'art', 'post', 'scen', 'pay', 'me'];
+
+// ============ VAQT VA KO'RISHLAR ============
+const agoT = d => { if (!d) return ''; const m = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? t('ago_now') : m < 60 ? t('ago_m', { n: m }) : m < 1440 ? t('ago_h', { n: Math.floor(m / 60) }) : t('ago_d', { n: Math.floor(m / 1440) }); };
+const metaLine = p => '<div class="meta-l"><span>🕒 ' + esc(agoT(p.created)) + '</span><span>👁 ' + Number(p.views || 0) + '</span></div>';
+let VIEWED = new Set(); try { VIEWED = new Set(JSON.parse(localStorage.getItem('syn_viewed') || '[]')); } catch (e) {}
+function countView(p) {
+  if (!S.initData || VIEWED.has(p.id)) return;
+  VIEWED.add(p.id); p.views = (p.views || 0) + 1;
+  try { localStorage.setItem('syn_viewed', JSON.stringify([...VIEWED].slice(-500))); } catch (e) {}
+  api('/api/posts?view=' + Number(p.id), 'POST', {}).catch(() => {});
+}
 
 // ============ TARIF NOMLARI ============
 const PLAN_NAMES = { free: ['Bepul', 'Бесплатно', 'Free'], vip: ['Uchqun', 'Uchqun', 'Uchqun'], middle: ['Parvoz', 'Parvoz', 'Parvoz'], pro: ['Cho‘qqi', 'Cho‘qqi', 'Cho‘qqi'] };
@@ -970,6 +988,7 @@ function postCard(p, sample) {
     <div class="title">${esc(p.title)}</div>
     <div class="desc">${esc(p.desc.length > 150 ? p.desc.slice(0, 150) + '…' : p.desc)}</div>
     ${loc ? '<div class="sub">📍 ' + esc(loc) + '</div>' : ''}
+    ${sample ? '' : metaLine(p)}
     ${sample ? '' : `<div class="foot"><div class="sub">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b></div>
       <div class="acts"><button type="button" class="key btn sm gold" data-act="tg" data-v="${esc(p.contact)}">${esc(t('contact'))}</button>${p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
   </div>`;
@@ -1011,12 +1030,13 @@ function openPost(id) {
   const p = S.feed.posts.find(x => x.id === id);
   if (!p) return;
   const row = (k, v) => v ? '<div class="desc" style="margin-bottom:8px"><b style="color:var(--text)">' + esc(t(k)) + ':</b> ' + esc(v) + '</div>' : '';
-  const date = p.created ? new Date(p.created).toLocaleDateString(['uz-UZ', 'ru-RU', 'en-GB'][LI]) : '';
+  const date = p.created ? new Date(p.created).toLocaleString(['uz-UZ', 'ru-RU', 'en-GB'][LI], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + agoT(p.created) : '';
+  countView(p);
   openSheet(`<div class="card ${p.vip ? 'vip' : ''}">
     <div class="pills" style="margin-bottom:10px">${p.vip ? '<span class="tag gold">VIP</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'need_tag' : 'offer_tag'))}</span></div>
     <div class="title" style="font-size:19px;margin-bottom:8px">${esc(p.title)}</div>
     <div class="price" style="font-size:18px;text-align:left;margin-bottom:12px">${esc(p.price)}</div>
-    ${row('city_l', p.city)}${row('format_l', p.format ? t({ Ofisda: 'f_office', Masofaviy: 'f_remote', Aralash: 'f_mixed' }[p.format]) : '')}${row('deadline_l', p.deadline)}${row('posted', date)}
+    ${row('city_l', p.city)}${row('format_l', p.format ? t({ Ofisda: 'f_office', Masofaviy: 'f_remote', Aralash: 'f_mixed' }[p.format]) : '')}${row('deadline_l', p.deadline)}${row('posted', date)}${row('views_l', String(Number(p.views || 0)))}
     <div class="title" style="margin:12px 0 6px;font-size:13px">${esc(t('detail'))}</div>
     <div class="desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
     <div class="hint" style="margin-top:12px">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b>. ${esc(t('safe_hint'))}</div>
@@ -1136,6 +1156,7 @@ function openSheet(html) {
 }
 function setSheet(html) { const b = $('sheetBody'); if (b) b.innerHTML = html; }
 function closeSheet() {
+  try { PREV.stop(); } catch (e) {}
   $('viewer').classList.remove('open');
   $('sheet').classList.remove('open');
   document.body.classList.remove('sheet-on');
@@ -1566,8 +1587,10 @@ const A = {
   },
   'plan-info': (el, e) => { if (e && e.target.closest('[data-act="buy"],[data-act="show-card"],#payRef,[data-act="send-card"]')) return; planSheet(el.dataset.v); },
   'scen-open': el => scenSheet(Number(el.dataset.id)),
-  'scen-cat': el => { S.scen.cat = el.dataset.v; S.scen.shown = 40; renderScenList(true); },
-  'scen-more': () => { S.scen.shown += 40; renderScenList(); },
+  'scen-cat': el => { S.scen.cat = el.dataset.v; scenFetch(true); },
+  'scen-style': el => { S.scen.style = el.dataset.v; scenFetch(true); },
+  'scen-more': () => { S.scen.page++; scenFetch(false); },
+  'prev-toggle': () => PREV.toggle(),
   'scen-copy': () => {
     const x = S.scen.cur; if (!x) return;
     const txt = x.title + '\n' + x.goal + '\n\n' + x.shots.map(h => h.t + ' — ' + h.what + (h.cam ? ' (' + h.cam + ')' : '') + (h.text ? ' · ' + h.text : '')).join('\n') + '\n\nRekvizit: ' + x.props.join(', ') + '\nTexnika: ' + x.equipment.join(', ') + '\nYorug‘lik: ' + x.light + '\nMusiqa: ' + x.music + '\n\n' + x.caption + '\n' + x.tags.join(' ');
@@ -1755,49 +1778,141 @@ function planSheet(key) {
 }
 
 // ============ SENARIYLAR (yopiq bo'lim) ============
-S.scen = { list: null, cats: [], cat: '', q: '', shown: 40, locked: null, owner: false, cur: null };
+S.scen = { items: [], total: 0, all: 0, cats: [], styles: [], cat: '', style: '', q: '', page: 0, locked: null, owner: false, cur: null, seq: 0 };
+const fmtN = n => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ').replace(/ /g, ' ');
 async function loadScen(force) {
   const box = $('scenBox'); if (!box) return;
-  if (S.scen.list && !force) return renderScen();
+  if (S.scen.locked === false && !force) return renderScen();
   if (!S.initData) { S.scen.locked = true; return renderScen(); }
-  if (!S.scen.list) box.innerHTML = '<div class="card"><div class="title">' + esc(t('loading')) + '</div></div>';
+  box.innerHTML = '<div class="card"><div class="title">' + esc(t('loading')) + '</div></div>';
   try {
-    const d = await api('/api/posts?scen=1');
+    const d = await api('/api/posts?scen=1&page=0');
     if (d.locked) { S.scen.locked = true; if (!S.pay) await loadFeed().catch(() => {}); }
-    else { S.scen.locked = false; S.scen.list = d.list; S.scen.cats = d.cats; S.scen.owner = !!d.owner; }
+    else Object.assign(S.scen, { locked: false, items: d.items, total: d.total, all: d.all, cats: d.cats, styles: d.styles, owner: !!d.owner, page: 0 });
   } catch (e) { box.innerHTML = '<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>'; return; }
   renderScen();
+}
+async function scenFetch(reset) {
+  if (reset) { S.scen.page = 0; S.scen.items = []; }
+  const seq = ++S.scen.seq, sc = S.scen;
+  const qs = '&cat=' + encodeURIComponent(sc.cat) + '&style=' + encodeURIComponent(sc.style) + '&q=' + encodeURIComponent(sc.q) + '&page=' + sc.page;
+  try {
+    const d = await api('/api/posts?scen=1' + qs);
+    if (seq !== S.scen.seq) return;
+    sc.items = reset ? d.items : sc.items.concat(d.items); sc.total = d.total;
+  } catch (e) { toast(errMsg(e.message)); }
+  renderScenList(reset);
 }
 function renderScen() {
   const box = $('scenBox'); if (!box) return;
   if (S.scen.locked !== false) {
     const pr = S.pay && S.pay.products && S.pay.products.scen;
     box.innerHTML = '<div class="card vip vault"><div class="orb">🔒</div><div class="hero-tag">' + esc(t('n_scen')) + '</div><div class="title" style="font-size:22px;margin:6px 0">' + esc(t('sc_lock_t')) + '</div><div class="desc">' + esc(t('sc_lock_s')) + '</div>' +
-      '<div class="feat">' + ['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4', 'sc_f5'].map(k => '<div>' + esc(t(k)) + '</div>').join('') + '</div>' +
-      (S.pay && !S.pay.scenSale ? '<div class="key gold btn block" style="pointer-events:none">' + esc(t('soon_badge')) + '</div>' : pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
+      '<div class="feat">' + ['sc_f1', 'sc_prev_n', 'sc_f2', 'sc_f3', 'sc_f4', 'sc_f5'].map(k => '<div>' + esc(t(k)) + '</div>').join('') + '</div>' +
+      (S.pay && !S.pay.scenSale ? (pr ? '<div class="big-g">' + esc(money(pr.uzs)) + '</div>' : '') + '<div class="key gold btn block" style="pointer-events:none">' + esc(t('soon_badge')) + '</div>' : pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
       '<div class="sec-title">' + esc(t('sc_sample')) + '</div><div class="teaser">' +
-      [['#001', 'Restoran va kafe: Oldin / Keyin', '20 s'], ['#042', 'Kofe-shop: Jarayon ASMR', '25 s'], ['#273', 'Avto detailing: Sinematik reklama', '30 s']].map(x => '<div class="card scn"><div class="n">' + x[0] + '</div><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>';
+      [['#1', 'Restoran va kafe: Oldin / Keyin · Sinematik', 'Savol bilan · Kunduzi · 15 s'], ['#42', 'Kofe-shop: Jarayon ASMR · Sinematik', 'Savol bilan · Kunduzi · 19 s'], ['#1 274 273', 'Avto detailing: Sinematik reklama · Dinamik', 'Ziddiyat · Oltin soat · 45 s']].map(x => '<div class="card scn"><div class="n" style="width:auto;padding:0 8px;font-size:10.5px">' + x[0] + '</div><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>';
     return;
   }
-  box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(t('sc_count', { n: S.scen.list.length, c: S.scen.cats.length })) + (S.scen.owner ? esc(t('sc_owner')) : '') + '</div>' +
-    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div id="scenList"></div>';
-  $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim().toLowerCase(); S.scen.shown = 40; clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => renderScenList(), 180); });
+  box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px" id="scenCount"></div>' +
+    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
+  $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
 }
-function renderScenList(cats) {
-  if (cats) $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(S.scen.cats).map(c => '<button type="button" class="key ' + (S.scen.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
-  const q = S.scen.q, list = S.scen.list.filter(x => (!S.scen.cat || x.catId === S.scen.cat) && (!q || (x.title + ' ' + x.format).toLowerCase().includes(q)));
-  $('scenList').innerHTML = (list.slice(0, S.scen.shown).map(x => '<div class="card tap scn" data-act="scen-open" data-id="' + x.id + '"><div class="n">#' + String(x.id).padStart(3, '0') + '</div><div style="min-width:0"><b>' + esc(x.title) + '</b><small>' + x.dur + ' s · ' + esc(x.diff) + '</small></div></div>').join('') || '<div class="card"><div class="desc">—</div></div>') +
-    (list.length > S.scen.shown ? '<button type="button" class="key btn block" data-act="scen-more">' + esc(t('sc_more')) + '</button>' : '');
+function renderScenList(head) {
+  const sc = S.scen; if (!$('scenList')) return;
+  if (head) {
+    $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.cats).map(c => '<button type="button" class="key ' + (sc.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
+    $('scenStyles').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.styles).map(c => '<button type="button" class="key ' + (sc.style === c.id ? 'on' : '') + '" data-act="scen-style" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
+  }
+  $('scenCount').textContent = t('sc_count', { n: fmtN(sc.total) }) + (sc.total !== sc.all ? ' / ' + fmtN(sc.all) : '') + (sc.owner ? t('sc_owner') : '');
+  $('scenList').innerHTML = (sc.items.map(x => '<div class="card tap scn" data-act="scen-open" data-id="' + x.id + '"><div class="n" style="width:auto;min-width:44px;padding:0 8px;font-size:10.5px">#' + fmtN(x.id) + '</div><div style="min-width:0"><b>' + esc(x.title) + '</b><small>' + esc(x.variant) + ' · ' + esc(x.diff) + '</small></div></div>').join('') || '<div class="card"><div class="desc">—</div></div>') +
+    (sc.items.length < sc.total ? '<button type="button" class="key btn block" data-act="scen-more">' + esc(t('sc_more')) + '</button>' : '');
 }
+
+// ============ VIDEO-NAMUNA: har bir senariy kadrlarini jonli ko'rsatadi ============
+const NICHE_IC = { restoran: '🍽', kofe: '☕', kiyim: '👗', gozallik: '💅', barber: '💈', fitnes: '🏋️', avto: '🚗', uy: '🏠', talim: '📚', mebel: '🛋', gul: '💐', tort: '🎂', texno: '📱', sayohat: '✈️', toy: '💍', foto: '📸', atir: '🧴', qurilish: '🧱', fastfood: '🍔', it: '💻', kitob: '📖', bolalar: '🧸', osh: '🍚', hunar: '🏺', brend: '🎙' };
+const SCENE_BG = { day: ['#2a3340', '#0e1218'], night: ['#2b1a10', '#0a0705'], golden: ['#5a3a12', '#160c05'], studio: ['#24262d', '#0b0c10'], street: ['#1d2a33', '#0a0f13'], white: ['#d9d6cf', '#9e9a92'] };
+const PREV = {
+  raf: 0, playing: false, t0: 0, off: 0, x: null,
+  start(x) {
+    this.stop(); this.x = x; this.off = 0; const cv = $('prevCv'); if (!cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 300; cv.width = w * dpr; cv.height = w * 16 / 9 * dpr;
+    this.ctx = cv.getContext('2d'); this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.w = w; this.h = w * 16 / 9;
+    this.shots = x.shots.map(s => { const [a, b] = s.t.split('–').map(v => { const [m, q] = v.split(':'); return +m * 60 + +q; }); return { ...s, a, b }; });
+    this.play();
+  },
+  play() { this.playing = true; this.t0 = performance.now() - this.off * 1000; const loop = () => { if (!this.playing) return; this.draw((performance.now() - this.t0) / 1000); this.raf = requestAnimationFrame(loop); }; loop(); const b = $('prevBtn'); if (b) b.textContent = '❚❚'; },
+  pause() { this.playing = false; cancelAnimationFrame(this.raf); this.off = (performance.now() - this.t0) / 1000; const b = $('prevBtn'); if (b) b.textContent = '▶'; },
+  toggle() { this.playing ? this.pause() : this.play(); },
+  stop() { this.playing = false; cancelAnimationFrame(this.raf); },
+  rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); },
+  draw(time) {
+    const c = this.ctx, w = this.w, h = this.h, x = this.x; if (!c || !$('prevCv')) return this.stop();
+    const total = x.dur, tt = time % total, sh = this.shots.find(s => tt >= s.a && tt < s.b) || this.shots[this.shots.length - 1];
+    const p = Math.min(1, Math.max(0, (tt - sh.a) / Math.max(.5, sh.b - sh.a))), cam = (sh.cam + ' ' + sh.what).toLowerCase(), si = this.shots.indexOf(sh);
+    const bgc = SCENE_BG[x.scene] || SCENE_BG.studio, light = x.scene === 'white';
+    // kamera harakati senariydagi so'zlarga qarab
+    let zoom = 1, px = 0, py = 0, rot = 0, sx = 1;
+    if (/makro|detal/.test(cam)) zoom = 1.9 + p * .3;
+    else if (/dolly|zoom|yaqin|tomon|kirib/.test(cam)) zoom = 1 + p * .45;
+    else if (/orbit|aylan/.test(cam)) { sx = Math.cos(p * Math.PI) * .25 + .85; px = Math.sin(p * Math.PI * 2) * w * .08; }
+    else if (/sekin|slow/.test(cam)) zoom = 1.05 + p * .1;
+    else if (/pan/.test(cam)) px = (p - .5) * w * .3;
+    if (/qo.lda|jump|harakatda/.test(cam)) { px += Math.sin(time * 9) * 3; py += Math.cos(time * 7) * 3; rot = Math.sin(time * 5) * .012; }
+    const top = /top-down|yuqoridan/.test(cam), split = /split/.test(cam), tl = /timelapse/.test(cam);
+    c.save();
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bgc[0]); g.addColorStop(1, bgc[1]); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    if (tl) { c.fillStyle = 'rgba(255,255,255,' + (.04 + .04 * Math.sin(time * 30)) + ')'; c.fillRect(0, 0, w, h); }
+    const scene = (ox, ow) => {
+      c.save(); c.beginPath(); c.rect(ox, 0, ow, h); c.clip();
+      c.translate(ox + ow / 2 + px, h * .5 + py); c.rotate(rot); c.scale(zoom * sx, zoom);
+      const fl = c.createRadialGradient(0, h * .12, 10, 0, h * .12, ow * .9); fl.addColorStop(0, light ? 'rgba(0,0,0,.18)' : 'rgba(232,201,135,.22)'); fl.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = fl; c.fillRect(-ow, -h * .1, ow * 2, h * .5);
+      c.font = Math.round(top ? ow * .26 : ow * .34) + 'px -apple-system,"Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+      c.fillText(NICHE_IC[x.catId] || '🎬', 0, top ? 0 : -h * .02);
+      c.font = '600 ' + Math.round(ow * .034) + 'px -apple-system,Inter,sans-serif';
+      x.props.slice(0, 4).forEach((pr, i) => {
+        const a = i / 4 * Math.PI * 2 + (top ? time * .2 : 0), r = ow * .3, X = Math.cos(a) * r, Y = h * .13 + Math.sin(a) * r * .35 + (top ? -h * .13 : 0);
+        const tw = c.measureText(pr).width + 16; c.fillStyle = light ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.14)'; c.strokeStyle = 'rgba(255,255,255,.25)';
+        this.rr(c, X - tw / 2, Y - 13, tw, 26, 13); c.fill(); c.stroke();
+        c.fillStyle = '#f5f3ee'; c.fillText(pr, X, Y + 1);
+      });
+      c.restore();
+    };
+    if (split) { scene(0, w / 2 - 1); scene(w / 2 + 1, w / 2 - 1); c.fillStyle = '#e8c987'; c.fillRect(w / 2 - 1, 0, 2, h); } else scene(0, w);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (sh.text) {
+      c.font = '800 ' + Math.round(w * .06) + 'px -apple-system,Inter,sans-serif'; const tw = c.measureText(sh.text).width + 30;
+      c.globalAlpha = Math.min(1, p * 4); c.fillStyle = 'rgba(0,0,0,.55)'; this.rr(c, w / 2 - tw / 2, h * .2, tw, w * .1, 12); c.fill();
+      c.fillStyle = '#fff'; c.fillText(sh.text, w / 2, h * .2 + w * .05); c.globalAlpha = 1;
+    }
+    const lines = []; let cur = ''; c.font = '500 ' + Math.round(w * .036) + 'px -apple-system,Inter,sans-serif';
+    sh.what.split(' ').forEach(word => { const tst = (cur + ' ' + word).trim(); if (c.measureText(tst).width > w * .84 && cur) { lines.push(cur); cur = word; } else cur = tst; }); lines.push(cur);
+    const L = lines.slice(0, 3), bh = L.length * w * .05 + w * .09;
+    const gr = c.createLinearGradient(0, h - bh - 40, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.8)'); c.fillStyle = gr; c.fillRect(0, h - bh - 40, w, bh + 40);
+    c.fillStyle = '#fff'; L.forEach((l, i) => c.fillText(l, w / 2, h - bh + i * w * .05 + 6));
+    if (sh.cam) { c.fillStyle = '#e8c987'; c.font = '600 ' + Math.round(w * .03) + 'px -apple-system,Inter,sans-serif'; c.fillText('🎥 ' + sh.cam, w / 2, h - w * .055); }
+    c.textAlign = 'left'; c.font = '700 ' + Math.round(w * .035) + 'px -apple-system,Inter,sans-serif';
+    if (Math.floor(time * 2) % 2 === 0) { c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(18, 22, 5, 0, 7); c.fill(); }
+    const mm = v => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+    c.fillStyle = light ? '#111' : '#fff'; c.fillText(mm(tt) + ' / ' + mm(total), 30, 23);
+    c.textAlign = 'right'; c.fillText((si + 1) + '/' + this.shots.length + ' kadr', w - 12, 23);
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(0, h - 4, w, 4); c.fillStyle = '#e8c987'; c.fillRect(0, h - 4, w * tt / total, 4);
+    this.shots.forEach(s => { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(w * s.a / total, h - 4, 2, 4); });
+    c.restore();
+  }
+};
 async function scenSheet(id) {
   openSheet('<div class="card"><div class="title">' + esc(t('loading')) + '</div></div>');
   let x; try { x = await api('/api/posts?scen=1&id=' + id); } catch (e) { setSheet('<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>'); return; }
   if (x.locked) return closeSheet();
   S.scen.cur = x;
+  setTimeout(() => PREV.start(x), 30);
   const L = a => '<ul class="ul">' + a.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>';
-  setSheet('<div class="card"><div class="hero-tag">#' + String(x.id).padStart(3, '0') + ' · ' + esc(x.cat) + '</div><div class="title" style="font-size:22px;margin:4px 0 10px">' + esc(x.format) + '</div>' +
-    '<div class="pills"><span class="tag gold">' + x.dur + ' s</span><span class="tag">' + esc(x.diff) + '</span><span class="tag">9:16</span></div>' +
+  setSheet('<div class="card"><div class="hero-tag">#' + fmtN(x.id) + ' · ' + esc(x.cat) + '</div><div class="title" style="font-size:22px;margin:4px 0 10px">' + esc(x.format) + '</div>' +
+    '<div class="pills"><span class="tag gold">' + x.dur + ' s</span><span class="tag">' + esc(x.style) + '</span><span class="tag">' + esc(x.hook) + '</span><span class="tag">' + esc(x.setting) + '</span><span class="tag">' + esc(x.diff) + '</span><span class="tag">9:16</span></div>' +
+    '<div class="blk"><h4>▶ ' + esc(t('sc_prev')) + '</h4><div class="prev"><canvas id="prevCv"></canvas><button type="button" class="prev-b" id="prevBtn" data-act="prev-toggle">❚❚</button></div></div>' +
     '<div class="blk"><h4>' + esc(t('sc_goal')) + '</h4><div style="font-size:14px">' + esc(x.goal) + '</div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Auditoriya:</b> ' + esc(x.audience) + '</li><li><b>Joy:</b> ' + esc(x.location) + '</li><li><b>Aktyorlar:</b> ' + esc(x.cast) + '</li><li><b>Yorug‘lik:</b> ' + esc(x.light) + '</li><li><b>Musiqa:</b> ' + esc(x.music) + '</li></ul></div>' +
     '<div class="blk"><h4>' + esc(t('sc_shots')) + '</h4>' + x.shots.map(h => '<div class="shot"><div class="tm">' + esc(h.t) + '</div><div>' + esc(h.what) + (h.cam ? '<small>🎥 ' + esc(h.cam) + '</small>' : '') + (h.text ? '<small>💬 ' + esc(h.text) + '</small>' : '') + '</div></div>').join('') + '</div>' +
