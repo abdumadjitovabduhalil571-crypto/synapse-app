@@ -787,6 +787,13 @@ module.exports = async (req, res) => {
   const send = (code, data) => res.status(code).json(data);
 
   try {
+    if (req.method === 'GET' && req.query.news) {
+      // Lentadagi yangiliklar: faqat bot orqali haqiqatan yuborilganlari (done/partial)
+      try {
+        const rows = await db('news?select=id,text&status=in.(done,partial)&order=id.desc&limit=5');
+        return send(200, { items: (Array.isArray(rows) ? rows : []).map(r => ({ id: r.id, text: String(r.text || '').slice(0, 1000) })) });
+      } catch (e) { return send(200, { items: [] }); }
+    }
     if (req.method === 'GET' && req.query.scen) {
       if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
       if (!isAdmin && !(await hasScen(user.id))) return send(200, { locked: true });
@@ -836,6 +843,38 @@ module.exports = async (req, res) => {
     if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
 
     // E'lon ko'rilganlar soni (bir foydalanuvchi bir e'lonni bir marta sanaladi)
+    // ===== Kofe: sitatalar taxtasi (quotes / quote_likes jadvallari) =====
+    if (req.method === 'GET' && req.query.quotes) {
+      try {
+        const since = new Date(Date.now() - 7 * 864e5).toISOString();
+        const [items, win, mine] = await Promise.all([
+          db('quotes?select=id,name,text,likes&order=likes.desc,id.desc&limit=40'),
+          db('quotes?select=id,name,text,likes&created_at=gte.' + since + '&likes=gt.0&order=likes.desc,id.asc&limit=1'),
+          user ? db('quote_likes?select=quote_id&user_id=eq.' + Number(user.id)) : Promise.resolve([])
+        ]);
+        return send(200, { items: Array.isArray(items) ? items : [], winner: (Array.isArray(win) && win[0]) || null, mine: (Array.isArray(mine) ? mine : []).map(r => r.quote_id) });
+      } catch (e) { return send(200, { items: [], winner: null, mine: [] }); }
+    }
+    if (req.method === 'POST' && req.query.quote) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      const text = String((req.body || {}).text || '').trim().slice(0, 200);
+      if (text.length < 3) return send(400, { error: 'Kamida 3 belgi yozing' });
+      const recent = await db('quotes?select=id&user_id=eq.' + Number(user.id) + '&created_at=gte.' + new Date(Date.now() - 864e5).toISOString() + '&limit=3');
+      if (recent.length >= 3) return send(429, { error: 'Kuniga 3 tagacha sitata yozish mumkin' });
+      const name = String(user.first_name || user.username || 'Mehmon').slice(0, 40);
+      await db('quotes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ user_id: Number(user.id), name, text }) });
+      return send(200, { ok: true });
+    }
+    if (req.method === 'POST' && req.query.like) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      const qid = Number(req.query.like); if (!qid) return send(400, { error: 'Noto‘g‘ri so‘rov' });
+      const ex = await db('quote_likes?select=quote_id&quote_id=eq.' + qid + '&user_id=eq.' + Number(user.id));
+      if (ex.length) await db('quote_likes?quote_id=eq.' + qid + '&user_id=eq.' + Number(user.id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      else await db('quote_likes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ quote_id: qid, user_id: Number(user.id) }) });
+      const n = await dbCount('quote_likes?quote_id=eq.' + qid);
+      await db('quotes?id=eq.' + qid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ likes: n }) });
+      return send(200, { ok: true, liked: !ex.length, likes: n });
+    }
     if (req.method === 'POST' && req.query.view) {
       const id = Number(req.query.view), key = user.id + ':' + id;
       if (id && !seenViews.has(key)) {
