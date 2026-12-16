@@ -437,7 +437,7 @@ const PRODUCTS = {
   vip: { name: 'Uchqun — VIP e’lon', stars: 15, uzs: 4000 },
   middle: { name: 'Parvoz (30 kun)', stars: 49, uzs: 12000 },
   pro: { name: 'Cho‘qqi (30 kun)', stars: 99, uzs: 25000 },
-  scen: { name: 'Senariylar — 1000 ta', stars: 225, uzs: 55000 }
+  scen: { name: 'Professional senariylar to‘plami', stars: 225, uzs: 55000 }
 };
 const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
 // Senariylar sotuvi: false — bo'lim faqat admin (siz) uchun ochiq. Sotuvni yoqish uchun true qiling.
@@ -505,13 +505,67 @@ async function decidePayment(id, ok) {
 }
 
 // Admin xabaridagi tugmalar bosilganda
+// ===== BOT FOYDALANUVCHILARI VA YANGILIKLAR =====
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const knownBotUsers = new Map(); // user_id -> oxirgi saqlangan vaqt (bazaga kamroq yozish uchun)
+async function remember(m) {
+  const id = String(m.from.id), last = knownBotUsers.get(id) || 0;
+  if (Date.now() - last < 6 * 3600 * 1000) return;
+  if (knownBotUsers.size > 20000) knownBotUsers.clear();
+  knownBotUsers.set(id, Date.now());
+  try {
+    await db('bot_users?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: m.from.id, chat_id: m.chat.id, username: m.from.username || null, active: true }) });
+  } catch (e) { knownBotUsers.delete(id); console.error('bot_users:', e.message); }
+}
+async function sendNews(u, msg) {
+  const send = () => tg('sendMessage', { chat_id: u.chat_id, text: msg });
+  try { await send(); return true; } catch (e) {
+    const wait = /retry after (\d+)/i.exec(e.message);
+    if (wait) { await sleep(Number(wait[1]) * 1000); try { await send(); return true; } catch (e2) { return false; } }
+    if (/blocked|deactivated|chat not found|kicked/i.test(e.message)) await db('bot_users?user_id=eq.' + u.user_id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ active: false }) }).catch(() => {});
+    return false;
+  }
+}
+// Yangilikni hammaga yuboradi. Bir so'rovda ~42 soniya ishlaydi; vaqt tugasa 'partial' bo'lib qoladi
+// va admin tugmani yana bosganda kerakli joyidan davom etadi (dublikat yuborilmaydi).
+async function broadcastNews(id) {
+  const started = Date.now();
+  const claimed = await db('news?id=eq.' + id + '&status=in.(draft,partial)', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'sending' }) });
+  if (!claimed.length) {
+    const [cur] = await db('news?id=eq.' + id + '&select=status');
+    return !cur ? '❓ Yangilik topilmadi' : cur.status === 'done' ? '✅ Allaqachon hammaga yuborilgan' : 'ℹ️ Yuborish hozir davom etmoqda';
+  }
+  const row = claimed[0], msg = '📣 SYNAPSE yangiligi\n\n' + row.text;
+  let last = Number(row.last_user_id || 0), sent = row.sent || 0, failed = row.failed || 0, complete = true;
+  for (;;) {
+    if (Date.now() - started > 42000) { complete = false; break; }
+    const users = await db('bot_users?select=user_id,chat_id&active=eq.true&user_id=gt.' + last + '&order=user_id.asc&limit=250');
+    if (!users.length) break;
+    for (let i = 0; i < users.length; i += 25) {
+      const res = await Promise.all(users.slice(i, i + 25).map(u => sendNews(u, msg)));
+      sent += res.filter(Boolean).length; failed += res.filter(x => !x).length;
+      await sleep(1000); // Telegram: soniyada ~30 ta xabar chegarasi
+    }
+    last = Number(users[users.length - 1].user_id);
+    await db('news?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ sent, failed, last_user_id: last }) }).catch(() => {});
+  }
+  await db('news?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: complete ? 'done' : 'partial', sent, failed, last_user_id: last }) });
+  return (complete ? '✅ Yuborildi' : '⏸ Vaqt tugadi — davom ettirish uchun tugmani yana bosing') + ': ' + sent + ' ta yetdi, ' + failed + ' ta yetmadi';
+}
+
 async function onAdminButton(q) {
   const answer = text => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: false }).catch(() => {});
   if (String(q.from.id) !== adminId()) return answer('Ruxsat yo‘q');
   const [kind, id] = String(q.data || '').split(':');
   let result = '';
   try {
-    if (kind === 'pok' || kind === 'pno') {
+    if (kind === 'nx') {
+      await db('news?id=eq.' + Number(id) + '&status=eq.draft', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'cancelled' }) });
+      result = '❌ Bekor qilindi';
+    } else if (kind === 'nw') {
+      await answer('📣 Yuborish boshlandi...');
+      result = await broadcastNews(Number(id));
+    } else if (kind === 'pok' || kind === 'pno') {
       const p = await decidePayment(id, kind === 'pok');
       result = !p ? 'ℹ️ Bu to‘lov allaqachon ko‘rib chiqilgan' : kind === 'pok' ? '✅ TASDIQLANDI — xizmat yoqildi' : '❌ RAD ETILDI';
     } else if (kind === 'rp') {
@@ -596,6 +650,7 @@ async function webhook(update) {
 
   const m = update.message;
   if (!m || !m.from) return;
+  if (m.chat && m.chat.type === 'private' && !m.from.is_bot) await remember(m);
   const paid = m.successful_payment;
 
   if (paid) {
@@ -604,7 +659,7 @@ async function webhook(update) {
     if (product === 'scen') {
       await grantScen(m.from.id, charge, 'stars');
       await db('payments', post({ user_id: m.from.id, username: m.from.username || null, product, post_id: null, method: 'stars', amount: paid.total_amount, charge_id: charge, status: 'paid' })).catch(e => console.error(e));
-      await notify(m.chat.id, 'To‘lov qabul qilindi ✅ Senariylar bo‘limi siz uchun ochildi — 1000 ta senariy.');
+      await notify(m.chat.id, 'To‘lov qabul qilindi ✅ Professional senariylar bo‘limi siz uchun ochildi.');
       return notify(adminId(), 'YANGI TO‘LOV\nSenariylar: ' + paid.total_amount + ' Stars\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id));
     }
     const find = () => db('payments?select=*&charge_id=eq.' + encodeURIComponent(charge));
@@ -645,6 +700,12 @@ async function webhook(update) {
     return reply(L.start.replace('{name}', m.from.first_name ? ', ' + String(m.from.first_name).slice(0, 40) : ''), kb);
   }
   if (cmd === '/help') return reply(L.help, kb);
+  if ((cmd === '/yangilik' || cmd === '/news') && String(m.from.id) === adminId()) {
+    const body = text.slice(cmd.length).trim().slice(0, 3500);
+    if (body.length < 5) return reply('Namuna: /yangilik Yangi imkoniyat haqida matn...');
+    const [row] = await db('news', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ text: body, status: 'draft' }) });
+    return tg('sendMessage', { chat_id: m.chat.id, text: 'YANGILIK #' + row.id + ' (qoralama)\n\n' + body + '\n\nHammaga yuborilsinmi? (barcha faol bot foydalanuvchilari)', reply_markup: { inline_keyboard: [[{ text: '📣 Hammaga yuborish', callback_data: 'nw:' + row.id }], [{ text: '❌ Bekor qilish', callback_data: 'nx:' + row.id }]] } }).catch(e => console.error(e));
+  }
   if (cmd === '/terms') return reply(L.terms);
   if (cmd === '/paysupport' || cmd === '/support') {
     const rest = text.slice(cmd.length).trim();
