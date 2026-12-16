@@ -43,9 +43,9 @@ img{display:block;max-width:100%}
 @keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 @keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
 .tab{display:none}.tab.active{display:block;animation:rise .25s ease both}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.amb i,.ph,.stats b.shim,.hero::after,.soon .key::after{animation:none!important}*{transition-duration:.25s!important}}
 
 /* Yuqori qism */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -309,7 +309,7 @@ body.sheet-on .amb i{animation-play-state:paused}
 input,select,textarea{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09);border-radius:14px;transition:border-color .3s,background .3s}
 input:focus,select:focus,textarea:focus{background:rgba(255,255,255,.07);border-color:rgba(232,201,135,.5)}
 .tab.active{animation:tabIn .5s var(--ge) both}
-@keyframes tabIn{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes tabIn{from{transform:translateY(10px) scale(.992)}to{transform:none}}
 .tab.active>*{animation:tabIn .55s var(--ge) both}
 .tab.active>*:nth-child(2){animation-delay:.03s}.tab.active>*:nth-child(3){animation-delay:.06s}.tab.active>*:nth-child(4){animation-delay:.09s}.tab.active>*:nth-child(n+5){animation-delay:.12s}
 /* pastki menyu — suzuvchi shisha kapsula */
@@ -387,7 +387,7 @@ input:focus,select:focus,textarea:focus{background:rgba(255,255,255,.07);border-
 /* sahifalar: tanlangan tomonga silliq suriladi */
 .tab.active{animation:tabSlide .42s var(--ios) both}
 .tab.active>*{animation:none}
-@keyframes tabSlide{from{opacity:0;transform:translateX(calc(var(--dir) * 28px))}to{opacity:1;transform:none}}
+@keyframes tabSlide{from{transform:translateX(calc(var(--dir) * 28px))}to{transform:none}}
 /* pastki menyu: tanlov belgisi tugmalar orasida suzib o'tadi */
 .nav{position:fixed}
 .nav .key,.nav .key.on{background:transparent!important;border-color:transparent;box-shadow:none!important;position:relative;z-index:1;transition:color .3s,transform .5s var(--spr)}
@@ -449,10 +449,6 @@ body.sheet-on .nav{transform:translateY(130%)}
 .amb i:nth-child(2){background:radial-gradient(closest-side,rgba(143,240,208,.12),transparent 70%)}
 .amb i:nth-child(3){background:radial-gradient(closest-side,rgba(184,172,255,.12),transparent 70%)}
 /* kirish: bosh sahifa bloklari yumshoq ko'tarilib chiqadi (faqat birinchi chizishda) */
-@keyframes riseIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
-.app>*{animation:riseIn .7s var(--ge) both}
-.app>*:nth-child(2){animation-delay:.04s}.app>*:nth-child(3){animation-delay:.08s}.app>*:nth-child(4){animation-delay:.12s}
-.app>*:nth-child(5){animation-delay:.16s}.app>*:nth-child(n+6){animation-delay:.2s}
 /* kursor bor qurilmalarda (kompyuter) yengil ko'tarilish */
 @media (hover:hover){
   .card.tap{transition:transform .45s var(--ge),border-color .3s,box-shadow .35s}
@@ -469,6 +465,16 @@ body.sheet-on .nav{transform:translateY(130%)}
 .hello-b{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,15,20,.97)}
 /* juda kichik telefonlar */
 @media (max-width:370px){.hello-av{width:70px;height:78px}.hello{right:8px}}
+
+/* ===== ISHLASH: scroll va animatsiya qotmasligi uchun ===== */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nav{background:linear-gradient(180deg,rgba(12,13,18,0),rgba(12,13,18,.94) 32%)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 18px 40px -16px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.nav{background:rgba(16,18,24,.96)!important}
+.amb i{width:70vmax;height:70vmax}
+.amb i:nth-child(1){left:-30vmax;top:-30vmax}
+.amb i:nth-child(2){right:-32vmax}
+.amb i:nth-child(3){left:-12vmax;bottom:-40vmax}
+.card,.key{will-change:auto}
 </style>
 </head>
 <body>
@@ -504,10 +510,10 @@ const D = {
   ago_now: ['hozirgina', 'только что', 'just now'], ago_m: ['{n} daq oldin', '{n} мин назад', '{n} min ago'], ago_h: ['{n} soat oldin', '{n} ч назад', '{n} h ago'], ago_d: ['{n} kun oldin', '{n} дн назад', '{n} d ago'],
   views_l: ['Ko‘rishlar', 'Просмотры', 'Views'], ad_lbl: ['REKLAMA', 'РЕКЛАМА', 'AD'], more_info: ['Batafsil ko‘rish →', 'Подробнее →', 'Details →'],
   sc_lock_t: ['Professional senariylar', 'Профессиональные сценарии', 'Professional scripts'], sc_lock_s: ['G‘oyadan syomkagacha: har bir kadr soniyasigacha yozilgan.', 'От идеи до съёмки: каждый кадр расписан по секундам.', 'From idea to shoot: every shot timed to the second.'],
-  sc_f1: ['25 soha × 40 format — har biriga o‘z uslubi, muhiti va hook’i', '25 ниш × 40 форматов — у каждого свой стиль и хук', '25 niches × 40 formats — each with its own style and hook'], sc_prev: ['Amalda qanday ko‘rinadi', 'Как это выглядит', 'How it looks'], sc_prev_n: ['Har bir senariyda aktyor ishtirokidagi video-namuna: kadrlar, kamera harakati va yozuvlar', 'В каждом сценарии видео-превью: кадры, движение камеры и текст', 'Every script has a preview: shots, camera moves and on-screen text'],
+  sc_f1: ['8 ta professional senariy — har biri kadrma-kadr rejalangan', '8 профессиональных сценариев — каждый расписан по кадрам', '8 professional scripts — each planned shot by shot'], sc_prev: ['Amalda qanday ko‘rinadi', 'Как это выглядит', 'How it looks'], sc_prev_n: ['Har bir senariyda aktyor ishtirokidagi video-namuna: kadrlar, kamera harakati va yozuvlar', 'В каждом сценарии видео-превью: кадры, движение камеры и текст', 'Every script has a preview: shots, camera moves and on-screen text'],
   sc_f2: ['Kadrlar ro‘yxati, kamera harakati, ekrandagi matn', 'Раскадровка, движение камеры, текст на экране', 'Shot list, camera moves, on-screen text'],
   sc_f3: ['Joy, aktyorlar, rekvizit, texnika, yorug‘lik, musiqa', 'Локация, актёры, реквизит, техника, свет, музыка', 'Location, cast, props, gear, light, music'],
-  sc_f4: ['Montaj, caption, xeshteg, byudjet va vaqt', 'Монтаж, подпись, хештеги, бюджет и время', 'Editing, caption, hashtags, budget and time'],
+  sc_f4: ['Har bir kadrning aniq vaqt kodi va ekrandagi matni', 'Точный тайминг каждого кадра и текст на экране', 'Exact timing for every shot and on-screen text'],
   sc_f5: ['Bir marta to‘lov — umrbod kirish', 'Одна оплата — доступ навсегда', 'One payment, lifetime access'],
   sc_sample: ['Ichida nima bor (namuna)', 'Что внутри (пример)', 'What is inside (sample)'], sc_search: ['Soha yoki format', 'Ниша или формат', 'Niche or format'], sc_all: ['Hammasi', 'Все', 'All'],
   sc_count: ['{n} ta senariy', '{n} сценариев', '{n} scripts'], sc_owner: [' · egasi sifatida ochiq', ' · открыто владельцу', ' · open for owner'],
@@ -867,7 +873,7 @@ document.addEventListener('error', e => {
     im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#242834"/><path d="M30 65l15-18 12 14 8-9 15 13z" fill="#4a5163"/><circle cx="38" cy="38" r="7" fill="#4a5163"/></svg>');
   }
 }, true);
-const IMG = (src, cls, alt) => '<img class="ph ' + (cls || '') + '" src="' + src + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">';
+const IMG = (src, cls, alt) => '<img class="ph ' + (cls || '') + '" src="' + src + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async" onload="this.classList.remove(\'ph\')" onerror="this.classList.remove(\'ph\')">';
 const sv = (a, b, txt) => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="200" y="240" font-size="150" text-anchor="middle" fill="rgba(255,255,255,.55)" font-family="Arial" font-weight="700">' + txt + '</text></svg>');
 function avatar(p, big) {
   const cls = 'av' + (big ? ' big' : '');
