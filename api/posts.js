@@ -151,7 +151,29 @@ return async (req, res) => {
     }
 
     res.setHeader('Cache-Control', 'no-store');
-    const user = getUser(req.headers['x-telegram-init-data']);
+    // BOT TEKSHIRUVI: brauzerda /api/posts?diag=1 oching — bot, webhook va admin holatini ko'rsatadi va webhookni qayta ulaydi
+  if (req.query.diag) {
+    const out = {};
+    try {
+      if (!process.env.BOT_TOKEN) return res.status(200).json({ xato: 'Vercel’da BOT_TOKEN yo‘q' });
+      const me = await tg('getMe', {}).catch(e => { throw new Error('BOT_TOKEN noto‘g‘ri yoki eskirgan: ' + e.message); });
+      out.bot = '@' + me.username;
+      out.admin_id = adminId() ? 'o‘rnatilgan' : 'YO‘Q — Vercel’da ADMIN_ID qo‘shing';
+      if (Date.now() - lastDiag > 15000) {
+        lastDiag = Date.now();
+        await tg('setWebhook', { url: 'https://' + req.headers.host + '/api/posts?hook=1', secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query', 'callback_query'] });
+        out.webhook_qayta_ulandi = 'ha';
+        if (adminId()) out.adminga_sinov_xabari = await tg('sendMessage', { chat_id: adminId(), text: '✅ SYNAPSE bot ishlayapti. Shikoyat va to‘lov xabarlari shu yerga keladi.' }).then(() => 'yuborildi', e => 'XATO: ' + e.message + ' (botga /start yozganmisiz? ADMIN_ID to‘g‘rimi?)');
+      }
+      const w = await tg('getWebhookInfo', {});
+      out.webhook = w.url || 'YO‘Q';
+      out.kutilayotgan_xabarlar = w.pending_update_count;
+      out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
+    } catch (e) { out.xato = e.message; }
+    return res.status(200).json(out);
+  }
+
+  const user = getUser(req.headers['x-telegram-init-data']);
     const isAdmin = !!user && String(user.id) === adminId();
 
     // ---------- O'QISH ----------
@@ -654,7 +676,8 @@ async function webhook(update) {
 const lastReport = new Map();
 const botSeen = new Map(); // bot: bir foydalanuvchiga juda tez-tez javob bermaslik
 const lastFb = new Map();
-let feedC = null; // lenta uchun qisqa xotira (4 soniya)
+let feedC = null;
+let lastDiag = 0; // bot tekshiruvi tez-tez chaqirilmasin // lenta uchun qisqa xotira (4 soniya)
 
 module.exports = async (req, res) => {
   if (req.query.r === 'people') return peopleHandler(req, res);
@@ -671,6 +694,28 @@ module.exports = async (req, res) => {
       console.error(e);
       return res.status(500).json({}); // Telegram qayta yuboradi
     }
+  }
+
+  // BOT TEKSHIRUVI: brauzerda /api/posts?diag=1 oching — bot, webhook va admin holatini ko'rsatadi va webhookni qayta ulaydi
+  if (req.query.diag) {
+    const out = {};
+    try {
+      if (!process.env.BOT_TOKEN) return res.status(200).json({ xato: 'Vercel’da BOT_TOKEN yo‘q' });
+      const me = await tg('getMe', {}).catch(e => { throw new Error('BOT_TOKEN noto‘g‘ri yoki eskirgan: ' + e.message); });
+      out.bot = '@' + me.username;
+      out.admin_id = adminId() ? 'o‘rnatilgan' : 'YO‘Q — Vercel’da ADMIN_ID qo‘shing';
+      if (Date.now() - lastDiag > 15000) {
+        lastDiag = Date.now();
+        await tg('setWebhook', { url: 'https://' + req.headers.host + '/api/posts?hook=1', secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query', 'callback_query'] });
+        out.webhook_qayta_ulandi = 'ha';
+        if (adminId()) out.adminga_sinov_xabari = await tg('sendMessage', { chat_id: adminId(), text: '✅ SYNAPSE bot ishlayapti. Shikoyat va to‘lov xabarlari shu yerga keladi.' }).then(() => 'yuborildi', e => 'XATO: ' + e.message + ' (botga /start yozganmisiz? ADMIN_ID to‘g‘rimi?)');
+      }
+      const w = await tg('getWebhookInfo', {});
+      out.webhook = w.url || 'YO‘Q';
+      out.kutilayotgan_xabarlar = w.pending_update_count;
+      out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
+    } catch (e) { out.xato = e.message; }
+    return res.status(200).json(out);
   }
 
   const user = getUser(req.headers['x-telegram-init-data']);
