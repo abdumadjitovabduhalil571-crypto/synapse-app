@@ -409,10 +409,20 @@ const POST_TYPES = ['Brend', 'Ijrochi']; // Brend = kerak, Ijrochi = xizmat takl
 
 // NARXLAR VA LIMITLAR: shu yerdan o'zgartirasiz
 const PRODUCTS = {
-  vip: { name: 'VIP e’lon', stars: 25, uzs: 7000 },
-  middle: { name: 'Middle (30 kun)', stars: 70, uzs: 19000 },
-  pro: { name: 'Pro (30 kun)', stars: 160, uzs: 45000 }
+  vip: { name: 'Uchqun — VIP e’lon', stars: 15, uzs: 4000 },
+  middle: { name: 'Parvoz (30 kun)', stars: 49, uzs: 12000 },
+  pro: { name: 'Cho‘qqi (30 kun)', stars: 99, uzs: 25000 },
+  scen: { name: 'Senariylar — 1000 ta', stars: 225, uzs: 55000 }
 };
+const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
+
+// Senariylar bo'limiga kirish (Supabase: scen_access jadvali)
+async function hasScen(userId) {
+  try { return (await db('scen_access?select=user_id&user_id=eq.' + Number(userId))).length > 0; } catch (e) { return false; }
+}
+async function grantScen(userId, charge, method) {
+  await db('scen_access', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ user_id: Number(userId), charge_id: charge || null, method }) });
+}
 const LIMITS = { free: 3, middle: 10, pro: 30 }; // 24 soatda e'lon soni
 
 // Telegram foydalanuvchisini tekshirish (soxtalashtirib bo'lmaydi)
@@ -470,9 +480,11 @@ async function cannotBuy(userId, product, postId) {
     const [p] = await db('posts?select=*&id=eq.' + Number(postId) + '&user_id=eq.' + Number(userId));
     if (!p) return 'E’lon topilmadi';
     if (p.vip) return 'Bu e’lon allaqachon VIP';
+  } else if (product === 'scen') {
+    if (await hasScen(userId)) return 'Senariylar sizda allaqachon ochiq';
   } else if (product === 'middle') {
     const s = await activeSub(userId);
-    if (s && s.plan === 'pro') return 'Sizda Pro faol';
+    if (s && s.plan === 'pro') return 'Sizda Cho‘qqi faol';
   }
   return null;
 }
@@ -482,24 +494,24 @@ const BOT = {
   uz: {
     open: '🚀 SYNAPSE ni ochish', share: '📣 Do‘stlarga ulashish', shareText: 'SYNAPSE: brend, mutaxassis, brend yuzi va rassomlar bozori',
     start: 'Salom{name}! 👋\nSYNAPSE: brend, mutaxassis, brend yuzi va rassomlarni birlashtiruvchi onlayn bozor.\n\n⭐ Brend yuzi · 📈 SMM · 🎬 Mobilograf · 🖌 Dizayn · 🎨 Rassomlar\n\nBoshlash uchun pastdagi tugmani bosing 👇',
-    help: 'Yordam ℹ️\n\n1) E’lon berish: ilovada «E’lon» → yo‘nalish tanlang → shablonni to‘ldiring.\n2) Profil: «Kabinet» → profil yarating va portfolio qo‘shing.\n3) Rasmlar avtomatik kichraytiriladi, tiniqligi saqlanadi.\n4) VIP, Middle va Pro: «Tariflar» bo‘limi.\n5) Telegram sozlamalarida @username o‘rnatilgan bo‘lishi kerak.\n\nMuammo bo‘lsa: /paysupport muammo matni\nShartlar: /terms',
-    terms: 'Shartlar: VIP e’lonni lentada yuqoriga chiqaradi. Middle va Pro 30 kun amal qiladi, avtomatik uzaytirilmaydi. Xizmat yoqilmasa, pul qaytariladi. SYNAPSE e’lon egalari o‘rtasidagi bitimga kafil emas. Yordam: /paysupport',
+    help: 'Yordam ℹ️\n\n1) E’lon berish: ilovada «E’lon» → yo‘nalish tanlang → shablonni to‘ldiring.\n2) Profil: «Kabinet» → profil yarating va portfolio qo‘shing.\n3) Rasmlar avtomatik kichraytiriladi, tiniqligi saqlanadi.\n4) Uchqun (VIP), Parvoz va Cho‘qqi: «Tariflar» bo‘limi.\n5) Telegram sozlamalarida @username o‘rnatilgan bo‘lishi kerak.\n\nMuammo bo‘lsa: /paysupport muammo matni\nShartlar: /terms',
+    terms: 'Shartlar: VIP e’lonni lentada yuqoriga chiqaradi. Parvoz va Cho‘qqi 30 kun amal qiladi, avtomatik uzaytirilmaydi. Xizmat yoqilmasa, pul qaytariladi. SYNAPSE e’lon egalari o‘rtasidagi bitimga kafil emas. Yordam: /paysupport',
     supportAsk: 'Muammoni shunday yozing:\n/paysupport muammo matni', supportSent: 'So‘rovingiz adminga yuborildi ✅',
     unknown: 'Buyruqlar: /help — yordam, /terms — shartlar. Ilovani pastdagi tugma orqali oching 👇'
   },
   ru: {
     open: '🚀 Открыть SYNAPSE', share: '📣 Поделиться с друзьями', shareText: 'SYNAPSE: площадка брендов, специалистов, лиц бренда и художников',
     start: 'Привет{name}! 👋\nSYNAPSE — онлайн-площадка для брендов, специалистов, лиц бренда и художников.\n\n⭐ Лицо бренда · 📈 SMM · 🎬 Мобилограф · 🖌 Дизайн · 🎨 Художники\n\nНажмите кнопку ниже, чтобы начать 👇',
-    help: 'Помощь ℹ️\n\n1) Объявление: в приложении «Объявл.» → выберите направление → заполните шаблон.\n2) Профиль: «Кабинет» → создайте профиль и добавьте портфолио.\n3) Фото сжимаются автоматически, чёткость сохраняется.\n4) VIP, Middle и Pro: раздел «Тарифы».\n5) В настройках Telegram должен быть задан @username.\n\nЕсли проблема: /paysupport текст проблемы\nУсловия: /terms',
-    terms: 'Условия: VIP поднимает объявление в ленте. Middle и Pro действуют 30 дней и не продлеваются автоматически. Если услугу не удалось включить, деньги возвращаются. SYNAPSE не гарантирует сделки между пользователями. Помощь: /paysupport',
+    help: 'Помощь ℹ️\n\n1) Объявление: в приложении «Объявл.» → выберите направление → заполните шаблон.\n2) Профиль: «Кабинет» → создайте профиль и добавьте портфолио.\n3) Фото сжимаются автоматически, чёткость сохраняется.\n4) Uchqun (VIP), Parvoz и Cho‘qqi: раздел «Тарифы».\n5) В настройках Telegram должен быть задан @username.\n\nЕсли проблема: /paysupport текст проблемы\nУсловия: /terms',
+    terms: 'Условия: VIP поднимает объявление в ленте. Parvoz и Cho‘qqi действуют 30 дней и не продлеваются автоматически. Если услугу не удалось включить, деньги возвращаются. SYNAPSE не гарантирует сделки между пользователями. Помощь: /paysupport',
     supportAsk: 'Опишите проблему так:\n/paysupport текст проблемы', supportSent: 'Ваш запрос отправлен администратору ✅',
     unknown: 'Команды: /help — помощь, /terms — условия. Откройте приложение кнопкой ниже 👇'
   },
   en: {
     open: '🚀 Open SYNAPSE', share: '📣 Share with friends', shareText: 'SYNAPSE: a marketplace for brands, specialists, brand faces and artists',
     start: 'Hi{name}! 👋\nSYNAPSE is an online marketplace that connects brands, specialists, brand faces and artists.\n\n⭐ Brand face · 📈 SMM · 🎬 Mobile video · 🖌 Design · 🎨 Artists\n\nTap the button below to start 👇',
-    help: 'Help ℹ️\n\n1) Post: in the app open “Post” → pick a category → fill in the template.\n2) Profile: “Account” → create a profile and add a portfolio.\n3) Images are resized automatically and stay sharp.\n4) VIP, Middle and Pro: the “Plans” section.\n5) A Telegram @username must be set in your Telegram settings.\n\nProblem? /paysupport your message\nTerms: /terms',
-    terms: 'Terms: VIP moves a post to the top of the feed. Middle and Pro last 30 days and do not renew automatically. If a service cannot be activated, you are refunded. SYNAPSE does not guarantee deals between users. Help: /paysupport',
+    help: 'Help ℹ️\n\n1) Post: in the app open “Post” → pick a category → fill in the template.\n2) Profile: “Account” → create a profile and add a portfolio.\n3) Images are resized automatically and stay sharp.\n4) Uchqun (VIP), Parvoz and Cho‘qqi: the “Plans” section.\n5) A Telegram @username must be set in your Telegram settings.\n\nProblem? /paysupport your message\nTerms: /terms',
+    terms: 'Terms: VIP moves a post to the top of the feed. Parvoz and Cho‘qqi last 30 days and do not renew automatically. If a service cannot be activated, you are refunded. SYNAPSE does not guarantee deals between users. Help: /paysupport',
     supportAsk: 'Describe the problem like this:\n/paysupport your message', supportSent: 'Your request was sent to the admin ✅',
     unknown: 'Commands: /help for help, /terms for terms. Open the app with the button below 👇'
   }
@@ -522,6 +534,12 @@ async function webhook(update) {
   if (paid) {
     const [product, postId] = String(paid.invoice_payload).split(':');
     const charge = paid.telegram_payment_charge_id;
+    if (product === 'scen') {
+      await grantScen(m.from.id, charge, 'stars');
+      await db('payments', post({ user_id: m.from.id, username: m.from.username || null, product, post_id: null, method: 'stars', amount: paid.total_amount, charge_id: charge, status: 'paid' })).catch(e => console.error(e));
+      await notify(m.chat.id, 'To‘lov qabul qilindi ✅ Senariylar bo‘limi siz uchun ochildi — 1000 ta senariy.');
+      return notify(adminId(), 'YANGI TO‘LOV\nSenariylar: ' + paid.total_amount + ' Stars\nKimdan: ' + (m.from.username ? '@' + m.from.username : m.from.id));
+    }
     const find = () => db('payments?select=*&charge_id=eq.' + encodeURIComponent(charge));
     let [row] = await find();
     if (!row) {
@@ -572,7 +590,10 @@ async function webhook(update) {
     const [p] = id ? await db('payments?select=*&id=eq.' + id) : [];
     if (!p || p.status !== 'paid') return notify(m.chat.id, 'Bunday to‘langan to‘lov topilmadi. Namuna: /refund 12');
     if (p.method === 'stars') await tg('refundStarPayment', { user_id: p.user_id, telegram_payment_charge_id: p.charge_id });
-    await rpc('refund_payment', { p_id: p.id });
+    if (p.product === 'scen') {
+      await db('scen_access?user_id=eq.' + Number(p.user_id), { method: 'DELETE' });
+      await db('payments?id=eq.' + p.id, patch({ status: 'refunded' }));
+    } else await rpc('refund_payment', { p_id: p.id });
     return notify(m.chat.id, p.method === 'stars' ? 'Stars qaytarildi, xizmat bekor qilindi.' : 'Xizmat bekor qilindi. Pulni kartadan o‘zingiz qaytaring.');
   }
   if (m.chat.type === 'private') {
@@ -612,6 +633,13 @@ module.exports = async (req, res) => {
   const send = (code, data) => res.status(code).json(data);
 
   try {
+    if (req.method === 'GET' && req.query.scen) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      if (!isAdmin && !(await hasScen(user.id))) return send(200, { locked: true });
+      const id = Number(req.query.id);
+      if (id) { const one = SCN.get(id); return one ? send(200, one) : send(404, { error: 'Topilmadi' }); }
+      return send(200, { cats: SCN.CATS, list: SCN.LIST, owner: isAdmin });
+    }
     if (req.method === 'GET') {
       if (req.query.fresh) feedC = null;
       if (!feedC || Date.now() - feedC.t > 4000) {
@@ -630,7 +658,7 @@ module.exports = async (req, res) => {
         const mine = user && subs.find(s => String(s.user_id) === String(user.id));
         pay = {
           products: PRODUCTS, limits: LIMITS,
-          me: mine ? { plan: mine.plan, expires: mine.expires_at, vipLeft: mine.vip_left } : { plan: 'free' },
+          me: { ...(mine ? { plan: mine.plan, expires: mine.expires_at, vipLeft: mine.vip_left } : { plan: 'free' }), scen: !!user && (isAdmin || await hasScen(user.id)) },
           card: user && process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null,
           pending: isAdmin ? await db('payments?select=*&status=eq.pending&method=eq.card&order=created_at.asc') : []
         };
@@ -690,7 +718,8 @@ module.exports = async (req, res) => {
       if (act === 'decide' && isAdmin) {
         const [p] = await db('payments?select=*&method=eq.card&status=eq.pending&id=eq.' + Number(b.id));
         if (!p) return send(404, { error: 'To‘lov topilmadi' });
-        if (b.ok === true) await rpc('apply_payment', { p_id: p.id });
+        if (b.ok === true && p.product === 'scen') { await grantScen(p.user_id, null, 'card'); await db('payments?id=eq.' + p.id, patch({ status: 'paid' })); }
+        else if (b.ok === true) await rpc('apply_payment', { p_id: p.id });
         else await db('payments?id=eq.' + p.id, patch({ status: 'rejected' }));
         await notify(p.user_id, b.ok === true ? 'To‘lov tasdiqlandi ✅ ' + PRODUCTS[p.product].name + ' yoqildi.' : 'To‘lov tasdiqlanmadi. Yordam: /paysupport');
         return send(200, { ok: true });
