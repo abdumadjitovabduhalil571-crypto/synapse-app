@@ -1853,51 +1853,19 @@ function runIntro() {
   word.innerHTML = 'SYNAPSE'.split('').map(c => '<span>' + c + '</span>').join('');
   // iPhone: ovoz jim rejimda ham media sifatida chalinsin
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  // Ovozni oldindan WAV faylga aylantiramiz — <audio> orqali barcha telefonlarda ishonchli chalinadi
-  const SR = 44100, LEN = 3.2;
-  const build = c => {
-    const now = .02, out = c.createGain(); out.gain.value = .55;
-    const conv = c.createConvolver(), n = SR * 2.2, ir = c.createBuffer(2, n, SR);
-    for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
-    conv.buffer = ir; const wet = c.createGain(); wet.gain.value = .4;
-    out.connect(c.destination); out.connect(conv); conv.connect(wet); wet.connect(c.destination);
-    const nb = c.createBuffer(1, SR * 1.1, SR), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    const ns = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = nb; bp.type = 'bandpass'; bp.Q.value = .8;
-    bp.frequency.setValueAtTime(250, now); bp.frequency.exponentialRampToValueAtTime(3600, now + .8);
-    ng.gain.setValueAtTime(0, now); ng.gain.linearRampToValueAtTime(.13, now + .38); ng.gain.exponentialRampToValueAtTime(.001, now + 1);
-    ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(now); ns.stop(now + 1.1);
-    [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
-      const tt = now + .42 + i * .07;
-      [['sine', 1, .2], ['triangle', 2, .03], ['sine', 3.01, .018]].forEach(([type, mul, amp]) => {
-        const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f * mul;
-        g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(amp, tt + .012); g.gain.exponentialRampToValueAtTime(.0001, tt + 2.4);
-        o.connect(g); g.connect(out); o.start(tt); o.stop(tt + 2.5);
-      });
-    });
-  };
-  const wav = buf => {
-    const ch = buf.numberOfChannels, len = buf.length, ab = new ArrayBuffer(44 + len * ch * 2), v = new DataView(ab);
-    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
-    w(0, 'RIFF'); v.setUint32(4, 36 + len * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
-    v.setUint32(24, SR, true); v.setUint32(28, SR * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * ch * 2, true);
-    const data = []; for (let k = 0; k < ch; k++) data.push(buf.getChannelData(k));
-    let o = 44; for (let i = 0; i < len; i++) for (let k = 0; k < ch; k++) { const x = Math.max(-1, Math.min(1, data[k][i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); o += 2; }
-    return URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
-  };
-  let audio = null;
-  const ready = (async () => {
-    try {
-      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      const c = new OAC(2, SR * LEN, SR); build(c);
-      const buf = await c.startRendering();
-      audio = new Audio(wav(buf)); audio.preload = 'auto'; audio.setAttribute('playsinline', '');
-    } catch (e) {}
-  })();
+  // Ovoz — tayyor MP3 fayl (chime.mp3). Telefonlar ovozni faqat bosish ichida darhol chaqirilganda chaladi,
+  // shuning uchun play() hech qanday kutishsiz, to'g'ridan-to'g'ri chaqiriladi.
+  const audio = new Audio('/chime.mp3?v=2');
+  audio.preload = 'auto'; audio.setAttribute('playsinline', ''); audio.volume = 1;
+  try { audio.load(); } catch (e) {}
   let played = false;
-  const play = async () => {
-    if (mute || played) return true;
-    await ready; if (!audio) return false;
-    try { audio.currentTime = 0; await audio.play(); played = true; try { localStorage.setItem('syn_heard', today); } catch (e) {} return true; } catch (e) { return false; }
+  const play = () => {
+    if (mute || played) return Promise.resolve(true);
+    try {
+      audio.currentTime = 0;
+      const pr = audio.play();
+      return Promise.resolve(pr).then(() => { played = true; try { localStorage.setItem('syn_heard', today); } catch (e) {} return true; }, () => false);
+    } catch (e) { return Promise.resolve(false); }
   };
   const hap = s => { try { tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred(s || 'light'); } catch (e) {} };
   let over = false, resolve, blocked = false; const timers = [];
@@ -1910,17 +1878,19 @@ function runIntro() {
   const total = seen ? 1900 : 2500;
   timers.push(setTimeout(async () => { hap('light'); const ok = await play(); if (!ok && !mute) blocked = true; }, 450));
   timers.push(setTimeout(() => {
-    // Telefon ovozni avtomatik chalishga ruxsat bermasa — kuniga bir marta "Boshlash" tugmasi bilan ovoz chalinadi
-    if (blocked && !heardToday && !played) { goBtn.classList.add('show'); skipBtn.style.display = 'none'; return; }
+    // Telefon ovozni avtomatik chalishga ruxsat bermasa — "Boshlash" tugmasi chiqadi, bosilganda ovoz chalinadi
+    if (blocked && !played) { goBtn.classList.add('show'); skipBtn.style.display = 'none'; return; }
     finish();
   }, total));
-  goBtn.addEventListener('click', async () => { hap('medium'); goBtn.classList.remove('show'); await play(); setTimeout(finish, 650); });
+  goBtn.addEventListener('click', () => { play(); hap('medium'); goBtn.classList.remove('show'); setTimeout(finish, 700); });
   skipBtn.addEventListener('click', () => { play(); finish(); });
   sndBtn.addEventListener('click', e => {
     e.stopPropagation(); mute = !mute; sndBtn.textContent = mute ? '🔇' : '🔊';
     try { localStorage.setItem('syn_mute', mute ? '1' : '0'); } catch (x) {}
     if (!mute) { played = false; play(); }
   });
+  $('splash').addEventListener('touchend', () => { if (!played) play(); }, { passive: true });
+  $('splash').addEventListener('click', () => { if (!played) play(); });
   return { done, skip: finish };
 }
 
