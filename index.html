@@ -427,6 +427,18 @@ body.sheet-on .nav{transform:translateY(130%)}
 .prev{position:relative;border-radius:18px;overflow:hidden;background:#000;max-width:340px;margin:6px auto 0}
 .prev canvas{display:block;width:100%;aspect-ratio:9/16}
 .prev-b{position:absolute;right:10px;bottom:16px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.3)}
+.hello{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:flex-end;gap:8px;max-width:calc(100% - 24px);pointer-events:none;opacity:0;transform:translateY(24px) scale(.96);transition:opacity .45s var(--ios),transform .6s var(--spr)}
+.hello.in{opacity:1;transform:none;pointer-events:auto}
+.hello.out{opacity:0;transform:translateY(16px) scale(.97);transition:opacity .35s ease,transform .4s ease}
+.hello-b{position:relative;max-width:230px;padding:12px 30px 12px 14px;border-radius:18px 18px 4px 18px;background:rgba(18,19,24,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(232,201,135,.35);box-shadow:0 14px 34px -12px rgba(0,0,0,.8);font-size:12.5px;line-height:1.4;color:#e9e7e1}
+.hello-b b{display:block;font-size:15px;color:var(--gold);margin-bottom:3px}
+.hello-x{position:absolute;top:6px;right:8px;font-size:12px;color:var(--muted);background:none;border:0;padding:4px}
+.hello-av{width:86px;height:95px;flex:0 0 auto;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(232,201,135,.35),rgba(232,201,135,.06) 70%);border:1px solid rgba(232,201,135,.35);box-shadow:0 12px 30px -10px rgba(232,201,135,.5)}
+.hello-av svg{width:100%;height:100%;display:block}
+.hello .av-arm{animation:avWave 1.1s .6s ease-in-out 4}
+@keyframes avWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(12deg)}}
+.hello .av-eyes{animation:avBlink 4s 1.5s infinite;transform-origin:100px 106px}
+@keyframes avBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 </style>
 </head>
 <body>
@@ -457,11 +469,12 @@ const D = {
   help_bot: ['Botga yozish', 'Написать боту', 'Message the bot'],
   help_hint: ['Savolingiz qolsa, botga /paysupport va muammo matnini yozing.', 'Если остались вопросы, напишите боту /paysupport и текст проблемы.', 'Still stuck? Message the bot: /paysupport and your problem.'],
   skip: ['O‘tkazish ›', 'Пропустить ›', 'Skip ›'],
-  n_scen: ['Senariy', 'Сценарии', 'Scripts'], sc_guide: ['Video qo‘llanma: senariy bilan syomka', 'Видео-гид: съёмка по сценарию', 'Video guide: shooting with a script'],
+  n_scen: ['Senariy', 'Сценарии', 'Scripts'],
+  hello_t: ['Salom{n}! 👋', 'Привет{n}! 👋', 'Hi{n}! 👋'], hello_s: ['SYNAPSE’ga xush kelibsiz! Men Abduhalil — loyiha asoschisiman. Ijodingizga omad tilayman!', 'Добро пожаловать в SYNAPSE! Я Абдухалил — основатель проекта. Удачи в творчестве!', 'Welcome to SYNAPSE! I’m Abduhalil, the founder. Good luck with your work!'], sc_guide: ['Video qo‘llanma: senariy bilan syomka', 'Видео-гид: съёмка по сценарию', 'Video guide: shooting with a script'],
   ago_now: ['hozirgina', 'только что', 'just now'], ago_m: ['{n} daq oldin', '{n} мин назад', '{n} min ago'], ago_h: ['{n} soat oldin', '{n} ч назад', '{n} h ago'], ago_d: ['{n} kun oldin', '{n} дн назад', '{n} d ago'],
   views_l: ['Ko‘rishlar', 'Просмотры', 'Views'], ad_lbl: ['REKLAMA', 'РЕКЛАМА', 'AD'], more_info: ['Batafsil ko‘rish →', 'Подробнее →', 'Details →'],
-  sc_lock_t: ['1 500 000 ta tayyor senariy', '1 500 000 готовых сценариев', '1,500,000 ready-made scripts'], sc_lock_s: ['G‘oyadan syomkagacha: har bir kadr soniyasigacha yozilgan.', 'От идеи до съёмки: каждый кадр расписан по секундам.', 'From idea to shoot: every shot timed to the second.'],
-  sc_f1: ['25 soha × 40 format × 5 uslub × 10 hook × 6 muhit: har biri o‘zgacha', '25 ниш × 40 форматов × 5 стилей × 10 хуков × 6 локаций', '25 niches × 40 formats × 5 styles × 10 hooks × 6 settings'], sc_prev: ['Amalda qanday ko‘rinadi', 'Как это выглядит', 'How it looks'], sc_prev_n: ['Har bir senariyda video-namuna: kadrlar, kamera harakati va ekrandagi yozuv', 'В каждом сценарии видео-превью: кадры, движение камеры и текст', 'Every script has a preview: shots, camera moves and on-screen text'],
+  sc_lock_t: ['1000 ta tayyor senariy', '1000 готовых сценариев', '1000 ready-made scripts'], sc_lock_s: ['G‘oyadan syomkagacha: har bir kadr soniyasigacha yozilgan.', 'От идеи до съёмки: каждый кадр расписан по секундам.', 'From idea to shoot: every shot timed to the second.'],
+  sc_f1: ['25 soha × 40 format — har biriga o‘z uslubi, muhiti va hook’i', '25 ниш × 40 форматов — у каждого свой стиль и хук', '25 niches × 40 formats — each with its own style and hook'], sc_prev: ['Amalda qanday ko‘rinadi', 'Как это выглядит', 'How it looks'], sc_prev_n: ['Har bir senariyda aktyor ishtirokidagi video-namuna: kadrlar, kamera harakati va yozuvlar', 'В каждом сценарии видео-превью: кадры, движение камеры и текст', 'Every script has a preview: shots, camera moves and on-screen text'],
   sc_f2: ['Kadrlar ro‘yxati, kamera harakati, ekrandagi matn', 'Раскадровка, движение камеры, текст на экране', 'Shot list, camera moves, on-screen text'],
   sc_f3: ['Joy, aktyorlar, rekvizit, texnika, yorug‘lik, musiqa', 'Локация, актёры, реквизит, техника, свет, музыка', 'Location, cast, props, gear, light, music'],
   sc_f4: ['Montaj, caption, xeshteg, byudjet va vaqt', 'Монтаж, подпись, хештеги, бюджет и время', 'Editing, caption, hashtags, budget and time'],
@@ -675,6 +688,26 @@ function countView(p) {
   VIEWED.add(p.id); p.views = (p.views || 0) + 1;
   try { localStorage.setItem('syn_viewed', JSON.stringify([...VIEWED].slice(-500))); } catch (e) {}
   api('/api/posts?view=' + Number(p.id), 'POST', {}).catch(() => {});
+}
+
+const AVATAR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">  <defs>    <linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2433"/><stop offset="1" stop-color="#5a1824"/></linearGradient>    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9bf98"/><stop offset="1" stop-color="#d9a47c"/></linearGradient>    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d16"/><stop offset="1" stop-color="#120c09"/></linearGradient>  </defs>  <!-- waving arm (behind body) -->  <g class="av-arm" style="transform-origin:150px 168px">    <path d="M146 170 C160 150 168 128 170 104" stroke="#eef2f8" stroke-width="20" stroke-linecap="round" fill="none"/>    <path d="M146 170 C160 150 168 128 170 104" stroke="#d7dde8" stroke-width="20" stroke-linecap="round" fill="none" opacity=".25"/>    <g transform="translate(170 96)">      <ellipse cx="0" cy="0" rx="13" ry="15" fill="url(#skin)"/>      <rect x="-12" y="-26" width="6" height="16" rx="3" fill="#e3b38c"/><rect x="-5" y="-30" width="6" height="18" rx="3" fill="#e3b38c"/>      <rect x="2" y="-28" width="6" height="17" rx="3" fill="#e3b38c"/><rect x="8" y="-22" width="5.5" height="13" rx="2.8" fill="#e3b38c"/>      <rect x="-20" y="-4" width="12" height="6" rx="3" fill="#e3b38c" transform="rotate(-30 -14 -1)"/>    </g>  </g>  <!-- body -->  <path d="M30 220 C32 182 52 162 100 160 C148 162 168 182 170 220 Z" fill="#eef2f8"/>  <path d="M42 220 C44 186 60 170 84 166 L100 205 L116 166 C140 170 156 186 158 220 Z" fill="url(#vest)"/>  <path d="M84 166 L100 205 L116 166" fill="none" stroke="#4a121d" stroke-width="2"/>  <path d="M88 160 L100 176 L112 160 L106 158 L100 164 L94 158 Z" fill="#fff"/>  <path d="M96 170 L104 170 L107 200 L100 210 L93 200 Z" fill="#9c1f30"/><path d="M95.5 165 L104.5 165 L103 172 L97 172 Z" fill="#b0283a"/>  <!-- neck -->  <path d="M88 140 L112 140 L112 162 C106 168 94 168 88 162 Z" fill="#d49a72"/>  <!-- head -->  <ellipse cx="100" cy="104" rx="38" ry="44" fill="url(#skin)"/>  <ellipse cx="62" cy="108" rx="6" ry="10" fill="#dca57e"/><ellipse cx="138" cy="108" rx="6" ry="10" fill="#dca57e"/>  <!-- hair -->  <path d="M60 104 C52 62 74 40 104 42 C134 42 150 62 142 100 C140 90 136 82 130 78 C126 84 120 86 112 86 C100 86 86 82 76 84 C68 88 63 95 60 104 Z" fill="url(#hair)"/>  <path d="M70 70 C86 52 120 48 140 66 C126 60 112 62 100 70 C92 74 80 76 70 70 Z" fill="#2e2119"/>  <path d="M76 84 C96 76 118 70 132 80" stroke="#3d2c22" stroke-width="2" fill="none" opacity=".7"/>  <path d="M84 60 C100 52 118 52 130 60" stroke="#4a372b" stroke-width="2" fill="none" opacity=".5"/>  <!-- brows / eyes -->  <path d="M76 96 Q86 90 95 95" stroke="#1a120d" stroke-width="4.5" stroke-linecap="round" fill="none"/>  <path d="M105 95 Q114 90 124 96" stroke="#1a120d" stroke-width="4.5" stroke-linecap="round" fill="none"/>  <g class="av-eyes"><ellipse cx="86" cy="106" rx="4.2" ry="4.6" fill="#21160f"/><ellipse cx="114" cy="106" rx="4.2" ry="4.6" fill="#21160f"/>  <circle cx="87.4" cy="104.6" r="1.3" fill="#fff"/><circle cx="115.4" cy="104.6" r="1.3" fill="#fff"/></g>  <!-- nose / mouth -->  <path d="M100 108 Q98 120 102 123" stroke="#bf8661" stroke-width="2.4" fill="none" stroke-linecap="round"/>  <path d="M90 132 Q100 139 110 132" stroke="#9c4f3f" stroke-width="3" fill="none" stroke-linecap="round"/>  <ellipse cx="78" cy="122" rx="6" ry="3.5" fill="#e58f7a" opacity=".25"/><ellipse cx="122" cy="122" rx="6" ry="3.5" fill="#e58f7a" opacity=".25"/></svg>';
+const AVATAR_BODY = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">  <defs>    <linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2433"/><stop offset="1" stop-color="#5a1824"/></linearGradient>    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9bf98"/><stop offset="1" stop-color="#d9a47c"/></linearGradient>    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d16"/><stop offset="1" stop-color="#120c09"/></linearGradient>  </defs>  <!-- waving arm (behind body) -->    <!-- body -->  <path d="M30 220 C32 182 52 162 100 160 C148 162 168 182 170 220 Z" fill="#eef2f8"/>  <path d="M42 220 C44 186 60 170 84 166 L100 205 L116 166 C140 170 156 186 158 220 Z" fill="url(#vest)"/>  <path d="M84 166 L100 205 L116 166" fill="none" stroke="#4a121d" stroke-width="2"/>  <path d="M88 160 L100 176 L112 160 L106 158 L100 164 L94 158 Z" fill="#fff"/>  <path d="M96 170 L104 170 L107 200 L100 210 L93 200 Z" fill="#9c1f30"/><path d="M95.5 165 L104.5 165 L103 172 L97 172 Z" fill="#b0283a"/>  <!-- neck -->  <path d="M88 140 L112 140 L112 162 C106 168 94 168 88 162 Z" fill="#d49a72"/>  <!-- head -->  <ellipse cx="100" cy="104" rx="38" ry="44" fill="url(#skin)"/>  <ellipse cx="62" cy="108" rx="6" ry="10" fill="#dca57e"/><ellipse cx="138" cy="108" rx="6" ry="10" fill="#dca57e"/>  <!-- hair -->  <path d="M60 104 C52 62 74 40 104 42 C134 42 150 62 142 100 C140 90 136 82 130 78 C126 84 120 86 112 86 C100 86 86 82 76 84 C68 88 63 95 60 104 Z" fill="url(#hair)"/>  <path d="M70 70 C86 52 120 48 140 66 C126 60 112 62 100 70 C92 74 80 76 70 70 Z" fill="#2e2119"/>  <path d="M76 84 C96 76 118 70 132 80" stroke="#3d2c22" stroke-width="2" fill="none" opacity=".7"/>  <path d="M84 60 C100 52 118 52 130 60" stroke="#4a372b" stroke-width="2" fill="none" opacity=".5"/>  <!-- brows / eyes -->  <path d="M76 96 Q86 90 95 95" stroke="#1a120d" stroke-width="4.5" stroke-linecap="round" fill="none"/>  <path d="M105 95 Q114 90 124 96" stroke="#1a120d" stroke-width="4.5" stroke-linecap="round" fill="none"/>  <g class="av-eyes"><ellipse cx="86" cy="106" rx="4.2" ry="4.6" fill="#21160f"/><ellipse cx="114" cy="106" rx="4.2" ry="4.6" fill="#21160f"/>  <circle cx="87.4" cy="104.6" r="1.3" fill="#fff"/><circle cx="115.4" cy="104.6" r="1.3" fill="#fff"/></g>  <!-- nose / mouth -->  <path d="M100 108 Q98 120 102 123" stroke="#bf8661" stroke-width="2.4" fill="none" stroke-linecap="round"/>  <path d="M90 132 Q100 139 110 132" stroke="#9c4f3f" stroke-width="3" fill="none" stroke-linecap="round"/>  <ellipse cx="78" cy="122" rx="6" ry="3.5" fill="#e58f7a" opacity=".25"/><ellipse cx="122" cy="122" rx="6" ry="3.5" fill="#e58f7a" opacity=".25"/></svg>';
+const AVATAR_ARM = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220"><defs>    <linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2433"/><stop offset="1" stop-color="#5a1824"/></linearGradient>    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9bf98"/><stop offset="1" stop-color="#d9a47c"/></linearGradient>    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d16"/><stop offset="1" stop-color="#120c09"/></linearGradient>  </defs><g class="av-arm" style="transform-origin:150px 168px">    <path d="M146 170 C160 150 168 128 170 104" stroke="#eef2f8" stroke-width="20" stroke-linecap="round" fill="none"/>    <path d="M146 170 C160 150 168 128 170 104" stroke="#d7dde8" stroke-width="20" stroke-linecap="round" fill="none" opacity=".25"/>    <g transform="translate(170 96)">      <ellipse cx="0" cy="0" rx="13" ry="15" fill="url(#skin)"/>      <rect x="-12" y="-26" width="6" height="16" rx="3" fill="#e3b38c"/><rect x="-5" y="-30" width="6" height="18" rx="3" fill="#e3b38c"/>      <rect x="2" y="-28" width="6" height="17" rx="3" fill="#e3b38c"/><rect x="8" y="-22" width="5.5" height="13" rx="2.8" fill="#e3b38c"/>      <rect x="-20" y="-4" width="12" height="6" rx="3" fill="#e3b38c" transform="rotate(-30 -14 -1)"/>    </g>  </g></svg>';
+
+// ============ ASOSCHI AVATARI: yangi kelganlarga salom ============
+function showHello(force) {
+  let seen = false; try { seen = !!localStorage.getItem('syn_hello'); } catch (e) {}
+  if (seen && !force) return;
+  try { localStorage.setItem('syn_hello', '1'); } catch (e) {}
+  const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user, nm = u && u.first_name ? ', ' + String(u.first_name).slice(0, 20) : '';
+  const el = document.createElement('div'); el.className = 'hello';
+  el.innerHTML = '<div class="hello-b"><b>' + esc(t('hello_t', { n: nm })) + '</b><span>' + esc(t('hello_s')) + '</span><button type="button" class="hello-x" aria-label="close">✕</button></div><div class="hello-av">' + AVATAR_SVG + '</div>';
+  document.body.appendChild(el);
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
+  el.querySelector('.hello-x').addEventListener('click', close);
+  requestAnimationFrame(() => el.classList.add('in'));
+  try { tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+  setTimeout(close, 9000);
 }
 
 // ============ TARIF NOMLARI ============
@@ -1811,7 +1844,7 @@ function renderScen() {
       '<div class="feat">' + ['sc_f1', 'sc_prev_n', 'sc_f2', 'sc_f3', 'sc_f4', 'sc_f5'].map(k => '<div>' + esc(t(k)) + '</div>').join('') + '</div>' +
       (S.pay && !S.pay.scenSale ? (pr ? '<div class="big-g">' + esc(money(pr.uzs)) + '</div>' : '') + '<div class="key gold btn block" style="pointer-events:none">' + esc(t('soon_badge')) + '</div>' : pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
       '<div class="sec-title">' + esc(t('sc_sample')) + '</div><div class="teaser">' +
-      [['#1', 'Restoran va kafe: Oldin / Keyin · Sinematik', 'Savol bilan · Kunduzi · 15 s'], ['#42', 'Kofe-shop: Jarayon ASMR · Sinematik', 'Savol bilan · Kunduzi · 19 s'], ['#1 274 273', 'Avto detailing: Sinematik reklama · Dinamik', 'Ziddiyat · Oltin soat · 45 s']].map(x => '<div class="card scn"><div class="n" style="width:auto;padding:0 8px;font-size:10.5px">' + x[0] + '</div><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>';
+      [['#1', 'Restoran va kafe: Oldin / Keyin · Sinematik', 'Ziddiyat · Oltin soat · 20 s'], ['#42', 'Kofe-shop: Jarayon ASMR · Dinamik', 'POV yozuvi · Kunduzi · 25 s'], ['#273', 'Avto detailing: Sinematik reklama · Hujjatli', 'Natija oldin · Studiya · 30 s']].map(x => '<div class="card scn"><div class="n" style="width:auto;padding:0 8px;font-size:10.5px">' + x[0] + '</div><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>';
     return;
   }
   box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px" id="scenCount"></div>' +
@@ -1833,6 +1866,9 @@ function renderScenList(head) {
 // ============ VIDEO-NAMUNA: har bir senariy kadrlarini jonli ko'rsatadi ============
 const NICHE_IC = { restoran: '🍽', kofe: '☕', kiyim: '👗', gozallik: '💅', barber: '💈', fitnes: '🏋️', avto: '🚗', uy: '🏠', talim: '📚', mebel: '🛋', gul: '💐', tort: '🎂', texno: '📱', sayohat: '✈️', toy: '💍', foto: '📸', atir: '🧴', qurilish: '🧱', fastfood: '🍔', it: '💻', kitob: '📖', bolalar: '🧸', osh: '🍚', hunar: '🏺', brend: '🎙' };
 const SCENE_BG = { day: ['#2a3340', '#0e1218'], night: ['#2b1a10', '#0a0705'], golden: ['#5a3a12', '#160c05'], studio: ['#24262d', '#0b0c10'], street: ['#1d2a33', '#0a0f13'], white: ['#d9d6cf', '#9e9a92'] };
+const ACTOR = { body: new Image(), arm: new Image() };
+ACTOR.body.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(AVATAR_BODY);
+ACTOR.arm.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(AVATAR_ARM);
 const PREV = {
   raf: 0, playing: false, t0: 0, off: 0, x: null,
   start(x) {
@@ -1861,6 +1897,7 @@ const PREV = {
     else if (/pan/.test(cam)) px = (p - .5) * w * .3;
     if (/qo.lda|jump|harakatda/.test(cam)) { px += Math.sin(time * 9) * 3; py += Math.cos(time * 7) * 3; rot = Math.sin(time * 5) * .012; }
     const top = /top-down|yuqoridan/.test(cam), split = /split/.test(cam), tl = /timelapse/.test(cam);
+    if (!top && !/makro|timelapse|stop-motion|logo/.test(cam)) zoom = Math.min(zoom, 1.1);
     c.save();
     const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bgc[0]); g.addColorStop(1, bgc[1]); c.fillStyle = g; c.fillRect(0, 0, w, h);
     if (tl) { c.fillStyle = 'rgba(255,255,255,' + (.04 + .04 * Math.sin(time * 30)) + ')'; c.fillRect(0, 0, w, h); }
@@ -1870,10 +1907,20 @@ const PREV = {
       const fl = c.createRadialGradient(0, h * .12, 10, 0, h * .12, ow * .9); fl.addColorStop(0, light ? 'rgba(0,0,0,.18)' : 'rgba(232,201,135,.22)'); fl.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = fl; c.fillRect(-ow, -h * .1, ow * 2, h * .5);
       c.font = Math.round(top ? ow * .26 : ow * .34) + 'px -apple-system,"Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
-      c.fillText(NICHE_IC[x.catId] || '🎬', 0, top ? 0 : -h * .02);
+      const actorOn = !top && !/makro|timelapse|stop-motion|logo/.test(cam);
+      c.fillText(NICHE_IC[x.catId] || '🎬', actorOn ? ow * .16 : 0, top ? 0 : -h * .02);
+      if (actorOn && ACTOR.body.complete && ACTOR.body.naturalWidth) {
+        // aktyor: asoschi avatari — hook va yakunda qo'l silkitadi, qolgan kadrlarda ishora qiladi
+        const aw = ow * .5, ah = aw * 1.1, ax = -ow * .24, ay = h * .2 - ah;
+        const bob = Math.sin(time * 3) * 3, waveK = (si === 0 || si === this.shots.length - 1) ? 1 : .35;
+        const ang = (.05 + Math.sin(time * (waveK > .5 ? 9 : 3)) * .28 * waveK);
+        c.save(); c.translate(ax - aw / 2 + aw * .75, ay + bob + ah * (168 / 220)); c.rotate(ang);
+        c.drawImage(ACTOR.arm, -aw * .75, -ah * (168 / 220), aw, ah); c.restore();
+        c.drawImage(ACTOR.body, ax - aw / 2, ay + bob, aw, ah);
+      }
       c.font = '600 ' + Math.round(ow * .034) + 'px -apple-system,Inter,sans-serif';
       x.props.slice(0, 4).forEach((pr, i) => {
-        const a = i / 4 * Math.PI * 2 + (top ? time * .2 : 0), r = ow * .3, X = Math.cos(a) * r, Y = h * .13 + Math.sin(a) * r * .35 + (top ? -h * .13 : 0);
+        const a = i / 4 * Math.PI * 2 + (top ? time * .2 : 0), r = ow * .3, X = Math.cos(a) * r + (actorOn ? ow * .14 : 0), Y = h * .13 + Math.sin(a) * r * .35 + (top ? -h * .13 : 0);
         const tw = c.measureText(pr).width + 16; c.fillStyle = light ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.14)'; c.strokeStyle = 'rgba(255,255,255,.25)';
         this.rr(c, X - tw / 2, Y - 13, tw, 26, 13); c.fill(); c.stroke();
         c.fillStyle = '#f5f3ee'; c.fillText(pr, X, Y + 1);
@@ -2018,7 +2065,7 @@ function runIntro() {
     const u = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
     if (u) S.user = u;
   }
-  const hide = () => { const s = $('splash'); if (!s) return; s.classList.add('off'); requestAnimationFrame(movePill); setTimeout(() => s.remove(), 650); };
+  const hide = () => { const s = $('splash'); if (!s) return; s.classList.add('off'); requestAnimationFrame(movePill); setTimeout(() => s.remove(), 650); setTimeout(showHello, 900); };
   // Oldingi ma'lumotlar bo'lsa, darrov ko'rsatamiz; yangisi orqada yuklanadi
   const cachedMeta = cget('meta');
   const freshMeta = api(P + '&meta=1').then(m => { cset('meta', m); return m; });

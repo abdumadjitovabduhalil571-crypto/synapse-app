@@ -437,11 +437,11 @@ const PRODUCTS = {
   vip: { name: 'Uchqun — VIP e’lon', stars: 15, uzs: 4000 },
   middle: { name: 'Parvoz (30 kun)', stars: 49, uzs: 12000 },
   pro: { name: 'Cho‘qqi (30 kun)', stars: 99, uzs: 25000 },
-  scen: { name: 'Senariylar — 1 500 000 ta', stars: 225, uzs: 55000 }
+  scen: { name: 'Senariylar — 1000 ta', stars: 225, uzs: 55000 }
 };
 const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
 // Senariylar sotuvi: false — bo'lim faqat admin (siz) uchun ochiq. Sotuvni yoqish uchun true qiling.
-const SCEN_SALE = false;
+const SCEN_SALE = true;
 
 // Senariylar bo'limiga kirish (Supabase: scen_access jadvali)
 async function hasScen(userId) {

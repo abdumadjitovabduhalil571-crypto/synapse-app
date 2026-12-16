@@ -281,51 +281,30 @@ const STYLES = [
   ['Hujjatli', 'jonli intervyu, tabiiy ovoz', 'fon musiqasi juda past', 'tabiiy ranglar'],
   ['Hazil', 'kulgili vaziyat, mimika', 'trend kulgili audio', 'yorqin, quvnoq']
 ];
-const DURS = [0.75, 1, 1.25, 1.5, 2];
-const PER = HOOKS.length * SETTINGS.length * STYLES.length * DURS.length; // 1500
-const TOTAL = BASE.length * PER; // 1 500 000
-
-const parseT = t => { const [a, b] = t.split('–').map(x => { const [m, s] = x.split(':'); return +m * 60 + +s; }); return [a, b]; };
-const fmtT = x => Math.floor(x / 60) + ':' + String(Math.round(x % 60)).padStart(2, '0');
-
-function decode(id) {
-  const k = id - 1, b = k % BASE.length, v = Math.floor(k / BASE.length);
-  return { b, dur: v % 5, style: Math.floor(v / 5) % 5, set: Math.floor(v / 25) % 6, hook: Math.floor(v / 150) };
-}
-function meta(id) {
-  const d = decode(id), base = BASE[d.b], st = STYLES[d.style], dm = DURS[d.dur];
-  const dur = Math.min(90, Math.max(8, Math.round(base.dur * dm)));
-  return { id, base, d, st, dur, title: base.title + ' · ' + st[0], variant: HOOKS[d.hook][0] + ' · ' + SETTINGS[d.set][0] + ' · ' + dur + ' s' };
-}
+// 1000 ta senariy: har biriga o'z uslubi, muhiti va hook'i biriktirilgan
+const TOTAL = BASE.length; // 1000
+const pick = id => ({ b: id - 1, style: (id - 1) % 5, set: (id * 7) % 6, hook: (id * 3) % 10 });
 function get(id) {
   id = Math.floor(Number(id)); if (!(id >= 1 && id <= TOTAL)) return null;
-  const m = meta(id), b = m.base, k = m.dur / b.dur, hk = HOOKS[m.d.hook], se = SETTINGS[m.d.set], st = m.st;
-  const shots = b.shots.map((x, i) => { const [a, c] = parseT(x.t); return { ...x, t: fmtT(a * k) + '–' + fmtT(c * k) }; });
-  shots[0] = { ...shots[0], what: hk[1] + '. ' + shots[0].what };
+  const d = pick(id), b = BASE[d.b], hk = HOOKS[d.hook], se = SETTINGS[d.set], st = STYLES[d.style];
+  const shots = b.shots.map(x => ({ ...x })); shots[0] = { ...shots[0], what: hk[1] + '. ' + shots[0].what };
   return {
-    ...b, id, title: m.title, variant: m.variant, style: st[0], hook: hk[0], setting: se[0], scene: se[2], dur: m.dur,
+    ...b, id, title: b.title + ' · ' + st[0], variant: hk[0] + ' · ' + se[0] + ' · ' + b.dur + ' s', style: st[0], hook: hk[0], setting: se[0], scene: se[2],
     goal: b.goal + ' Uslub: ' + st[1] + '.', location: b.location + ' — ' + se[1], light: se[1], music: st[2], shots,
-    edit: b.edit.map(e => e.startsWith('Rang:') ? 'Rang: ' + st[3] : e),
-    time: b.time
+    edit: b.edit.map(e => e.startsWith('Rang:') ? 'Rang: ' + st[3] : e)
   };
 }
-// Filtrlar bo'yicha sahifalab ro'yxat (1,5 mln ni bir marta yubormaymiz)
 function list({ cat = '', style = '', q = '', page = 0, size = 40 } = {}) {
   q = String(q || '').toLowerCase().trim();
-  let bs = BASE.map((x, i) => i).filter(i => !cat || BASE[i].catId === cat);
-  let styles = [0, 1, 2, 3, 4].filter(i => style === '' || String(i) === String(style));
-  if (q) {
-    const sm = styles.filter(i => STYLES[i][0].toLowerCase().includes(q));
-    const bm = bs.filter(i => (BASE[i].cat + ' ' + BASE[i].format).toLowerCase().includes(q));
-    if (bm.length) bs = bm; else if (sm.length) styles = sm; else bs = [];
+  const all = [];
+  for (let id = 1; id <= TOTAL; id++) {
+    const d = pick(id), b = BASE[d.b];
+    if (cat && b.catId !== cat) continue;
+    if (style !== '' && String(d.style) !== String(style)) continue;
+    if (q && !(b.cat + ' ' + b.format + ' ' + STYLES[d.style][0]).toLowerCase().includes(q)) continue;
+    all.push({ id, title: b.title + ' · ' + STYLES[d.style][0], variant: HOOKS[d.hook][0] + ' · ' + SETTINGS[d.set][0] + ' · ' + b.dur + ' s', dur: b.dur, diff: b.diff, catId: b.catId });
   }
-  const vs = []; for (let v = 0; v < PER; v++) if (styles.includes(Math.floor(v / 5) % 5)) vs.push(v);
-  const total = bs.length * vs.length, out = [];
-  for (let n = page * size; n < Math.min(total, (page + 1) * size); n++) {
-    const id = vs[Math.floor(n / bs.length)] * BASE.length + bs[n % bs.length] + 1, m = meta(id);
-    out.push({ id, title: m.title, variant: m.variant, dur: m.dur, diff: m.base.diff, catId: m.base.catId });
-  }
-  return { total, page, items: out };
+  return { total: all.length, page, items: all.slice(page * size, (page + 1) * size) };
 }
 const CATS = NICHES.map(n => ({ id: n.id, name: n.name }));
 const STYLE_LIST = STYLES.map((s, i) => ({ id: String(i), name: s[0] }));
