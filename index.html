@@ -485,6 +485,29 @@ body.sheet-on .nav{transform:translateY(130%)}
 /* senariy: professional taqdimot videosi */
 .demo-vid{width:100%;display:block;border-radius:16px;background:#000;aspect-ratio:9/16;object-fit:cover}
 .hero-scn+.hero-scn{margin-top:12px}
+/* yangi: yuqoriga tugmasi, yangiliklar, kun ilhomi, note */
+#upBtn{position:fixed;right:14px;bottom:96px;width:42px;height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:95;opacity:0;transform:translateY(8px) scale(.9);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#upBtn.show{opacity:1;transform:none;pointer-events:auto}
+.card.news{border-left:2px solid var(--gold)}
+.card.tip{background:linear-gradient(135deg,rgba(232,201,135,.16),rgba(255,255,255,.03))}
+#noteIn{width:100%;box-sizing:border-box;resize:vertical;margin-bottom:10px}
+/* kofe menyu: oq fon, haqiqiy rasm (img/menu/*.jpg) bo‘lmasa emoji ko‘rinadi */
+.card.mcard{background:#fff!important;border-color:#ececec;color:#111}
+.mcard .title{color:#111}
+.mg-t{font-weight:800;font-size:15px;color:#111;margin:14px 0 8px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{background:#fff;border:1px solid #ececec;border-radius:14px;padding:8px;text-align:center}
+.mi-img{position:relative;aspect-ratio:1/1;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mi-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.mi-ic{font-size:34px;opacity:.3}
+.mi-n{font-size:13px;font-weight:700;color:#111;margin-top:6px}
+.mi-p{font-size:13px;font-weight:700;color:#8a6d2b;margin-top:2px}
+.qc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.qc.win{border-color:var(--gold)}
+.qc-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.qc-av{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#111;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.qc-t{font-size:15px;line-height:1.4;margin-bottom:8px}
+.qc-f{display:flex;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -509,6 +532,29 @@ const D = {
   tagline: ['Creator & Brand Network', 'Сеть креаторов и брендов', 'Creator & Brand Network'],
   soon_badge: ['TEZ KUNDA', 'СКОРО', 'COMING SOON'],
   soon_big: ['Tez kunda ko‘rishamiz', 'Скоро увидимся', 'See you very soon'],
+  tip_t: ['Kun ilhomi', 'Идея дня', 'Idea of the day'],
+  coffee_t: ['Kofe', 'Кофе', 'Coffee'],
+  coffee_tile: ['Menyu va sitatalar', 'Меню и цитаты', 'Menu & quotes'],
+  coffee_menu: ['Menyu', 'Меню', 'Menu'],
+  coffee_win: ['Hafta g‘olibi', 'Победитель недели', 'Week’s winner'],
+  coffee_win_d: ['Hafta davomida eng ko‘p layk olgan sitata idishlarga yoziladi.', 'Цитата с самым большим числом лайков за неделю будет напечатана на стаканах.', 'The quote with the most likes this week gets printed on our cups.'],
+  q_t: ['Sitatalar', 'Цитаты', 'Quotes'],
+  q_ph: ['Sitatangizni yozing (kuniga 3 tagacha)', 'Напишите цитату (до 3 в день)', 'Write your quote (up to 3 a day)'],
+  q_send: ['Yuborish', 'Отправить', 'Send'],
+  q_empty: ['Hali sitata yo‘q. Birinchi bo‘ling!', 'Цитат пока нет. Будьте первым!', 'No quotes yet. Be the first!'],
+  q_done: ['Sitatangiz qo‘shildi ✅', 'Цитата добавлена ✅', 'Quote added ✅'],
+  deliv_t: ['Yetkazib berish', 'Доставка', 'Delivery'],
+  deliv_s: ['Tez kunda', 'Скоро', 'Coming soon'],
+  news_t: ['Yangiliklar', 'Новости', 'News'],
+  note_t: ['Note', 'Заметки', 'Notes'],
+  note_ph: ['G‘oyangizni yozib qo‘ying…', 'Запишите идею…', 'Write your idea…'],
+  note_add: ['Saqlash', 'Сохранить', 'Save'],
+  note_hint: ['Faqat siz ko‘rasiz. Yozuvlar shu qurilmada saqlanadi.', 'Видите только вы. Заметки хранятся на этом устройстве.', 'Only you can see these. Notes are stored on this device.'],
+  note_empty: ['Hali yozuv yo‘q', 'Заметок пока нет', 'No notes yet'],
+  note_del: ['O‘chirish', 'Удалить', 'Delete'],
+  fav_only: ['⭐ Saqlanganlar', '⭐ Избранное', '⭐ Saved'],
+  sc_share: ['Ulashish', 'Поделиться', 'Share'],
+  up_top: ['Yuqoriga', 'Наверх', 'Top'],
   soon_close: ['Yaxshi, kutaman', 'Хорошо, подожду', 'Great, I will wait'],
   help_btn: ['Yordam', 'Помощь', 'Help'],
   help_title: ['Yordam markazi', 'Центр помощи', 'Help center'],
@@ -657,7 +703,9 @@ const D = {
   refreshed: ['Yangilandi', 'Обновлено', 'Refreshed'], draft_ok: ['Qoralama tiklandi', 'Черновик восстановлен', 'Draft restored'], e_long: ['Matn juda uzun, qisqartiring', 'Текст слишком длинный, сократите', 'Text is too long, shorten it']
 
 };
-const SOON = [
+// Bozor va Kofe vaqtincha yashirildi: tayyor bo‘lganda SOON_LATER dan SOON ga qaytaring
+const SOON = [];
+const SOON_LATER = [
   { k: 'bozor', ic: '🛍', n: ['Bozor', 'Маркет', 'Market'], d: ['Bu yerda mutaxassislar, rassomlar va brendlar o‘z mahsulot va xizmatlarini sotadi. Hozir tayyorlanmoqda.', 'Здесь специалисты, художники и бренды будут продавать товары и услуги. Сейчас готовим раздел.', 'Specialists, artists and brands will sell their products and services here. We are building it now.'] },
   { k: 'kofe', ic: '☕', n: ['Kofe', 'Кофе', 'Coffee'], d: ['Qahva ustida uchrashuv: tanishuv, hamkorlik va yangi g‘oyalar uchun bo‘lim. Hozir tayyorlanmoqda.', 'Встречи за кофе: знакомства, сотрудничество и новые идеи. Сейчас готовим раздел.', 'Coffee meetups: networking, collaboration and new ideas. We are building it now.'] }
 ];
@@ -938,7 +986,7 @@ function shell() {
   <div id="tab-post" class="tab"><div id="postBox"></div></div>
   <div id="tab-scen" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="scen"></button><div id="scenBox"></div></div>
   <div id="tab-pay" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="pay"></button><div id="payBox"></div></div>
-  <div id="tab-me" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="me"></button><div class="seg" id="meTabs"></div><div id="meBody"></div></div>`;
+  <div id="tab-me" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="me"></button><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
   $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + TABS.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
   document.documentElement.lang = LANGS[LI];
@@ -983,7 +1031,7 @@ function showTab(tab, keep) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
   document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
   requestAnimationFrame(movePill);
-  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } }
+  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
   if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
   if (tab === 'post') renderPostForm();
@@ -1004,7 +1052,7 @@ const ROLES = [
 ];
 function renderHomeTiles() {
   $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" class="key" data-act="role" data-i="' + i + '"><span class="ic">' + r[1] + '</span>' + esc(t(r[0])) + '</button>').join('');
-  $('homeSoon').innerHTML = SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
+  $('homeSoon').innerHTML = coffeeTile() + SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
   $('helpRow').textContent = '💬 ' + t('help_btn');
 }
 async function loadHome(n) {
@@ -1018,6 +1066,64 @@ function countUp(el, to) {
   const t0 = performance.now(), dur = 700;
   const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
+}
+// ============ KOFE: menyu + sitatalar taxtasi ============
+const MENU = [
+  { t: ['Coffee & Tea', 'Coffee & Tea', 'Coffee & Tea'], items: [['Americano', '10.000', '☕'], ['Cappuccino', '15.000', '☕'], ['Latte', '15.000', '☕'], ['3in1', '8.000', '☕'], ['Green tea', '5.000', '🍵'], ['Black tea', '5.000', '🫖'], ['Lemon tea', '8.000', '🍋'], ['Water 0,5', '4.000', '💧']] },
+  { t: ['Snacks', 'Закуски', 'Snacks'], items: [['Snickers', '10.000', '🍫'], ['Bounty', '10.000', '🥥'], ['Pankie', '5.000', '🍪'], ['Krember croissant', '5.000', '🥐'], ['Bruni', '4.000', '🍰']] }
+];
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const coffeeTile = () => '<button type="button" class="key" data-act="coffee"><span class="ic">☕</span><b>' + esc(t('coffee_t')) + '</b><em>' + esc(t('coffee_tile')) + '</em></button>';
+function menuHtml() {
+  return MENU.map(g => '<div class="mg-t">' + esc(g.t[LI]) + '</div><div class="mg">' + g.items.map(([n, p, ic]) =>
+    '<div class="mi"><div class="mi-img"><span class="mi-ic">' + ic + '</span><img src="img/menu/' + slug(n) + '.jpg" alt="' + esc(n) + '" loading="lazy" onerror="this.remove()"></div><div class="mi-n">' + esc(n) + '</div><div class="mi-p">' + esc(p) + ' so‘m</div></div>').join('') + '</div>').join('');
+}
+function quoteCard(q, mine, win) {
+  const liked = mine.includes(q.id);
+  return '<div class="qc' + (win ? ' win' : '') + '"><div class="qc-h"><span class="qc-av">' + esc(String(q.name || '?').slice(0, 1).toUpperCase()) + '</span><b>' + esc(q.name) + '</b>' + (win ? '<span class="tag gold">🏆</span>' : '') + '</div>' +
+    '<div class="qc-t">“' + esc(q.text) + '”</div><div class="qc-f"><button type="button" class="key btn sm' + (liked ? ' gold' : '') + '" data-act="q-like" data-id="' + Number(q.id) + '">' + (liked ? '❤️' : '🤍') + ' ' + Number(q.likes || 0) + '</button></div></div>';
+}
+function coffeeHtml() {
+  const Q = S.quotes || { items: [], winner: null, mine: [] };
+  return '<div id="coffeeRoot">' +
+    '<div class="card mcard"><div class="title" style="font-size:22px;margin:0 0 12px">☕ SYNAPSE Kofe</div>' + menuHtml() + '</div>' +
+    (Q.winner ? '<div class="card vip"><div class="hero-tag">🏆 ' + esc(t('coffee_win')) + '</div><div class="desc" style="margin:4px 0 8px">' + esc(t('coffee_win_d')) + '</div>' + quoteCard(Q.winner, Q.mine, true) + '</div>' : '') +
+    '<div class="card"><div class="title" style="font-size:18px;margin:0 0 10px">' + esc(t('q_t')) + '</div>' +
+    '<textarea id="qIn" maxlength="200" placeholder="' + esc(t('q_ph')) + '" style="min-height:70px"></textarea>' +
+    '<button type="button" class="key gold btn block" data-act="quote-send">' + esc(t('q_send')) + '</button></div>' +
+    (Q.items.length ? Q.items.map(q => quoteCard(q, Q.mine, false)).join('') : '<div class="card"><div class="desc">' + esc(t('q_empty')) + '</div></div>') +
+    '<div class="card"><div class="title" style="font-size:18px;margin:0 0 6px">🛵 ' + esc(t('deliv_t')) + '</div><span class="tag gold">' + esc(t('deliv_s')) + '</span></div>' +
+    '</div>';
+}
+async function loadQuotes() {
+  try {
+    const d = await api('/api/posts?quotes=1');
+    S.quotes = { items: Array.isArray(d.items) ? d.items : [], winner: d.winner || null, mine: Array.isArray(d.mine) ? d.mine : [] };
+  } catch (e) { S.quotes = S.quotes || { items: [], winner: null, mine: [] }; }
+  if ($('coffeeRoot')) setSheet(coffeeHtml());
+}
+function openCoffee() { S.quotes = S.quotes || null; openSheet(coffeeHtml()); loadQuotes(); }
+
+// ============ KUN ILHOMI + YANGILIKLAR (Lenta) ============
+const TIPS = [
+  ['Eng yaxshi e’lon — aniq sarlavha, narx va bitta rasm.', 'Лучшее объявление — понятный заголовок, цена и одно фото.', 'The best post has a clear title, a price and one photo.'],
+  ['Portfolioga 5–7 ta eng kuchli ishingizni qo‘ying, qolganini arxivga oling.', 'В портфолио — 5–7 лучших работ, остальное в архив.', 'Keep 5–7 of your strongest works in your portfolio.'],
+  ['Javobni tez yozing: birinchi 10 daqiqa mijozni ushlab turadi.', 'Отвечайте быстро: первые 10 минут удерживают клиента.', 'Reply fast: the first 10 minutes keep a client engaged.'],
+  ['Reels uchun birinchi 2 soniyada natija ko‘rsating, keyin tushuntiring.', 'Для Reels первые 2 секунды — результат, потом объяснение.', 'For Reels, show the result in the first 2 seconds, explain after.'],
+  ['Narxni oldindan aytib qo‘ying: bu ishonchni oshiradi.', 'Назовите цену заранее — это повышает доверие.', 'State your price upfront; it builds trust.'],
+  ['Kadrda bitta g‘oya bo‘lsin: bitta odam, bitta harakat, bitta xabar.', 'В кадре одна идея: один человек, одно действие, один месседж.', 'One idea per frame: one person, one action, one message.'],
+  ['Shartnomani yozma tuzing, hatto do‘st bilan ishlasangiz ham.', 'Оформляйте договор письменно, даже с друзьями.', 'Put agreements in writing, even with friends.'],
+  ['Ovoz sifatini telefonda ham tekshiring: shovqin videoni buzadi.', 'Проверяйте звук и на телефоне: шум портит видео.', 'Check audio on your phone too; noise ruins a video.'],
+  ['Yorug‘lik oynaga qarab tushsin: yuz tekis va yumshoq ko‘rinadi.', 'Свет от окна — лицо выглядит ровно и мягко.', 'Face a window for soft, even light on your face.'],
+  ['Har hafta bitta ishni yakunlab, lentaga joylang — profil jonli turadi.', 'Каждую неделю завершайте одну работу и публикуйте — профиль оживает.', 'Finish one piece a week and post it; your profile stays alive.']
+];
+const tipBlock = () => { const i = Math.floor(Date.now() / 864e5) % TIPS.length; return '<div class="card tip"><div class="hero-tag">✦ ' + esc(t('tip_t')) + '</div><div class="desc" style="margin:6px 0 0;color:var(--text)">' + esc(TIPS[i][LI]) + '</div></div>'; };
+const newsBlock = () => (S.news && S.news.length) ? '<div class="sec-title">' + esc(t('news_t')) + '</div>' + S.news.map(n => {
+  const s = String(n.text || ''); return '<div class="card news"><div class="desc" style="white-space:pre-line;margin:0;color:var(--text)">' + esc(s.length > 280 ? s.slice(0, 280) + '…' : s) + '</div></div>';
+}).join('') : '';
+async function loadNews() {
+  try { const d = await api('/api/posts?news=1'); S.news = Array.isArray(d.items) ? d.items : []; } catch (e) { S.news = S.news || []; }
+  if (S.tab === 'feed') renderHome();
 }
 function renderHome() {
   const d = S.home;
@@ -1036,7 +1142,7 @@ function renderHome() {
     h += '<div class="sec-title">' + esc(t('art_sale')) + '<button type="button" data-act="tab" data-v="art">' + esc(t('all')) + '</button></div><div class="hs">' + d.art.map(w =>
       '<button type="button" class="ma" data-act="open-art-id" data-id="' + Number(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '<div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></button>').join('') + '</div>';
   }
-  $('homeRows').innerHTML = h;
+  $('homeRows').innerHTML = tipBlock() + newsBlock() + h;
 }
 
 // ============ LENTA ============
@@ -1513,8 +1619,23 @@ async function loadMe() {
   } catch (e) { S.meError = errMsg(e.message); S.me = null; }
   if (S.tab === 'me') renderMe();
 }
+// ============ NOTE: faqat shu qurilmada saqlanadi, hech kim ko‘rmaydi ============
+function notesGet() { try { const a = JSON.parse(localStorage.getItem('syn_notes') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function notesSet(a) { try { localStorage.setItem('syn_notes', JSON.stringify(a)); } catch (e) {} }
+function noteTab() {
+  const L = notesGet(), loc = ['uz-UZ', 'ru-RU', 'en-GB'][LI];
+  return '<div class="card"><div class="title">' + esc(t('note_t')) + '</div><div class="desc" style="margin:0 0 10px">' + esc(t('note_hint')) + '</div>' +
+    '<textarea id="noteIn" maxlength="1000" placeholder="' + esc(t('note_ph')) + '" style="min-height:90px"></textarea>' +
+    '<button type="button" class="key gold btn block" data-act="note-add">' + esc(t('note_add')) + '</button></div>' +
+    (L.length ? L.map(n => '<div class="card"><div class="desc" style="white-space:pre-line;margin:0;color:var(--text)">' + esc(n.text) + '</div><div class="acts"><span class="tag">' + esc(new Date(n.t).toLocaleDateString(loc)) + '</span><button type="button" class="key btn sm danger" data-act="note-del" data-id="' + Number(n.id) + '">' + esc(t('note_del')) + '</button></div></div>').join('')
+      : '<div class="card"><div class="desc">' + esc(t('note_empty')) + '</div></div>');
+}
+// ============ SENARIY: saqlanganlar ============
+function favGet() { try { const a = JSON.parse(localStorage.getItem('syn_scen_fav') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch (e) { return new Set(); } }
+function favSet(s) { try { localStorage.setItem('syn_scen_fav', JSON.stringify([...s])); } catch (e) {} }
+const favChip = () => '<button type="button" class="key ' + (S.scen.favOnly ? 'on' : '') + '" data-act="scen-favonly">' + esc(t('fav_only')) + '</button>';
 function renderMeTabs() {
-  $('meTabs').innerHTML = [['profile', 'me_profile'], ['works', 'me_works']].map(([k, n]) => '<button type="button" class="key ' + (S.meTab === k ? 'on' : '') + '" data-act="me-tab" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
+  $('meTabs').innerHTML = [['profile', 'me_profile'], ['works', 'me_works'], ['note', 'note_t']].map(([k, n]) => '<button type="button" class="key ' + (S.meTab === k ? 'on' : '') + '" data-act="me-tab" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
 }
 function resetDraft() {
   const p = S.me && S.me.profile;
@@ -1528,7 +1649,7 @@ function renderMe() {
   if (S.meError) { box.innerHTML = '<div class="card"><div class="title">' + esc(S.meError) + '</div><button type="button" class="key btn block" data-act="retry-me">' + esc(t('retry')) + '</button></div>'; return; }
   if (!S.me) return;
   if (!S.draft) resetDraft();
-  box.innerHTML = S.meTab === 'profile' ? profileForm() : worksTab();
+  box.innerHTML = S.meTab === 'profile' ? profileForm() : S.meTab === 'note' ? noteTab() : worksTab();
 }
 function specChips() {
   const d = S.draft;
@@ -1686,6 +1807,31 @@ const A = {
   'scen-style': el => { S.scen.style = el.dataset.v; scenFetch(true); },
   'scen-more': () => { S.scen.page++; scenFetch(false); },
   'prev-toggle': () => PREV.toggle(),
+  'note-add': () => {
+    const el = $('noteIn'), v = ((el && el.value) || '').trim().slice(0, 1000); if (!v) return;
+    const L = notesGet(); L.unshift({ id: Date.now(), text: v, t: Date.now() }); notesSet(L.slice(0, 50)); renderMe();
+  },
+  'note-del': el => { notesSet(notesGet().filter(n => n.id !== Number(el.dataset.id))); renderMe(); },
+  'scen-fav': el => { const id = String(el.dataset.id), f = favGet(); if (f.has(id)) f.delete(id); else f.add(id); favSet(f); renderScenList(false); },
+  'scen-favonly': () => { S.scen.favOnly = !S.scen.favOnly; renderScenList(true); },
+  'scen-share': () => {
+    const x = S.scen.cur; if (!x) return;
+    const url = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/synapse_uz_bot') + '&text=' + encodeURIComponent('SYNAPSE · #' + x.id + ' · ' + x.format);
+    const tg = window.Telegram && Telegram.WebApp;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+  },
+  'up-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+  coffee: () => openCoffee(),
+  'quote-send': async () => {
+    const el = $('qIn'), v = ((el && el.value) || '').trim();
+    if (v.length < 3) return toast(t('fb_short'));
+    try { await api('/api/posts?quote=1', 'POST', { text: v }); toast(t('q_done')); await loadQuotes(); }
+    catch (e) { toast(errMsg(e.message)); }
+  },
+  'q-like': async el => {
+    try { await api('/api/posts?like=' + Number(el.dataset.id), 'POST', {}); await loadQuotes(); }
+    catch (e) { toast(errMsg(e.message)); }
+  },
   'scen-copy': () => {
     const x = S.scen.cur; if (!x) return;
     const txt = x.title + '\n' + x.goal + '\n\n' + x.shots.map(h => h.t + ' — ' + h.what + (h.cam ? ' (' + h.cam + ')' : '') + (h.text ? ' · ' + h.text : '')).join('\n') + '\n\nRekvizit: ' + x.props.join(', ') + '\nTexnika: ' + x.equipment.join(', ') + '\nYorug‘lik: ' + x.light + '\nMusiqa: ' + x.music + '\n\n' + x.caption + '\n' + x.tags.join(' ');
@@ -1928,11 +2074,11 @@ async function loadHero() {
 function renderScenList(head) {
   const sc = S.scen; if (!$('scenList')) return;
   if (head) {
-    $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.cats).map(c => '<button type="button" class="key ' + (sc.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
+    $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.cats).map(c => '<button type="button" class="key ' + (sc.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('') + favChip();
     $('scenStyles').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.styles).map(c => '<button type="button" class="key ' + (sc.style === c.id ? 'on' : '') + '" data-act="scen-style" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
   }
   $('scenCount').textContent = t('sc_count', { n: fmtN(sc.total) }) + (sc.total !== sc.all ? ' / ' + fmtN(sc.all) : '') + (sc.owner ? t('sc_owner') : '');
-  $('scenList').innerHTML = (sc.items.map(x => '<div class="card tap scn" data-act="scen-open" data-id="' + x.id + '"><div class="n" style="width:auto;min-width:44px;padding:0 8px;font-size:10.5px">#' + fmtN(x.id) + '</div><div style="min-width:0"><b>' + esc(x.title) + '</b><small>' + esc(x.variant) + ' · ' + esc(x.diff) + '</small></div></div>').join('') || '<div class="card"><div class="desc">—</div></div>') +
+  $('scenList').innerHTML = (sc.items.filter(x => !sc.favOnly || favGet().has(String(x.id))).map(x => '<div class="card tap scn" data-act="scen-open" data-id="' + x.id + '"><div class="n" style="width:auto;min-width:44px;padding:0 8px;font-size:10.5px">#' + fmtN(x.id) + '</div><div style="min-width:0"><b>' + esc(x.title) + '</b><small>' + esc(x.variant) + ' · ' + esc(x.diff) + '</small></div><button type="button" class="key btn sm" data-act="scen-fav" data-id="' + Number(x.id) + '" aria-label="save">' + (favGet().has(String(x.id)) ? '⭐' : '☆') + '</button></div>').join('') || '<div class="card"><div class="desc">—</div></div>') +
     (sc.items.length < sc.total ? '<button type="button" class="key btn block" data-act="scen-more">' + esc(t('sc_more')) + '</button>' : '');
 }
 
@@ -2041,7 +2187,7 @@ async function scenSheet(id) {
     '<div class="blk"><h4>' + esc(t('sc_cap')) + '</h4><div class="desc">' + esc(x.caption) + '\n' + esc(x.cta) + '\n<span style="color:var(--lime)">' + esc(x.tags.join(' ')) + '</span></div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Byudjet:</b> ' + esc(x.budget) + '</li><li><b>Vaqt:</b> ' + esc(x.time) + '</li></ul></div>' +
     '<div class="blk"><h4>' + esc(t('sc_check')) + '</h4>' + L(x.checklist) + '</div>' +
-    '<button type="button" class="key gold btn block" data-act="scen-copy">' + esc(t('sc_copy')) + '</button></div>');
+    '<div class="acts"><button type="button" class="key gold btn" style="flex:1" data-act="scen-copy">' + esc(t('sc_copy')) + '</button><button type="button" class="key btn" style="flex:1" data-act="scen-share">' + esc(t('sc_share')) + '</button></div></div>');
 }
 
 
@@ -2077,6 +2223,14 @@ async function scenSheet(id) {
     if (el.classList.contains('tap') && !el.classList.contains('key')) drop(el, e);
     jelly(el);
   }, true);
+})();
+
+// ============ YUQORIGA TUGMASI: pastga tushganda chiqadi ============
+(function () {
+  const b = document.createElement('button');
+  b.id = 'upBtn'; b.type = 'button'; b.className = 'key'; b.setAttribute('data-act', 'up-top'); b.setAttribute('aria-label', 'up'); b.textContent = '↑';
+  document.body.appendChild(b);
+  addEventListener('scroll', () => b.classList.toggle('show', scrollY > 700), { passive: true });
 })();
 
 // ============ OCHILISH INTRO: vazifalar ketma-ket ============
