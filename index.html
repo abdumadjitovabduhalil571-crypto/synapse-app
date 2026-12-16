@@ -422,6 +422,8 @@ body.sheet-on .nav{transform:translateY(130%)}
 @keyframes goPulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 40px -6px rgba(232,201,135,.95)}}
 #splash.off{opacity:0;transform:scale(1.06);filter:none;transition:opacity .55s var(--ios),transform .6s var(--ios),visibility .6s}
 @media (prefers-reduced-motion:reduce){.sp-word{clip-path:none}}
+.meta-l{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.guide video{display:block;width:100%;aspect-ratio:9/16;max-height:70vh;object-fit:contain;border-radius:16px;background:#000;margin-top:10px}
 </style>
 </head>
 <body>
@@ -452,7 +454,9 @@ const D = {
   help_bot: ['Botga yozish', 'Написать боту', 'Message the bot'],
   help_hint: ['Savolingiz qolsa, botga /paysupport va muammo matnini yozing.', 'Если остались вопросы, напишите боту /paysupport и текст проблемы.', 'Still stuck? Message the bot: /paysupport and your problem.'],
   skip: ['O‘tkazish ›', 'Пропустить ›', 'Skip ›'],
-  n_scen: ['Senariy', 'Сценарии', 'Scripts'], ad_lbl: ['REKLAMA', 'РЕКЛАМА', 'AD'], more_info: ['Batafsil ko‘rish →', 'Подробнее →', 'Details →'],
+  n_scen: ['Senariy', 'Сценарии', 'Scripts'], sc_guide: ['Video qo‘llanma: senariy bilan syomka', 'Видео-гид: съёмка по сценарию', 'Video guide: shooting with a script'],
+  ago_now: ['hozirgina', 'только что', 'just now'], ago_m: ['{n} daq oldin', '{n} мин назад', '{n} min ago'], ago_h: ['{n} soat oldin', '{n} ч назад', '{n} h ago'], ago_d: ['{n} kun oldin', '{n} дн назад', '{n} d ago'],
+  views_l: ['Ko‘rishlar', 'Просмотры', 'Views'], ad_lbl: ['REKLAMA', 'РЕКЛАМА', 'AD'], more_info: ['Batafsil ko‘rish →', 'Подробнее →', 'Details →'],
   sc_lock_t: ['1000 ta tayyor senariy', '1000 готовых сценариев', '1000 ready-made scripts'], sc_lock_s: ['G‘oyadan syomkagacha: har bir kadr soniyasigacha yozilgan.', 'От идеи до съёмки: каждый кадр расписан по секундам.', 'From idea to shoot: every shot timed to the second.'],
   sc_f1: ['25 soha × 40 format: restoran, kiyim, avto, ta’lim va boshqalar', '25 ниш × 40 форматов: рестораны, одежда, авто, обучение и др.', '25 niches × 40 formats: food, fashion, auto, education and more'],
   sc_f2: ['Kadrlar ro‘yxati, kamera harakati, ekrandagi matn', 'Раскадровка, движение камеры, текст на экране', 'Shot list, camera moves, on-screen text'],
@@ -658,6 +662,17 @@ const ICON = {
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>'
 };
 const TABS = ['feed', 'people', 'art', 'post', 'scen', 'pay', 'me'];
+
+// ============ VAQT VA KO'RISHLAR ============
+const agoT = d => { if (!d) return ''; const m = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? t('ago_now') : m < 60 ? t('ago_m', { n: m }) : m < 1440 ? t('ago_h', { n: Math.floor(m / 60) }) : t('ago_d', { n: Math.floor(m / 1440) }); };
+const metaLine = p => '<div class="meta-l"><span>🕒 ' + esc(agoT(p.created)) + '</span><span>👁 ' + Number(p.views || 0) + '</span></div>';
+let VIEWED = new Set(); try { VIEWED = new Set(JSON.parse(localStorage.getItem('syn_viewed') || '[]')); } catch (e) {}
+function countView(p) {
+  if (!S.initData || VIEWED.has(p.id)) return;
+  VIEWED.add(p.id); p.views = (p.views || 0) + 1;
+  try { localStorage.setItem('syn_viewed', JSON.stringify([...VIEWED].slice(-500))); } catch (e) {}
+  api('/api/posts?view=' + Number(p.id), 'POST', {}).catch(() => {});
+}
 
 // ============ TARIF NOMLARI ============
 const PLAN_NAMES = { free: ['Bepul', 'Бесплатно', 'Free'], vip: ['Uchqun', 'Uchqun', 'Uchqun'], middle: ['Parvoz', 'Parvoz', 'Parvoz'], pro: ['Cho‘qqi', 'Cho‘qqi', 'Cho‘qqi'] };
@@ -970,6 +985,7 @@ function postCard(p, sample) {
     <div class="title">${esc(p.title)}</div>
     <div class="desc">${esc(p.desc.length > 150 ? p.desc.slice(0, 150) + '…' : p.desc)}</div>
     ${loc ? '<div class="sub">📍 ' + esc(loc) + '</div>' : ''}
+    ${sample ? '' : metaLine(p)}
     ${sample ? '' : `<div class="foot"><div class="sub">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b></div>
       <div class="acts"><button type="button" class="key btn sm gold" data-act="tg" data-v="${esc(p.contact)}">${esc(t('contact'))}</button>${p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
   </div>`;
@@ -1011,12 +1027,13 @@ function openPost(id) {
   const p = S.feed.posts.find(x => x.id === id);
   if (!p) return;
   const row = (k, v) => v ? '<div class="desc" style="margin-bottom:8px"><b style="color:var(--text)">' + esc(t(k)) + ':</b> ' + esc(v) + '</div>' : '';
-  const date = p.created ? new Date(p.created).toLocaleDateString(['uz-UZ', 'ru-RU', 'en-GB'][LI]) : '';
+  const date = p.created ? new Date(p.created).toLocaleString(['uz-UZ', 'ru-RU', 'en-GB'][LI], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + agoT(p.created) : '';
+  countView(p);
   openSheet(`<div class="card ${p.vip ? 'vip' : ''}">
     <div class="pills" style="margin-bottom:10px">${p.vip ? '<span class="tag gold">VIP</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'need_tag' : 'offer_tag'))}</span></div>
     <div class="title" style="font-size:19px;margin-bottom:8px">${esc(p.title)}</div>
     <div class="price" style="font-size:18px;text-align:left;margin-bottom:12px">${esc(p.price)}</div>
-    ${row('city_l', p.city)}${row('format_l', p.format ? t({ Ofisda: 'f_office', Masofaviy: 'f_remote', Aralash: 'f_mixed' }[p.format]) : '')}${row('deadline_l', p.deadline)}${row('posted', date)}
+    ${row('city_l', p.city)}${row('format_l', p.format ? t({ Ofisda: 'f_office', Masofaviy: 'f_remote', Aralash: 'f_mixed' }[p.format]) : '')}${row('deadline_l', p.deadline)}${row('posted', date)}${row('views_l', String(Number(p.views || 0)))}
     <div class="title" style="margin:12px 0 6px;font-size:13px">${esc(t('detail'))}</div>
     <div class="desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
     <div class="hint" style="margin-top:12px">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b>. ${esc(t('safe_hint'))}</div>
@@ -1774,12 +1791,14 @@ function renderScen() {
     const pr = S.pay && S.pay.products && S.pay.products.scen;
     box.innerHTML = '<div class="card vip vault"><div class="orb">🔒</div><div class="hero-tag">' + esc(t('n_scen')) + '</div><div class="title" style="font-size:22px;margin:6px 0">' + esc(t('sc_lock_t')) + '</div><div class="desc">' + esc(t('sc_lock_s')) + '</div>' +
       '<div class="feat">' + ['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4', 'sc_f5'].map(k => '<div>' + esc(t(k)) + '</div>').join('') + '</div>' +
-      (S.pay && !S.pay.scenSale ? '<div class="key gold btn block" style="pointer-events:none">' + esc(t('soon_badge')) + '</div>' : pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
+      (S.pay && !S.pay.scenSale ? (pr ? '<div class="big-g">' + esc(money(pr.uzs)) + '</div>' : '') + '<div class="key gold btn block" style="pointer-events:none">' + esc(t('soon_badge')) + '</div>' : pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
+      '<div class="card guide"><div class="hero-tag">▶ ' + esc(t('sc_guide')) + '</div><video src="/scen-guide.mp4" poster="/scen-guide.jpg" controls playsinline preload="none"></video></div>' +
       '<div class="sec-title">' + esc(t('sc_sample')) + '</div><div class="teaser">' +
       [['#001', 'Restoran va kafe: Oldin / Keyin', '20 s'], ['#042', 'Kofe-shop: Jarayon ASMR', '25 s'], ['#273', 'Avto detailing: Sinematik reklama', '30 s']].map(x => '<div class="card scn"><div class="n">' + x[0] + '</div><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>';
     return;
   }
   box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(t('sc_count', { n: S.scen.list.length, c: S.scen.cats.length })) + (S.scen.owner ? esc(t('sc_owner')) : '') + '</div>' +
+    '<div class="card guide"><div class="hero-tag">▶ ' + esc(t('sc_guide')) + '</div><video src="/scen-guide.mp4" poster="/scen-guide.jpg" controls playsinline preload="none"></video></div>' +
     '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim().toLowerCase(); S.scen.shown = 40; clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => renderScenList(), 180); });
   renderScenList(true);
