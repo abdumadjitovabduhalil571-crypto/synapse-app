@@ -444,10 +444,17 @@ const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
 const SCEN_SALE = true;
 
 // Senariylar bo'limiga kirish (Supabase: scen_access jadvali)
+const SCEN_C = new Map(); // ko'p foydalanuvchida bazaga har safar bormaslik uchun
 async function hasScen(userId) {
-  try { return (await db('scen_access?select=user_id&user_id=eq.' + Number(userId))).length > 0; } catch (e) { return false; }
+  const k = String(userId), c = SCEN_C.get(k);
+  if (c && Date.now() - c.t < (c.v ? 6e5 : 3e4)) return c.v;
+  let v = false;
+  try { v = (await db('scen_access?select=user_id&user_id=eq.' + Number(userId))).length > 0; } catch (e) { return false; }
+  if (SCEN_C.size > 5000) SCEN_C.clear();
+  SCEN_C.set(k, { t: Date.now(), v }); return v;
 }
 async function grantScen(userId, charge, method) {
+  SCEN_C.delete(String(userId));
   await db('scen_access', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ user_id: Number(userId), charge_id: charge || null, method }) });
 }
 const LIMITS = { free: 3, middle: 10, pro: 30 }; // 24 soatda e'lon soni
@@ -556,6 +563,34 @@ async function broadcastNews(id) {
   return (complete ? '✅ Yuborildi' : '⏸ Vaqt tugadi — davom ettirish uchun tugmani yana bosing') + ': ' + sent + ' ta yetdi, ' + failed + ' ta yetmadi';
 }
 
+
+// ===== Soha yangiliklari: SMM, media, brend, kreator iqtisodiyoti =====
+let TOPS_C = null, NEWS_C = null, QUOTES_C = null;
+const FEEDS = [
+  { url: 'https://www.socialmediatoday.com/feeds/news/', src: 'Social Media Today', lang: 'EN', all: true },
+  { url: 'https://www.spot.uz/ru/rss/', src: 'Spot.uz', lang: 'RU', all: false }
+];
+const NEWS_KW = /реклам|маркет|бренд|блог|контент|медиа|инфлюенс|smm|instagram|youtube|tiktok|telegram|meta|соцсет|дизайн|видео|кино|фото|стартап|ии\b|нейросет|искусственн|it-|креатив|digital|цифров/i;
+const unesc = s => String(s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&laquo;|&raquo;/g, '"').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&rsquo;|&lsquo;/g, '’').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+async function readFeed(f) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000);
+  try {
+    const r = await fetch(f.url, { signal: ctl.signal, headers: { 'User-Agent': 'SynapseBot/1.0 (+https://t.me/synapse_uz_bot)' } });
+    if (!r.ok) return [];
+    const xml = await r.text();
+    return (xml.match(/<item[\s>][\s\S]*?<\/item>/g) || []).slice(0, 40).map(it => {
+      const g = tag => { const m = it.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>')); return m ? unesc(m[1]) : ''; };
+      const link = g('link') || g('guid');
+      return { title: g('title').slice(0, 200), link: /^https:\/\//.test(link) ? link : '', date: new Date(g('pubDate') || Date.now()).toISOString(), src: f.src, lang: f.lang };
+    }).filter(x => x.title && x.link && (f.all || NEWS_KW.test(x.title)));
+  } catch (e) { return []; } finally { clearTimeout(tm); }
+}
+async function industryNews() {
+  if (NEWS_C && Date.now() - NEWS_C.t < 18e5 && NEWS_C.v.length) return NEWS_C.v;
+  const all = (await Promise.all(FEEDS.map(readFeed))).flat().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 24);
+  if (all.length || !NEWS_C) NEWS_C = { t: Date.now(), v: all };
+  return NEWS_C.v;
+}
 const ORDER_RL = new Map();
 const MENU_PRICES = { 'Ertalabki kombo': 13000, 'Do‘stlar kombosi': 34000, 'Choy kombo': 10000, 'Americano': 10000, 'Cappuccino': 15000, 'Latte': 15000, '3in1': 8000, 'Green tea': 5000, 'Black tea': 5000, 'Lemon tea': 8000, 'Water 0,5': 4000, 'Snickers': 10000, 'Bounty': 10000, 'Pankie': 5000, 'Krember croissant': 5000, 'Bruni': 4000 };
 async function onAdminButton(q) {
@@ -802,6 +837,24 @@ module.exports = async (req, res) => {
   const send = (code, data) => res.status(code).json(data);
 
   try {
+    // ===== Soha yangiliklari (RSS, 30 daqiqa kesh) =====
+    if (req.method === 'GET' && req.query.feed) {
+      res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=7200');
+      return send(200, { items: await industryNews() });
+    }
+    // ===== Hafta toplari =====
+    if (req.method === 'GET' && req.query.tops) {
+      res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
+      if (!TOPS_C || Date.now() - TOPS_C.t > 120000) {
+        const since = new Date(Date.now() - 7 * 864e5).toISOString();
+        const [q, p] = await Promise.all([
+          db('quotes?select=id,name,text,likes&created_at=gte.' + since + '&likes=gt.0&order=likes.desc,id.asc&limit=3').catch(() => []),
+          db('posts?select=id,title,cat,views&created_at=gte.' + since + '&order=views.desc.nullslast&limit=3').catch(() => [])
+        ]);
+        TOPS_C = { t: Date.now(), v: { quotes: q || [], posts: (p || []).filter(x => x.views > 0) } };
+      }
+      return send(200, TOPS_C.v);
+    }
     if (req.method === 'GET' && req.query.news) {
       // Lentadagi yangiliklar: faqat bot orqali haqiqatan yuborilganlari (done/partial)
       try {
@@ -862,11 +915,13 @@ module.exports = async (req, res) => {
     if (req.method === 'GET' && req.query.quotes) {
       try {
         const since = new Date(Date.now() - 7 * 864e5).toISOString();
+        const fresh = req.query.fresh || !QUOTES_C || Date.now() - QUOTES_C.t > 5000;
         const [items, win, mine] = await Promise.all([
-          db('quotes?select=id,name,text,likes&order=likes.desc,id.desc&limit=40'),
-          db('quotes?select=id,name,text,likes&created_at=gte.' + since + '&likes=gt.0&order=likes.desc,id.asc&limit=1'),
+          fresh ? db('quotes?select=id,name,text,likes&order=likes.desc,id.desc&limit=40') : QUOTES_C.items,
+          fresh ? db('quotes?select=id,name,text,likes&created_at=gte.' + since + '&likes=gt.0&order=likes.desc,id.asc&limit=1') : QUOTES_C.win,
           user ? db('quote_likes?select=quote_id&user_id=eq.' + Number(user.id)) : Promise.resolve([])
         ]);
+        if (fresh) QUOTES_C = { t: Date.now(), items, win };
         return send(200, { items: Array.isArray(items) ? items : [], winner: (Array.isArray(win) && win[0]) || null, mine: (Array.isArray(mine) ? mine : []).map(r => r.quote_id) });
       } catch (e) { return send(200, { items: [], winner: null, mine: [] }); }
     }
