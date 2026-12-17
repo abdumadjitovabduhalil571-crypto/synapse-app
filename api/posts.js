@@ -169,6 +169,11 @@ return async (req, res) => {
       out.webhook = w.url || 'YO‘Q';
       out.kutilayotgan_xabarlar = w.pending_update_count;
       out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
+      // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
+      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments'];
+      const st = await Promise.all(TABLES.map(t => db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato')));
+      out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
+      if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
     } catch (e) { out.xato = e.message; }
     return res.status(200).json(out);
   }
@@ -445,6 +450,12 @@ return async (req, res) => {
     return send(403, { error: 'Ruxsat yo‘q' });
   } catch (e) {
     console.error(e);
+    // Jadval yo'q bo'lsa — aniq aytamiz, "aloqa yo'q" deb yashirmaymiz
+    const m = String(e && e.message || '');
+    const tb = (m.match(/relation "(?:public\.)?([a-z_]+)" does not exist/) || m.match(/table '?(?:public\.)?([a-z_]+)'? in the schema cache/i) || [])[1];
+    if (tb || /PGRST205|42P01/.test(m)) return send(500, { error: 'Bazada «' + (tb || 'kerakli') + '» jadvali yo‘q. Supabase → SQL Editor’da sql/HAMMASI.sql faylini ishga tushiring.' });
+    if (/42501|row-level security/i.test(m)) return send(500, { error: 'Baza ruxsat bermadi (RLS). Vercel’dagi SUPABASE_KEY “service_role” kaliti bo‘lishi kerak.' });
+    if (/column .* does not exist|PGRST204/.test(m)) return send(500, { error: 'Bazada ustun yetishmayapti. Supabase’da sql/HAMMASI.sql faylini ishga tushiring.' });
     return send(500, { error: 'Baza bilan aloqa yo‘q' });
   }
 };
@@ -995,6 +1006,21 @@ module.exports = async (req, res) => {
         reply_markup: { inline_keyboard: [[{ text: '✅ Qabul qilish', callback_data: 'aa:' + app.id }, { text: '❌ Rad etish', callback_data: 'ar:' + app.id }]] } }).catch(() => {});
       return send(200, { ok: true });
     }
+    // ===== Yangilik rasmi proksi: saytlar boshqa domendan rasmni bloklasa ham ko'rinadi (1 kun CDN kesh) =====
+    if (req.method === 'GET' && req.query.nimg) {
+      let u; try { u = new URL(String(req.query.nimg)); } catch (e) { return res.status(400).end(); }
+      if (u.protocol !== 'https:' || !/(^|\.)(spot\.uz|kun\.uz)$/.test(u.hostname)) return res.status(403).end();
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+      try {
+        const r = await fetch(u.href, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 SynapseBot/1.0', Referer: u.origin + '/' } });
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !/^image\//.test(ct)) return res.status(404).end();
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length > 3e6) return res.status(413).end();
+        res.setHeader('Content-Type', ct); res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, immutable');
+        return res.status(200).send(buf);
+      } catch (e) { return res.status(504).end(); } finally { clearTimeout(tm); }
+    }
     // ===== Yangiliklar: layk va izohlar =====
     if (req.method === 'GET' && req.query.nstats) {
       const keys = String(req.query.keys || '').split(',').filter(k => /^[a-f0-9]{16}$/.test(k)).slice(0, 30);
@@ -1034,7 +1060,7 @@ module.exports = async (req, res) => {
     }
     // ===== Soha yangiliklari (RSS, 30 daqiqa kesh) =====
     if (req.method === 'GET' && req.query.feed) {
-      res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=7200');
+      res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
       return send(200, { items: await industryNews() });
     }
     // ===== Hafta toplari =====
@@ -1321,6 +1347,12 @@ module.exports = async (req, res) => {
     return send(405, { error: 'Ruxsat yo‘q' });
   } catch (e) {
     console.error(e);
+    // Jadval yo'q bo'lsa — aniq aytamiz, "aloqa yo'q" deb yashirmaymiz
+    const m = String(e && e.message || '');
+    const tb = (m.match(/relation "(?:public\.)?([a-z_]+)" does not exist/) || m.match(/table '?(?:public\.)?([a-z_]+)'? in the schema cache/i) || [])[1];
+    if (tb || /PGRST205|42P01/.test(m)) return send(500, { error: 'Bazada «' + (tb || 'kerakli') + '» jadvali yo‘q. Supabase → SQL Editor’da sql/HAMMASI.sql faylini ishga tushiring.' });
+    if (/42501|row-level security/i.test(m)) return send(500, { error: 'Baza ruxsat bermadi (RLS). Vercel’dagi SUPABASE_KEY “service_role” kaliti bo‘lishi kerak.' });
+    if (/column .* does not exist|PGRST204/.test(m)) return send(500, { error: 'Bazada ustun yetishmayapti. Supabase’da sql/HAMMASI.sql faylini ishga tushiring.' });
     return send(500, { error: 'Baza bilan aloqa yo‘q' });
   }
 };

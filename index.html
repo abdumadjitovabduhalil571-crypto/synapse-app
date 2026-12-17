@@ -6,6 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>SYNAPSE — Creator & Brand Network</title>
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#07080b;--s1:#101218;--s2:#171a22;--s3:#222631;--line:rgba(255,255,255,.07);--text:#f5f3ee;--muted:#9a9fab;--lime:#7be0c0;--gold:#e8c987;--red:#ff6b6b;--ink:#07100d;--key-top:#2b2f3b;--key-bot:#1b1e27;--key-edge:#08090d}
@@ -671,6 +673,52 @@ h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
 .qc-av{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#111;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
 .qc-t{font-size:15px;line-height:1.4;margin-bottom:8px}
 .qc-f{display:flex;justify-content:flex-end}
+
+/* ================= PREMIUM 2.0: shriftlar va oltin-shampan uslub ================= */
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/manrope-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/manrope-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/manrope-cyrillic-wght-normal.woff2) format('woff2-variations');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-style:normal;font-display:swap;font-weight:200 900;src:url(fonts/unbounded-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Unbounded';font-style:normal;font-display:swap;font-weight:200 900;src:url(fonts/unbounded-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+A720-A7FF}
+@font-face{font-family:'Unbounded';font-style:normal;font-display:swap;font-weight:200 900;src:url(fonts/unbounded-cyrillic-wght-normal.woff2) format('woff2-variations');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{--bg:#060709;--text:#f4f1ea;--muted:#8f94a0;--gold:#e9cf96;--champ:linear-gradient(135deg,#f7e7bd 0%,#e3c27f 38%,#b8893d 100%);--champ-soft:linear-gradient(135deg,rgba(247,231,189,.16),rgba(184,137,61,.06));--hair:rgba(255,255,255,.075);--disp:'Unbounded',-apple-system,'SF Pro Display',sans-serif;--sans:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif}
+html,body{background:#060709}
+body{font-family:var(--sans);font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
+input,textarea,select,button{font-family:var(--sans)}
+body::before{content:'';position:fixed;inset:-20% -10% auto;height:70vh;pointer-events:none;z-index:-1;background:radial-gradient(60% 50% at 50% 0%,rgba(233,207,150,.10),transparent 70%)}
+/* sarlavhalar — Unbounded */
+.title,.p-name,.sec-title,.mood-g,.brand-name,.sh-w,.focus-t,.sh-timer,.big-g,.stats b,.hero .title,.avb-tt,.mi-n,.nw-t,.top-t,.ad-br,h1,h2,h3{font-family:var(--disp);letter-spacing:-.015em}
+.title{font-weight:600}
+.sec-title{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.brand-name{font-weight:700;letter-spacing:.32em;font-size:14px}
+.brand-sub{letter-spacing:.06em;font-weight:600}
+.stats b{font-weight:600;background:var(--champ);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mood-g{font-weight:600;font-size:18px}
+.top-t,.mi-n{font-family:var(--sans);font-weight:700;letter-spacing:-.01em}
+.nw-t{font-weight:600;font-size:15px;line-height:1.35}
+.hero-tag,.nw-src,.ad-br{font-family:var(--sans);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+/* kartalar — nozik shisha, ingichka chegara, yuqori yorug'lik */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018)),#0b0c10!important;border:1px solid var(--hair)!important;border-radius:22px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px -24px rgba(0,0,0,.9)!important}
+.card.vip,.card.tops,.card.mood,.hero{border-color:rgba(233,207,150,.22)!important;background:linear-gradient(160deg,rgba(233,207,150,.10),rgba(255,255,255,.015) 55%),#0b0c10!important}
+.card.mcard{background:#fff!important}
+/* tugmalar — shampan oltin; faol holat ham oltin (yashil o'rniga) */
+.key{border-radius:16px;font-weight:700;letter-spacing:-.005em}
+.key.gold{background:var(--champ)!important;color:#1b1407!important;border-color:rgba(255,255,255,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 26px -14px rgba(227,194,127,.9)!important}
+.key.on{background:var(--champ)!important;color:#1b1407!important;border-color:rgba(255,255,255,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 22px -12px rgba(227,194,127,.85)!important}
+.nav .key.on{background:transparent!important;box-shadow:none!important;color:#1b1407!important}
+.nav-pill{background:var(--champ)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 24px -10px rgba(227,194,127,.85)!important}
+.nav{background:rgba(10,11,14,.92)!important;border:1px solid var(--hair)}
+.tag.gold{background:var(--champ-soft);color:var(--gold);border-color:rgba(233,207,150,.3)}
+.tag{border-radius:999px;font-weight:700}
+.brand-mark{background:var(--champ)!important;font-family:var(--disp);font-weight:700;box-shadow:0 8px 22px -8px rgba(227,194,127,.7)!important}
+input,textarea,select{border-radius:14px!important;border:1px solid var(--hair)!important;background:rgba(255,255,255,.035)!important}
+input:focus,textarea:focus,select:focus{border-color:rgba(233,207,150,.55)!important;box-shadow:0 0 0 3px rgba(233,207,150,.12)!important;outline:none}
+.mcard input,.mcard textarea,#cartBox input{background:#f6f6f6!important;border-color:#e6e6e6!important;color:#111}
+.nw{border-radius:22px;border-color:var(--hair)}
+.mood-row button.on,.avb-tabs button.on{background:var(--champ)!important;color:#1b1407;border-color:transparent}
+.sc-prog i{background:var(--champ)}
+#cartBar{background:var(--champ)}
+::selection{background:rgba(233,207,150,.35)}
 </style>
 </head>
 <body>
@@ -1556,7 +1604,7 @@ function feedBlock() {
     F.slice(0, 4).map(indRow).join('') + '</div>';
 }
 const NS = { likes: {}, coms: {}, mine: [] };
-const cssUrl = u => /^https:\/\/[^"'()\s]+$/.test(u || '') ? "url('" + u + "')" : 'none';
+const cssUrl = u => /^https:\/\/[^"'()\s]+$/.test(u || '') ? "url('/api/posts?nimg=" + encodeURIComponent(u) + "')" : 'none';
 const indRow = x => '<div class="nw' + (x.img ? ' has' : '') + '" style="background-image:linear-gradient(180deg,rgba(8,9,12,.15) 0%,rgba(8,9,12,.55) 45%,rgba(8,9,12,.94) 100%),' + cssUrl(x.img) + '">' +
   '<div class="nw-tap" data-act="ind-open" data-u="' + esc(x.link) + '"><span class="nw-src">' + esc(x.src) + ' · ' + ago(x.date) + '</span><div class="nw-t">' + esc(x.title) + '</div></div>' +
   '<div class="nw-act"><button type="button" class="' + (NS.mine.includes(x.key) ? 'on' : '') + '" data-act="n-like" data-k="' + esc(x.key) + '">' + (NS.mine.includes(x.key) ? '❤️' : '🤍') + ' <b>' + (NS.likes[x.key] || 0) + '</b></button>' +
@@ -1581,7 +1629,7 @@ function ncHtml() {
 function ncRender() { const v = ($('ncIn') || {}).value || ''; const r = $('ncRoot'); if (r) { r.outerHTML = ncHtml(); if ($('ncIn')) $('ncIn').value = v; } }
 async function ncLoad() { try { const d = await api('/api/posts?ncom=' + S.nc.key); S.nc.items = d.items || []; } catch (e) { S.nc.items = []; } ncRender(); }
 async function loadLentaExtra() {
-  const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=1').catch(() => null)]);
+  const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=3').catch(() => null)]);
   if (a) S.tops = a; if (b && Array.isArray(b.items)) S.ind = b.items;
   if (S.tab === 'feed') renderHome();
   loadNS();
