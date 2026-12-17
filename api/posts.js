@@ -615,7 +615,10 @@ const FEEDS = [
   { url: 'https://kun.uz/news/rss', src: 'Kun.uz', cat: /fan-texnologiya|texnologiya/i }
 ];
 // O'zbekcha kalit so'zlar (lotin, yangi alifbo ö/ğ/ş/ç ham)
-const NEWS_KW = /reklam|marketing|bloger|brend|kontent|media|influenser|instagram|youtube|tiktok|telegram|\bmeta\b|ijtimoiy tarmo|sun.?iy intellekt|\bSI\b|\bAI\b|chatgpt|openai|dizayn|video|kino|foto|startap|\bIT\b|ilova|smartfon|jurnalist|ijodkor|kreator|podkast|striming|onlayn|internet|google|apple|samsung/i;
+const NEWS_KW = /reklam|marketing|bloger|brend|kontent|media|influenser|instagram|youtube|tiktok|telegram|ijtimoiy tarmo|sun.?iy intellekt|chatgpt|openai|dizayn|video|kino|fotograf|startap|ilova|smartfon|jurnalist|ijodkor|kreator|podkast|striming|google|apple|samsung|neyrotarmoq/i;
+// Qisqartmalar faqat KATTA harfda va atrofida harf bo'lmasa (ö/ş/ç ichidagi "si" ni ushlamasin)
+const NEWS_ABBR = /(^|[^\p{L}])(SI|AI|IT|Meta)(?=[^\p{L}]|$)/u;
+const NEWS_BAN = /prezident|mirziyoyev|hokim|vazir|sud\b|harbiy|urush|jinoyat|halok|zarba/i;
 const unesc = s => String(s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&laquo;|&raquo;/g, '"').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&rsquo;|&lsquo;/g, '’').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 async function readFeed(f) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000);
@@ -628,7 +631,7 @@ async function readFeed(f) {
       const link = g('link') || g('guid');
       const enc = (it.match(/<enclosure[^>]+url="(https:[^"]+)"/) || it.match(/<media:(?:content|thumbnail)[^>]+url="(https:[^"]+)"/) || [])[1] || '';
       return { title: g('title').slice(0, 200), link: /^https:\/\//.test(link) ? link : '', date: new Date(g('pubDate') || Date.now()).toISOString(), src: f.src, c: g('category'), img: enc };
-    }).filter(x => x.title && x.link && (NEWS_KW.test(x.title) || (f.cat && f.cat.test(x.c)))).map(({ c, ...x }) => x);
+    }).filter(x => x.title && x.link && !NEWS_BAN.test(x.title) && (NEWS_KW.test(x.title) || NEWS_ABBR.test(x.title) || (f.cat && f.cat.test(x.c)))).map(({ c, ...x }) => x);
   } catch (e) { return []; } finally { clearTimeout(tm); }
 }
 // Rasmi yo'q xabar uchun maqola sahifasidagi og:image olinadi (3 soniya chegarasi)

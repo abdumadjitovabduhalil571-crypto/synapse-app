@@ -648,6 +648,9 @@ h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
 .nc{display:flex;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.4}
 .nc small{opacity:.55;font-size:11px}
 .c-bar{margin-top:10px;font-size:12px;color:#666;text-align:center}
+.nw-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 0 0;padding:0 16px 4px 0;scrollbar-width:none}
+.nw-row::-webkit-scrollbar{display:none}
+.nw-row .nw{flex:0 0 80%;max-width:320px;margin:0;scroll-snap-align:start;min-height:170px}
 .tops-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .top-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
 .top-r:first-of-type{border-top:0}
@@ -719,6 +722,8 @@ input:focus,textarea:focus,select:focus{border-color:rgba(233,207,150,.55)!impor
 .sc-prog i{background:var(--champ)}
 #cartBar{background:var(--champ)}
 ::selection{background:rgba(233,207,150,.35)}
+@media (max-width:360px){.brand-name{letter-spacing:.16em;font-size:13px}.brand-sub{display:none}.emo-row{flex-wrap:nowrap;gap:6px}.emo-b{width:40px;height:40px}.pv-av .avf{width:130px;height:130px}}
+.key.mobi{background:linear-gradient(180deg,rgba(233,207,150,.10),rgba(233,207,150,.03))!important;color:var(--gold)!important;border:1px solid rgba(233,207,150,.4)!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1025,7 +1030,7 @@ function showHello(force) {
   el.querySelector('.hello-x').addEventListener('click', close);
   requestAnimationFrame(() => el.classList.add('in'));
   try { tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('success'); } catch (e) {}
-  setTimeout(close, 9000);
+  setTimeout(close, 5000);
 }
 
 // ============ TARIF NOMLARI ============
@@ -1208,9 +1213,9 @@ function shell() {
   </div>
 
   <div id="tab-post" class="tab"><div id="postBox"></div></div>
-  <div id="tab-scen" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="scen"></button><div id="scenBox"></div></div>
+  <div id="tab-scen" class="tab"><div id="scenBox"></div></div>
   <div id="tab-pay" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="pay"></button><div id="payBox"></div></div>
-  <div id="tab-me" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="me"></button><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
+  <div id="tab-me" class="tab"><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
   $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + TABS.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
   document.documentElement.lang = LANGS[LI];
@@ -1382,10 +1387,10 @@ function quoteCard(q, mine, win) {
   return '<div class="qc' + (win ? ' win' : '') + '"><div class="qc-h"><span class="qc-av">' + esc(String(q.name || '?').slice(0, 1).toUpperCase()) + '</span><b>' + esc(q.name) + '</b>' + (win ? '<span class="tag gold">🏆</span>' : '') + '</div>' +
     '<div class="qc-t">“' + esc(q.text) + '”</div><div class="qc-f"><button type="button" class="key btn sm' + (liked ? ' gold' : '') + '" data-act="q-like" data-id="' + Number(q.id) + '">' + (liked ? '❤️' : '🤍') + ' ' + Number(q.likes || 0) + '</button></div></div>';
 }
-function quotesBlock() {
+function quotesBlock(inSheet) {
   const Q = S.quotes || { items: [], winner: null, mine: [] };
   return (Q.winner ? '<div class="card vip"><div class="hero-tag">🏆 ' + esc(t('coffee_win')) + '</div><div class="desc" style="margin:4px 0 8px">' + esc(t('coffee_win_d')) + '</div>' + quoteCard(Q.winner, Q.mine, true) + '</div>' : '') +
-    '<div class="card" id="qBox"><div class="title" style="font-size:18px;margin:0 0 10px">✍️ ' + esc(t('q_t')) + '</div>' +
+    '<div class="card" id="qBox">' + (inSheet ? '' : '<div class="title" style="font-size:18px;margin:0 0 10px">✍️ ' + esc(t('q_t')) + '</div>') +
     '<textarea id="qIn" maxlength="200" placeholder="' + esc(t('q_ph')) + '" style="min-height:70px"></textarea>' +
     '<div class="q-cnt" id="qCnt">0 / 200</div>' +
     '<button type="button" class="key gold btn block" data-act="quote-send">' + esc(t('q_send')) + '</button></div>' +
@@ -1399,7 +1404,7 @@ function coffeeHtml() {
     '<div class="card"><div class="title" style="font-size:18px;margin:0 0 6px">🛵 ' + esc(t('deliv_t')) + '</div><span class="tag gold">' + esc(t('deliv_s')) + '</span></div>' +
     '</div>';
 }
-const quotesSheet = () => '<div id="quotesRoot"><div class="title" style="font-size:22px;margin:4px 2px 12px">💬 ' + esc(t('q_t')) + '</div>' + quotesBlock() + '</div>';
+const quotesSheet = () => '<div id="quotesRoot"><div class="title" style="font-size:22px;margin:4px 2px 12px">💬 ' + esc(t('q_t')) + '</div>' + quotesBlock(true) + '</div>';
 function openQuotes() { openSheet(quotesSheet()); loadQuotes(); }
 async function loadQuotes(fresh) {
   try {
@@ -1463,7 +1468,6 @@ function moodBlock() {
     '<div class="mood-row">' + MOODS.map((x, i) => '<button type="button" class="' + (S.mood === i ? 'on' : '') + '" data-act="mood" data-v="' + i + '">' + x[0] + '</button>').join('') + '</div>' +
     (m ? '<div class="mood-a">' + esc(m[1][LI]) + '</div>' : '') +
     '<div class="mood-qt">“' + esc(QUOTES[qi][LI]) + '”</div>' +
-    '<div class="mood-tip">✦ <b>' + esc(t('tip_t')) + ':</b> ' + esc(TIPS[Math.floor(Date.now() / 864e5) % TIPS.length][LI]) + '</div>' +
     '<div class="mood-act"><button type="button" class="key btn sm" data-act="idea">🎲 ' + esc(['G‘oya ber', 'Дай идею', 'Give me an idea'][LI]) + '</button>' +
     '<button type="button" class="key btn sm" data-act="coffee">☕ ' + esc(rec[LI]) + '</button></div>' +
     (S.idea != null ? '<div class="mood-a idea">💡 ' + esc(IDEAS[S.idea][LI]) + '</div>' : '') + '</div>';
@@ -1593,15 +1597,15 @@ const ago = iso => { const m = Math.max(1, Math.round((Date.now() - new Date(iso
 function topsBlock() {
   const T = S.tops; if (!T) return '';
   const q = T.quotes || [], p = T.posts || [];
+  if (!q.length && !p.length) return '';
   return '<div class="card tops"><div class="tops-h"><span class="hero-tag">🏆 ' + esc(['Hafta toplari', 'Топ недели', 'Top of the week'][LI]) + '</span><button type="button" class="key btn sm" data-act="quotes">✍️ ' + esc(['Sitata yozish', 'Написать цитату', 'Write a quote'][LI]) + '</button></div>' +
-    (q.length ? q.map((x, i) => '<div class="top-r"><span class="medal">' + ['🥇', '🥈', '🥉'][i] + '</span><div><div class="top-t">“' + esc(x.text) + '”</div><small>' + esc(x.name) + ' · ❤️ ' + Number(x.likes) + '</small></div></div>').join('')
-      : '<div class="desc" style="margin:8px 0 0">' + esc(['Bu hafta hali sitata yo‘q. Birinchi bo‘ling — eng ko‘p layk olgani kofe idishlariga yoziladi!', 'Цитат на этой неделе ещё нет. Будьте первым — лучшая попадёт на стаканы!', 'No quotes this week yet. Be first — the top one gets printed on our cups!'][LI]) + '</div>') +
+    q.map((x, i) => '<div class="top-r"><span class="medal">' + ['🥇', '🥈', '🥉'][i] + '</span><div><div class="top-t">“' + esc(x.text) + '”</div><small>' + esc(x.name) + ' · ❤️ ' + Number(x.likes) + '</small></div></div>').join('') +
     (p.length ? '<div class="top-sub">🔥 ' + esc(['Eng ko‘p ko‘rilgan e’lonlar', 'Самые просматриваемые', 'Most viewed posts'][LI]) + '</div>' + p.map((x, i) => '<div class="top-r tap" data-act="open-post" data-id="' + Number(x.id) + '"><span class="medal">' + (i + 1) + '</span><div><div class="top-t">' + esc(x.title) + '</div><small>👁 ' + Number(x.views) + '</small></div></div>').join('') : '') + '</div>';
 }
 function feedBlock() {
   const F = S.ind; if (!F || !F.length) return '';
   return '<div class="ind-w"><div class="tops-h"><span class="hero-tag">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</span><button type="button" class="key btn sm" data-act="ind-all">' + esc(['Hammasi', 'Все', 'All'][LI]) + ' →</button></div>' +
-    F.slice(0, 4).map(indRow).join('') + '</div>';
+    '<div class="nw-row">' + F.slice(0, 8).map(indRow).join('') + '</div></div>';
 }
 const NS = { likes: {}, coms: {}, mine: [] };
 const cssUrl = u => /^https:\/\/[^"'()\s]+$/.test(u || '') ? "url('/api/posts?nimg=" + encodeURIComponent(u) + "')" : 'none';
@@ -1629,7 +1633,7 @@ function ncHtml() {
 function ncRender() { const v = ($('ncIn') || {}).value || ''; const r = $('ncRoot'); if (r) { r.outerHTML = ncHtml(); if ($('ncIn')) $('ncIn').value = v; } }
 async function ncLoad() { try { const d = await api('/api/posts?ncom=' + S.nc.key); S.nc.items = d.items || []; } catch (e) { S.nc.items = []; } ncRender(); }
 async function loadLentaExtra() {
-  const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=3').catch(() => null)]);
+  const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=4').catch(() => null)]);
   if (a) S.tops = a; if (b && Array.isArray(b.items)) S.ind = b.items;
   if (S.tab === 'feed') renderHome();
   loadNS();
