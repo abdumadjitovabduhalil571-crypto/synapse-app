@@ -336,11 +336,32 @@ return async (req, res) => {
         kind, name, bio, city: city || null, specialties: specs, experience: experience || null, price_from: price_from || null,
         params: params || null, links: links || null, avatar_id: avatarId, hidden: b.hidden === true, updated_at: new Date().toISOString()
       };
+      // Avatar sozlamasi (rasm orqasidagi avatar) va media-kit: kichik, tekshirilgan JSON
+      const extra = {};
+      if (b.avatar_cfg && typeof b.avatar_cfg === 'object') {
+        const c = {};
+        for (const k of ['skin', 'hair', 'hairc', 'eyes', 'mouth', 'beard', 'cloth', 'clothc', 'acc', 'bg', 'emo']) { const v = Math.floor(Number(b.avatar_cfg[k])); if (v >= 0 && v < 20) c[k] = v; }
+        extra.avatar_cfg = c;
+      }
+      if (Array.isArray(b.mediakit)) {
+        extra.mediakit = b.mediakit.slice(0, 6).map(x => ({
+          p: ['instagram', 'telegram', 'youtube', 'tiktok', 'other'].includes(x && x.p) ? x.p : 'other',
+          h: clean(x && x.h, 40), f: Math.max(0, Math.min(1e9, Math.floor(Number(x && x.f) || 0))),
+          post: Math.max(0, Math.min(1e10, Math.floor(Number(x && x.post) || 0))), story: Math.max(0, Math.min(1e10, Math.floor(Number(x && x.story) || 0))), reels: Math.max(0, Math.min(1e10, Math.floor(Number(x && x.reels) || 0)))
+        })).filter(x => x.h || x.f);
+      }
+      if (Object.keys(extra).length) Object.assign(data, extra);
+      // SQL hali ishga tushmagan bo'lsa (ustun yo'q), profil baribir saqlanadi
+      const noCol = e => /avatar_cfg|mediakit|column/i.test(String(e && e.message));
       if (old) {
-        await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
+        await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username })).catch(async e => {
+          if (!noCol(e)) throw e; delete data.avatar_cfg; delete data.mediakit; await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
+        });
         if (!isAdmin) await notify(adminId(), 'PROFIL YANGILANDI\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
       } else {
-        await db('profiles', post({ ...data, user_id: uid, username: user.username }));
+        await db('profiles', post({ ...data, user_id: uid, username: user.username })).catch(async e => {
+          if (!noCol(e)) throw e; delete data.avatar_cfg; delete data.mediakit; await db('profiles', post({ ...data, user_id: uid, username: user.username }));
+        });
         await notify(adminId(), 'YANGI PROFIL\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
       }
       return send(200, { ok: true });
@@ -485,6 +506,18 @@ async function db(path, options = {}) {
   return text ? JSON.parse(text) : [];
 }
 
+// Yozuvlar sonini hisoblash (asosiy qism uchun; peopleHandler ichidagisi bu yerdan ko'rinmaydi)
+async function dbCount(path) {
+  const url = process.env.SUPABASE_URL.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+  const key = process.env.SUPABASE_KEY.trim();
+  const headers = { apikey: key, Prefer: 'count=exact', 'Range-Unit': 'items', Range: '0-0' };
+  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
+  const r = await fetch(url + '/rest/v1/' + path, { headers });
+  const m = /\/(\d+)$/.exec(r.headers.get('content-range') || '');
+  if (!r.ok && r.status !== 206 || !m) throw new Error('count');
+  return Number(m[1]);
+}
+
 const post = data => ({ method: 'POST', body: JSON.stringify(data) });
 const patch = data => ({ method: 'PATCH', body: JSON.stringify(data) });
 const rpc = (name, data) => db('rpc/' + name, post(data));
@@ -567,10 +600,11 @@ async function broadcastNews(id) {
 // ===== Soha yangiliklari: SMM, media, brend, kreator iqtisodiyoti =====
 let TOPS_C = null, NEWS_C = null, QUOTES_C = null;
 const FEEDS = [
-  { url: 'https://www.socialmediatoday.com/feeds/news/', src: 'Social Media Today', lang: 'EN', all: true },
-  { url: 'https://www.spot.uz/ru/rss/', src: 'Spot.uz', lang: 'RU', all: false }
+  { url: 'https://www.spot.uz/oz/rss/', src: 'Spot.uz' },
+  { url: 'https://kun.uz/news/rss', src: 'Kun.uz', cat: /fan-texnologiya|texnologiya/i }
 ];
-const NEWS_KW = /реклам|маркет|бренд|блог|контент|медиа|инфлюенс|smm|instagram|youtube|tiktok|telegram|meta|соцсет|дизайн|видео|кино|фото|стартап|ии\b|нейросет|искусственн|it-|креатив|digital|цифров/i;
+// O'zbekcha kalit so'zlar (lotin, yangi alifbo ö/ğ/ş/ç ham)
+const NEWS_KW = /reklam|marketing|bloger|brend|kontent|media|influenser|instagram|youtube|tiktok|telegram|\bmeta\b|ijtimoiy tarmo|sun.?iy intellekt|\bSI\b|\bAI\b|chatgpt|openai|dizayn|video|kino|foto|startap|\bIT\b|ilova|smartfon|jurnalist|ijodkor|kreator|podkast|striming|onlayn|internet|google|apple|samsung/i;
 const unesc = s => String(s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&laquo;|&raquo;/g, '"').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&rsquo;|&lsquo;/g, '’').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 async function readFeed(f) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000);
@@ -581,8 +615,8 @@ async function readFeed(f) {
     return (xml.match(/<item[\s>][\s\S]*?<\/item>/g) || []).slice(0, 40).map(it => {
       const g = tag => { const m = it.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>')); return m ? unesc(m[1]) : ''; };
       const link = g('link') || g('guid');
-      return { title: g('title').slice(0, 200), link: /^https:\/\//.test(link) ? link : '', date: new Date(g('pubDate') || Date.now()).toISOString(), src: f.src, lang: f.lang };
-    }).filter(x => x.title && x.link && (f.all || NEWS_KW.test(x.title)));
+      return { title: g('title').slice(0, 200), link: /^https:\/\//.test(link) ? link : '', date: new Date(g('pubDate') || Date.now()).toISOString(), src: f.src, c: g('category') };
+    }).filter(x => x.title && x.link && (NEWS_KW.test(x.title) || (f.cat && f.cat.test(x.c)))).map(({ c, ...x }) => x);
   } catch (e) { return []; } finally { clearTimeout(tm); }
 }
 async function industryNews() {
@@ -591,10 +625,33 @@ async function industryNews() {
   if (all.length || !NEWS_C) NEWS_C = { t: Date.now(), v: all };
   return NEWS_C.v;
 }
+
+// ===== Reklama birjasi: brend kampaniyasi ↔ bloger arizasi =====
+let CAMPS_C = null;
+const CAMP_PLAT = ['instagram', 'telegram', 'youtube', 'tiktok'];
+const CAMP_FMT = ['reels', 'stories', 'post', 'video', 'integratsiya', 'ugc'];
+const somFmt = n => Number(n || 0).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' so‘m';
+async function onCampButton(q, answer) {
+  const [kind, id] = String(q.data).split(':');
+  const [a] = await db('campaign_apps?select=*&id=eq.' + Number(id)).catch(() => []);
+  if (!a) return answer('Ariza topilmadi');
+  const [c] = await db('campaigns?select=*&id=eq.' + Number(a.campaign_id)).catch(() => []);
+  if (!c || String(c.user_id) !== String(q.from.id)) return answer('Ruxsat yo‘q');
+  if (a.status !== 'new') return answer('Bu ariza allaqachon ko‘rib chiqilgan');
+  const ok = kind === 'aa';
+  const [upd] = await db('campaign_apps?id=eq.' + a.id + '&status=eq.new', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: ok ? 'accepted' : 'rejected' }) });
+  if (!upd) return answer('Bu ariza allaqachon ko‘rib chiqilgan');
+  await tg('sendMessage', { chat_id: Number(a.user_id), text: ok
+    ? '🎉 Arizangiz qabul qilindi!\n«' + c.title + '» — ' + (c.brand || 'brend') + '\nBrend bilan bog‘laning: ' + (c.username ? '@' + c.username : 'bot orqali') + '\nKelishilgan narx: ' + somFmt(a.price)
+    : '«' + c.title + '» kampaniyasi bo‘yicha arizangiz bu safar tanlanmadi. Boshqa kampaniyalarni ko‘rib chiqing — omad!' }).catch(() => {});
+  await answer(ok ? '✅ Qabul qilindi, blogerga xabar ketdi' : '❌ Rad etildi');
+  await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: ok ? '✅ Qabul qilingan' + (a.username ? ' — @' + a.username : '') : '❌ Rad etilgan', callback_data: 'noop' }]] } }).catch(() => {});
+}
 const ORDER_RL = new Map();
 const MENU_PRICES = { 'Ertalabki kombo': 13000, 'Do‘stlar kombosi': 34000, 'Choy kombo': 10000, 'Americano': 10000, 'Cappuccino': 15000, 'Latte': 15000, '3in1': 8000, 'Green tea': 5000, 'Black tea': 5000, 'Lemon tea': 8000, 'Water 0,5': 4000, 'Snickers': 10000, 'Bounty': 10000, 'Pankie': 5000, 'Krember croissant': 5000, 'Bruni': 4000 };
 async function onAdminButton(q) {
   const answer = text => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: false }).catch(() => {});
+  if (/^a[ar]:/.test(String(q.data || ''))) return onCampButton(q, answer);
   if (String(q.from.id) !== adminId()) return answer('Ruxsat yo‘q');
   const [kind, id] = String(q.data || '').split(':');
   let result = '';
@@ -837,6 +894,92 @@ module.exports = async (req, res) => {
   const send = (code, data) => res.status(code).json(data);
 
   try {
+    if (req.method === 'GET' && req.query.quotes) {
+      try {
+        const since = new Date(Date.now() - 7 * 864e5).toISOString();
+        const fresh = req.query.fresh || !QUOTES_C || Date.now() - QUOTES_C.t > 5000;
+        const [items, win, mine] = await Promise.all([
+          fresh ? db('quotes?select=id,name,text,likes&order=likes.desc,id.desc&limit=40') : QUOTES_C.items,
+          fresh ? db('quotes?select=id,name,text,likes&created_at=gte.' + since + '&likes=gt.0&order=likes.desc,id.asc&limit=1') : QUOTES_C.win,
+          user ? db('quote_likes?select=quote_id&user_id=eq.' + Number(user.id)) : Promise.resolve([])
+        ]);
+        if (fresh) QUOTES_C = { t: Date.now(), items, win };
+        return send(200, { items: Array.isArray(items) ? items : [], winner: (Array.isArray(win) && win[0]) || null, mine: (Array.isArray(mine) ? mine : []).map(r => r.quote_id) });
+      } catch (e) { return send(200, { items: [], winner: null, mine: [] }); }
+    }
+    // ===== Reklama birjasi =====
+    if (req.method === 'GET' && req.query.camps) {
+      try {
+        if (req.query.fresh || !CAMPS_C || Date.now() - CAMPS_C.t > 10000) {
+          const rows = await db('campaigns?select=id,user_id,brand,title,platforms,format,budget,deadline,niche,requirements,created_at,apps&status=eq.open&order=created_at.desc&limit=80');
+          CAMPS_C = { t: Date.now(), rows };
+        }
+        const items = CAMPS_C.rows.map(({ user_id, ...c }) => ({ ...c, mine: !!user && String(user_id) === String(user.id) }));
+        const [mine, applied] = user ? await Promise.all([
+          db('campaigns?select=id,title,status,apps,budget,created_at&user_id=eq.' + Number(user.id) + '&order=created_at.desc&limit=20'),
+          db('campaign_apps?select=campaign_id,status&user_id=eq.' + Number(user.id) + '&limit=200')
+        ]) : [[], []];
+        return send(200, { items, mine, applied });
+      } catch (e) { return send(200, { items: [], mine: [], applied: [], off: true }); }
+    }
+    if (req.method === 'GET' && req.query.campapps) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      const [c] = await db('campaigns?select=id,user_id&id=eq.' + Number(req.query.campapps));
+      if (!c || String(c.user_id) !== String(user.id)) return send(403, { error: 'Ruxsat yo‘q' });
+      return send(200, { items: await db('campaign_apps?select=id,name,username,price,message,status,created_at&campaign_id=eq.' + c.id + '&order=created_at.desc&limit=200') });
+    }
+    if (req.method === 'POST' && req.query.camp) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      if (!user.username) return send(400, { error: 'Telegram sozlamalarida username o‘rnating — blogerlar siz bilan bog‘lanishi uchun kerak' });
+      const b = req.body || {};
+      const title = String(b.title || '').trim().slice(0, 90), brand = String(b.brand || '').trim().slice(0, 60);
+      const reqs = String(b.requirements || '').trim().slice(0, 800), niche = String(b.niche || '').trim().slice(0, 40);
+      const platforms = [...new Set((Array.isArray(b.platforms) ? b.platforms : []).filter(x => CAMP_PLAT.includes(x)))];
+      const format = CAMP_FMT.includes(b.format) ? b.format : 'post';
+      const budget = Math.max(0, Math.min(1e11, Math.floor(Number(b.budget) || 0)));
+      const deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(b.deadline || '')) ? b.deadline : null;
+      if (title.length < 5) return send(400, { error: 'Kampaniya nomini yozing (kamida 5 belgi)' });
+      if (!platforms.length) return send(400, { error: 'Kamida bitta platformani tanlang' });
+      if (reqs.length < 15) return send(400, { error: 'Talablarni batafsilroq yozing (kamida 15 belgi)' });
+      const recent = await db('campaigns?select=id&user_id=eq.' + Number(user.id) + '&created_at=gte.' + new Date(Date.now() - 864e5).toISOString());
+      if (recent.length >= 3 && !isAdmin) return send(429, { error: 'Kuniga 3 tagacha kampaniya joylash mumkin' });
+      await db('campaigns', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ user_id: Number(user.id), username: user.username, brand: brand || null, title, platforms, format, budget, deadline, niche: niche || null, requirements: reqs, status: 'open', apps: 0 }) });
+      CAMPS_C = null;
+      await notify(adminId(), '📢 YANGI KAMPANIYA\n' + title + (brand ? ' — ' + brand : '') + '\nByudjet: ' + somFmt(budget) + '\n@' + user.username).catch(() => {});
+      return send(200, { ok: true });
+    }
+    if (req.method === 'POST' && req.query.campclose) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      await db('campaigns?id=eq.' + Number(req.query.campclose) + (isAdmin ? '' : '&user_id=eq.' + Number(user.id)), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'closed' }) });
+      CAMPS_C = null; return send(200, { ok: true });
+    }
+    if (req.method === 'POST' && req.query.apply) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      if (!user.username) return send(400, { error: 'Telegram sozlamalarida username o‘rnating — brend siz bilan bog‘lanishi uchun kerak' });
+      const b = req.body || {};
+      const [c] = await db('campaigns?select=*&id=eq.' + Number(req.query.apply) + '&status=eq.open');
+      if (!c) return send(404, { error: 'Kampaniya yopilgan yoki topilmadi' });
+      if (String(c.user_id) === String(user.id)) return send(400, { error: 'O‘z kampaniyangizga ariza bera olmaysiz' });
+      const price = Math.max(0, Math.min(1e11, Math.floor(Number(b.price) || 0)));
+      const message = String(b.message || '').trim().slice(0, 500);
+      if (message.length < 10) return send(400, { error: 'Brendga qisqacha yozing: auditoriyangiz va g‘oyangiz (kamida 10 belgi)' });
+      const [prof] = await db('profiles?select=name,mediakit&user_id=eq.' + Number(user.id)).catch(() => []);
+      const name = String((prof && prof.name) || user.first_name || user.username).slice(0, 60);
+      let app;
+      try {
+        [app] = await db('campaign_apps', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ campaign_id: c.id, user_id: Number(user.id), username: user.username, name, price, message, status: 'new' }) });
+      } catch (e) {
+        if (/duplicate|23505|unique/i.test(e.message)) return send(400, { error: 'Siz bu kampaniyaga allaqachon ariza bergansiz' });
+        throw e;
+      }
+      const n = await dbCount('campaign_apps?campaign_id=eq.' + c.id).catch(() => (c.apps || 0) + 1);
+      await db('campaigns?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ apps: n }) }).catch(() => {});
+      CAMPS_C = null;
+      const mk = (prof && Array.isArray(prof.mediakit) ? prof.mediakit : []).map(x => '• ' + x.p + (x.h ? ' ' + x.h : '') + (x.f ? ' — ' + Number(x.f).toLocaleString('ru-RU') + ' obunachi' : '')).join('\n');
+      await tg('sendMessage', { chat_id: Number(c.user_id), text: '📩 YANGI ARIZA #' + app.id + '\n«' + c.title + '»\n\n👤 ' + name + ' (@' + user.username + ')\n💰 Taklif: ' + somFmt(price) + '\n💬 ' + message + (mk ? '\n\n📊 Auditoriya:\n' + mk : ''),
+        reply_markup: { inline_keyboard: [[{ text: '✅ Qabul qilish', callback_data: 'aa:' + app.id }, { text: '❌ Rad etish', callback_data: 'ar:' + app.id }]] } }).catch(() => {});
+      return send(200, { ok: true });
+    }
     // ===== Soha yangiliklari (RSS, 30 daqiqa kesh) =====
     if (req.method === 'GET' && req.query.feed) {
       res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=7200');
@@ -912,19 +1055,6 @@ module.exports = async (req, res) => {
 
     // E'lon ko'rilganlar soni (bir foydalanuvchi bir e'lonni bir marta sanaladi)
     // ===== Kofe: sitatalar taxtasi (quotes / quote_likes jadvallari) =====
-    if (req.method === 'GET' && req.query.quotes) {
-      try {
-        const since = new Date(Date.now() - 7 * 864e5).toISOString();
-        const fresh = req.query.fresh || !QUOTES_C || Date.now() - QUOTES_C.t > 5000;
-        const [items, win, mine] = await Promise.all([
-          fresh ? db('quotes?select=id,name,text,likes&order=likes.desc,id.desc&limit=40') : QUOTES_C.items,
-          fresh ? db('quotes?select=id,name,text,likes&created_at=gte.' + since + '&likes=gt.0&order=likes.desc,id.asc&limit=1') : QUOTES_C.win,
-          user ? db('quote_likes?select=quote_id&user_id=eq.' + Number(user.id)) : Promise.resolve([])
-        ]);
-        if (fresh) QUOTES_C = { t: Date.now(), items, win };
-        return send(200, { items: Array.isArray(items) ? items : [], winner: (Array.isArray(win) && win[0]) || null, mine: (Array.isArray(mine) ? mine : []).map(r => r.quote_id) });
-      } catch (e) { return send(200, { items: [], winner: null, mine: [] }); }
-    }
     // ===== Kofe: buyurtma va chaqirish (narx serverda hisoblanadi) =====
     if (req.method === 'POST' && req.query.order) {
       if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });

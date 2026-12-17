@@ -594,6 +594,44 @@ h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
 .sh-m{font-size:16px;opacity:.85;margin:6px 0;line-height:1.4}
 .sh-timer{font-size:64px;font-weight:900;text-align:center;margin:18px 0 10px;font-variant-numeric:tabular-nums}
 .sh-row{display:flex;gap:10px;margin-top:10px}.sh-row .btn{flex:1;padding:14px 0}
+.avf{position:relative;width:132px;height:132px;margin:10px auto 4px;perspective:700px;border-radius:50%}
+.avf-img,.avf-svg,.avf-svg svg{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.avf-in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.avf.on .avf-in{transform:rotateY(180deg)}
+.avf-f,.avf-b{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 3px rgba(232,201,135,.55)}
+.avf-b{transform:rotateY(180deg)}
+.avf-b svg{width:100%;height:100%;display:block}
+.avf.flip{cursor:pointer}
+.avf.pop{animation:avPop .35s ease}
+@keyframes avPop{50%{transform:scale(1.06)}}
+.avf-hint{text-align:center;font-size:12px;opacity:.6;margin-bottom:6px}
+.pv-av .avf{width:150px;height:150px}
+.emo-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
+.emo-b{width:46px;height:46px;border-radius:50%;padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.12);background:none;transition:transform .15s ease}
+.emo-b:active{transform:scale(.92)}
+.emo-b svg{width:100%;height:100%;display:block}
+.mk{margin:6px 0 12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.mk-h{font-weight:800;font-size:14px;margin-bottom:6px}
+.mk-r{padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}.mk-r:first-of-type{border-top:0}
+.mk-l{display:flex;align-items:center;gap:10px}.mk-l small{display:block;opacity:.6;font-size:12px}
+.mk-i{font-size:20px}.mk-f{margin-left:auto;font-weight:900;font-size:16px;color:#e8c987}
+.mk-ps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mk-p{font-size:12px;font-weight:700;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.06)}.mk-p small{opacity:.6;margin-right:4px;font-weight:600}
+.mk-ed{padding:10px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:8px}
+.mk-ed-t{display:flex;gap:6px;margin-bottom:6px}.mk-ed-t select{flex:0 0 38%}.mk-ed-t input{flex:1;min-width:0}
+.mk-ed-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mk-lb small{display:block;font-size:11px;opacity:.6;margin:0 2px 3px}
+.mk-ed input,.mk-ed select{width:100%;box-sizing:border-box;margin:0}
+.ad-c .ad-top{display:flex;gap:6px;flex-wrap:wrap}
+.ad-br{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#e8c987}
+.ad-req{margin:8px 0 10px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ad-st{font-size:13px;font-weight:700;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.ad-st.accepted{background:rgba(126,226,184,.15);color:#7ee2b8}
+.ad-form input,.ad-form textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
+.ad-apps{margin-top:10px}.ad-app{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 input{width:100%;box-sizing:border-box}
+#homeSoon{grid-template-columns:1fr 1fr}
 .tops-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .top-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
 .top-r:first-of-type{border-top:0}
@@ -605,7 +643,6 @@ h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
 .ind-r:first-of-type{border-top:0}
 .q-cnt{text-align:right;font-size:11px;opacity:.55;margin:-6px 2px 8px}
 .mood-tip{margin-top:8px;font-size:13px;opacity:.8;line-height:1.4}
-#homeSoon>.key:only-child,#homeSoon>.key:first-child:last-child{grid-column:1/-1;flex-direction:row;gap:12px;justify-content:flex-start;padding:16px 18px;min-height:0}
 .focus-t{font-size:44px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 #snowBox{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
 #snowBox i{position:absolute;top:-10px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.75);animation:snowF linear infinite;will-change:transform}
@@ -1176,7 +1213,7 @@ const ROLES = [
 ];
 function renderHomeTiles() {
   $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" class="key" data-act="role" data-i="' + i + '"><span class="ic">' + r[1] + '</span>' + esc(t(r[0])) + '</button>').join('');
-  $('homeSoon').innerHTML = coffeeTile() + SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
+  $('homeSoon').innerHTML = adTile() + coffeeTile() + SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
   $('helpRow').textContent = '💬 ' + t('help_btn');
 }
 async function loadHome(n) {
@@ -1398,6 +1435,89 @@ function focusTick() {
   if (el) el.textContent = String(Math.floor(left / 6e4)).padStart(2, '0') + ':' + String(Math.floor(left / 1e3) % 60).padStart(2, '0');
 }
 
+// ============ REKLAMA BIRJASI: brend kampaniyasi ↔ bloger arizasi; MEDIA-KIT ============
+const PLAT = { instagram: ['📸', 'Instagram'], telegram: ['✈️', 'Telegram'], youtube: ['▶️', 'YouTube'], tiktok: ['🎵', 'TikTok'], other: ['🌐', ['Boshqa', 'Другое', 'Other']] };
+const platName = k => { const n = (PLAT[k] || PLAT.other)[1]; return Array.isArray(n) ? n[LI] : n; };
+const FMT = { reels: 'Reels', stories: 'Stories', post: ['Post', 'Пост', 'Post'], video: ['Video', 'Видео', 'Video'], integratsiya: ['Integratsiya', 'Интеграция', 'Integration'], ugc: 'UGC' };
+const fmtName = k => { const n = FMT[k] || k; return Array.isArray(n) ? n[LI] : n; };
+const kN = n => { n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0', '') + 'K' : String(n); };
+const somS = n => Number(n || 0).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' so‘m';
+function mkView(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  const pr = (k, v) => v ? '<span class="mk-p"><small>' + esc(k) + '</small>' + esc(somS(v)) + '</span>' : '';
+  return '<div class="mk"><div class="mk-h">📊 ' + esc(['Auditoriya va reklama narxlari', 'Аудитория и цены на рекламу', 'Audience & ad prices'][LI]) + '</div>' + list.map(x =>
+    '<div class="mk-r"><div class="mk-l"><span class="mk-i">' + (PLAT[x.p] || PLAT.other)[0] + '</span><div><b>' + esc(platName(x.p)) + '</b>' + (x.h ? '<small>' + esc(x.h) + '</small>' : '') + '</div><span class="mk-f">' + kN(x.f) + '</span></div>' +
+    '<div class="mk-ps">' + pr('Post', x.post) + pr('Stories', x.story) + pr('Reels', x.reels) + '</div></div>').join('') + '</div>';
+}
+function mkForm() {
+  const L = S.draft.mediakit || (S.draft.mediakit = []);
+  const opt = v => Object.keys(PLAT).map(k => '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(platName(k)) + '</option>').join('');
+  const inp = (i, k, ph, v, num) => '<input data-mk="' + i + ':' + k + '" ' + (num ? 'inputmode="numeric" ' : '') + 'placeholder="' + esc(ph) + '" value="' + esc(v || '') + '">';
+  return '<label class="f">📊 ' + esc(['Media-kit — reklama olish uchun', 'Медиа-кит — чтобы получать рекламу', 'Media kit — to get ad deals'][LI]) + '</label>' +
+    '<div class="hint" style="margin-top:-2px">' + esc(['Brendlar obunachilaringiz va narxlaringizni ko‘radi', 'Бренды увидят вашу аудиторию и цены', 'Brands see your audience and prices'][LI]) + '</div>' +
+    L.map((x, i) => '<div class="mk-ed"><div class="mk-ed-t"><select data-mk="' + i + ':p">' + opt(x.p) + '</select>' + inp(i, 'h', '@username', x.h) + '<button type="button" class="key btn sm" data-act="mk-del" data-i="' + i + '">✕</button></div>' +
+      '<div class="mk-ed-g">' + [['f', ['Obunachilar', 'Подписчики', 'Followers'][LI]], ['post', 'Post, so‘m'], ['story', 'Stories, so‘m'], ['reels', 'Reels, so‘m']].map(([k, n]) => '<label class="mk-lb"><small>' + esc(n) + '</small>' + inp(i, k, '0', x[k] || '', 1) + '</label>').join('') + '</div></div>').join('') +
+    (L.length < 6 ? '<button type="button" class="key btn block" data-act="mk-add">+ ' + esc(['Platforma qo‘shish', 'Добавить платформу', 'Add platform'][LI]) + '</button>' : '');
+}
+document.addEventListener('input', e => {
+  const k = e.target && e.target.dataset && e.target.dataset.mk; if (!k || !S.draft) return;
+  const [i, f] = k.split(':'), row = S.draft.mediakit[Number(i)]; if (!row) return;
+  row[f] = ['f', 'post', 'story', 'reels'].includes(f) ? Number(String(e.target.value).replace(/\D/g, '')) || 0 : e.target.value;
+});
+document.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.mk; if (k && S.draft) { const [i, f] = k.split(':'); const row = S.draft.mediakit[Number(i)]; if (row) row[f] = e.target.value; } });
+
+const adTile = () => '<button type="button" class="key" data-act="ads"><span class="ic">📢</span><b>' + esc(['Reklama birjasi', 'Биржа рекламы', 'Ad marketplace'][LI]) + '</b><em>' + esc(['Brend ↔ bloger', 'Бренд ↔ блогер', 'Brand ↔ creator'][LI]) + '</em></button>';
+S.ads = { tab: 'all', items: null, mine: [], applied: [], apply: 0, form: null, apps: {} };
+function adsCard(c) {
+  const ap = S.ads.applied.find(a => a.campaign_id === c.id);
+  const open = S.ads.apply === c.id;
+  return '<div class="card ad-c"><div class="ad-top"><span class="tag gold">' + esc(somS(c.budget)) + '</span>' + (c.deadline ? '<span class="tag">⏳ ' + esc(c.deadline) + '</span>' : '') + '<span class="tag">👥 ' + Number(c.apps || 0) + '</span></div>' +
+    (c.brand ? '<div class="ad-br">' + esc(c.brand) + '</div>' : '') + '<div class="title" style="font-size:17px;margin:2px 0 8px">' + esc(c.title) + '</div>' +
+    '<div class="pills">' + (c.platforms || []).map(p => '<span class="tag">' + (PLAT[p] || PLAT.other)[0] + ' ' + esc(platName(p)) + '</span>').join('') + '<span class="tag cat">' + esc(fmtName(c.format)) + '</span>' + (c.niche ? '<span class="tag">' + esc(c.niche) + '</span>' : '') + '</div>' +
+    '<div class="desc ad-req">' + esc(c.requirements) + '</div>' +
+    (c.mine ? '<div class="hint">' + esc(['Bu sizning kampaniyangiz', 'Это ваша кампания', 'This is your campaign'][LI]) + '</div>'
+      : ap ? '<div class="ad-st ' + ap.status + '">' + esc({ new: ['✓ Ariza yuborilgan — javobni botda kuting', '✓ Заявка отправлена — ждите ответ в боте', '✓ Applied — wait for a reply in the bot'], accepted: ['🎉 Qabul qilindi — brend bilan bog‘laning', '🎉 Принято — свяжитесь с брендом', '🎉 Accepted — contact the brand'], rejected: ['Bu safar tanlanmadi', 'В этот раз не выбрали', 'Not selected this time'] }[ap.status][LI]) + '</div>'
+      : open ? '<div class="ad-form"><input id="apPrice" inputmode="numeric" placeholder="' + esc(['Narxingiz, so‘m', 'Ваша цена, сум', 'Your price, UZS'][LI]) + '"><textarea id="apMsg" maxlength="500" placeholder="' + esc(['Auditoriyangiz, g‘oyangiz, misol ishlaringiz…', 'Аудитория, идея, примеры работ…', 'Your audience, idea, examples…'][LI]) + '"></textarea><div class="acts"><button type="button" class="key btn" data-act="ad-apply-x">' + esc(['Bekor', 'Отмена', 'Cancel'][LI]) + '</button><button type="button" class="key gold btn" style="flex:1" data-act="ad-apply-send" data-id="' + c.id + '">📩 ' + esc(['Yuborish', 'Отправить', 'Send'][LI]) + '</button></div></div>'
+      : '<button type="button" class="key gold btn block" data-act="ad-apply" data-id="' + c.id + '">📩 ' + esc(['Ariza berish', 'Откликнуться', 'Apply'][LI]) + '</button>') + '</div>';
+}
+function adsForm() {
+  const f = S.ads.form;
+  const chip = (k, on, act) => '<button type="button" class="key ' + (on ? 'on' : '') + '" data-act="' + act + '" data-v="' + k + '">' + (PLAT[k] ? PLAT[k][0] + ' ' + esc(platName(k)) : esc(fmtName(k))) + '</button>';
+  return '<div class="card"><div class="title" style="font-size:18px">📢 ' + esc(['Kampaniya joylash', 'Разместить кампанию', 'Post a campaign'][LI]) + '</div>' +
+    '<label class="f">' + esc(['Brend nomi', 'Бренд', 'Brand'][LI]) + '</label><input id="cfBrand" maxlength="60" value="' + esc(f.brand) + '" placeholder="Kofe+">' +
+    '<label class="f">' + esc(['Nima kerak?', 'Что нужно?', 'What do you need?'][LI]) + ' *</label><input id="cfTitle" maxlength="90" value="' + esc(f.title) + '" placeholder="' + esc(['Yangi kofe shop uchun Reels', 'Reels для новой кофейни', 'Reels for a new coffee shop'][LI]) + '">' +
+    '<label class="f">' + esc(['Platformalar', 'Платформы', 'Platforms'][LI]) + ' *</label><div class="chips">' + ['instagram', 'telegram', 'youtube', 'tiktok'].map(k => chip(k, f.platforms.includes(k), 'cf-plat')).join('') + '</div>' +
+    '<label class="f">' + esc(['Format', 'Формат', 'Format'][LI]) + '</label><div class="chips">' + Object.keys(FMT).map(k => chip(k, f.format === k, 'cf-fmt')).join('') + '</div>' +
+    '<div class="row2"><div><label class="f">' + esc(['Byudjet, so‘m', 'Бюджет, сум', 'Budget, UZS'][LI]) + '</label><input id="cfBudget" inputmode="numeric" value="' + esc(f.budget) + '" placeholder="1 500 000"></div><div><label class="f">' + esc(['Muddat', 'Срок', 'Deadline'][LI]) + '</label><input id="cfDate" type="date" value="' + esc(f.deadline) + '"></div></div>' +
+    '<label class="f">' + esc(['Soha', 'Ниша', 'Niche'][LI]) + '</label><input id="cfNiche" maxlength="40" value="' + esc(f.niche) + '" placeholder="' + esc(['kofe, kiyim, ta’lim…', 'кофе, одежда, обучение…', 'coffee, fashion, education…'][LI]) + '">' +
+    '<label class="f">' + esc(['Talablar', 'Требования', 'Requirements'][LI]) + ' *</label><textarea id="cfReq" maxlength="800" placeholder="' + esc(['Shahar, obunachilar soni, auditoriya, nima ko‘rsatilishi kerak', 'Город, подписчики, аудитория, что показать', 'City, followers, audience, what to show'][LI]) + '">' + esc(f.req) + '</textarea>' +
+    '<div class="acts"><button type="button" class="key btn" data-act="cf-x">' + esc(['Bekor', 'Отмена', 'Cancel'][LI]) + '</button><button type="button" class="key gold btn" style="flex:1" data-act="cf-send">' + esc(['Joylash', 'Разместить', 'Publish'][LI]) + '</button></div></div>';
+}
+function adsHtml() {
+  const A = S.ads, mineN = (A.mine || []).length;
+  const head = '<div id="adsRoot"><div class="title" style="font-size:22px;margin:4px 2px 4px">📢 ' + esc(['Reklama birjasi', 'Биржа рекламы', 'Ad marketplace'][LI]) + '</div>' +
+    '<div class="desc" style="margin:0 2px 12px">' + esc(['Brendlar kampaniya joylaydi — blogerlar va kreatorlar ariza beradi. Javob botga keladi.', 'Бренды размещают кампании — блогеры откликаются. Ответ приходит в бот.', 'Brands post campaigns — creators apply. Replies arrive in the bot.'][LI]) + '</div>' +
+    '<div class="seg"><button type="button" class="key ' + (A.tab === 'all' ? 'on' : '') + '" data-act="ad-tab" data-v="all">' + esc(['Kampaniyalar', 'Кампании', 'Campaigns'][LI]) + '</button><button type="button" class="key ' + (A.tab === 'mine' ? 'on' : '') + '" data-act="ad-tab" data-v="mine">' + esc(['Meniki', 'Мои', 'Mine'][LI]) + (mineN ? ' · ' + mineN : '') + '</button></div>' +
+    (A.form ? adsForm() : '<button type="button" class="key gold btn block" data-act="cf-open" style="margin:10px 0">+ ' + esc(['Kampaniya joylash (brendlar uchun)', 'Разместить кампанию (для брендов)', 'Post a campaign (for brands)'][LI]) + '</button>');
+  if (A.items === null) return head + '<div class="card ph" style="height:150px"></div><div class="card ph" style="height:150px"></div></div>';
+  if (A.off) return head + '<div class="card"><div class="desc">' + esc(['Bo‘lim tez orada ishga tushadi.', 'Раздел скоро заработает.', 'Coming online shortly.'][LI]) + '</div></div></div>';
+  if (A.tab === 'mine') {
+    return head + (A.mine.length ? A.mine.map(c => '<div class="card"><div class="ad-top"><span class="tag ' + (c.status === 'open' ? 'gold' : '') + '">' + esc(c.status === 'open' ? ['Ochiq', 'Открыта', 'Open'][LI] : ['Yopilgan', 'Закрыта', 'Closed'][LI]) + '</span><span class="tag">👥 ' + Number(c.apps || 0) + '</span><span class="tag">' + esc(somS(c.budget)) + '</span></div><div class="title" style="font-size:16px;margin:6px 0">' + esc(c.title) + '</div>' +
+      '<div class="acts"><button type="button" class="key btn" data-act="ad-apps" data-id="' + c.id + '">📥 ' + esc(['Arizalar', 'Отклики', 'Applications'][LI]) + '</button>' + (c.status === 'open' ? '<button type="button" class="key btn danger" data-act="ad-close" data-id="' + c.id + '">' + esc(['Yopish', 'Закрыть', 'Close'][LI]) + '</button>' : '') + '</div>' +
+      (A.apps[c.id] ? '<div class="ad-apps">' + (A.apps[c.id].length ? A.apps[c.id].map(a => '<div class="ad-app"><b>' + esc(a.name) + '</b> <span class="tag">' + esc(somS(a.price)) + '</span><div class="desc">' + esc(a.message) + '</div><div class="acts"><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(a.username) + '">✈️ @' + esc(a.username) + '</button><span class="hint">' + esc({ new: ['Yangi — botda qabul qiling', 'Новая — примите в боте', 'New — accept in the bot'], accepted: ['✅ Qabul qilingan', '✅ Принята', '✅ Accepted'], rejected: ['❌ Rad etilgan', '❌ Отклонена', '❌ Rejected'] }[a.status][LI]) + '</span></div></div>').join('') : '<div class="desc">' + esc(['Hali ariza yo‘q', 'Откликов пока нет', 'No applications yet'][LI]) + '</div>') + '</div>' : '') + '</div>').join('')
+      : '<div class="card"><div class="desc">' + esc(['Sizda hali kampaniya yo‘q. Yuqoridagi tugma orqali joylang.', 'У вас пока нет кампаний.', 'You have no campaigns yet.'][LI]) + '</div></div>') + '</div>';
+  }
+  return head + (A.items.length ? A.items.map(adsCard).join('') : '<div class="card"><div class="desc">' + esc(['Hozircha ochiq kampaniya yo‘q. Birinchi bo‘lib joylang!', 'Открытых кампаний пока нет. Разместите первую!', 'No open campaigns yet. Be the first!'][LI]) + '</div></div>') +
+    '<div class="card"><div class="title" style="font-size:16px">💡 ' + esc(['Ko‘proq taklif olish uchun', 'Чтобы получать больше предложений', 'To get more offers'][LI]) + '</div><div class="desc">' + esc(['Kabinet → Profil bo‘limida media-kitni to‘ldiring: platformalar, obunachilar va narxlar. Brendlar arizangizda shuni ko‘radi.', 'Заполните медиа-кит в Кабинете: платформы, подписчики и цены. Бренды увидят это в отклике.', 'Fill in your media kit in Cabinet → Profile: platforms, followers and prices. Brands see it with your application.'][LI]) + '</div></div></div>';
+}
+function adsRender() { if (!$('adsRoot')) return; const sh = $('sheet'), y = sh ? sh.scrollTop : 0; setSheet(adsHtml()); if (sh) sh.scrollTop = y; }
+async function adsLoad(fresh) {
+  try { const d = await api('/api/posts?camps=1' + (fresh ? '&fresh=1' : '')); Object.assign(S.ads, { items: d.items || [], mine: d.mine || [], applied: d.applied || [], off: !!d.off }); }
+  catch (e) { S.ads.items = S.ads.items || []; }
+  adsRender();
+}
+const cfRead = () => { const f = S.ads.form; if (!f) return; f.brand = ($('cfBrand') || {}).value ?? f.brand; f.title = ($('cfTitle') || {}).value ?? f.title; f.budget = ($('cfBudget') || {}).value ?? f.budget; f.deadline = ($('cfDate') || {}).value ?? f.deadline; f.niche = ($('cfNiche') || {}).value ?? f.niche; f.req = ($('cfReq') || {}).value ?? f.req; };
+
 // ============ HAFTA TOPLARI va SOHA YANGILIKLARI (Lenta) ============
 const ago = iso => { const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 6e4)); return m < 60 ? m + ' ' + ['daq', 'мин', 'min'][LI] : m < 1440 ? Math.round(m / 60) + ' ' + ['soat', 'ч', 'h'][LI] : Math.round(m / 1440) + ' ' + ['kun', 'дн', 'd'][LI]; };
 function topsBlock() {
@@ -1413,7 +1533,7 @@ function feedBlock() {
   return '<div class="card ind"><div class="tops-h"><span class="hero-tag">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</span><button type="button" class="key btn sm" data-act="ind-all">' + esc(['Hammasi', 'Все', 'All'][LI]) + ' →</button></div>' +
     F.slice(0, 4).map(indRow).join('') + '</div>';
 }
-const indRow = x => '<div class="ind-r tap" data-act="ind-open" data-u="' + esc(x.link) + '"><div class="top-t">' + esc(x.title) + '</div><small>' + esc(x.src) + ' · ' + esc(x.lang) + ' · ' + ago(x.date) + '</small></div>';
+const indRow = x => '<div class="ind-r tap" data-act="ind-open" data-u="' + esc(x.link) + '"><div class="top-t">' + esc(x.title) + '</div><small>' + esc(x.src) + ' · ' + ago(x.date) + '</small></div>';
 async function loadLentaExtra() {
   const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=1').catch(() => null)]);
   if (a) S.tops = a; if (b && Array.isArray(b.items)) S.ind = b.items;
@@ -1688,9 +1808,12 @@ async function openProfile(id) {
     const line = (k, v) => v ? '<div class="desc" style="margin-bottom:6px"><b style="color:var(--text)">' + esc(k) + ':</b> ' + esc(v) + '</div>' : '';
     const kindName = t({ specialist: 'k_spec', face: 'k_face', artist: 'k_artist' }[p.kind]);
     const pa = p.avatar_id ? { name: p.name, avatar: img(p.avatar_id) } : { name: p.name };
+    S.pcfg = p.avatar_cfg || null;
     setSheet(`
       <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
-        <div class="p-head">${avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div></div></div>
+        ${p.avatar_cfg ? '<div id="pvAv" class="pv-av">' + avFlip(pa.avatar || '', p.avatar_cfg) + '</div>' + emoRow(p.avatar_cfg, 'pvAv') : ''}
+        <div class="p-head">${p.avatar_cfg ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div></div></div>
+        ${mkView(p.mediakit)}
         <div class="pills" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat">' + esc(cat(x)) + '</span>').join('')}</div>
         ${line(t('f_city2'), p.city)}${line(t('f_exp'), p.experience)}${line(isArt ? t('f_from_art') : t('f_from'), p.price_from)}${line(t('f_params'), p.params)}${line(t('f_links'), p.links)}
         <div class="desc" style="margin-top:10px;white-space:pre-wrap">${esc(p.bio)}</div>
@@ -1956,8 +2079,8 @@ function renderMeTabs() {
 function resetDraft() {
   const p = S.me && S.me.profile;
   S.draft = p
-    ? { kind: p.kind, name: p.name, city: p.city || '', bio: p.bio, specs: [...p.specialties], experience: p.experience || '', price_from: p.price_from || '', params: p.params || '', links: p.links || '', hidden: p.hidden, agree: true, avatar: null, prev: p.avatar || '' }
-    : { kind: 'specialist', name: (S.user && S.user.first_name) || '', city: '', bio: '', specs: [], experience: '', price_from: '', params: '', links: '', hidden: false, agree: false, avatar: null, prev: '' };
+    ? { kind: p.kind, name: p.name, city: p.city || '', bio: p.bio, specs: [...p.specialties], experience: p.experience || '', price_from: p.price_from || '', params: p.params || '', links: p.links || '', hidden: p.hidden, agree: true, avatar: null, prev: p.avatar || '', avatar_cfg: p.avatar_cfg || null, mediakit: Array.isArray(p.mediakit) ? p.mediakit.map(x => ({ ...x })) : [] }
+    : { kind: 'specialist', name: (S.user && S.user.first_name) || '', city: '', bio: '', specs: [], experience: '', price_from: '', params: '', links: '', hidden: false, agree: false, avatar: null, prev: '', avatar_cfg: null, mediakit: [] };
 }
 function renderMe() {
   renderMeTabs();
@@ -1987,7 +2110,7 @@ function profileForm() {
     <div class="seg three">${kinds.map(([k, n]) => '<button type="button" class="key ' + (d.kind === k ? 'on' : '') + '" data-act="kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('')}</div>
     ${hasWorks ? '<div class="hint">' + esc(t('kind_lock')) + '</div>' : ''}
     <div class="avb-pick"><label class="file"><input type="file" accept="image/*" data-file="avatar">${esc(t('avatar_pick'))}</label><button type="button" class="key gold btn" data-act="avb-open">✨ ${esc(t('avb_make'))}</button></div>
-    <img id="avPrev" class="preview" style="max-height:130px;width:auto;margin-inline:auto;border-radius:50%;${d.prev ? '' : 'display:none'}" src="${esc(d.prev)}" alt="">
+    <div id="avWrap">${avFlip(d.prev, d.avatar_cfg, true)}</div>
     ${f('name', t('f_name'), t('f_name_ph'), 60)}
     <label class="f">${esc(d.kind === 'artist' ? t('f_style') : t('f_dir'))} ${esc(t('f_specs'))}</label>
     <div id="specBox">${specChips()}</div>
@@ -1999,6 +2122,7 @@ function profileForm() {
     ${f('links', t('f_links'), t('f_links_ph'), 300)}
     <label class="chk"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>${esc(t('hide_p'))}</span></label>
     ${p ? '' : '<label class="chk"><input type="checkbox" data-f="agree"><span>' + esc(t('agree')) + '</span></label>'}
+    ${d.kind !== 'artist' ? mkForm() : ''}
     <button type="button" class="key gold btn block" data-act="save-profile">${esc(p ? t('save') : t('create_p'))}</button>
     ${p ? '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(p.user_id) + '">' + esc(t('view_mine')) + '</button><button type="button" class="key danger btn block" data-act="del-profile">' + esc(t('del_profile')) + '</button>' : ''}
   </div>`;
@@ -2141,6 +2265,43 @@ const A = {
     if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
   },
   'up-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+  flip: el => { el.classList.toggle('on'); haptic(); },
+  'emo-show': el => {
+    const box = document.getElementById(el.dataset.k); if (!box || !S.pcfg) return;
+    const f = box.querySelector('.avf'), b = box.querySelector('.avf-b') || box.querySelector('.avf-svg');
+    if (b) b.innerHTML = window.avatarSvg(Object.assign({}, S.pcfg, { emo: Number(el.dataset.e) }));
+    if (f && f.classList.contains('flip')) f.classList.add('on');
+    if (f) { f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
+    haptic();
+  },
+  ads: () => { S.ads.tab = 'all'; openSheet(adsHtml()); adsLoad(); },
+  'ad-tab': el => { S.ads.tab = el.dataset.v; S.ads.form = null; haptic(); adsRender(); },
+  'ad-apply': el => { S.ads.apply = Number(el.dataset.id); adsRender(); setTimeout(() => $('apPrice') && $('apPrice').focus(), 50); },
+  'ad-apply-x': () => { S.ads.apply = 0; adsRender(); },
+  'ad-apply-send': async el => {
+    const price = Number(String(($('apPrice') || {}).value || '').replace(/\D/g, '')), message = String(($('apMsg') || {}).value || '').trim();
+    if (message.length < 10) return toast(['Brendga qisqacha yozing (kamida 10 belgi)', 'Напишите бренду (минимум 10 символов)', 'Write to the brand (min 10 chars)'][LI]);
+    el.disabled = true;
+    try { await api('/api/posts?apply=' + Number(el.dataset.id), 'POST', { price, message }); S.ads.apply = 0; toast(['Ariza yuborildi ✅ Javob botga keladi', 'Отклик отправлен ✅ Ответ придёт в бот', 'Applied ✅ Reply comes in the bot'][LI]); haptic(); confetti(); await adsLoad(true); }
+    catch (e) { el.disabled = false; toast(errMsg(e.message)); }
+  },
+  'cf-open': () => { S.ads.form = { brand: '', title: '', platforms: ['instagram'], format: 'reels', budget: '', deadline: '', niche: '', req: '' }; adsRender(); },
+  'cf-x': () => { S.ads.form = null; adsRender(); },
+  'cf-plat': el => { cfRead(); const f = S.ads.form, v = el.dataset.v; f.platforms = f.platforms.includes(v) ? f.platforms.filter(x => x !== v) : f.platforms.concat(v); adsRender(); },
+  'cf-fmt': el => { cfRead(); S.ads.form.format = el.dataset.v; adsRender(); },
+  'cf-send': async el => {
+    cfRead(); const f = S.ads.form;
+    if (f.title.trim().length < 5) return toast(['Kampaniya nomini yozing', 'Укажите название', 'Add a title'][LI]);
+    if (!f.platforms.length) return toast(['Platforma tanlang', 'Выберите платформу', 'Pick a platform'][LI]);
+    if (f.req.trim().length < 15) return toast(['Talablarni batafsilroq yozing', 'Опишите требования подробнее', 'Describe requirements in more detail'][LI]);
+    el.disabled = true;
+    try { await api('/api/posts?camp=1', 'POST', { brand: f.brand, title: f.title, platforms: f.platforms, format: f.format, budget: Number(String(f.budget).replace(/\D/g, '')), deadline: f.deadline, niche: f.niche, requirements: f.req }); S.ads.form = null; S.ads.tab = 'mine'; toast(['Kampaniya joylandi ✅ Arizalar botga keladi', 'Кампания размещена ✅ Отклики придут в бот', 'Campaign posted ✅ Applications arrive in the bot'][LI]); confetti(); await adsLoad(true); }
+    catch (e) { el.disabled = false; toast(errMsg(e.message)); }
+  },
+  'ad-apps': async el => { const id = Number(el.dataset.id); if (S.ads.apps[id]) { delete S.ads.apps[id]; return adsRender(); } try { const d = await api('/api/posts?campapps=' + id); S.ads.apps[id] = d.items || []; } catch (e) { toast(errMsg(e.message)); } adsRender(); },
+  'ad-close': async el => { if (!(await ask(['Kampaniyani yopasizmi?', 'Закрыть кампанию?', 'Close the campaign?'][LI]))) return; try { await api('/api/posts?campclose=' + Number(el.dataset.id), 'POST', {}); await adsLoad(true); } catch (e) { toast(errMsg(e.message)); } },
+  'mk-add': () => { S.draft.mediakit = S.draft.mediakit || []; S.draft.mediakit.push({ p: 'instagram', h: '', f: 0, post: 0, story: 0, reels: 0 }); renderMe(); },
+  'mk-del': el => { S.draft.mediakit.splice(Number(el.dataset.i), 1); renderMe(); },
   coffee: () => openCoffee(),
   quotes: () => openQuotes(),
   'ind-all': () => openSheet('<div class="title" style="font-size:22px;margin:4px 2px 4px">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(['SMM, media, brend va kontent bo‘yicha. Har 30 daqiqada yangilanadi.', 'SMM, медиа, бренды и контент. Обновляется каждые 30 минут.', 'SMM, media, brands and content. Updates every 30 minutes.'][LI]) + '</div><div class="card ind">' + (S.ind || []).map(indRow).join('') + '</div>'),
@@ -2250,6 +2411,8 @@ const A = {
     if (d.bio.trim().length < 10) return toast(t('err_bio'));
     const body = { kind: d.kind, name: d.name, city: d.city, bio: d.bio, specialties: d.specs, experience: d.experience, price_from: d.price_from, params: d.params, links: d.links, hidden: d.hidden, agree: d.agree };
     if (d.avatar) body.avatar = d.avatar;
+    if (d.avatar_cfg) body.avatar_cfg = d.avatar_cfg;
+    body.mediakit = (d.mediakit || []).filter(x => x.h || x.f);
     if (await run(() => api(P + '&act=profile', 'POST', body), t('saved_p'))) { S.draft = null; S.home = null; await loadMe(); }
   },
   'del-profile': async () => { if (await ask(t('confirm_delp')) && await run(() => api(P + '&act=delprofile', 'POST', {}), t('deleted'))) { S.draft = null; S.home = null; await loadMe(); } },
@@ -2353,7 +2516,7 @@ document.addEventListener('change', async e => {
     try {
       const out = await prep(file, av);
       const url = 'data:image/jpeg;base64,' + (av ? out.full : out.thumb);
-      if (av) { S.draft.avatar = out; S.draft.prev = url; const el = $('avPrev'); el.src = url; el.style.display = 'block'; }
+      if (av) { S.draft.avatar = out; S.draft.prev = url; const w = $('avWrap'); if (w) w.innerHTML = avFlip(url, S.draft.avatar_cfg, true); }
       else { S.wdraft.image = out; S.wdraft.prev = url; const el = $('wPrev'); el.src = url; el.style.display = 'block'; }
     } catch (err) { toast(errMsg(err.message)); }
   }
@@ -2418,7 +2581,7 @@ function renderScen() {
     return;
   }
   box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px" id="scenCount"></div>' +
-    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div id="scenHero"><div class="card hero-scn"><div class="hero-tag">▶ SYNAPSE · SENARIYLAR</div><video class="demo-vid" src="img/senariy-demo.mp4" autoplay muted loop playsinline preload="auto"></video></div></div><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
+    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div id="scenHero"><div class="card hero-scn"><div class="hero-tag">▶ SYNAPSE · SENARIYLAR</div><video class="demo-vid" src="img/senariy-demo.mp4" poster="img/senariy-poster.jpg" autoplay muted loop playsinline preload="auto"></video></div></div><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
   loadHero();
@@ -2639,6 +2802,21 @@ function shootClose() { shootStop(); const o = $('shoot'); if (o) { o.classList.
   }, true);
 })();
 
+// ============ AVATAR RASM ORQASIDA (Instagramdagidek: bosilganda aylanadi) ============
+function avFlip(photo, cfg, edit) {
+  const back = cfg && window.avatarSvg ? window.avatarSvg(cfg) : '';
+  if (!photo && !back) return '';
+  if (!back) return '<div class="avf"><img class="avf-img" src="' + esc(photo) + '" alt=""></div>';
+  if (!photo) return '<div class="avf"><div class="avf-svg">' + back + '</div></div>';
+  return '<div class="avf flip" data-act="flip"><div class="avf-in"><div class="avf-f"><img id="avPrev" class="avf-img" src="' + esc(photo) + '" alt=""></div><div class="avf-b">' + back + '</div></div></div>' +
+    '<div class="avf-hint">' + esc(['↻ Bosing — orqasida avatar', '↻ Нажмите — сзади аватар', '↻ Tap to see the avatar'][LI]) + '</div>';
+}
+const EMO_ROW = [8, 1, 2, 3, 10, 4];
+function emoRow(cfg, key) {
+  if (!cfg || !window.avatarSvg) return '';
+  return '<div class="emo-row">' + EMO_ROW.map(e => '<button type="button" class="emo-b" data-act="emo-show" data-k="' + key + '" data-e="' + e + '">' + window.avatarSvg(Object.assign({}, cfg, { emo: e })) + '</button>').join('') + '</div>';
+}
+
 // ============ AVATAR YARATISH: foydalanuvchi o'z avatarini tanlaydi (SVG → JPEG) ============
 (function () {
   const SKIN = ['#f6d5bd', '#eec29f', '#dca57c', '#c68a5e', '#9c6640', '#6e4428'];
@@ -2652,11 +2830,12 @@ function shootClose() { shootStop(); const o = $('shoot'); if (o) { o.classList.
     mouth: [L('Tabassum', 'Улыбка', 'Smile'), L('Keng kulgi', 'Смех', 'Laugh'), L('Jiddiy', 'Серьёзный', 'Serious'), L('Hayron', 'Удивление', 'Wow')],
     beard: [L('Yo‘q', 'Нет', 'None'), L('Mo‘ylov', 'Усы', 'Moustache'), L('Qisqa soqol', 'Щетина', 'Stubble'), L('Soqol', 'Борода', 'Beard')],
     cloth: [L('Futbolka', 'Футболка', 'T-shirt'), L('Xudi', 'Худи', 'Hoodie'), L('Ko‘ylak', 'Рубашка', 'Shirt'), L('Kostyum', 'Костюм', 'Suit'), L('Chopon', 'Чапан', 'Chapan')],
+    emo: [L('😐 Oddiy', '😐 Обычный', '😐 Neutral'), L('😂 Kulgi', '😂 Смех', '😂 Laugh'), L('😍 Sevgi', '😍 Любовь', '😍 Love'), L('😎 Zo‘r', '😎 Круто', '😎 Cool'), L('😮 Hayrat', '😮 Удивление', '😮 Wow'), L('😢 G‘amgin', '😢 Грусть', '😢 Sad'), L('😡 Jahl', '😡 Злость', '😡 Angry'), L('🤔 O‘ylash', '🤔 Думаю', '🤔 Thinking'), L('👋 Salom', '👋 Привет', '👋 Hello'), L('😉 Ko‘z qisish', '😉 Подмигивание', '😉 Wink'), L('🥳 Bayram', '🥳 Праздник', '🥳 Party')],
     acc: [L('Yo‘q', 'Нет', 'None'), L('Ko‘zoynak', 'Очки', 'Glasses'), L('Quyosh ko‘zoynagi', 'Солнечные очки', 'Sunglasses'), L('Quloqchin', 'Наушники', 'Headphones'), L('Do‘ppi', 'Тюбетейка', 'Doppi'), L('Kepka', 'Кепка', 'Cap')]
   };
-  const TABS = [['skin', L('Teri', 'Кожа', 'Skin')], ['hair', L('Soch', 'Волосы', 'Hair')], ['hairc', L('Soch rangi', 'Цвет волос', 'Hair colour')], ['eyes', L('Ko‘z', 'Глаза', 'Eyes')], ['mouth', L('Lab', 'Рот', 'Mouth')], ['beard', L('Soqol', 'Борода', 'Beard')], ['cloth', L('Kiyim', 'Одежда', 'Clothes')], ['clothc', L('Kiyim rangi', 'Цвет одежды', 'Clothes colour')], ['acc', L('Aksessuar', 'Аксессуар', 'Accessory')], ['bg', L('Fon', 'Фон', 'Background')]];
+  const TABS = [['emo', L('Emotsiya', 'Эмоция', 'Emotion')], ['skin', L('Teri', 'Кожа', 'Skin')], ['hair', L('Soch', 'Волосы', 'Hair')], ['hairc', L('Soch rangi', 'Цвет волос', 'Hair colour')], ['eyes', L('Ko‘z', 'Глаза', 'Eyes')], ['mouth', L('Lab', 'Рот', 'Mouth')], ['beard', L('Soqol', 'Борода', 'Beard')], ['cloth', L('Kiyim', 'Одежда', 'Clothes')], ['clothc', L('Kiyim rangi', 'Цвет одежды', 'Clothes colour')], ['acc', L('Aksessuar', 'Аксессуар', 'Accessory')], ['bg', L('Fon', 'Фон', 'Background')]];
   const COLORS = { skin: SKIN, hairc: HAIRC, clothc: CLOTH, bg: BG.map(b => b[1]) };
-  const DEF = { skin: 1, hair: 1, hairc: 0, eyes: 0, mouth: 0, beard: 0, cloth: 1, clothc: 0, acc: 0, bg: 1 };
+  const DEF = { skin: 1, hair: 1, hairc: 0, eyes: 0, mouth: 0, beard: 0, cloth: 1, clothc: 0, acc: 0, bg: 1, emo: 0 };
 
   const sh = (hex, k) => { // rangni yorituvchi/qoraytiruvchi
     const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -2664,7 +2843,14 @@ function shootClose() { shootStop(); const o = $('shoot'); if (o) { o.classList.
     return '#' + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);
   };
 
-  function svg(o) {
+  function svg(o0) {
+    // Emotsiya ko'z/lab/aksessuarni vaqtincha almashtiradi (asl sozlama o'zgarmaydi)
+    const E = o0.emo || 0;
+    const o = Object.assign({}, o0, {
+      eyes: [o0.eyes, 1, 0, o0.eyes, 3, 0, 0, 0, 0, 2, 1][E] ?? o0.eyes,
+      mouth: [o0.mouth, 1, 0, 0, 3, 'sad', 'sad', 2, 0, 0, 1][E] ?? o0.mouth,
+      acc: E === 3 ? 2 : (E === 10 && o0.acc >= 4 ? 0 : o0.acc)
+    });
     const s = SKIN[o.skin], hc = HAIRC[o.hairc], cc = CLOTH[o.clothc], [b1, b2] = BG[o.bg];
     const ink = '#2a1a12';
     let defs = `<defs>
@@ -2695,19 +2881,22 @@ function shootClose() { shootStop(); const o = $('shoot'); if (o) { o.classList.
     if (o.beard === 3) g += `<path d="M172 262 Q176 360 256 372 Q336 360 340 262 Q330 300 300 306 Q256 290 212 306 Q182 300 172 262Z" fill="url(#hr)"/>`;
     // ko'zlar
     const eye = (x, wink) => {
+      if (E === 2) return `<path transform="translate(${x} 250)" d="M0 12 C-22 -2 -14 -20 0 -10 C14 -20 22 -2 0 12Z" fill="#ff3b5c"/><circle cx="${x - 6}" cy="243" r="3" fill="#fff" opacity=".8"/>`;
       if (o.eyes === 1 || wink) return `<path d="M${x - 16} 252 Q${x} 238 ${x + 16} 252" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`;
       const r = o.eyes === 3 ? 15 : 11;
       return `<ellipse cx="${x}" cy="250" rx="${r + 4}" ry="${r + 2}" fill="#fff"/><circle cx="${x + 2}" cy="251" r="${r - 2}" fill="#3a2414"/><circle cx="${x + 2}" cy="251" r="${(r - 2) * 0.5}" fill="#0d0805"/><circle cx="${x + 6}" cy="246" r="3.2" fill="#fff"/>`;
     };
     g += eye(214) + eye(298, o.eyes === 2);
-    g += `<path d="M192 222 Q214 210 236 220" fill="none" stroke="${sh(hc, -0.1)}" stroke-width="8" stroke-linecap="round"/><path d="M276 220 Q298 210 320 222" fill="none" stroke="${sh(hc, -0.1)}" stroke-width="8" stroke-linecap="round"/>`;
+    const BR = { 4: ['M192 210 Q214 196 236 206', 'M276 206 Q298 196 320 210'], 5: ['M194 218 Q214 216 236 226', 'M276 226 Q298 216 318 218'], 6: ['M194 214 Q216 222 238 232', 'M274 232 Q296 222 318 214'], 7: ['M192 222 Q214 214 236 222', 'M276 208 Q298 196 320 206'] }[E] || ['M192 222 Q214 210 236 220', 'M276 220 Q298 210 320 222'];
+    g += BR.map(d => `<path d="${d}" fill="none" stroke="${sh(hc, -0.1)}" stroke-width="8" stroke-linecap="round"/>`).join('');
     g += `<path d="M256 258 Q248 288 256 294 Q262 296 268 292" fill="none" stroke="${sh(s, -0.3)}" stroke-width="5" stroke-linecap="round"/>`;
     // og'iz
     g += {
       0: `<path d="M226 312 Q256 334 286 312" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`,
       1: `<path d="M222 306 Q256 352 290 306 Z" fill="#5a1f1f"/><path d="M230 309 Q256 318 282 309 L280 314 Q256 322 232 314Z" fill="#fff"/>`,
       2: `<path d="M232 318 L280 318" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`,
-      3: `<ellipse cx="256" cy="318" rx="13" ry="16" fill="#5a1f1f"/>`
+      3: `<ellipse cx="256" cy="318" rx="13" ry="16" fill="#5a1f1f"/>`,
+      sad: `<path d="M228 324 Q256 304 284 324" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`
     }[o.mouth];
     if (o.beard === 1) g += `<path d="M220 302 Q238 288 256 298 Q274 288 292 302 Q274 300 256 306 Q238 300 220 302Z" fill="url(#hr)"/>`;
     // soch
@@ -2729,10 +2918,24 @@ function shootClose() { shootStop(); const o = $('shoot'); if (o) { o.classList.
       4: `<path d="M172 176 Q176 118 256 112 Q336 118 340 176 Q256 160 172 176Z" fill="#141414"/><path d="M180 168 Q256 152 332 168" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M220 130 Q232 150 246 128 M268 128 Q282 150 294 130" stroke="#fff" stroke-width="4" fill="none"/>`,
       5: `<path d="M164 190 Q166 110 256 106 Q346 110 348 190 Z" fill="url(#cl)"/><path d="M164 186 Q256 176 384 204 Q380 216 352 212 Q256 196 164 200Z" fill="${sh(cc, -0.3)}"/><circle cx="256" cy="110" r="8" fill="${sh(cc, -0.3)}"/>`
     }[o.acc];
+    // emotsiya effektlari
+    const HAND = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-26" y="-10" width="52" height="58" rx="22" fill="url(#sk)"/>${[-18, -6, 6, 18].map(dx => `<rect x="${dx - 6}" y="-44" width="12" height="40" rx="6" fill="url(#sk)"/>`).join('')}<rect x="-40" y="2" width="14" height="32" rx="7" fill="url(#sk)" transform="rotate(-30 -33 18)"/></g>`;
+    g += ({
+      1: `<path d="M178 262 q-10 18 0 26 q10 -8 0 -26Z M334 262 q-10 18 0 26 q10 -8 0 -26Z" fill="#7ec8ff"/>`,
+      2: [[120, 150, 1], [392, 130, 0.8], [400, 210, 0.6], [110, 230, 0.7]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 14 C-26 -2 -16 -24 0 -12 C16 -24 26 -2 0 14Z" fill="#ff3b5c" opacity=".9"/>`).join(''),
+      3: `<path d="M360 160 l8 -22 l8 22 l22 8 l-22 8 l-8 22 l-8 -22 l-22 -8Z" fill="#fff" opacity=".85"/>`,
+      4: `<path d="M380 140 l10 -30 M400 160 l26 -18 M360 128 l2 -32" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>`,
+      5: `<path d="M216 262 q-9 20 0 28 q9 -8 0 -28Z" fill="#7ec8ff"/><circle cx="380" cy="150" r="22" fill="#9fb3c8" opacity=".55"/><circle cx="404" cy="140" r="16" fill="#9fb3c8" opacity=".45"/>`,
+      6: `<ellipse cx="206" cy="292" rx="24" ry="13" fill="#ff3030" opacity=".35"/><ellipse cx="306" cy="292" rx="24" ry="13" fill="#ff3030" opacity=".35"/><path d="M372 150 q10 -10 20 0 q10 10 20 0 M376 172 q10 -10 20 0 q10 10 20 0" stroke="#ff4d4d" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+      7: HAND(300, 372, -10) + `<circle cx="384" cy="168" r="8" fill="#fff" opacity=".7"/><circle cx="404" cy="142" r="12" fill="#fff" opacity=".7"/><circle cx="430" cy="108" r="18" fill="#fff" opacity=".75"/>`,
+      8: HAND(410, 300, 18) + `<path d="M448 238 q16 -10 22 6 M454 262 q18 -4 20 12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`,
+      9: `<path d="M352 176 l6 -16 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6Z" fill="#ffe08a"/>`,
+      10: `<path d="M210 140 L256 30 L302 140Z" fill="#7b4fd6"/><path d="M226 104 L286 104 M240 72 L272 72" stroke="#e8c987" stroke-width="8"/><circle cx="256" cy="30" r="14" fill="#e8c987"/>` + [[110, 120, '#ff6b6b'], [400, 110, '#7ee2b8'], [130, 300, '#8ab4ff'], [390, 280, '#e8c987'], [90, 200, '#e8c987'], [420, 200, '#ff8ad1']].map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="14" height="7" rx="2" fill="${c}" transform="rotate(${i * 37} ${x} ${y})"/>`).join('')
+    })[E] || '';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${defs}<g clip-path="url(#cp)">${g}</g></svg>`;
   }
 
-  const st = () => (S.avb = S.avb || Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem('syn_avb') || '{}'); } catch (e) { return {}; } })(), { tab: 'skin' }));
+  const st = () => (S.avb = S.avb || Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem('syn_avb') || '{}'); } catch (e) { return {}; } })(), { tab: 'emo' }, (S.draft && S.draft.avatar_cfg) || {}));
   function panel() {
     const o = st(), tab = o.tab, LIx = LI;
     const opts = COLORS[tab] ? COLORS[tab].map((c, i) => `<button type="button" class="avb-sw${o[tab] === i ? ' on' : ''}" style="background:${tab === 'bg' ? `linear-gradient(135deg,${BG[i][0]},${BG[i][1]})` : c}" data-act="avb-set" data-k="${tab}" data-v="${i}" aria-label="${i + 1}"></button>`).join('')
@@ -2775,15 +2978,14 @@ function shootClose() { shootStop(); const o = $('shoot'); if (o) { o.classList.
     },
     'avb-save': async el => {
       const o = st(); el.disabled = true;
+      const { tab, ...keep } = o;
+      try { localStorage.setItem('syn_avb', JSON.stringify(keep)); } catch (e) {}
       try {
-        const { tab, ...keep } = o; localStorage.setItem('syn_avb', JSON.stringify(keep));
-      } catch (e) {}
-      try {
-        const out = await prep(await toJpegFile(o), true);
-        const url = 'data:image/jpeg;base64,' + out.full;
-        S.draft.avatar = out; S.draft.prev = url;
-        const p = document.getElementById('avPrev'); if (p) { p.src = url; p.style.display = 'block'; }
-        close(); confetti(); toast(['Avatar tayyor ✅ Profilni saqlang', 'Аватар готов ✅ Сохраните профиль', 'Avatar ready ✅ Save your profile'][LI]);
+        S.draft.avatar_cfg = keep;
+        // Rasm bo'lmasa, avatar profil rasmi ham bo'ladi; rasm bo'lsa — uning orqasida turadi
+        if (!S.draft.prev) { const out = await prep(await toJpegFile(o), true); S.draft.avatar = out; S.draft.prev = 'data:image/jpeg;base64,' + out.full; }
+        const w = document.getElementById('avWrap'); if (w) w.innerHTML = avFlip(S.draft.prev, S.draft.avatar_cfg, true);
+        close(); confetti(); toast(['Avatar tayyor ✅ Rasmingizni bosing — orqasida avatar. Profilni saqlang', 'Аватар готов ✅ Нажмите на фото — сзади аватар. Сохраните профиль', 'Avatar ready ✅ Tap your photo to flip. Save your profile'][LI]);
       } catch (e) { el.disabled = false; toast(errMsg(e.message)); }
     }
   });
