@@ -563,6 +563,47 @@ body.sheet-on .nav{transform:translateY(130%)}
 .mood-a.idea{background:rgba(232,201,135,.12)}
 .mood-qt{margin-top:12px;font-size:14px;font-style:italic;opacity:.85}
 .mood-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.mood-act .btn{flex:1}
+.sc-prog-w{margin:12px 0 4px}
+.sc-prog-l{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-bottom:6px}
+.sc-prog{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.sc-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a050,#e8c987,#7ee2b8);border-radius:inherit;transition:width .35s ease}
+.sc-tools{display:flex;gap:8px;margin:10px 0 2px}.sc-tools .btn{flex:1}.sc-tools .btn:last-child:not(.sm){flex:0 0 52px}
+.shot.tap,.chk.tap{cursor:pointer;transition:background .2s ease,opacity .2s ease}
+.shot .ck,.chk .ck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#111}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 2px;font-size:14px;border-top:1px solid rgba(255,255,255,.05)}
+.shot.done .ck,.chk.done .ck{background:#7ee2b8;border-color:#7ee2b8}
+.shot.done .ck::after,.chk.done .ck::after{content:'✓'}
+.shot.done,.chk.done{opacity:.6}
+h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
+#scNote{width:100%;box-sizing:border-box;min-height:80px;resize:vertical}
+.scn-day{display:flex;flex-direction:column;gap:4px;background:linear-gradient(135deg,rgba(232,201,135,.18),rgba(255,255,255,.03))}
+.sc-rec{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;align-items:center;scrollbar-width:none}
+.sc-rec::-webkit-scrollbar{display:none}
+.sc-rec button{flex:none;font-size:12px;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit}
+.sc-pb{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;background:rgba(232,201,135,.18);color:#e8c987;margin-right:6px}
+.sc-pb.full{background:#7ee2b8;color:#111}
+#shoot{position:fixed;inset:0;z-index:220;background:#06070a;display:flex;align-items:center;justify-content:center;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#shoot.open{transform:none}
+.sh-card{width:100%;max-width:520px;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sh-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;opacity:.85}
+.sh-dots{display:flex;gap:5px;margin:14px 0 18px}
+.sh-dots i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}
+.sh-dots i.ok{background:#7ee2b8}.sh-dots i.cur{background:#e8c987}
+.sh-t{font-size:15px;font-weight:800;color:#e8c987}
+.sh-w{font-size:26px;font-weight:800;line-height:1.25;margin:8px 0 14px}
+.sh-m{font-size:16px;opacity:.85;margin:6px 0;line-height:1.4}
+.sh-timer{font-size:64px;font-weight:900;text-align:center;margin:18px 0 10px;font-variant-numeric:tabular-nums}
+.sh-row{display:flex;gap:10px;margin-top:10px}.sh-row .btn{flex:1;padding:14px 0}
+.tops-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.top-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.top-r:first-of-type{border-top:0}
+.medal{font-size:20px;min-width:26px;text-align:center;font-weight:800}
+.top-t{font-size:14px;line-height:1.35;font-weight:600}
+.top-r small,.ind-r small{display:block;opacity:.6;font-size:12px;margin-top:3px}
+.top-sub{margin-top:12px;font-size:13px;font-weight:800;opacity:.85}
+.ind-r{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.ind-r:first-of-type{border-top:0}
+.q-cnt{text-align:right;font-size:11px;opacity:.55;margin:-6px 2px 8px}
 .mood-tip{margin-top:8px;font-size:13px;opacity:.8;line-height:1.4}
 #homeSoon>.key:only-child,#homeSoon>.key:first-child:last-child{grid-column:1/-1;flex-direction:row;gap:12px;justify-content:flex-start;padding:16px 18px;min-height:0}
 .focus-t{font-size:44px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
@@ -1114,7 +1155,7 @@ function showTab(tab, keep) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
   document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
   requestAnimationFrame(movePill);
-  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); }
+  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); loadLentaExtra(); }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
   if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
   if (tab === 'post') renderPostForm();
@@ -1234,24 +1275,32 @@ function quoteCard(q, mine, win) {
   return '<div class="qc' + (win ? ' win' : '') + '"><div class="qc-h"><span class="qc-av">' + esc(String(q.name || '?').slice(0, 1).toUpperCase()) + '</span><b>' + esc(q.name) + '</b>' + (win ? '<span class="tag gold">🏆</span>' : '') + '</div>' +
     '<div class="qc-t">“' + esc(q.text) + '”</div><div class="qc-f"><button type="button" class="key btn sm' + (liked ? ' gold' : '') + '" data-act="q-like" data-id="' + Number(q.id) + '">' + (liked ? '❤️' : '🤍') + ' ' + Number(q.likes || 0) + '</button></div></div>';
 }
-function coffeeHtml() {
+function quotesBlock() {
   const Q = S.quotes || { items: [], winner: null, mine: [] };
+  return (Q.winner ? '<div class="card vip"><div class="hero-tag">🏆 ' + esc(t('coffee_win')) + '</div><div class="desc" style="margin:4px 0 8px">' + esc(t('coffee_win_d')) + '</div>' + quoteCard(Q.winner, Q.mine, true) + '</div>' : '') +
+    '<div class="card" id="qBox"><div class="title" style="font-size:18px;margin:0 0 10px">✍️ ' + esc(t('q_t')) + '</div>' +
+    '<textarea id="qIn" maxlength="200" placeholder="' + esc(t('q_ph')) + '" style="min-height:70px"></textarea>' +
+    '<div class="q-cnt" id="qCnt">0 / 200</div>' +
+    '<button type="button" class="key gold btn block" data-act="quote-send">' + esc(t('q_send')) + '</button></div>' +
+    (S.quotes ? (Q.items.length ? Q.items.map(q => quoteCard(q, Q.mine, false)).join('') : '<div class="card"><div class="desc">' + esc(t('q_empty')) + '</div></div>')
+      : '<div class="card ph" style="height:90px"></div><div class="card ph" style="height:90px"></div>');
+}
+function coffeeHtml() {
   return '<div id="coffeeRoot">' +
     '<div class="card mcard"><div class="title" style="font-size:22px;margin:0 0 4px">☕ SYNAPSE Kofe</div><div class="mi-p" style="color:#888;margin-bottom:6px">' + esc(t('c_hint')) + '</div>' + menuHtml() + '</div>' + cartHtml() +
-    (Q.winner ? '<div class="card vip"><div class="hero-tag">🏆 ' + esc(t('coffee_win')) + '</div><div class="desc" style="margin:4px 0 8px">' + esc(t('coffee_win_d')) + '</div>' + quoteCard(Q.winner, Q.mine, true) + '</div>' : '') +
-    '<div class="card"><div class="title" style="font-size:18px;margin:0 0 10px">' + esc(t('q_t')) + '</div>' +
-    '<textarea id="qIn" maxlength="200" placeholder="' + esc(t('q_ph')) + '" style="min-height:70px"></textarea>' +
-    '<button type="button" class="key gold btn block" data-act="quote-send">' + esc(t('q_send')) + '</button></div>' +
-    (Q.items.length ? Q.items.map(q => quoteCard(q, Q.mine, false)).join('') : '<div class="card"><div class="desc">' + esc(t('q_empty')) + '</div></div>') +
+    quotesBlock() +
     '<div class="card"><div class="title" style="font-size:18px;margin:0 0 6px">🛵 ' + esc(t('deliv_t')) + '</div><span class="tag gold">' + esc(t('deliv_s')) + '</span></div>' +
     '</div>';
 }
-async function loadQuotes() {
+const quotesSheet = () => '<div id="quotesRoot"><div class="title" style="font-size:22px;margin:4px 2px 12px">💬 ' + esc(t('q_t')) + '</div>' + quotesBlock() + '</div>';
+function openQuotes() { openSheet(quotesSheet()); loadQuotes(); }
+async function loadQuotes(fresh) {
   try {
-    const d = await api('/api/posts?quotes=1');
+    const d = await api('/api/posts?quotes=1' + (fresh ? '&fresh=1' : ''));
     S.quotes = { items: Array.isArray(d.items) ? d.items : [], winner: d.winner || null, mine: Array.isArray(d.mine) ? d.mine : [] };
   } catch (e) { S.quotes = S.quotes || { items: [], winner: null, mine: [] }; }
   if ($('coffeeRoot')) refreshCoffee();
+  else if ($('quotesRoot')) { const sh = $('sheet'), y = sh ? sh.scrollTop : 0, v = ($('qIn') || {}).value || ''; setSheet(quotesSheet()); if (sh) sh.scrollTop = y; if ($('qIn')) $('qIn').value = v; }
 }
 function openCoffee() { S.cart = S.cart || {}; openSheet(coffeeHtml()); cartBar(); loadQuotes(); }
 
@@ -1349,6 +1398,27 @@ function focusTick() {
   if (el) el.textContent = String(Math.floor(left / 6e4)).padStart(2, '0') + ':' + String(Math.floor(left / 1e3) % 60).padStart(2, '0');
 }
 
+// ============ HAFTA TOPLARI va SOHA YANGILIKLARI (Lenta) ============
+const ago = iso => { const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 6e4)); return m < 60 ? m + ' ' + ['daq', 'мин', 'min'][LI] : m < 1440 ? Math.round(m / 60) + ' ' + ['soat', 'ч', 'h'][LI] : Math.round(m / 1440) + ' ' + ['kun', 'дн', 'd'][LI]; };
+function topsBlock() {
+  const T = S.tops; if (!T) return '';
+  const q = T.quotes || [], p = T.posts || [];
+  return '<div class="card tops"><div class="tops-h"><span class="hero-tag">🏆 ' + esc(['Hafta toplari', 'Топ недели', 'Top of the week'][LI]) + '</span><button type="button" class="key btn sm" data-act="quotes">✍️ ' + esc(['Sitata yozish', 'Написать цитату', 'Write a quote'][LI]) + '</button></div>' +
+    (q.length ? q.map((x, i) => '<div class="top-r"><span class="medal">' + ['🥇', '🥈', '🥉'][i] + '</span><div><div class="top-t">“' + esc(x.text) + '”</div><small>' + esc(x.name) + ' · ❤️ ' + Number(x.likes) + '</small></div></div>').join('')
+      : '<div class="desc" style="margin:8px 0 0">' + esc(['Bu hafta hali sitata yo‘q. Birinchi bo‘ling — eng ko‘p layk olgani kofe idishlariga yoziladi!', 'Цитат на этой неделе ещё нет. Будьте первым — лучшая попадёт на стаканы!', 'No quotes this week yet. Be first — the top one gets printed on our cups!'][LI]) + '</div>') +
+    (p.length ? '<div class="top-sub">🔥 ' + esc(['Eng ko‘p ko‘rilgan e’lonlar', 'Самые просматриваемые', 'Most viewed posts'][LI]) + '</div>' + p.map((x, i) => '<div class="top-r tap" data-act="open-post" data-id="' + Number(x.id) + '"><span class="medal">' + (i + 1) + '</span><div><div class="top-t">' + esc(x.title) + '</div><small>👁 ' + Number(x.views) + '</small></div></div>').join('') : '') + '</div>';
+}
+function feedBlock() {
+  const F = S.ind; if (!F || !F.length) return '';
+  return '<div class="card ind"><div class="tops-h"><span class="hero-tag">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</span><button type="button" class="key btn sm" data-act="ind-all">' + esc(['Hammasi', 'Все', 'All'][LI]) + ' →</button></div>' +
+    F.slice(0, 4).map(indRow).join('') + '</div>';
+}
+const indRow = x => '<div class="ind-r tap" data-act="ind-open" data-u="' + esc(x.link) + '"><div class="top-t">' + esc(x.title) + '</div><small>' + esc(x.src) + ' · ' + esc(x.lang) + ' · ' + ago(x.date) + '</small></div>';
+async function loadLentaExtra() {
+  const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=1').catch(() => null)]);
+  if (a) S.tops = a; if (b && Array.isArray(b.items)) S.ind = b.items;
+  if (S.tab === 'feed') renderHome();
+}
 // ============ KUN ILHOMI + YANGILIKLAR (Lenta) ============
 const TIPS = [
   ['Eng yaxshi e’lon — aniq sarlavha, narx va bitta rasm.', 'Лучшее объявление — понятный заголовок, цена и одно фото.', 'The best post has a clear title, a price and one photo.'],
@@ -1387,7 +1457,7 @@ function renderHome() {
     h += '<div class="sec-title">' + esc(t('art_sale')) + '<button type="button" data-act="tab" data-v="art">' + esc(t('all')) + '</button></div><div class="hs">' + d.art.map(w =>
       '<button type="button" class="ma" data-act="open-art-id" data-id="' + Number(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '<div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></button>').join('') + '</div>';
   }
-  $('homeRows').innerHTML = moodBlock() + newsBlock() + h;
+  $('homeRows').innerHTML = moodBlock() + newsBlock() + topsBlock() + feedBlock() + h;
 }
 
 // ============ LENTA ============
@@ -1593,7 +1663,7 @@ function openSheet(html) {
 function setSheet(html) { const b = $('sheetBody'); if (b) b.innerHTML = html; }
 function closeSheet() {
   try { PREV.stop(); } catch (e) {}
-  { const cb = document.getElementById('cartBar'); if (cb) cb.remove(); closePdp(); }
+  { const cb = document.getElementById('cartBar'); if (cb) cb.remove(); closePdp(); if (document.getElementById('shoot')) shootClose(); }
   $('viewer').classList.remove('open');
   $('sheet').classList.remove('open');
   document.body.classList.remove('sheet-on');
@@ -2062,7 +2132,7 @@ const A = {
     const L = notesGet(); L.unshift({ id: Date.now(), text: v, t: Date.now() }); notesSet(L.slice(0, 50)); renderMe();
   },
   'note-del': el => { notesSet(notesGet().filter(n => n.id !== Number(el.dataset.id))); renderMe(); },
-  'scen-fav': el => { const id = String(el.dataset.id), f = favGet(); if (f.has(id)) f.delete(id); else f.add(id); favSet(f); renderScenList(false); },
+  'scen-fav': el => { const id = String(el.dataset.id), f = favGet(); if (f.has(id)) f.delete(id); else f.add(id); favSet(f); haptic(); if (el.closest('#sheet')) el.textContent = f.has(id) ? '⭐' : '☆'; renderScenList(false); },
   'scen-favonly': () => { S.scen.favOnly = !S.scen.favOnly; renderScenList(true); },
   'scen-share': () => {
     const x = S.scen.cur; if (!x) return;
@@ -2072,6 +2142,9 @@ const A = {
   },
   'up-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   coffee: () => openCoffee(),
+  quotes: () => openQuotes(),
+  'ind-all': () => openSheet('<div class="title" style="font-size:22px;margin:4px 2px 4px">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(['SMM, media, brend va kontent bo‘yicha. Har 30 daqiqada yangilanadi.', 'SMM, медиа, бренды и контент. Обновляется каждые 30 минут.', 'SMM, media, brands and content. Updates every 30 minutes.'][LI]) + '</div><div class="card ind">' + (S.ind || []).map(indRow).join('') + '</div>'),
+  'ind-open': el => { const u = el.dataset.u; if (!/^https:\/\//.test(u)) return; if (tgApp && tgApp.openLink) tgApp.openLink(u); else window.open(u, '_blank', 'noopener'); },
   'c-inc': el => { const n = el.dataset.n; S.cart[n] = Math.min(20, cartQ(n) + 1); haptic(); refreshCoffee(); },
   'c-dec': el => { const n = el.dataset.n; S.cart[n] = Math.max(0, cartQ(n) - 1); haptic(); refreshCoffee(); },
   'c-pdp': el => openPdp(el.dataset.n),
@@ -2095,13 +2168,32 @@ const A = {
   'quote-send': async () => {
     const el = $('qIn'), v = ((el && el.value) || '').trim();
     if (v.length < 3) return toast(t('fb_short'));
-    try { await api('/api/posts?quote=1', 'POST', { text: v }); toast(t('q_done')); await loadQuotes(); }
+    try { await api('/api/posts?quote=1', 'POST', { text: v }); toast(t('q_done')); haptic(); confetti(); if ($('qIn')) $('qIn').value = ''; await loadQuotes(true); }
     catch (e) { toast(errMsg(e.message)); }
   },
   'q-like': async el => {
-    try { await api('/api/posts?like=' + Number(el.dataset.id), 'POST', {}); await loadQuotes(); }
+    try { el.disabled = true; haptic(); await api('/api/posts?like=' + Number(el.dataset.id), 'POST', {}); await loadQuotes(true); }
     catch (e) { toast(errMsg(e.message)); }
   },
+  'sc-shot': el => scToggle('s', Number(el.dataset.i)),
+  'sc-chk': el => scToggle('c', Number(el.dataset.i)),
+  'sc-cap': () => { const x = S.scen.cur; if (!x) return; (navigator.clipboard ? navigator.clipboard.writeText(x.caption + '\n' + x.cta + '\n' + x.tags.join(' ')) : Promise.reject()).then(() => toast(t('sc_copied')), () => toast('✗')); },
+  'sc-tags': () => { const x = S.scen.cur; if (!x) return; (navigator.clipboard ? navigator.clipboard.writeText(x.tags.join(' ')) : Promise.reject()).then(() => toast(t('sc_copied')), () => toast('✗')); },
+  'sc-shoot': () => {
+    if (!S.scen.cur) return; SHOOT.i = 0; shootStop(); PREV.stop();
+    let o = $('shoot'); if (!o) { o = document.createElement('div'); o.id = 'shoot'; document.body.appendChild(o); }
+    o.innerHTML = shootHtml(); void o.offsetWidth; o.classList.add('open');
+  },
+  'sh-x': () => shootClose(),
+  'sh-prev': () => { shootStop(); SHOOT.i = Math.max(0, SHOOT.i - 1); haptic(); shootRender(); },
+  'sh-next': () => { shootStop(); SHOOT.i = Math.min(S.scen.cur.shots.length - 1, SHOOT.i + 1); haptic(); shootRender(); },
+  'sh-done': () => { scToggle('s', SHOOT.i); shootRender(); },
+  'sh-timer': () => {
+    if (SHOOT.end > Date.now()) { shootStop(); return shootRender(); }
+    SHOOT.end = Date.now() + shotSec(S.scen.cur.shots[SHOOT.i]) * 1000; haptic(); shootRender();
+    SHOOT.tm = setInterval(() => { const l = Math.ceil((SHOOT.end - Date.now()) / 1000), el = $('shT'); if (l <= 0) { shootStop(); haptic(); shootRender(); } else if (el) el.textContent = l + ' s'; }, 250);
+  },
+  'scen-recent': el => scenSheet(Number(el.dataset.id)),
   'scen-copy': () => {
     const x = S.scen.cur; if (!x) return;
     const txt = x.title + '\n' + x.goal + '\n\n' + x.shots.map(h => h.t + ' — ' + h.what + (h.cam ? ' (' + h.cam + ')' : '') + (h.text ? ' · ' + h.text : '')).join('\n') + '\n\nRekvizit: ' + x.props.join(', ') + '\nTexnika: ' + x.equipment.join(', ') + '\nYorug‘lik: ' + x.light + '\nMusiqa: ' + x.music + '\n\n' + x.caption + '\n' + x.tags.join(' ');
@@ -2348,7 +2440,12 @@ function renderScenList(head) {
     $('scenStyles').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.styles).map(c => '<button type="button" class="key ' + (sc.style === c.id ? 'on' : '') + '" data-act="scen-style" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
   }
   $('scenCount').textContent = t('sc_count', { n: fmtN(sc.total) }) + (sc.total !== sc.all ? ' / ' + fmtN(sc.all) : '') + (sc.owner ? t('sc_owner') : '');
-  $('scenList').innerHTML = (sc.items.filter(x => !sc.favOnly || favGet().has(String(x.id))).map(x => '<div class="card tap scn" data-act="scen-open" data-id="' + x.id + '"><div class="n" style="width:auto;min-width:44px;padding:0 8px;font-size:10.5px">#' + fmtN(x.id) + '</div><div style="min-width:0"><b>' + esc(x.title) + '</b><small>' + esc(x.variant) + ' · ' + esc(x.diff) + '</small></div><button type="button" class="key btn sm" data-act="scen-fav" data-id="' + Number(x.id) + '" aria-label="save">' + (favGet().has(String(x.id)) ? '⭐' : '☆') + '</button></div>').join('') || '<div class="card"><div class="desc">—</div></div>') +
+  let rec = []; try { rec = JSON.parse(localStorage.getItem('syn_sc_recent') || '[]'); } catch (e) {}
+  const pick = sc.items.length ? sc.items[Math.floor(Date.now() / 864e5) % sc.items.length] : null;
+  const top = (!sc.q && !sc.cat && sc.style === '' && !sc.favOnly && pick ? '<div class="card tap scn-day" data-act="scen-open" data-id="' + pick.id + '"><span class="hero-tag">⭐ ' + esc(['Bugungi senariy', 'Сценарий дня', 'Scenario of the day'][LI]) + '</span><b>#' + fmtN(pick.id) + ' · ' + esc(pick.title) + '</b></div>' : '') +
+    (rec.length && !sc.q ? '<div class="sc-rec"><span>🕘</span>' + rec.map(r => '<button type="button" data-act="scen-recent" data-id="' + Number(r.id) + '">#' + Number(r.id) + ' ' + esc(String(r.t).slice(0, 24)) + '</button>').join('') + '</div>' : '');
+  const pb = id => { const o = scSt(id), p = scPct(o); return p ? '<span class="sc-pb' + (p === 100 ? ' full' : '') + '">' + (p === 100 ? '✓' : p + '%') + '</span>' : ''; };
+  $('scenList').innerHTML = top + (sc.items.filter(x => !sc.favOnly || favGet().has(String(x.id))).map(x => '<div class="card tap scn" data-act="scen-open" data-id="' + x.id + '"><div class="n" style="width:auto;min-width:44px;padding:0 8px;font-size:10.5px">#' + fmtN(x.id) + '</div><div style="min-width:0"><b>' + esc(x.title) + '</b><small>' + esc(x.variant) + ' · ' + esc(x.diff) + '</small></div>' + pb(x.id) + '<button type="button" class="key btn sm" data-act="scen-fav" data-id="' + Number(x.id) + '" aria-label="save">' + (favGet().has(String(x.id)) ? '⭐' : '☆') + '</button></div>').join('') || '<div class="card"><div class="desc">—</div></div>') +
     (sc.items.length < sc.total ? '<button type="button" class="key btn block" data-act="scen-more">' + esc(t('sc_more')) + '</button>' : '');
 }
 
@@ -2439,27 +2536,74 @@ const PREV = {
     c.restore();
   }
 };
+// ===== Senariy: tayyorlik holati (qurilmada saqlanadi) =====
+const scSt = id => { try { return Object.assign({ s: [], c: [], n: '', tot: 0 }, JSON.parse(localStorage.getItem('syn_sc_' + id) || '{}')); } catch (e) { return { s: [], c: [], n: '', tot: 0 }; } };
+const scSave = (id, o) => { try { localStorage.setItem('syn_sc_' + id, JSON.stringify(o)); } catch (e) {} };
+const scPct = o => o.tot ? Math.round((o.s.length + o.c.length) / o.tot * 100) : 0;
+function scRecent(x) {
+  try { const r = JSON.parse(localStorage.getItem('syn_sc_recent') || '[]').filter(v => v.id !== x.id); r.unshift({ id: x.id, t: x.format }); localStorage.setItem('syn_sc_recent', JSON.stringify(r.slice(0, 6))); } catch (e) {}
+}
+function scProg() {
+  const x = S.scen.cur; if (!x) return;
+  const o = scSt(x.id), p = scPct(o);
+  const bar = $('scBar'); if (bar) bar.style.width = p + '%';
+  const tx = $('scPct'); if (tx) tx.textContent = (o.s.length + o.c.length) + ' / ' + o.tot + ' · ' + p + '%' + (p === 100 ? ' 🎉' : '');
+  document.querySelectorAll('[data-act=sc-shot]').forEach(el => el.classList.toggle('done', o.s.includes(Number(el.dataset.i))));
+  document.querySelectorAll('[data-act=sc-chk]').forEach(el => el.classList.toggle('done', o.c.includes(Number(el.dataset.i))));
+}
+function scToggle(key, i) {
+  const x = S.scen.cur; if (!x) return;
+  const o = scSt(x.id), arr = o[key], k = arr.indexOf(i);
+  const before = scPct(o);
+  if (k >= 0) arr.splice(k, 1); else arr.push(i);
+  o.tot = x.shots.length + x.checklist.length; scSave(x.id, o); haptic(); scProg();
+  if (before < 100 && scPct(o) === 100) { confetti(); toast(['Senariy tayyor! Syomkaga omad 🎬', 'Сценарий готов! Удачной съёмки 🎬', 'Scenario ready! Good luck on set 🎬'][LI]); }
+}
 async function scenSheet(id) {
   const hc = document.querySelector('#scenHero canvas'); if (hc) hc.id = 'heroCv';
-  openSheet('<div class="card"><div class="title">' + esc(t('loading')) + '</div></div>');
+  openSheet('<div class="card"><div class="title">' + esc(t('loading')) + '</div><div class="card ph" style="height:160px;margin-top:10px"></div></div>');
   let x; try { x = await api('/api/posts?scen=1&id=' + id); } catch (e) { setSheet('<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>'); return; }
   if (x.locked) return closeSheet();
-  S.scen.cur = x;
+  S.scen.cur = x; scRecent(x);
+  const o = scSt(x.id); o.tot = x.shots.length + x.checklist.length; scSave(x.id, o);
   setTimeout(() => PREV.start(x), 30);
   const L = a => '<ul class="ul">' + a.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>';
+  const W = ['Tayyorlik', 'Готовность', 'Readiness'][LI];
   setSheet('<div class="card"><div class="hero-tag">#' + fmtN(x.id) + ' · ' + esc(x.cat) + '</div><div class="title" style="font-size:22px;margin:4px 0 10px">' + esc(x.format) + '</div>' +
     '<div class="pills"><span class="tag gold">' + x.dur + ' s</span><span class="tag">' + esc(x.style) + '</span><span class="tag">' + esc(x.hook) + '</span><span class="tag">' + esc(x.setting) + '</span><span class="tag">' + esc(x.diff) + '</span><span class="tag">9:16</span></div>' +
+    '<div class="sc-prog-w"><div class="sc-prog-l"><b>' + esc(W) + '</b><span id="scPct"></span></div><div class="sc-prog"><i id="scBar"></i></div></div>' +
+    '<div class="sc-tools"><button type="button" class="key gold btn" data-act="sc-shoot">🎬 ' + esc(['Syomka rejimi', 'Режим съёмки', 'Shoot mode'][LI]) + '</button>' +
+    '<button type="button" class="key btn" data-act="scen-fav" data-id="' + Number(x.id) + '">' + (favGet().has(String(x.id)) ? '⭐' : '☆') + '</button></div>' +
     '<div class="blk"><h4>▶ ' + esc(t('sc_prev')) + '</h4><div class="prev"><canvas id="prevCv"></canvas><button type="button" class="prev-b" id="prevBtn" data-act="prev-toggle">❚❚</button></div></div>' +
     '<div class="blk"><h4>' + esc(t('sc_goal')) + '</h4><div style="font-size:14px">' + esc(x.goal) + '</div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Auditoriya:</b> ' + esc(x.audience) + '</li><li><b>Joy:</b> ' + esc(x.location) + '</li><li><b>Aktyorlar:</b> ' + esc(x.cast) + '</li><li><b>Yorug‘lik:</b> ' + esc(x.light) + '</li><li><b>Musiqa:</b> ' + esc(x.music) + '</li></ul></div>' +
-    '<div class="blk"><h4>' + esc(t('sc_shots')) + '</h4>' + x.shots.map(h => '<div class="shot"><div class="tm">' + esc(h.t) + '</div><div>' + esc(h.what) + (h.cam ? '<small>🎥 ' + esc(h.cam) + '</small>' : '') + (h.text ? '<small>💬 ' + esc(h.text) + '</small>' : '') + '</div></div>').join('') + '</div>' +
+    '<div class="blk"><h4>' + esc(t('sc_shots')) + ' <small class="hint">' + esc(['bosib belgilang', 'нажмите, чтобы отметить', 'tap to mark'][LI]) + '</small></h4>' + x.shots.map((h, i) => '<div class="shot tap" data-act="sc-shot" data-i="' + i + '"><div class="tm">' + esc(h.t) + '</div><div style="flex:1">' + esc(h.what) + (h.cam ? '<small>🎥 ' + esc(h.cam) + '</small>' : '') + (h.text ? '<small>💬 ' + esc(h.text) + '</small>' : '') + '</div><span class="ck"></span></div>').join('') + '</div>' +
     '<div class="blk"><h4>' + esc(t('sc_props')) + '</h4>' + L(x.props) + '</div><div class="blk"><h4>' + esc(t('sc_gear')) + '</h4>' + L(x.equipment) + '</div><div class="blk"><h4>' + esc(t('sc_edit')) + '</h4>' + L(x.edit) + '</div>' +
-    '<div class="blk"><h4>' + esc(t('sc_cap')) + '</h4><div class="desc">' + esc(x.caption) + '\n' + esc(x.cta) + '\n<span style="color:var(--lime)">' + esc(x.tags.join(' ')) + '</span></div></div>' +
+    '<div class="blk"><h4>' + esc(t('sc_cap')) + '</h4><div class="desc">' + esc(x.caption) + '\n' + esc(x.cta) + '\n<span style="color:var(--lime)">' + esc(x.tags.join(' ')) + '</span></div>' +
+    '<div class="sc-tools"><button type="button" class="key btn sm" data-act="sc-cap">📋 ' + esc(['Matnni nusxalash', 'Копировать текст', 'Copy caption'][LI]) + '</button><button type="button" class="key btn sm" data-act="sc-tags"># ' + esc(['Heshteglar', 'Хештеги', 'Hashtags'][LI]) + '</button></div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Byudjet:</b> ' + esc(x.budget) + '</li><li><b>Vaqt:</b> ' + esc(x.time) + '</li></ul></div>' +
-    '<div class="blk"><h4>' + esc(t('sc_check')) + '</h4>' + L(x.checklist) + '</div>' +
+    '<div class="blk"><h4>' + esc(t('sc_check')) + '</h4>' + x.checklist.map((v, i) => '<div class="chk tap" data-act="sc-chk" data-i="' + i + '"><span class="ck"></span>' + esc(v) + '</div>').join('') + '</div>' +
+    '<div class="blk"><h4>📝 ' + esc(['Mening eslatmalarim', 'Мои заметки', 'My notes'][LI]) + '</h4><textarea id="scNote" maxlength="1000" placeholder="' + esc(['Joy, aktyor, g‘oya… faqat siz ko‘rasiz', 'Место, актёр, идея… видите только вы', 'Location, cast, ideas… only you see this'][LI]) + '">' + esc(o.n) + '</textarea></div>' +
     '<div class="acts"><button type="button" class="key gold btn" style="flex:1" data-act="scen-copy">' + esc(t('sc_copy')) + '</button><button type="button" class="key btn" style="flex:1" data-act="scen-share">' + esc(t('sc_share')) + '</button></div></div>');
+  scProg();
 }
-
+// ===== Syomka rejimi: kadrma-kadr, katta matn, taymer =====
+const SHOOT = { i: 0, end: 0, tm: 0 };
+const shotSec = h => { const ts = (String(h.t).match(/\d+(?::\d+)?(?:[.,]\d+)?/g) || []).map(v => v.includes(':') ? v.split(':').reduce((a, b) => a * 60 + parseFloat(b.replace(',', '.')), 0) : parseFloat(v.replace(',', '.'))); return ts.length >= 2 ? Math.max(1, Math.round(ts[1] - ts[0])) : 3; };
+function shootHtml() {
+  const x = S.scen.cur, h = x.shots[SHOOT.i], o = scSt(x.id), done = o.s.includes(SHOOT.i), left = Math.max(0, Math.ceil((SHOOT.end - Date.now()) / 1000));
+  return '<div class="sh-card"><div class="sh-top"><span>' + esc(['Kadr', 'Кадр', 'Shot'][LI]) + ' ' + (SHOOT.i + 1) + ' / ' + x.shots.length + '</span><button type="button" class="key btn sm" data-act="sh-x">✕</button></div>' +
+    '<div class="sh-dots">' + x.shots.map((_, i) => '<i class="' + (i === SHOOT.i ? 'cur ' : '') + (o.s.includes(i) ? 'ok' : '') + '"></i>').join('') + '</div>' +
+    '<div class="sh-t">' + esc(h.t) + '</div><div class="sh-w">' + esc(h.what) + '</div>' +
+    (h.cam ? '<div class="sh-m">🎥 ' + esc(h.cam) + '</div>' : '') + (h.text ? '<div class="sh-m">💬 ' + esc(h.text) + '</div>' : '') +
+    '<div class="sh-timer" id="shT">' + (SHOOT.end > Date.now() ? left : shotSec(h)) + ' s</div>' +
+    '<div class="sh-row"><button type="button" class="key btn" data-act="sh-timer">' + (SHOOT.end > Date.now() ? '■' : '▶ ' + esc(['Taymer', 'Таймер', 'Timer'][LI])) + '</button>' +
+    '<button type="button" class="key ' + (done ? '' : 'gold ') + 'btn" data-act="sh-done">' + (done ? '✓ ' + esc(['Olindi', 'Снято', 'Done'][LI]) : esc(['Olindi deb belgilash', 'Отметить снятым', 'Mark as shot'][LI])) + '</button></div>' +
+    '<div class="sh-row"><button type="button" class="key btn" data-act="sh-prev"' + (SHOOT.i ? '' : ' disabled') + '>← ' + esc(['Oldingi', 'Назад', 'Prev'][LI]) + '</button><button type="button" class="key btn" data-act="sh-next"' + (SHOOT.i < x.shots.length - 1 ? '' : ' disabled') + '>' + esc(['Keyingi', 'Далее', 'Next'][LI]) + ' →</button></div></div>';
+}
+function shootRender() { const o = $('shoot'); if (o) o.innerHTML = shootHtml(); }
+function shootStop() { clearInterval(SHOOT.tm); SHOOT.end = 0; }
+function shootClose() { shootStop(); const o = $('shoot'); if (o) { o.classList.remove('open'); setTimeout(() => o.remove(), 250); } scProg(); }
 
 // ============ TOMCHI EFFEKTI ============
 (function () {
@@ -2646,6 +2790,7 @@ async function scenSheet(id) {
   window.avatarSvg = svg;
 })();
 
+document.addEventListener('input', e => { if (e.target && e.target.id === 'scNote' && S.scen.cur) { const o = scSt(S.scen.cur.id); o.n = e.target.value.slice(0, 1000); scSave(S.scen.cur.id, o); } if (e.target && e.target.id === 'qIn' && $('qCnt')) $('qCnt').textContent = e.target.value.length + ' / 200'; });
 // ============ YUQORIGA TUGMASI: pastga tushganda chiqadi ============
 (function () {
   const b = document.createElement('button');
