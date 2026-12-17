@@ -454,7 +454,7 @@ return async (req, res) => {
     const m = String(e && e.message || '');
     const tb = (m.match(/relation "(?:public\.)?([a-z_]+)" does not exist/) || m.match(/table '?(?:public\.)?([a-z_]+)'? in the schema cache/i) || [])[1];
     if (tb || /PGRST205|42P01/.test(m)) return send(500, { error: 'Bazada «' + (tb || 'kerakli') + '» jadvali yo‘q. Supabase → SQL Editor’da sql/HAMMASI.sql faylini ishga tushiring.' });
-    if (/42501|row-level security/i.test(m)) return send(500, { error: 'Baza ruxsat bermadi (RLS). Vercel’dagi SUPABASE_KEY “service_role” kaliti bo‘lishi kerak.' });
+    if (/42501|row-level security/i.test(m)) return send(500, { error: 'Bazada ruxsat yo‘q (GRANT). Supabase → SQL Editor’da sql/RUXSAT.sql faylini ishga tushiring.' });
     if (/column .* does not exist|PGRST204/.test(m)) return send(500, { error: 'Bazada ustun yetishmayapti. Supabase’da sql/HAMMASI.sql faylini ishga tushiring.' });
     return send(500, { error: 'Baza bilan aloqa yo‘q' });
   }
@@ -1356,7 +1356,7 @@ module.exports = async (req, res) => {
     const m = String(e && e.message || '');
     const tb = (m.match(/relation "(?:public\.)?([a-z_]+)" does not exist/) || m.match(/table '?(?:public\.)?([a-z_]+)'? in the schema cache/i) || [])[1];
     if (tb || /PGRST205|42P01/.test(m)) return send(500, { error: 'Bazada «' + (tb || 'kerakli') + '» jadvali yo‘q. Supabase → SQL Editor’da sql/HAMMASI.sql faylini ishga tushiring.' });
-    if (/42501|row-level security/i.test(m)) return send(500, { error: 'Baza ruxsat bermadi (RLS). Vercel’dagi SUPABASE_KEY “service_role” kaliti bo‘lishi kerak.' });
+    if (/42501|row-level security/i.test(m)) return send(500, { error: 'Bazada ruxsat yo‘q (GRANT). Supabase → SQL Editor’da sql/RUXSAT.sql faylini ishga tushiring.' });
     if (/column .* does not exist|PGRST204/.test(m)) return send(500, { error: 'Bazada ustun yetishmayapti. Supabase’da sql/HAMMASI.sql faylini ishga tushiring.' });
     return send(500, { error: 'Baza bilan aloqa yo‘q' });
   }
