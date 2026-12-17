@@ -1,0 +1,152 @@
+-- SYNAPSE: BARCHA yangi jadvallar va indekslar — BITTA fayl
+-- Supabase → SQL Editor → New query → hammasini qo'yib → Run.
+-- Necha marta ishga tushirsangiz ham xavfsiz: bor narsa qayta yaratilmaydi, ma'lumot o'chmaydi.
+
+-- ========== 1) Kofe buyurtmalari va sitatalar ==========
+
+-- 1) To'lovlar: bitta Telegram to'lovi ikki marta yozilmasin
+
+-- 2) Kofe buyurtmalari va chaqiruvlar
+create table if not exists orders (
+  id bigserial primary key,
+  user_id bigint not null,
+  username text,
+  type text not null default 'order' check (type in ('order', 'call')),
+  items jsonb,
+  total int not null default 0,
+  place text,
+  note text,
+  status text not null default 'new' check (status in ('new', 'accepted', 'ready', 'rejected')),
+  created_at timestamptz not null default now()
+);
+create index if not exists orders_user_idx on orders (user_id, created_at desc);
+create index if not exists orders_status_idx on orders (status, created_at desc);
+alter table orders enable row level security;
+
+-- 3) Sitatalar va layklar
+create table if not exists quotes (
+  id bigserial primary key,
+  user_id bigint not null,
+  name text not null default 'Mehmon',
+  text text not null check (char_length(text) between 3 and 200),
+  likes int not null default 0,
+  created_at timestamptz not null default now()
+);
+create table if not exists quote_likes (
+  quote_id bigint not null references quotes(id) on delete cascade,
+  user_id bigint not null,
+  created_at timestamptz not null default now(),
+  primary key (quote_id, user_id)
+);
+create index if not exists quotes_likes_idx on quotes (likes desc, id desc);
+create index if not exists quotes_created_idx on quotes (created_at);
+alter table quotes enable row level security;
+alter table quote_likes enable row level security;
+
+-- ========== 2) Reklama birjasi, media-kit, avatar ==========
+
+-- 1) Profil: avatar sozlamasi (rasm orqasida) va media-kit (platforma, obunachi, narxlar)
+alter table profiles add column if not exists avatar_cfg jsonb;
+alter table profiles add column if not exists mediakit jsonb;
+
+-- 2) Brend kampaniyalari
+create table if not exists campaigns (
+  id bigserial primary key,
+  user_id bigint not null,
+  username text,
+  brand text,
+  title text not null check (char_length(title) between 5 and 90),
+  platforms text[] not null default '{}',
+  format text not null default 'post',
+  budget bigint not null default 0,
+  deadline date,
+  niche text,
+  requirements text not null default '',
+  status text not null default 'open' check (status in ('open', 'closed')),
+  apps int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists campaigns_open_idx on campaigns (status, created_at desc);
+create index if not exists campaigns_user_idx on campaigns (user_id, created_at desc);
+alter table campaigns enable row level security;
+
+-- 3) Blogerlar arizalari (bitta kampaniyaga bitta ariza)
+create table if not exists campaign_apps (
+  id bigserial primary key,
+  campaign_id bigint not null references campaigns(id) on delete cascade,
+  user_id bigint not null,
+  username text,
+  name text,
+  price bigint not null default 0,
+  message text not null default '',
+  status text not null default 'new' check (status in ('new', 'accepted', 'rejected')),
+  created_at timestamptz not null default now(),
+  unique (campaign_id, user_id)
+);
+create index if not exists campaign_apps_user_idx on campaign_apps (user_id);
+alter table campaign_apps enable row level security;
+
+-- ========== 3) Yangiliklarga layk va izohlar ==========
+
+create table if not exists news_likes (
+  key text not null,
+  user_id bigint not null,
+  created_at timestamptz not null default now(),
+  primary key (key, user_id)
+);
+
+create table if not exists news_comments (
+  id bigserial primary key,
+  key text not null,
+  user_id bigint not null,
+  name text not null default 'Mehmon',
+  text text not null check (char_length(text) between 2 and 300),
+  created_at timestamptz not null default now()
+);
+create index if not exists news_comments_key_idx on news_comments (key, created_at desc);
+create index if not exists news_comments_user_idx on news_comments (user_id, created_at desc);
+
+alter table news_likes enable row level security;
+alter table news_comments enable row level security;
+
+-- ========== 4) Tezlik indekslari (jadval yo'q bo'lsa o'tkazib yuboriladi) ==========
+
+do $$
+declare q text;
+begin
+  foreach q in array array[
+    -- lenta va e'lonlar
+    'create index if not exists posts_feed_idx on posts (vip desc, created_at desc)',
+    'create index if not exists posts_user_idx on posts (user_id, created_at desc)',
+    'create index if not exists posts_week_views_idx on posts (created_at desc, views desc)',
+    -- profillar va ishlar
+    'create index if not exists profiles_list_idx on profiles (hidden, created_at desc)',
+    'create index if not exists profiles_kind_idx on profiles (kind) where hidden = false',
+    'create index if not exists works_list_idx on works (created_at desc)',
+    'create index if not exists works_user_idx on works (user_id)',
+    -- tariflar va to'lovlar
+    'create index if not exists subs_active_idx on subs (expires_at)',
+    'create index if not exists subs_user_idx on subs (user_id)',
+    'create index if not exists payments_user_idx on payments (user_id, status)',
+    'create index if not exists payments_pending_idx on payments (created_at) where status = ''pending''',
+    'create unique index if not exists payments_charge_id_uniq on payments (charge_id) where charge_id is not null',
+    -- senariylar, bot, yangiliklar
+    'create index if not exists scen_access_user_idx on scen_access (user_id)',
+    'create index if not exists news_status_idx on news (status, id desc)',
+    -- sitatalar va buyurtmalar (hafta toplari uchun)
+    'create index if not exists quotes_week_idx on quotes (created_at desc, likes desc)',
+    'create index if not exists quote_likes_quote_idx on quote_likes (quote_id)',
+    'create index if not exists orders_status_idx on orders (status, created_at desc)'
+  ] loop
+    begin
+      execute q;
+    exception when others then
+      raise notice 'O‘tkazildi: % — %', q, sqlerrm;
+    end;
+  end loop;
+end $$;
+
+analyze;
+
+-- Supabase API sxemani darhol yangilasin
+notify pgrst, 'reload schema';
