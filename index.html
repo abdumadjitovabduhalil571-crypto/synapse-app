@@ -632,6 +632,20 @@ h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 input{width:100%;box-sizing:border-box}
 #homeSoon{grid-template-columns:1fr 1fr}
+.nw{position:relative;border-radius:18px;overflow:hidden;margin:10px 0;background:#15181f center/cover no-repeat;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(255,255,255,.07)}
+.nw.has{min-height:190px}
+.nw-tap{padding:14px 14px 8px;cursor:pointer}
+.nw-src{font-size:11px;font-weight:800;letter-spacing:.4px;color:#e8c987;text-transform:uppercase}
+.nw-t{font-size:16px;font-weight:800;line-height:1.3;margin-top:4px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.nw-act{display:flex;gap:6px;padding:0 10px 10px}
+.ind-w{margin:14px 0}
+.nw-act button{border:0;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nw-act button:last-child{margin-left:auto}
+.nw-act button.on{background:rgba(255,59,92,.25)}
+.nc-in{display:flex;gap:8px;margin:10px 0}.nc-in input{flex:1;min-width:0;margin:0}.nc-in .btn{flex:0 0 52px}
+.nc{display:flex;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.4}
+.nc small{opacity:.55;font-size:11px}
+.c-bar{margin-top:10px;font-size:12px;color:#666;text-align:center}
 .tops-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .top-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
 .top-r:first-of-type{border-top:0}
@@ -683,7 +697,7 @@ const D = {
   soon_big: ['Tez kunda ko‘rishamiz', 'Скоро увидимся', 'See you very soon'],
   avb_make: ['Avatar yaratish', 'Создать аватар', 'Create avatar'],
   tip_t: ['Kun ilhomi', 'Идея дня', 'Idea of the day'],
-  coffee_t: ['Kofe', 'Кофе', 'Coffee'],
+  coffee_t: ['Vision Coffee', 'Vision Coffee', 'Vision Coffee'],
   coffee_tile: ['Menyu va sitatalar', 'Меню и цитаты', 'Menu & quotes'],
   coffee_menu: ['Menyu', 'Меню', 'Menu'],
   coffee_win: ['Hafta g‘olibi', 'Победитель недели', 'Week’s winner'],
@@ -703,9 +717,10 @@ const D = {
   c_place: ['Qayerdasiz? (stol, xona, joy)', 'Где вы? (стол, кабинет)', 'Where are you? (table, room)'],
   c_note: ['Izoh (shakarsiz, issiq…)', 'Комментарий (без сахара…)', 'Note (no sugar, hot…)'],
   c_order: ['Buyurtma berish', 'Заказать', 'Place order'],
+  c_barista: ['Buyurtma Telegram’da baristaga boradi: @DiyorZakirov', 'Заказ уйдёт баристе в Telegram: @DiyorZakirov', 'Your order goes to the barista on Telegram: @DiyorZakirov'],
   c_call: ['Ofitsiantni chaqirish', 'Позвать официанта', 'Call waiter'],
-  c_sent: ['Buyurtma yuborildi ✅ Botda tasdiq keladi', 'Заказ отправлен ✅ Подтверждение придёт в бот', 'Order sent ✅ Confirmation comes in the bot'],
-  c_called: ['Chaqiruv yuborildi 🛎', 'Вызов отправлен 🛎', 'Call sent 🛎'],
+  c_sent: ['Chat ochildi — “Yuborish”ni bosing ✅', 'Чат открыт — нажмите «Отправить» ✅', 'Chat opened — tap Send ✅'],
+  c_called: ['Chat ochildi — “Yuborish”ni bosing 🛎', 'Чат открыт — нажмите «Отправить» 🛎', 'Chat opened — tap Send 🛎'],
   news_t: ['Yangiliklar', 'Новости', 'News'],
   note_t: ['Note', 'Заметки', 'Notes'],
   note_ph: ['G‘oyangizni yozib qo‘ying…', 'Запишите идею…', 'Write your idea…'],
@@ -1298,13 +1313,20 @@ function cartHtml() {
     '<input id="cPlace" maxlength="60" placeholder="' + esc(t('c_place')) + '" value="' + esc(S.cPlace || '') + '">' +
     '<input id="cNote" maxlength="200" placeholder="' + esc(t('c_note')) + '">' +
     '<button type="button" class="key gold btn block" data-act="c-order"' + (lines ? '' : ' disabled') + '>☕ ' + esc(t('c_order')) + '</button>' +
-    '<button type="button" class="key btn block" data-act="c-call" style="margin-top:8px">🛎 ' + esc(t('c_call')) + '</button></div>';
+    '<button type="button" class="key btn block" data-act="c-call" style="margin-top:8px">🛎 ' + esc(t('c_call')) + '</button><div class="c-bar">✈️ ' + esc(t('c_barista')) + '</div></div>';
 }
 function cartBar() {
   const n = cartCnt(); let b = $('cartBar');
   if (!$('coffeeRoot') || !n) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'cartBar'; b.type = 'button'; b.setAttribute('data-act', 'c-go'); document.body.appendChild(b); }
   b.innerHTML = '<span>🧾 ' + n + ' · ' + som(cartSum()) + '</span><b>' + esc(t('c_order')) + ' →</b>';
+}
+// Buyurtma Vision Coffee baristasiga (Telegram) tayyor matn bilan ochiladi — mijoz faqat “Yuborish”ni bosadi
+const BARISTA = 'DiyorZakirov';
+function openBarista(text) {
+  const url = 'https://t.me/' + BARISTA + '?text=' + encodeURIComponent(text);
+  try { if (tgApp && tgApp.openTelegramLink) return tgApp.openTelegramLink(url); } catch (e) {}
+  window.open(url, '_blank', 'noopener');
 }
 function refreshCoffee() { const sh = $('sheet'), y = sh ? sh.scrollTop : 0; setSheet(coffeeHtml()); if (sh) sh.scrollTop = y; cartBar(); const o = $('pdp'); if (o && o.dataset.n) o.innerHTML = pdpHtml(o.dataset.n); }
 function quoteCard(q, mine, win) {
@@ -1324,7 +1346,7 @@ function quotesBlock() {
 }
 function coffeeHtml() {
   return '<div id="coffeeRoot">' +
-    '<div class="card mcard"><div class="title" style="font-size:22px;margin:0 0 4px">☕ SYNAPSE Kofe</div><div class="mi-p" style="color:#888;margin-bottom:6px">' + esc(t('c_hint')) + '</div>' + menuHtml() + '</div>' + cartHtml() +
+    '<div class="card mcard"><div class="title" style="font-size:22px;margin:0 0 4px">☕ Vision Coffee</div><div class="mi-p" style="color:#888;margin-bottom:6px">' + esc(t('c_hint')) + '</div>' + menuHtml() + '</div>' + cartHtml() +
     quotesBlock() +
     '<div class="card"><div class="title" style="font-size:18px;margin:0 0 6px">🛵 ' + esc(t('deliv_t')) + '</div><span class="tag gold">' + esc(t('deliv_s')) + '</span></div>' +
     '</div>';
@@ -1530,14 +1552,39 @@ function topsBlock() {
 }
 function feedBlock() {
   const F = S.ind; if (!F || !F.length) return '';
-  return '<div class="card ind"><div class="tops-h"><span class="hero-tag">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</span><button type="button" class="key btn sm" data-act="ind-all">' + esc(['Hammasi', 'Все', 'All'][LI]) + ' →</button></div>' +
+  return '<div class="ind-w"><div class="tops-h"><span class="hero-tag">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</span><button type="button" class="key btn sm" data-act="ind-all">' + esc(['Hammasi', 'Все', 'All'][LI]) + ' →</button></div>' +
     F.slice(0, 4).map(indRow).join('') + '</div>';
 }
-const indRow = x => '<div class="ind-r tap" data-act="ind-open" data-u="' + esc(x.link) + '"><div class="top-t">' + esc(x.title) + '</div><small>' + esc(x.src) + ' · ' + ago(x.date) + '</small></div>';
+const NS = { likes: {}, coms: {}, mine: [] };
+const cssUrl = u => /^https:\/\/[^"'()\s]+$/.test(u || '') ? "url('" + u + "')" : 'none';
+const indRow = x => '<div class="nw' + (x.img ? ' has' : '') + '" style="background-image:linear-gradient(180deg,rgba(8,9,12,.15) 0%,rgba(8,9,12,.55) 45%,rgba(8,9,12,.94) 100%),' + cssUrl(x.img) + '">' +
+  '<div class="nw-tap" data-act="ind-open" data-u="' + esc(x.link) + '"><span class="nw-src">' + esc(x.src) + ' · ' + ago(x.date) + '</span><div class="nw-t">' + esc(x.title) + '</div></div>' +
+  '<div class="nw-act"><button type="button" class="' + (NS.mine.includes(x.key) ? 'on' : '') + '" data-act="n-like" data-k="' + esc(x.key) + '">' + (NS.mine.includes(x.key) ? '❤️' : '🤍') + ' <b>' + (NS.likes[x.key] || 0) + '</b></button>' +
+  '<button type="button" data-act="n-com" data-k="' + esc(x.key) + '">💬 <b>' + (NS.coms[x.key] || 0) + '</b></button>' +
+  '<button type="button" data-act="ind-open" data-u="' + esc(x.link) + '">↗ ' + esc(['O‘qish', 'Читать', 'Read'][LI]) + '</button></div></div>';
+async function loadNS() {
+  const keys = (S.ind || []).map(x => x.key).filter(Boolean); if (!keys.length) return;
+  try { const d = await api('/api/posts?nstats=1&keys=' + keys.join(',')); NS.likes = d.likes || {}; NS.coms = d.coms || {}; NS.mine = d.mine || []; } catch (e) {}
+  refreshNews();
+}
+function refreshNews() {
+  if (S.tab === 'feed' && !document.body.classList.contains('sheet-on')) renderHome();
+  if ($('indRoot')) $('indRoot').innerHTML = (S.ind || []).map(indRow).join('');
+  if ($('ncRoot')) ncRender();
+}
+function ncHtml() {
+  const x = (S.ind || []).find(n => n.key === S.nc.key); if (!x) return '';
+  return '<div id="ncRoot">' + indRow(x) + '<div class="card"><div class="title" style="font-size:17px">💬 ' + esc(['Izohlar', 'Комментарии', 'Comments'][LI]) + ' <span class="tag">' + (NS.coms[x.key] || 0) + '</span></div>' +
+    '<div class="nc-in"><input id="ncIn" maxlength="300" placeholder="' + esc(['Fikringizni yozing…', 'Напишите мнение…', 'Write a comment…'][LI]) + '"><button type="button" class="key gold btn" data-act="n-com-send">➤</button></div>' +
+    (S.nc.items === null ? '<div class="card ph" style="height:60px"></div>' : S.nc.items.length ? S.nc.items.map(c => '<div class="nc"><span class="qc-av">' + esc(String(c.name || '?').slice(0, 1).toUpperCase()) + '</span><div><b>' + esc(c.name) + '</b> <small>' + ago(c.created_at) + '</small><div>' + esc(c.text) + '</div></div></div>').join('') : '<div class="desc">' + esc(['Birinchi bo‘lib fikr bildiring!', 'Будьте первым!', 'Be the first to comment!'][LI]) + '</div>') + '</div></div>';
+}
+function ncRender() { const v = ($('ncIn') || {}).value || ''; const r = $('ncRoot'); if (r) { r.outerHTML = ncHtml(); if ($('ncIn')) $('ncIn').value = v; } }
+async function ncLoad() { try { const d = await api('/api/posts?ncom=' + S.nc.key); S.nc.items = d.items || []; } catch (e) { S.nc.items = []; } ncRender(); }
 async function loadLentaExtra() {
   const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=1').catch(() => null)]);
   if (a) S.tops = a; if (b && Array.isArray(b.items)) S.ind = b.items;
   if (S.tab === 'feed') renderHome();
+  loadNS();
 }
 // ============ KUN ILHOMI + YANGILIKLAR (Lenta) ============
 const TIPS = [
@@ -2304,7 +2351,19 @@ const A = {
   'mk-del': el => { S.draft.mediakit.splice(Number(el.dataset.i), 1); renderMe(); },
   coffee: () => openCoffee(),
   quotes: () => openQuotes(),
-  'ind-all': () => openSheet('<div class="title" style="font-size:22px;margin:4px 2px 4px">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(['SMM, media, brend va kontent bo‘yicha. Har 30 daqiqada yangilanadi.', 'SMM, медиа, бренды и контент. Обновляется каждые 30 минут.', 'SMM, media, brands and content. Updates every 30 minutes.'][LI]) + '</div><div class="card ind">' + (S.ind || []).map(indRow).join('') + '</div>'),
+  'ind-all': () => openSheet('<div class="title" style="font-size:22px;margin:4px 2px 4px">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(['SMM, media, brend va kontent bo‘yicha. Har 30 daqiqada yangilanadi.', 'SMM, медиа, бренды и контент. Обновляется каждые 30 минут.', 'SMM, media, brands and content. Updates every 30 minutes.'][LI]) + '</div><div id="indRoot">' + (S.ind || []).map(indRow).join('') + '</div>'),
+  'n-like': async el => {
+    const k = el.dataset.k, on = NS.mine.includes(k);
+    NS.mine = on ? NS.mine.filter(x => x !== k) : NS.mine.concat(k); NS.likes[k] = Math.max(0, (NS.likes[k] || 0) + (on ? -1 : 1)); haptic(); refreshNews();
+    try { const d = await api('/api/posts?nlike=' + k, 'POST', {}); if (d.likes != null) NS.likes[k] = d.likes; refreshNews(); } catch (e) { toast(errMsg(e.message)); }
+  },
+  'n-com': el => { S.nc = { key: el.dataset.k, items: null }; openSheet(ncHtml()); ncLoad(); },
+  'n-com-send': async el => {
+    const v = (($('ncIn') || {}).value || '').trim(); if (v.length < 2) return;
+    el.disabled = true;
+    try { await api('/api/posts?ncom=' + S.nc.key, 'POST', { text: v }); $('ncIn').value = ''; NS.coms[S.nc.key] = (NS.coms[S.nc.key] || 0) + 1; haptic(); await ncLoad(); }
+    catch (e) { toast(errMsg(e.message)); } el.disabled = false;
+  },
   'ind-open': el => { const u = el.dataset.u; if (!/^https:\/\//.test(u)) return; if (tgApp && tgApp.openLink) tgApp.openLink(u); else window.open(u, '_blank', 'noopener'); },
   'c-inc': el => { const n = el.dataset.n; S.cart[n] = Math.min(20, cartQ(n) + 1); haptic(); refreshCoffee(); },
   'c-dec': el => { const n = el.dataset.n; S.cart[n] = Math.max(0, cartQ(n) - 1); haptic(); refreshCoffee(); },
@@ -2312,19 +2371,19 @@ const A = {
   'c-pdp-x': (el, ev) => { if (!ev || ev.target === el) closePdp(); },
   'c-cat': el => { const g = $('mg-' + el.dataset.v), sh = $('sheet'); if (g && sh) sh.scrollTo({ top: g.offsetTop - 70, behavior: 'smooth' }); },
   'c-go': () => { const c = $('cartBox'); c && c.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
-  'c-order': async el => {
+  'c-order': el => {
     const items = MENU_ALL.filter(([n]) => cartQ(n)).map(([n]) => ({ n, q: cartQ(n) })); if (!items.length) return;
     const place = (($('cPlace') || {}).value || '').trim(), note = (($('cNote') || {}).value || '').trim(); S.cPlace = place;
-    el.disabled = true;
-    try { await api('/api/posts?order=1', 'POST', { type: 'order', items, place, note }); S.cart = {}; toast(t('c_sent')); haptic(); confetti(); refreshCoffee(); }
-    catch (e) { el.disabled = false; toast(errMsg(e.message)); }
+    const txt = '☕ Vision Coffee — buyurtma\n\n' + items.map(x => '• ' + x.n + ' × ' + x.q + ' = ' + som(MENU_BY[x.n][1] * x.q)).join('\n') + '\n\n💰 Jami: ' + som(cartSum()) + (place ? '\n📍 ' + place : '') + (note ? '\n💬 ' + note : '');
+    openBarista(txt);
+    api('/api/posts?order=1', 'POST', { type: 'order', items, place, note }).catch(() => {}); // bazada qayd uchun
+    S.cart = {}; haptic(); confetti(); refreshCoffee(); toast(t('c_sent'));
   },
-  'c-call': async el => {
+  'c-call': () => {
     const place = (($('cPlace') || {}).value || '').trim(), note = (($('cNote') || {}).value || '').trim(); S.cPlace = place;
-    el.disabled = true;
-    try { await api('/api/posts?order=1', 'POST', { type: 'call', place, note }); toast(t('c_called')); haptic(); }
-    catch (e) { toast(errMsg(e.message)); }
-    el.disabled = false;
+    openBarista('🛎 Vision Coffee — chaqiruv' + (place ? '\n📍 ' + place : '') + (note ? '\n💬 ' + note : ''));
+    api('/api/posts?order=1', 'POST', { type: 'call', place, note }).catch(() => {});
+    haptic(); toast(t('c_called'));
   },
   'quote-send': async () => {
     const el = $('qIn'), v = ((el && el.value) || '').trim();
