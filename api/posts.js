@@ -615,13 +615,28 @@ async function readFeed(f) {
     return (xml.match(/<item[\s>][\s\S]*?<\/item>/g) || []).slice(0, 40).map(it => {
       const g = tag => { const m = it.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>')); return m ? unesc(m[1]) : ''; };
       const link = g('link') || g('guid');
-      return { title: g('title').slice(0, 200), link: /^https:\/\//.test(link) ? link : '', date: new Date(g('pubDate') || Date.now()).toISOString(), src: f.src, c: g('category') };
+      const enc = (it.match(/<enclosure[^>]+url="(https:[^"]+)"/) || it.match(/<media:(?:content|thumbnail)[^>]+url="(https:[^"]+)"/) || [])[1] || '';
+      return { title: g('title').slice(0, 200), link: /^https:\/\//.test(link) ? link : '', date: new Date(g('pubDate') || Date.now()).toISOString(), src: f.src, c: g('category'), img: enc };
     }).filter(x => x.title && x.link && (NEWS_KW.test(x.title) || (f.cat && f.cat.test(x.c)))).map(({ c, ...x }) => x);
   } catch (e) { return []; } finally { clearTimeout(tm); }
 }
+// Rasmi yo'q xabar uchun maqola sahifasidagi og:image olinadi (3 soniya chegarasi)
+async function ogImage(url) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 3000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'SynapseBot/1.0 (+https://t.me/synapse_uz_bot)' } });
+    if (!r.ok) return '';
+    const h = (await r.text()).slice(0, 60000);
+    const m = h.match(/<meta[^>]+property=["']og:image["'][^>]+content=["'](https:[^"']+)["']/i) || h.match(/<meta[^>]+content=["'](https:[^"']+)["'][^>]+property=["']og:image["']/i);
+    return m ? m[1].replace(/&amp;/g, '&') : '';
+  } catch (e) { return ''; } finally { clearTimeout(tm); }
+}
+const newsKey = link => crypto.createHash('sha1').update(String(link)).digest('hex').slice(0, 16);
 async function industryNews() {
   if (NEWS_C && Date.now() - NEWS_C.t < 18e5 && NEWS_C.v.length) return NEWS_C.v;
   const all = (await Promise.all(FEEDS.map(readFeed))).flat().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 24);
+  const old = new Map(((NEWS_C && NEWS_C.v) || []).map(x => [x.link, x.img]));
+  await Promise.all(all.map(async (x, i) => { x.key = newsKey(x.link); if (!x.img) x.img = old.get(x.link) || (i < 14 ? await ogImage(x.link) : ''); }));
   if (all.length || !NEWS_C) NEWS_C = { t: Date.now(), v: all };
   return NEWS_C.v;
 }
@@ -978,6 +993,43 @@ module.exports = async (req, res) => {
       const mk = (prof && Array.isArray(prof.mediakit) ? prof.mediakit : []).map(x => '• ' + x.p + (x.h ? ' ' + x.h : '') + (x.f ? ' — ' + Number(x.f).toLocaleString('ru-RU') + ' obunachi' : '')).join('\n');
       await tg('sendMessage', { chat_id: Number(c.user_id), text: '📩 YANGI ARIZA #' + app.id + '\n«' + c.title + '»\n\n👤 ' + name + ' (@' + user.username + ')\n💰 Taklif: ' + somFmt(price) + '\n💬 ' + message + (mk ? '\n\n📊 Auditoriya:\n' + mk : ''),
         reply_markup: { inline_keyboard: [[{ text: '✅ Qabul qilish', callback_data: 'aa:' + app.id }, { text: '❌ Rad etish', callback_data: 'ar:' + app.id }]] } }).catch(() => {});
+      return send(200, { ok: true });
+    }
+    // ===== Yangiliklar: layk va izohlar =====
+    if (req.method === 'GET' && req.query.nstats) {
+      const keys = String(req.query.keys || '').split(',').filter(k => /^[a-f0-9]{16}$/.test(k)).slice(0, 30);
+      if (!keys.length) return send(200, { likes: {}, coms: {}, mine: [] });
+      try {
+        const inn = 'key=in.(' + keys.join(',') + ')';
+        const [L, C] = await Promise.all([db('news_likes?select=key,user_id&' + inn + '&limit=20000'), db('news_comments?select=key&' + inn + '&limit=20000')]);
+        const likes = {}, coms = {};
+        L.forEach(r => { likes[r.key] = (likes[r.key] || 0) + 1; }); C.forEach(r => { coms[r.key] = (coms[r.key] || 0) + 1; });
+        return send(200, { likes, coms, mine: user ? L.filter(r => String(r.user_id) === String(user.id)).map(r => r.key) : [] });
+      } catch (e) { return send(200, { likes: {}, coms: {}, mine: [], off: true }); }
+    }
+    if (req.method === 'GET' && req.query.ncom) {
+      const k = String(req.query.ncom); if (!/^[a-f0-9]{16}$/.test(k)) return send(400, { error: 'Noto‘g‘ri so‘rov' });
+      try { return send(200, { items: await db('news_comments?select=id,name,text,created_at&key=eq.' + k + '&order=created_at.desc&limit=100') }); }
+      catch (e) { return send(200, { items: [], off: true }); }
+    }
+    if (req.method === 'POST' && req.query.nlike) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      const k = String(req.query.nlike); if (!/^[a-f0-9]{16}$/.test(k)) return send(400, { error: 'Noto‘g‘ri so‘rov' });
+      const f = 'news_likes?key=eq.' + k + '&user_id=eq.' + Number(user.id);
+      const ex = await db(f.replace('news_likes?', 'news_likes?select=key&'));
+      if (ex.length) await db(f, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      else await db('news_likes', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ key: k, user_id: Number(user.id) }) });
+      return send(200, { ok: true, liked: !ex.length, likes: await dbCount('news_likes?key=eq.' + k).catch(() => null) });
+    }
+    if (req.method === 'POST' && req.query.ncom) {
+      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
+      const k = String(req.query.ncom); if (!/^[a-f0-9]{16}$/.test(k)) return send(400, { error: 'Noto‘g‘ri so‘rov' });
+      const text = String((req.body || {}).text || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      if (text.length < 2) return send(400, { error: 'Izoh juda qisqa' });
+      const recent = await db('news_comments?select=id&user_id=eq.' + Number(user.id) + '&created_at=gte.' + new Date(Date.now() - 36e5).toISOString() + '&limit=20');
+      if (recent.length >= 15 && !isAdmin) return send(429, { error: 'Biroz dam oling — soatiga 15 tagacha izoh' });
+      const name = String(user.first_name || user.username || 'Mehmon').slice(0, 40);
+      await db('news_comments', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ key: k, user_id: Number(user.id), name, text }) });
       return send(200, { ok: true });
     }
     // ===== Soha yangiliklari (RSS, 30 daqiqa kesh) =====
