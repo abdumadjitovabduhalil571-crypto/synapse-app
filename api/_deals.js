@@ -22,6 +22,7 @@ const AUTO_DONE_H = 72; // topshirilgandan keyin mijoz javob bermasa, ish avtoma
 const rate = new Map();
 const CARD_RE = /(^|\D)(8600|9860|5614|4\d{3}|5[1-5]\d{2}|6262)( ?\d{4}){3}(\D|$)/;
 const lastSeenW = new Map();
+const clickCfg = () => { const s = String(process.env.CLICK_SERVICE_ID || '').trim(), m = String(process.env.CLICK_MERCHANT_ID || '').trim(), k = String(process.env.CLICK_SECRET_KEY || '').trim(); return s && m && k ? { service: s, merchant: m, secret: k } : null; };
 const N = v => Number(v);
 const isId = v => /^\d{1,15}$/.test(String(v || ''));
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u202A-\u202E\u2066-\u2069]/g, '').trim().slice(0, max);
@@ -123,6 +124,10 @@ module.exports = function makeDeals(ctx) {
       [[{ text: '✅ To‘landi', callback_data: 'po:' + d.id }]]);
   }
 
+  async function dbLimited(key, win, max) {
+    try { const r = await db('rpc/hit_rate', { method: 'POST', body: JSON.stringify({ k: String(key).slice(0, 80), win, mx: max }) }); return r === false || (Array.isArray(r) && r[0] === false); }
+    catch (e) { return false; }
+  }
   async function workerFee(workerId) {
     if (Date.now() >= Date.parse(FOUNDER_UNTIL)) return fee();
     const [p] = await db('profiles?select=founder&user_id=eq.' + N(workerId)).catch(() => []);
@@ -169,6 +174,7 @@ module.exports = function makeDeals(ctx) {
         target = a.user_id;
       }
       if (!target) return send(404, { error: 'Foydalanuvchi topilmadi' });
+      if (await dbLimited('c:' + uid, 3600, 40)) return send(429, { error: 'Bir soatda juda ko‘p yangi chat. Keyinroq urinib ko‘ring' });
       try { const c = await openChat(uid, user.first_name, target); return send(200, { chat: c.id }); }
       catch (e) { if (e.code) return send(e.code, { error: e.message }); throw e; }
     }
@@ -192,7 +198,7 @@ module.exports = function makeDeals(ctx) {
         chat: { id: c.id, with: c[o], name: c[o + '_name'], blocked: !!c.blocked_by, blockedByMe: String(c.blocked_by) === String(uid) },
         who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null } : null,
         messages: msgs.reverse().map(m => ({ id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || m.kind !== 'text', text: m.text, kind: m.kind, deal: m.deal_id, at: m.created_at })),
-        deals: ds, rated, fee: fee(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
+        deals: ds, rated, fee: fee(), click: !!clickCfg(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
       });
     }
     if (M === 'POST' && q.msg != null) {
@@ -201,7 +207,7 @@ module.exports = function makeDeals(ctx) {
       if (c.blocked_by) return send(403, { error: 'Bu chat bloklangan' });
       const text = clean(b.text, MSG_MAX);
       if (!text) return send(400, { error: 'Xabar bo‘sh' });
-      if (limited('m' + uid, 600, 40)) return send(429, { error: 'Juda tez yozyapsiz, biroz kuting' });
+      if (limited('m' + uid, 600, 40) || await dbLimited('m:' + uid, 60, 40)) return send(429, { error: 'Juda tez yozyapsiz, biroz kuting' });
       if (CARD_RE.test(text.replace(/[\s-]/g, ' '))) return send(400, { error: 'Karta raqamini chatda yubormang. To‘lov faqat «🤝 Kelishuv» orqali — shunda pulingiz himoyada.' });
       const [prev] = await db('messages?select=sender,created_at&chat_id=eq.' + c.id + '&order=id.desc&limit=1').catch(() => []);
       const m = await addMsg(c, uid, text, 'text');
@@ -233,7 +239,7 @@ module.exports = function makeDeals(ctx) {
       if (deadline && deadline < new Date().toISOString().slice(0, 10)) return send(400, { error: 'Muddat o‘tib ketgan sana bo‘lmasin' });
       const open = await db('deals?select=id&chat_id=eq.' + c.id + '&status=in.(offer,accepted,paying,paid,delivered,dispute)');
       if (open.length >= 3) return send(400, { error: 'Bu chatda 3 ta ochiq kelishuv bor. Avval ularni yakunlang' });
-      if (limited('d' + uid, 3000, 10)) return send(429, { error: 'Biroz kuting' });
+      if (limited('d' + uid, 3000, 10) || await dbLimited('d:' + uid, 600, 12)) return send(429, { error: 'Biroz kuting' });
       const o = other(c, uid), iAmClient = b.role !== 'worker';
       const [d] = await ins('deals', { chat_id: c.id, client: iAmClient ? uid : N(o), worker: iAmClient ? N(o) : uid, by_user: uid, title, details, price, deadline, revisions, rev_used: 0, fee: await workerFee(iAmClient ? N(o) : uid), status: 'offer' });
       await addMsg(c, null, '🤝 Yangi taklif: ' + title + ' — ' + som(price), 'deal', d.id);
@@ -307,7 +313,7 @@ module.exports = function makeDeals(ctx) {
       if (!isId(b.target) || String(b.target) === String(uid)) return send(400, { error: 'ID noto‘g‘ri' });
       const reasons = ['fraud', 'spam', 'rude', 'fake', 'other'];
       const reason = reasons.includes(b.reason) ? b.reason : 'other', text = clean(b.text, 500);
-      if (limited('r' + uid, 20000, 5)) return send(429, { error: 'Shikoyat yuborildi. Biroz kuting' });
+      if (limited('r' + uid, 20000, 5) || await dbLimited('r:' + uid, 3600, 8)) return send(429, { error: 'Shikoyat yuborildi. Biroz kuting' });
       await ins('reports', { author: uid, target: N(b.target), reason, text, status: 'new' });
       await say(adminId(), '🚩 SHIKOYAT\nKimga: ' + b.target + '\nKimdan: ' + uid + (user.username ? ' @' + user.username : '') + '\nSabab: ' + { fraud: 'Firibgarlik', spam: 'Spam', rude: 'Haqorat', fake: 'Soxta profil', other: 'Boshqa' }[reason] + (text ? '\n' + text : ''));
       return send(200, { ok: true });
@@ -361,6 +367,7 @@ module.exports = function makeDeals(ctx) {
         const r = p.rating_n ? p.rating_sum / p.rating_n : 0; if (r) { sc += r * 4; why.push('★ ' + r.toFixed(1)); }
         if (p.deals_done) { sc += Math.min(12, p.deals_done * 2); why.push('✓ ' + p.deals_done + ' ish'); }
         if (p.verified) sc += 5;
+        if (p.approved === false) sc -= 10;
         if (p.busy === 'free') { sc += 6; why.push('🟢 bo‘sh'); } else if (p.busy === 'away') { sc -= 15; why.push('🌙 ta’tilda'); }
         if (p.resp_n >= 2 && p.resp_avg <= 60) { sc += 4; why.push('⚡ tez javob'); }
         const pk = Array.isArray(p.packages) ? p.packages.map(x => x.p).filter(Boolean) : [];
@@ -446,7 +453,7 @@ module.exports = function makeDeals(ctx) {
         if (b.hide && isId(b.target)) await db('profiles?user_id=eq.' + N(b.target), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ hidden: true }) });
         return send(200, { ok: true });
       }
-      return send(400, { error: 'Noma’lum so‘rov' });
+      if (!['funnel', 'newprof', 'approve', 'backup'].includes(String(q.adm))) return send(400, { error: 'Noma’lum so‘rov' });
     }
 
     // ===== Profil statistikasi (faqat egasi ko'radi) =====
@@ -523,6 +530,56 @@ module.exports = function makeDeals(ctx) {
         '<p>Yuqorida ko‘rsatilgan ish to‘liq hajmda va belgilangan muddatda bajarildi. Buyurtmachi ish sifati va muddati bo‘yicha e’tirozga ega emas. Ushbu dalolatnoma SYNAPSE platformasida tomonlarning elektron tasdig‘i asosida shakllantirildi.</p>' +
         '<div class="sig"><div>Buyurtmachi: ' + H(P(d.client).name || '') + '</div><div>Ijrochi: ' + H(P(d.worker).name || '') + '</div></div>' +
         '<a class="btn" href="javascript:print()">🖨 Chop etish / PDF saqlash</a></body></html>');
+    }
+
+    // ===== Click: kelishuv to'lovi havolasi =====
+    if (M === 'POST' && q.clicklink != null) {
+      if (!need()) return;
+      const cfg = clickCfg(); if (!cfg) return send(400, { error: 'Click hali ulanmagan' });
+      if (!isId(b.deal)) return send(400, { error: 'ID noto‘g‘ri' });
+      const [d] = await db('deals?select=id,client,price,status,chat_id&id=eq.' + N(b.deal));
+      if (!d || String(d.client) !== String(uid)) return send(404, { error: 'Kelishuv topilmadi' });
+      if (d.status !== 'accepted') return send(409, { error: 'Bu kelishuvni hozir to‘lab bo‘lmaydi' });
+      const url = 'https://my.click.uz/services/pay?service_id=' + encodeURIComponent(cfg.service) + '&merchant_id=' + encodeURIComponent(cfg.merchant) + '&amount=' + Number(d.price).toFixed(2) + '&transaction_param=D' + d.id + '&return_url=' + encodeURIComponent(appUrl() + '/?chat=' + d.chat_id);
+      return send(200, { url });
+    }
+    // ===== Admin: voronka, yangi profillar, zaxira =====
+    if (M === 'GET' && q.adm === 'funnel') {
+      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
+      const since = new Date(Date.now() - 7 * 864e5).toISOString(), d7 = since.slice(0, 10), cnt = p => ctx.dbCount(p).catch(() => null);
+      const [opens, profs, chats, deals, paid, done] = await Promise.all([cnt('app_opens?select=user_id&day=gte.' + d7), cnt('profiles?select=user_id&created_at=gte.' + since), cnt('chats?select=id&created_at=gte.' + since), cnt('deals?select=id&created_at=gte.' + since), cnt('deals?select=id&paid_at=gte.' + since), cnt('deals?select=id&done_at=gte.' + since)]);
+      return send(200, { steps: [['opens', opens], ['profiles', profs], ['chats', chats], ['deals', deals], ['paid', paid], ['done', done]] });
+    }
+    if (M === 'GET' && q.adm === 'newprof') {
+      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
+      return send(200, { items: await db('profiles?select=user_id,name,username,kind,specialties,city,bio,avatar_id,created_at&approved=eq.false&hidden=eq.false&order=created_at.desc&limit=50').catch(() => []) });
+    }
+    if (M === 'POST' && q.adm === 'approve') {
+      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
+      if (!isId(b.id)) return send(400, { error: 'ID noto‘g‘ri' });
+      await db('profiles?user_id=eq.' + N(b.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(b.hide ? { hidden: true } : { approved: true }) });
+      return send(200, { ok: true });
+    }
+    if (M === 'POST' && q.adm === 'backup') {
+      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
+      return send(200, { result: await backup() });
+    }
+    // ===== Ilova ochilishi (voronka uchun, kuniga 1 marta) =====
+    if (M === 'POST' && q.ping != null) {
+      if (user) await db('app_opens?on_conflict=day,user_id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ day: new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10), user_id: uid }) }).catch(() => {});
+      return send(200, { ok: true });
+    }
+    // ===== Ilovadagi xatolar adminga (10 daqiqada bir xil xato 1 marta) =====
+    if (M === 'POST' && q.clienterr != null) {
+      const msg = clean(b.msg, 300), where = clean(b.where, 200);
+      if (msg && !limited('ce' + (uid || 'anon'), 5000, 5)) await reportError('📱 Ilova xatosi', msg + (where ? '\n' + where : '') + (uid ? '\nFoydalanuvchi: ' + uid : ''));
+      return send(200, { ok: true });
+    }
+    // ===== Zaxira (Vercel cron, yakshanba 02:00) =====
+    if (M === 'GET' && q.cron === 'backup') {
+      const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
+      if (!ok && !isAdmin) return send(401, { error: 'Ruxsat yo‘q' });
+      return send(200, { result: await backup() });
     }
     // ===== Haftalik dayjest (Vercel cron, dushanba 10:00) =====
     if (M === 'GET' && q.cron === 'digest') {
@@ -640,5 +697,89 @@ module.exports = function makeDeals(ctx) {
     return null;
   }
 
-  return { route, adminButton, onNewPost, onProfileCreated, digest, igButton };
+
+  // ===== CLICK SHOP-API =====
+  // Prepare (action=0): md5(click_trans_id + service_id + SECRET + merchant_trans_id + amount + action + sign_time)
+  // Complete (action=1): md5(click_trans_id + service_id + SECRET + merchant_trans_id + merchant_prepare_id + amount + action + sign_time)
+  async function clickCallback(p) {
+    const cfg = clickCfg();
+    const out = (error, note, extra) => ({ click_trans_id: p.click_trans_id != null ? String(p.click_trans_id) : null, merchant_trans_id: p.merchant_trans_id != null ? String(p.merchant_trans_id) : null, error, error_note: note, ...extra });
+    if (!cfg) return out(-8, 'Click is not configured');
+    const need = ['click_trans_id', 'service_id', 'merchant_trans_id', 'amount', 'action', 'sign_time', 'sign_string'];
+    if (need.some(k => p[k] == null || p[k] === '')) return out(-8, 'Error in request from click');
+    const action = String(p.action);
+    if (action !== '0' && action !== '1') return out(-3, 'Action not found');
+    const md5 = v => require('crypto').createHash('md5').update(v).digest('hex');
+    const base = String(p.click_trans_id) + String(p.service_id) + cfg.secret + String(p.merchant_trans_id) + (action === '1' ? String(p.merchant_prepare_id == null ? '' : p.merchant_prepare_id) : '') + String(p.amount) + action + String(p.sign_time);
+    const sig = String(p.sign_string || '').toLowerCase(), want = md5(base);
+    if (sig.length !== want.length || !require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return out(-1, 'SIGN CHECK FAILED!');
+    if (String(p.service_id) !== String(cfg.service)) return out(-8, 'Error in request from click');
+    const m = /^D(\d{1,15})$/.exec(String(p.merchant_trans_id));
+    if (!m) return out(-5, 'User does not exist');
+    const [d] = await db('deals?select=*&id=eq.' + N(m[1]));
+    if (!d) return out(-5, 'User does not exist');
+    const amount = Number(p.amount);
+    if (!Number.isFinite(amount) || Math.abs(amount - Number(d.price)) > 0.01) return out(-2, 'Incorrect parameter amount');
+    const ctid = String(p.click_trans_id).slice(0, 30);
+    if (action === '0') {
+      if (['paid', 'delivered', 'done'].includes(d.status)) return out(-4, 'Already paid');
+      if (!['accepted', 'paying'].includes(d.status)) return out(-9, 'Transaction cancelled');
+      const [ex] = await db('click_tx?select=*&click_trans_id=eq.' + encodeURIComponent(ctid));
+      if (ex) return ex.status === 'cancelled' ? out(-9, 'Transaction cancelled') : out(0, 'Success', { merchant_prepare_id: ex.id });
+      const [row] = await ins('click_tx', { click_trans_id: ctid, deal_id: d.id, amount, status: 'prepared' });
+      return out(0, 'Success', { merchant_prepare_id: row.id });
+    }
+    // action = 1 (Complete)
+    if (!isId(p.merchant_prepare_id)) return out(-6, 'Transaction does not exist');
+    const [tx] = await db('click_tx?select=*&id=eq.' + N(p.merchant_prepare_id));
+    if (!tx || String(tx.click_trans_id) !== ctid || String(tx.deal_id) !== String(d.id)) return out(-6, 'Transaction does not exist');
+    if (tx.status === 'confirmed') return out(-4, 'Already paid', { merchant_confirm_id: tx.id });
+    if (tx.status === 'cancelled') return out(-9, 'Transaction cancelled');
+    if (Number(p.error) < 0) { await db('click_tx?id=eq.' + tx.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'cancelled' }) }).catch(() => {}); return out(-9, 'Transaction cancelled'); }
+    const now = new Date().toISOString();
+    const [x] = await upd('deals?id=eq.' + d.id + '&status=in.(accepted,paying)', { status: 'paid', paid_at: now, updated_at: now, pay_ref: 'click:' + ctid });
+    if (!x) { await db('click_tx?id=eq.' + tx.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'cancelled' }) }).catch(() => {}); return out(-9, 'Transaction cancelled'); }
+    await db('click_tx?id=eq.' + tx.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'confirmed', confirmed_at: now }) }).catch(() => {});
+    const [c] = await db('chats?select=*&id=eq.' + N(d.chat_id)).catch(() => []);
+    const text = '🔒 Click orqali to‘lov tushdi — pul platformada. Ijrochi ishni boshlashi mumkin.';
+    if (c) { await addMsg(c, null, text, 'deal', d.id); await ping(c, d.worker, text + '\n«' + d.title + '»', true); await ping(c, d.client, '✅ To‘lovingiz qabul qilindi: ' + som(d.price) + '\n«' + d.title + '»', true); }
+    await say(adminId(), '💳 CLICK: kelishuv #' + d.id + ' to‘landi — ' + som(d.price) + ' (click_trans_id ' + ctid + ')');
+    return out(0, 'Success', { merchant_confirm_id: tx.id });
+  }
+  // Server xatolari adminga — bir xil xato 10 daqiqada 1 marta
+  const errSeen = new Map();
+  async function reportError(head, text) {
+    const k = String(text).slice(0, 80), t = errSeen.get(k) || 0;
+    if (Date.now() - t < 600000) return; errSeen.set(k, Date.now()); if (errSeen.size > 500) errSeen.clear();
+    await say(adminId(), '⚠️ ' + head + '\n' + String(text).slice(0, 900));
+  }
+  // Haftalik zaxira: asosiy jadvallar JSON.gz holida admin Telegramiga
+  async function backup() {
+    const TABLES = ['profiles', 'posts', 'works', 'deals', 'chats', 'messages', 'reviews', 'reports', 'campaigns', 'campaign_apps', 'orders', 'payments', 'subs', 'scen_access', 'referrals', 'saved_searches', 'notif_prefs', 'bot_users', 'quotes', 'click_tx'];
+    const started = Date.now(), dump = { created_at: new Date().toISOString(), tables: {} }, counts = [];
+    for (const t of TABLES) {
+      const rows = []; let off = 0;
+      try {
+        for (;;) {
+          if (Date.now() - started > 40000) break;
+          const part = await db(t + '?select=*&order=' + (t === 'profiles' || t === 'bot_users' || t === 'notif_prefs' || t === 'referrals' || t === 'scen_access' || t === 'subs' ? 'user_id' : 'id') + '.asc&limit=1000&offset=' + off);
+          rows.push(...part); if (part.length < 1000) break; off += 1000;
+        }
+        dump.tables[t] = rows; counts.push(t + ': ' + rows.length);
+      } catch (e) { counts.push(t + ': —'); }
+    }
+    const gz = require('zlib').gzipSync(Buffer.from(JSON.stringify(dump)));
+    const name = 'synapse-backup-' + dump.created_at.slice(0, 10) + '.json.gz';
+    const fd = new FormData();
+    fd.append('chat_id', adminId()); fd.append('caption', '💾 SYNAPSE zaxira nusxasi\n' + counts.join(' · ').slice(0, 900));
+    fd.append('document', new Blob([gz], { type: 'application/gzip' }), name);
+    try {
+      const r = await fetch('https://api.telegram.org/bot' + String(process.env.BOT_TOKEN).trim() + '/sendDocument', { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) throw new Error(j.description || 'Telegram ' + r.status);
+    } catch (e) { return '❌ Zaxira yuborilmadi: ' + e.message; }
+    return '✅ Zaxira yuborildi (' + Math.round(gz.length / 1024) + ' KB)';
+  }
+
+  return { route, adminButton, onNewPost, onProfileCreated, digest, igButton, clickCallback, reportError, backup };
 };

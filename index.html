@@ -872,6 +872,9 @@ html{overflow-x:hidden}
 .sw.on{background:linear-gradient(135deg,#7ee2b8,#33b98e)}.sw.on::after{transform:translateX(18px)}
 .boost-h{margin:4px 2px 12px}.boost-f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.boost-f div{padding:12px 6px;border-radius:16px;text-align:center;background:linear-gradient(150deg,rgba(232,201,135,.14),rgba(255,255,255,.02));border:1px solid rgba(232,201,135,.25)}.boost-f b{display:block;font-size:18px;color:#f6e2b0}.boost-f span{font-size:11px;opacity:.7}
 .boost-it{display:flex;align-items:center;justify-content:space-between;gap:10px}.boost-it div{min-width:0}.boost-it b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.boost-it small{font-size:12px;opacity:.6}
+/* Admin voronka */
+.fun{display:flex;flex-direction:column;gap:6px}.fun>b{margin-bottom:4px}
+.fun-r{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;font-size:12px}.fun-r i{height:10px;border-radius:5px;background:linear-gradient(90deg,#e8c987,#c9a050)}.fun-r b{text-align:right;font-size:13px}.fun-r small{opacity:.55;font-size:10px}
 /* ===== Vision Coffee: burchakdagi doira + kirish animatsiyasi ===== */
 .cf-orb{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#3a2a17,#120d08 70%);box-shadow:0 0 0 1.5px #e8c987,0 4px 14px rgba(232,201,135,.28);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .cf-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(232,201,135,.55);animation:cfRing 2.6s ease-out infinite;pointer-events:none}
@@ -1921,7 +1924,7 @@ function pcard(p, sample) {
   const th = (p.previews || []).map(id => IMG(img(id, 't'), '', '')).join('');
   return `<div class="card tap ${p.plan === 'pro' ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-profile" data-id="' + Number(p.id) + '"'}>
     <div class="p-head">${sample ? '<div class="av">' + esc(p.name.slice(0, 1)) + '</div>' : avatar(p)}
-      <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}</div>
+      <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}${p.fresh ? ' <span class="tag" style="font-size:10px">🆕 ' + esc(L3('tekshirilmoqda', 'на проверке', 'in review')) + '</span>' : ''}</div>
       <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div>${!sample && (p.rating || p.done) ? '<div class="trust sm">' + trustLine(p) + '</div>' : ''}${!sample && (p.busy || p.resp != null || p.seen) ? statusLine(p) : ''}</div>
       ${p.boost ? '<span class="tag gold">🚀</span>' : ''}${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
     <div class="desc" style="margin-bottom:4px">${esc(p.bio)}</div>
@@ -3389,7 +3392,7 @@ function dealActs(x, rated) {
   const cl = x.role === 'client';
   switch (x.status) {
     case 'offer': return x.by === 'me' ? W(L3('Javob kutilmoqda…', 'Ждём ответа…', 'Waiting for reply…')) + B('cancel', L3('Bekor qilish', 'Отменить', 'Cancel')) : B('accept', L3('✅ Qabul qilish', '✅ Принять', '✅ Accept'), 'gold') + B('decline', L3('Rad etish', 'Отклонить', 'Decline'));
-    case 'accepted': return cl ? B('pay', L3('💳 To‘lash — pul platformada turadi', '💳 Оплатить — деньги на платформе', '💳 Pay — held safely'), 'gold') + B('cancel', L3('Bekor', 'Отмена', 'Cancel')) : W(L3('Mijoz to‘lovini kutyapmiz. To‘lov tasdiqlangach ishni boshlang.', 'Ждём оплату клиента. Начните после подтверждения.', 'Waiting for the client to pay. Start after confirmation.')) + B('cancel', L3('Bekor', 'Отмена', 'Cancel'));
+    case 'accepted': return cl ? (CH.d && CH.d.click ? B('clickpay', L3('💳 Click orqali to‘lash', '💳 Оплатить через Click', '💳 Pay with Click'), 'gold') + (CH.d.card ? B('pay', L3('Karta orqali', 'Картой', 'By card')) : '') : B('pay', L3('💳 To‘lash — pul platformada turadi', '💳 Оплатить — деньги на платформе', '💳 Pay — held safely'), 'gold')) + B('cancel', L3('Bekor', 'Отмена', 'Cancel')) : W(L3('Mijoz to‘lovini kutyapmiz. To‘lov tasdiqlangach ishni boshlang.', 'Ждём оплату клиента. Начните после подтверждения.', 'Waiting for the client to pay. Start after confirmation.')) + B('cancel', L3('Bekor', 'Отмена', 'Cancel'));
     case 'paying': return W(L3('Admin to‘lovni tekshiryapti — odatda 1 soatgacha.', 'Админ проверяет оплату — обычно до 1 часа.', 'Admin is checking the payment — usually within an hour.'));
     case 'paid': return (cl ? W(L3('Ijrochi ishlayapti. Pulingiz platformada xavfsiz.', 'Исполнитель работает. Деньги в безопасности.', 'Work in progress. Your money is safe.')) : B('deliver', L3('📦 Ishni topshirish', '📦 Сдать работу', '📦 Deliver'), 'gold')) + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute'));
     case 'delivered': return cl ? B('done', L3('✅ Qabul qilaman', '✅ Принимаю', '✅ Accept work'), 'gold') + (x.revisions - x.rev_used > 0 ? B('revise', L3('🔁 Tuzatish', '🔁 Правки', '🔁 Revise') + ' (' + (x.revisions - x.rev_used) + ')') : '') + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute')) : W(L3('Mijoz tekshiryapti. 72 soatda javob bo‘lmasa, avtomatik qabul qilinadi.', 'Клиент проверяет. Через 72 часа — автоприёмка.', 'Client is reviewing. Auto-accepted after 72 hours.'));
@@ -3512,6 +3515,7 @@ Object.assign(A, {
     if (['pay', 'deliver', 'revise', 'dispute'].includes(a)) { if (a === 'pay' && !CH.d.card) { toast(L3('Karta orqali to‘lov hali yoqilmagan', 'Оплата картой пока не включена', 'Card payment is not enabled yet')); return; } noteSheet(id, a); return; }
     if (a === 'rate') { rateSheet(id); return; }
     if (a === 'akt') { A['deal-akt'](el); return; }
+    if (a === 'clickpay') { el.disabled = true; try { const d = await api('/api/posts?clicklink=1', 'POST', { deal: id }); toast(L3('Click ochilmoqda… To‘lovdan keyin chatga qayting', 'Открываем Click… Вернитесь в чат после оплаты', 'Opening Click… come back after paying')); openUrl(d.url); } catch (e) { toast(errMsg(e.message)); } el.disabled = false; return; }
     if (['cancel', 'decline'].includes(a) && !confirm(L3('Ishonchingiz komilmi?', 'Вы уверены?', 'Are you sure?'))) return;
     el.disabled = true;
     try { await api('/api/posts?dealact=' + id, 'POST', { act: a }); haptic(); if (a === 'done') confetti(); }
@@ -3667,7 +3671,9 @@ async function adminSheet(tab) {
     const g = [['👥', s.users, 'bot'], ['🪪', s.profiles, L3('profil', 'профили', 'profiles')], ['🆕', s.newProf7, L3('7 kunda', 'за 7 дн.', '7 days')], ['📣', s.posts, L3('e’lon', 'объявл.', 'posts')], ['💬', s.chats, 'chat'], ['✉️', s.msgs24, L3('24 soat xabar', 'сообщ. 24ч', 'msgs 24h')], ['🤝', s.total, L3('kelishuv', 'сделок', 'deals')], ['🚩', s.reports, L3('yangi shikoyat', 'жалоб', 'reports')]];
     $('admSt').innerHTML = '<div class="adm-g">' + g.map(([i, v, n]) => '<div><b>' + i + ' ' + (v == null ? '—' : Number(v)) + '</b><span>' + esc(n) + '</span></div>').join('') + '</div>' +
       '<div class="adm-m"><div><small>' + esc(L3('Aylanma (yakunlangan)', 'Оборот', 'GMV')) + '</small><b>' + esc(somX(s.gmv)) + '</b></div><div><small>' + esc(L3('Komissiya', 'Комиссия', 'Commission')) + ' ' + Number(s.fee) + '%</small><b>' + esc(somX(s.comm)) + '</b></div><div><small>' + esc(L3('Platformada turgan pul', 'Удерживается', 'Held')) + '</small><b>' + esc(somX(s.held)) + '</b></div></div>';
-    const T = [['paying', '💳 ' + L3('To‘lov', 'Оплата', 'Payment'), s.deals.paying], ['dispute', '⚖️ ' + L3('Nizo', 'Спор', 'Dispute'), s.deals.dispute], ['payout', '💸 ' + L3('To‘lash kerak', 'К выплате', 'Payout'), s.payout], ['all', '📋 ' + L3('Hammasi', 'Все', 'All'), s.total], ['reports', '🚩 ' + L3('Shikoyat', 'Жалобы', 'Reports'), s.reports]];
+    $('admSt').insertAdjacentHTML('beforeend', '<div id="admFun"></div><button type="button" class="key btn block" data-act="adm-backup">💾 ' + esc(L3('Zaxira nusxa olish (Telegramga)', 'Сделать бэкап (в Telegram)', 'Backup to Telegram')) + '</button>');
+    admFunnel();
+    const T = [['newprof', '🆕 ' + L3('Yangi profillar', 'Новые профили', 'New profiles'), null], ['paying', '💳 ' + L3('To‘lov', 'Оплата', 'Payment'), s.deals.paying], ['dispute', '⚖️ ' + L3('Nizo', 'Спор', 'Dispute'), s.deals.dispute], ['payout', '💸 ' + L3('To‘lash kerak', 'К выплате', 'Payout'), s.payout], ['all', '📋 ' + L3('Hammasi', 'Все', 'All'), s.total], ['reports', '🚩 ' + L3('Shikoyat', 'Жалобы', 'Reports'), s.reports]];
     $('admTabs').innerHTML = T.map(([k, n, c]) => '<button type="button" class="key ' + (S.admTab === k ? 'on' : '') + '" data-act="adm-tab" data-v="' + k + '">' + esc(n) + (c ? ' · ' + Number(c) : '') + '</button>').join('');
   } catch (e) { $('admSt').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   admList();
@@ -3677,6 +3683,11 @@ async function admList() {
   box.innerHTML = '<div class="sk ph"></div>';
   const B = (k, id, n, cls) => '<button type="button" class="key btn sm ' + (cls || '') + '" data-act="adm-do" data-k="' + k + '" data-id="' + Number(id) + '">' + esc(n) + '</button>';
   try {
+    if (S.admTab === 'newprof') {
+      const d = await api('/api/posts?adm=newprof');
+      box.innerHTML = d.items.length ? d.items.map(p => '<div class="card adm-c"><div class="dl-h"><b>' + esc(p.name) + (p.username ? ' · @' + esc(p.username) : '') + '</b><span class="dl-st">' + esc(dshort(p.created_at)) + '</span></div><div class="dl-meta">' + esc((p.specialties || []).map(cat).join(', ')) + (p.city ? ' · ' + esc(p.city) : '') + '</div><div class="dl-d">' + esc(p.bio || '') + '</div><div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(p.user_id) + '">👤</button><button type="button" class="key gold btn sm" data-act="adm-ap" data-id="' + Number(p.user_id) + '">✅ ' + esc(L3('Tasdiqlash', 'Одобрить', 'Approve')) + '</button><button type="button" class="key btn sm danger" data-act="adm-ap" data-hide="1" data-id="' + Number(p.user_id) + '">🙈 ' + esc(L3('Yashirish', 'Скрыть', 'Hide')) + '</button></div></div>').join('') : '<div class="empty">✨ ' + esc(L3('Hamma profil tekshirilgan', 'Все проверены', 'All reviewed')) + '</div>';
+      return;
+    }
     if (S.admTab === 'reports') {
       const d = await api('/api/posts?adm=reports');
       box.innerHTML = d.items.length ? d.items.map(r => '<div class="card adm-c ' + (r.status === 'done' ? 'dim' : '') + '"><div class="dl-h"><b>🚩 ' + esc({ fraud: L3('Firibgarlik', 'Мошенничество', 'Fraud'), spam: 'Spam', rude: L3('Haqorat', 'Оскорбления', 'Abuse'), fake: L3('Soxta profil', 'Фейк', 'Fake'), other: L3('Boshqa', 'Другое', 'Other') }[r.reason] || r.reason) + '</b><span class="dl-st">' + esc(dshort(r.created_at)) + '</span></div>' + (r.text ? '<div class="dl-d">' + esc(r.text) + '</div>' : '') +
@@ -3692,6 +3703,14 @@ async function admList() {
   } catch (e) { box.innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
 }
 
+async function admFunnel() {
+  const box = $('admFun'); if (!box) return;
+  try {
+    const d = await api('/api/posts?adm=funnel'), N = { opens: L3('Ilovani ochdi', 'Открыли', 'Opened'), profiles: L3('Profil yaratdi', 'Профиль', 'Profiles'), chats: L3('Chat boshladi', 'Чаты', 'Chats'), deals: L3('Kelishuv taklifi', 'Сделки', 'Deals'), paid: L3('To‘ladi', 'Оплачено', 'Paid'), done: L3('Yakunlandi', 'Завершено', 'Done') };
+    const max = Math.max(1, ...d.steps.map(x => Number(x[1]) || 0));
+    box.innerHTML = '<div class="card fun"><b>📉 ' + esc(L3('Voronka — 7 kun', 'Воронка — 7 дней', 'Funnel — 7 days')) + '</b>' + d.steps.map(([k, v], i) => { const n = Number(v) || 0, prev = i ? Number(d.steps[i - 1][1]) || 0 : 0; return '<div class="fun-r"><span>' + esc(N[k] || k) + '</span><i style="width:' + Math.max(2, Math.round(n / max * 100)) + '%"></i><b>' + (v == null ? '—' : n) + (i && prev ? ' <small>' + Math.round(n / prev * 100) + '%</small>' : '') + '</b></div>'; }).join('') + '</div>';
+  } catch (e) { box.innerHTML = ''; }
+}
 // --- Foydalanish shartlari va maxfiylik ---
 function termsSheet() {
   const U = [
@@ -3751,6 +3770,8 @@ Object.assign(A, {
   'ref-share': () => { const u = S.refLink; if (!u) return; const txt = L3('SYNAPSE — brend va kreatorlar bozori. Qo‘shiling!', 'SYNAPSE — биржа брендов и креаторов. Присоединяйся!', 'SYNAPSE — the brand & creator marketplace. Join!'); openUrl('https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(txt)); },
   terms: () => termsSheet(),
   admin: () => adminSheet(),
+  'adm-backup': async el => { el.disabled = true; toast(L3('Zaxira tayyorlanmoqda…', 'Готовим бэкап…', 'Preparing backup…')); try { const d = await api('/api/posts?adm=backup', 'POST', {}); toast(d.result || 'OK'); } catch (e) { toast(errMsg(e.message)); } el.disabled = false; },
+  'adm-ap': async el => { try { await api('/api/posts?adm=approve', 'POST', { id: Number(el.dataset.id), hide: !!el.dataset.hide }); toast('OK'); haptic(); admList(); } catch (e) { toast(errMsg(e.message)); } },
   'adm-tab': el => { S.admTab = el.dataset.v; document.querySelectorAll('[data-act=adm-tab]').forEach(b => b.classList.toggle('on', b.dataset.v === S.admTab)); admList(); },
   'adm-do': async el => {
     const k = el.dataset.k; if (['dn', 'dc'].includes(k) && !confirm(L3('Ishonchingiz komilmi?', 'Вы уверены?', 'Are you sure?'))) return;
@@ -3873,6 +3894,13 @@ Object.assign(A, {
 });
 const appUrlFE = () => location.origin;
 
+// Ilovadagi kutilmagan xatolar adminga (sessiyada ko'pi bilan 3 ta)
+(function () {
+  let n = 0;
+  const send = (msg, where) => { if (n++ >= 3 || !msg || /Script error|ResizeObserver|extension/i.test(msg)) return; try { fetch('/api/posts?clienterr=1', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData || '' }, body: JSON.stringify({ msg: String(msg).slice(0, 300), where: String(where || '').slice(0, 200) + ' · ' + navigator.userAgent.slice(0, 80) }) }).catch(() => {}); } catch (e) {} };
+  addEventListener('error', e => send(e.message, (e.filename || '').split('/').pop() + ':' + e.lineno));
+  addEventListener('unhandledrejection', e => { const r = e.reason; if (r && /abort|fetch|Network|Load failed|Error \d{3}/i.test(String(r.message || r))) return; send('Promise: ' + (r && r.message || r), ''); });
+})();
 // ============ ISHGA TUSHIRISH ============
 (async function init() {
   const intro = runIntro();
@@ -3902,6 +3930,7 @@ const appUrlFE = () => location.origin;
   await intro.done;
   hide();
   loadUnread();
+  if (S.initData) api('/api/posts?ping=1', 'POST', {}).catch(() => {});
   { const sp = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '', m = /^chat_(\d+)$/.exec(sp), q = new URLSearchParams(location.search).get('chat'); const cid = (m && m[1]) || (/^\d+$/.test(q || '') && q); if (cid) setTimeout(() => openChat(cid), 300);
     const pm = /^post_(\d+)$/.exec(sp), pq = new URLSearchParams(location.search).get('post'), pid = (pm && pm[1]) || (/^\d+$/.test(pq || '') && pq); if (pid && !cid) setTimeout(() => openPost(Number(pid)), 600);
     const um = /^u_(\d+)$/.exec(sp), uq = new URLSearchParams(location.search).get('u'), uid2 = (um && um[1]) || (/^\d+$/.test(uq || '') && uq); if (uid2 && !cid && !pid) { try { localStorage.setItem('syn_role', S.role || 'brand'); S.role = S.role || 'brand'; } catch (e) {} setTimeout(() => openProfile(Number(uid2)), 600); }
