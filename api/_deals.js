@@ -3,8 +3,22 @@
 // mijoz qabul qiladi -> admin ijrochiga (komissiyasiz qismini) o'tkazadi. Nizo bo'lsa admin hal qiladi.
 
 const MSG_MAX = 1000;
+const REF_DAYS = 3;
+// Brifdagi so'zlar -> yo'nalishlar (aqlli tanlash)
+const SYN = {
+  reels: ['Mobilograf', 'Reels-maker', 'Montajchi'], rils: ['Mobilograf', 'Reels-maker'], mobilograf: ['Mobilograf'], video: ['Videograf', 'Mobilograf', 'Montajchi'], ролик: ['Videograf', 'Mobilograf'], видео: ['Videograf', 'Mobilograf'],
+  montaj: ['Montajchi'], монтаж: ['Montajchi'], foto: ['Fotograf'], фото: ['Fotograf'], suratga: ['Fotograf', 'Mobilograf'], photo: ['Fotograf'], dron: ['Dron-operator'], дрон: ['Dron-operator'],
+  smm: ['SMM-menejer', 'Kontent-menejer'], смм: ['SMM-menejer'], instagram: ['SMM-menejer', 'Blogger', 'Mobilograf'], target: ['Targetolog'], таргет: ['Targetolog'], reklama: ['Targetolog', 'Marketolog', 'Blogger'], реклам: ['Targetolog', 'Blogger'],
+  marketing: ['Marketolog'], маркетинг: ['Marketolog'], kontent: ['Kontent-menejer', 'SMM-menejer'], matn: ['Kopirayter'], текст: ['Kopirayter'], kopirayt: ['Kopirayter'], ssenariy: ['Ssenarist'], сценари: ['Ssenarist'],
+  logo: ['Logo va brend-dizayner', 'Grafik dizayner'], лого: ['Logo va brend-dizayner'], dizayn: ['Grafik dizayner', 'UI/UX dizayner'], дизайн: ['Grafik dizayner'], banner: ['Grafik dizayner'], sayt: ['UI/UX dizayner'], ilova: ['UI/UX dizayner'],
+  motion: ['Motion-dizayner'], animatsiya: ['Motion-dizayner'], анимац: ['Motion-dizayner'], '3d': ['3D-dizayner'], illyustr: ['Illyustrator'],
+  model: ['Model'], модел: ['Model'], bloger: ['Blogger'], blogger: ['Blogger'], блогер: ['Blogger'], ugc: ['UGC-kreator'], aktyor: ['Aktyor'], актер: ['Aktyor'], diktor: ['Diktor'], ovoz: ['Diktor'], озвуч: ['Diktor'], boshlovchi: ['Boshlovchi (MC)'], ведущ: ['Boshlovchi (MC)'], elchi: ['Brend elchisi'], yuz: ['Model', 'Brend elchisi'],
+  'to‘y': ['Videograf', 'Fotograf', 'Boshlovchi (MC)'], "to'y": ['Videograf', 'Fotograf', 'Boshlovchi (MC)'], свадьб: ['Videograf', 'Fotograf', 'Boshlovchi (MC)']
+};
 const AUTO_DONE_H = 72; // topshirilgandan keyin mijoz javob bermasa, ish avtomatik qabul qilinadi
 const rate = new Map();
+const CARD_RE = /(^|\D)(8600|9860|5614|4\d{3}|5[1-5]\d{2}|6262)( ?\d{4}){3}(\D|$)/;
+const lastSeenW = new Map();
 const N = v => Number(v);
 const isId = v => /^\d{1,15}$/.test(String(v || ''));
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u202A-\u202E\u2066-\u2069]/g, '').trim().slice(0, max);
@@ -31,6 +45,18 @@ module.exports = function makeDeals(ctx) {
   const say = (chat, text, kb) => tg('sendMessage', { chat_id: chat, text, ...(kb && { reply_markup: { inline_keyboard: kb } }) }).catch(() => {});
   const openBtn = chatId => [[{ text: '💬 Ilovada ochish', web_app: { url: appUrl() + '/?chat=' + chatId } }]];
 
+  async function respUpdate(uid, mins) {
+    const [p] = await db('profiles?select=resp_avg,resp_n&user_id=eq.' + N(uid)).catch(() => []);
+    if (!p) return;
+    const n = Math.min(50, p.resp_n || 0), avg = Math.round(((p.resp_avg || 0) * n + mins) / (n + 1));
+    await db('profiles?user_id=eq.' + N(uid), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ resp_avg: avg, resp_n: n + 1 }) }).catch(() => {});
+  }
+  function seen(uid) {
+    const k = String(uid), t = lastSeenW.get(k) || 0;
+    if (Date.now() - t < 5 * 6e4) return;
+    lastSeenW.set(k, Date.now()); if (lastSeenW.size > 20000) lastSeenW.clear();
+    return db('profiles?user_id=eq.' + N(uid), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_seen: new Date().toISOString() }) }).catch(() => {});
+  }
   async function nameOf(uid, fallback) {
     const [p] = await db('profiles?select=name,username&user_id=eq.' + N(uid)).catch(() => []);
     return { name: clean((p && p.name) || fallback || 'Foydalanuvchi', 60), username: (p && p.username) || null };
@@ -50,7 +76,7 @@ module.exports = function makeDeals(ctx) {
     const [ex] = await db('chats?select=*&a=eq.' + a + '&b=eq.' + b);
     if (ex) return ex;
     const [o] = await db('profiles?select=user_id&user_id=eq.' + N(otherId)).catch(() => []);
-    const [bu] = o ? [o] : await db('bot_users?select=id&id=eq.' + N(otherId)).catch(() => []);
+    const [bu] = o ? [o] : await db('bot_users?select=user_id&user_id=eq.' + N(otherId)).catch(() => []);
     if (!bu) throw Object.assign(new Error('Foydalanuvchi topilmadi'), { code: 404 });
     const mine = await nameOf(me, meName), his = await nameOf(otherId);
     const row = { a, b, a_name: a === N(me) ? mine.name : his.name, b_name: b === N(me) ? mine.name : his.name, a_unread: 0, b_unread: 0, last_text: '', last_at: new Date().toISOString() };
@@ -99,7 +125,7 @@ module.exports = function makeDeals(ctx) {
     created_at: d.created_at, delivered_at: d.delivered_at, paid_out: !!d.paid_out
   });
 
-  async function route(req, user, isAdmin, send) {
+  async function route(req, user, isAdmin, send, res) {
     const q = req.query || {}, b = req.body || {}, M = req.method;
     const need = () => { if (!user) { send(401, { error: 'Ilovani Telegram bot ichidan oching' }); return false; } return true; };
     const uid = user && N(user.id);
@@ -138,8 +164,9 @@ module.exports = function makeDeals(ctx) {
       const [msgs, deals, prof] = await Promise.all([
         db('messages?select=id,sender,text,kind,deal_id,created_at&chat_id=eq.' + c.id + after + '&order=id.desc&limit=80'),
         db('deals?select=*&chat_id=eq.' + c.id + '&order=id.desc&limit=20'),
-        db('profiles?select=user_id,name,avatar_id,verified,rating_sum,rating_n,deals_done,specialties&user_id=eq.' + N(c[o])).catch(() => [])
+        db('profiles?select=*&user_id=eq.' + N(c[o])).catch(() => [])
       ]);
+      await seen(uid);
       if (c[s + '_unread']) await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ [s + '_unread']: 0 }) }).catch(() => {});
       const ds = []; for (const d of deals) ds.push(dealView(await autoDone(d), uid));
       const doneIds = ds.filter(d => d.status === 'done').map(d => d.id);
@@ -147,7 +174,7 @@ module.exports = function makeDeals(ctx) {
       const p = prof[0];
       return send(200, {
         chat: { id: c.id, with: c[o], name: c[o + '_name'], blocked: !!c.blocked_by, blockedByMe: String(c.blocked_by) === String(uid) },
-        who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '' } : null,
+        who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null } : null,
         messages: msgs.reverse().map(m => ({ id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || m.kind !== 'text', text: m.text, kind: m.kind, deal: m.deal_id, at: m.created_at })),
         deals: ds, rated, fee: fee(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
       });
@@ -159,7 +186,14 @@ module.exports = function makeDeals(ctx) {
       const text = clean(b.text, MSG_MAX);
       if (!text) return send(400, { error: 'Xabar bo‘sh' });
       if (limited('m' + uid, 600, 40)) return send(429, { error: 'Juda tez yozyapsiz, biroz kuting' });
+      if (CARD_RE.test(text.replace(/[\s-]/g, ' '))) return send(400, { error: 'Karta raqamini chatda yubormang. To‘lov faqat «🤝 Kelishuv» orqali — shunda pulingiz himoyada.' });
+      const [prev] = await db('messages?select=sender,created_at&chat_id=eq.' + c.id + '&order=id.desc&limit=1').catch(() => []);
       const m = await addMsg(c, uid, text, 'text');
+      if (prev && prev.sender != null && String(prev.sender) !== String(uid)) {
+        const mins = Math.max(1, Math.round((Date.now() - new Date(prev.created_at).getTime()) / 6e4));
+        if (mins < 48 * 60) await respUpdate(uid, mins);
+      }
+      seen(uid);
       const me = side(c, uid);
       await ping(c, other(c, uid), '💬 ' + c[me + '_name'] + ':\n' + text.slice(0, 300));
       return send(200, { ok: true, id: m && m.id });
@@ -269,6 +303,135 @@ module.exports = function makeDeals(ctx) {
       const done = all.filter(d => d.status === 'done' && String(d.worker) === String(uid));
       return send(200, { items: all.map(d => dealView(d, uid)), earned: done.reduce((s, d) => s + Math.round(d.price * (100 - (d.fee ?? fee())) / 100), 0), active: all.filter(d => ['accepted', 'paying', 'paid', 'delivered', 'dispute'].includes(d.status)).length });
     }
+
+    // ===== Paketni buyurtma qilish: chat + tayyor kelishuv taklifi =====
+    if (M === 'POST' && q.pkgorder != null) {
+      if (!need()) return;
+      if (!isId(b.user)) return send(400, { error: 'ID noto‘g‘ri' });
+      const [p] = await db('profiles?select=user_id,name,packages,busy&user_id=eq.' + N(b.user));
+      const pk = p && Array.isArray(p.packages) ? p.packages[Math.floor(Number(b.i))] : null;
+      if (!pk || !(pk.p >= 10000)) return send(404, { error: 'Paket topilmadi' });
+      if (p.busy === 'away') return send(400, { error: 'Ijrochi hozir ta’tilda. Keyinroq urinib ko‘ring yoki yozib qoldiring' });
+      if (limited('d' + uid, 3000, 10)) return send(429, { error: 'Biroz kuting' });
+      let c; try { c = await openChat(uid, user.first_name, p.user_id); } catch (e) { if (e.code) return send(e.code, { error: e.message }); throw e; }
+      if (c.blocked_by) return send(403, { error: 'Bu chat bloklangan' });
+      const open = await db('deals?select=id&chat_id=eq.' + c.id + '&status=in.(offer,accepted,paying,paid,delivered,dispute)');
+      if (open.length >= 3) return send(200, { chat: c.id, note: 'open' });
+      const tier = { basic: 'Basic', standard: 'Standard', premium: 'Premium' }[pk.n] || 'Paket';
+      const dl = new Date(Date.now() + (pk.d || 3) * 864e5).toISOString().slice(0, 10);
+      const brief = clean(b.brief, 600);
+      const [d] = await ins('deals', { chat_id: c.id, client: uid, worker: N(p.user_id), by_user: uid, title: clean(tier + ': ' + pk.t, 90), details: clean((pk.inc ? 'Paketga kiradi: ' + pk.inc : '') + (brief ? '\nBrif: ' + brief : ''), 800), price: pk.p, deadline: dl, revisions: pk.r || 0, rev_used: 0, fee: fee(), status: 'offer' });
+      await addMsg(c, null, '📦 Paket buyurtmasi: ' + tier + ' — ' + som(pk.p), 'deal', d.id);
+      await ping(c, p.user_id, '📦 Yangi buyurtma: ' + tier + ' «' + pk.t + '» — ' + som(pk.p) + '\nQabul qilish uchun chatni oching.', true);
+      return send(200, { chat: c.id });
+    }
+    // ===== Aqlli tanlash: brif bo'yicha mos ijrochilar =====
+    if (M === 'GET' && q.match != null) {
+      const brief = String(q.match || '').toLowerCase().slice(0, 600);
+      if (brief.trim().length < 4) return send(400, { error: 'Brifni yozing: nima kerak, qayerda, qancha budjet' });
+      if (limited('x' + (uid || req.headers['x-forwarded-for'] || 'anon'), 800, 30)) return send(429, { error: 'Biroz kuting' });
+      const rows = await db('profiles?select=*&hidden=eq.false&kind=in.(specialist,face)&limit=600');
+      const want = new Set(); Object.entries(SYN).forEach(([k, v]) => { if (brief.includes(k)) v.forEach(x => want.add(x)); });
+      const words = brief.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 3);
+      const budget = Number((brief.match(/(\d[\d\s.]{3,})\s*(so|сум|sum|uzs|ming|k\b|mln|million)/) || [])[1]?.replace(/[\s.]/g, '')) * (/(mln|million)/.test(brief) ? 1e6 : /(ming|k\b)/.test(brief) ? 1e3 : 1) || 0;
+      const cityHit = p => p.city && brief.includes(String(p.city).toLowerCase().slice(0, 5));
+      const out = rows.map(p => {
+        const specs = (p.specialties || []), why = [];
+        let sc = 0;
+        const sm = specs.filter(x => want.has(x)); if (sm.length) { sc += 40; why.push(sm[0]); }
+        const hay = (specs.join(' ') + ' ' + (p.bio || '') + ' ' + (p.name || '')).toLowerCase();
+        const wh = words.filter(w => hay.includes(w)).length; sc += Math.min(20, wh * 5);
+        if (cityHit(p)) { sc += 10; why.push('📍 ' + p.city); }
+        const r = p.rating_n ? p.rating_sum / p.rating_n : 0; if (r) { sc += r * 4; why.push('★ ' + r.toFixed(1)); }
+        if (p.deals_done) { sc += Math.min(12, p.deals_done * 2); why.push('✓ ' + p.deals_done + ' ish'); }
+        if (p.verified) sc += 5;
+        if (p.busy === 'free') { sc += 6; why.push('🟢 bo‘sh'); } else if (p.busy === 'away') { sc -= 15; why.push('🌙 ta’tilda'); }
+        if (p.resp_n >= 2 && p.resp_avg <= 60) { sc += 4; why.push('⚡ tez javob'); }
+        const pk = Array.isArray(p.packages) ? p.packages.map(x => x.p).filter(Boolean) : [];
+        if (budget && pk.length) { if (Math.min(...pk) <= budget) { sc += 8; why.splice(sm.length ? 1 : 0, 0, '💰 budjetga mos'); } else sc -= 6; }
+        return { p, sc, why, hit: sm.length > 0 };
+      }).filter(x => want.size ? x.hit : x.sc >= 8).sort((a, z) => z.sc - a.sc).slice(0, 6);
+      return send(200, { items: out.map(({ p, sc, why }) => ({ id: p.user_id, name: p.name, specialties: p.specialties, city: p.city, verified: !!p.verified, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, score: Math.min(99, Math.round(sc)), why: why.slice(0, 5), from: Array.isArray(p.packages) && p.packages.length ? Math.min(...p.packages.map(x => x.p)) : null })), understood: [...want].slice(0, 4) });
+    }
+    // ===== Saqlangan qidiruv (mos e'lon chiqsa botdan xabar) =====
+    if (q.saved != null) {
+      if (!need()) return;
+      if (M === 'GET') return send(200, { items: await db('saved_searches?select=id,cat,role,city,q,created_at&user_id=eq.' + uid + '&order=id.desc&limit=10').catch(() => []) });
+      const cat = clean(b.cat, 60), role = ['Brend', 'Ijrochi'].includes(b.role) ? b.role : null, city = clean(b.city, 40), qq = clean(b.q, 60);
+      if (!cat && !qq) return send(400, { error: 'Yo‘nalish yoki kalit so‘zni tanlang' });
+      const mine = await db('saved_searches?select=id&user_id=eq.' + uid);
+      if (mine.length >= 5) return send(400, { error: 'Ko‘pi bilan 5 ta qidiruv saqlanadi. Eskisini o‘chiring' });
+      await ins('saved_searches', { user_id: uid, cat: cat || null, role, city: city || null, q: qq || null });
+      return send(200, { ok: true });
+    }
+    if (M === 'POST' && q.savedel != null) {
+      if (!need()) return;
+      if (!isId(q.savedel)) return send(400, { error: 'ID noto‘g‘ri' });
+      await db('saved_searches?id=eq.' + N(q.savedel) + '&user_id=eq.' + uid, { method: 'DELETE' });
+      return send(200, { ok: true });
+    }
+    // ===== Taklif qilish (referal) =====
+    if (M === 'POST' && q.refjoin != null) {
+      if (!user) return send(200, { ok: false });
+      const sp = new URLSearchParams(String(req.headers['x-telegram-init-data'] || '')).get('start_param') || '';
+      const m = /^ref_(\d{1,15})$/.exec(sp);
+      if (!m || m[1] === String(uid)) return send(200, { ok: false });
+      const [me] = await db('profiles?select=user_id&user_id=eq.' + uid).catch(() => []);
+      if (me) return send(200, { ok: false }); // allaqachon profili bor — eski foydalanuvchi
+      await db('referrals?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ user_id: uid, ref_by: N(m[1]), rewarded: false }) }).catch(() => {});
+      return send(200, { ok: true });
+    }
+    if (M === 'GET' && q.refme != null) {
+      if (!need()) return;
+      const [rows, [p]] = await Promise.all([db('referrals?select=user_id,rewarded&ref_by=eq.' + uid + '&limit=500').catch(() => []), db('profiles?select=boost_until&user_id=eq.' + uid).catch(() => [])]);
+      return send(200, { link: 'https://t.me/' + (process.env.BOT_USERNAME || 'synapse_uz_bot') + '/app?startapp=ref_' + uid, invited: rows.length, joined: rows.filter(r => r.rewarded).length, boost: p && p.boost_until && new Date(p.boost_until) > new Date() ? p.boost_until : null, days: REF_DAYS });
+    }
+    // ===== Haftaning eng yaxshilari (Lenta) =====
+    if (M === 'GET' && q.topweek != null) {
+      res && res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
+      const rows = await db('profiles?select=user_id,name,specialties,avatar_id,verified,rating_sum,rating_n,deals_done&hidden=eq.false&deals_done=gt.0&order=deals_done.desc&limit=40').catch(() => []);
+      const top = rows.map(p => ({ p, s: (p.rating_n ? p.rating_sum / p.rating_n : 3.5) * Math.log2(2 + (p.deals_done || 0)) })).sort((a, z) => z.s - a.s).slice(0, 8);
+      return send(200, { items: top.map(({ p }) => ({ id: p.user_id, name: p.name, spec: (p.specialties || [])[0] || '', verified: !!p.verified, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, done: p.deals_done || 0 })) });
+    }
+    // ===== ADMIN PANELI =====
+    if (q.adm != null) {
+      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
+      if (M === 'GET' && q.adm === 'stats') {
+        const day = new Date(Date.now() - 864e5).toISOString(), week = new Date(Date.now() - 7 * 864e5).toISOString();
+        const cnt = p => ctx.dbCount(p).catch(() => null);
+        const [users, profiles, posts, chats, msgs24, newProf7, deals, reports] = await Promise.all([
+          cnt('bot_users?select=user_id'), cnt('profiles?select=user_id'), cnt('posts?select=id'), cnt('chats?select=id'), cnt('messages?select=id&created_at=gte.' + day), cnt('profiles?select=user_id&created_at=gte.' + week),
+          db('deals?select=id,status,price,fee,paid_out&limit=5000').catch(() => []), cnt('reports?select=id&status=eq.new')
+        ]);
+        const by = {}; deals.forEach(d => { by[d.status] = (by[d.status] || 0) + 1; });
+        const done = deals.filter(d => d.status === 'done');
+        const gmv = done.reduce((a, d) => a + Number(d.price || 0), 0), comm = done.reduce((a, d) => a + Math.round(Number(d.price || 0) * Number(d.fee ?? fee()) / 100), 0);
+        const held = deals.filter(d => ['paid', 'delivered', 'dispute'].includes(d.status)).reduce((a, d) => a + Number(d.price || 0), 0);
+        return send(200, { users, profiles, posts, chats, msgs24, newProf7, reports, deals: by, total: deals.length, gmv, comm, held, payout: done.filter(d => !d.paid_out).length, fee: fee() });
+      }
+      if (M === 'GET' && q.adm === 'deals') {
+        const st = String(q.st || '');
+        const path = st === 'payout' ? 'deals?select=*&status=eq.done&paid_out=eq.false&order=id.desc&limit=50' : ['paying', 'dispute', 'paid', 'delivered', 'offer', 'accepted', 'done', 'refunded', 'cancelled'].includes(st) ? 'deals?select=*&status=eq.' + st + '&order=id.desc&limit=50' : 'deals?select=*&order=id.desc&limit=50';
+        const rows = await db(path);
+        const ids = [...new Set(rows.flatMap(d => [d.client, d.worker]))];
+        const ps = ids.length ? await db('profiles?select=user_id,name,username&user_id=in.(' + ids.join(',') + ')').catch(() => []) : [];
+        const nm = Object.fromEntries(ps.map(p => [String(p.user_id), { name: p.name, username: p.username }]));
+        return send(200, { items: rows.map(d => ({ id: d.id, title: d.title, price: d.price, fee: d.fee ?? fee(), status: d.status, paid_out: !!d.paid_out, pay_ref: d.pay_ref, dispute_note: d.dispute_note, created_at: d.created_at, client: { id: d.client, ...(nm[String(d.client)] || {}) }, worker: { id: d.worker, ...(nm[String(d.worker)] || {}) } })) });
+      }
+      if (M === 'POST' && q.adm === 'act') {
+        const kind = String(b.kind || '');
+        if (!['dp', 'dn', 'dw', 'dc', 'po'].includes(kind)) return send(400, { error: 'Noma’lum amal' });
+        return send(200, { result: await adminButton(kind, b.id) });
+      }
+      if (M === 'GET' && q.adm === 'reports') return send(200, { items: await db('reports?select=*&order=id.desc&limit=60').catch(() => []) });
+      if (M === 'POST' && q.adm === 'report') {
+        if (!isId(b.id)) return send(400, { error: 'ID noto‘g‘ri' });
+        await db('reports?id=eq.' + N(b.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: b.status === 'done' ? 'done' : 'new' }) });
+        if (b.hide && isId(b.target)) await db('profiles?user_id=eq.' + N(b.target), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ hidden: true }) });
+        return send(200, { ok: true });
+      }
+      return send(400, { error: 'Noma’lum so‘rov' });
+    }
     return false; // bu modulga tegishli emas
   }
 
@@ -294,5 +457,48 @@ module.exports = function makeDeals(ctx) {
     return null;
   }
 
-  return { route, adminButton };
+
+  // Yangi e'lon: saqlangan qidiruvlar va mos mutaxassislarga botdan xabar (spamsiz: 1 kishiga 3 soatda 1 marta)
+  async function onNewPost(p) {
+    try {
+      const txt = (String(p.title || '') + ' ' + String(p.description || '')).toLowerCase();
+      const to = new Map();
+      const saved = await db('saved_searches?select=user_id,cat,role,city,q&limit=2000').catch(() => []);
+      saved.forEach(s => {
+        if (String(s.user_id) === String(p.user_id)) return;
+        if (s.cat && s.cat !== p.cat) return; if (s.role && s.role !== p.role) return;
+        if (s.city && !String(p.city || '').toLowerCase().includes(String(s.city).toLowerCase())) return;
+        if (s.q && !txt.includes(String(s.q).toLowerCase())) return;
+        to.set(String(s.user_id), '🔔 Saqlangan qidiruvingizga mos e’lon');
+      });
+      if (p.role === 'Brend') {
+        const pros = await db('profiles?select=user_id,specialties,city,busy,alert_at&hidden=eq.false&limit=1000').catch(() => []);
+        pros.filter(x => (x.specialties || []).includes(p.cat) && x.busy !== 'away' && String(x.user_id) !== String(p.user_id) && (!p.city || !x.city || String(x.city).toLowerCase().slice(0, 5) === String(p.city).toLowerCase().slice(0, 5)))
+          .forEach(x => { if (!to.has(String(x.user_id)) && (!x.alert_at || Date.now() - new Date(x.alert_at).getTime() > 3 * 36e5)) to.set(String(x.user_id), '💼 Sizga mos yangi ish'); });
+      }
+      let n = 0;
+      for (const [u, head] of to) {
+        if (n >= 40) break; n++;
+        await say(N(u), head + ':\n' + p.cat + ' · ' + clean(p.title, 100) + '\n💰 ' + clean(p.price, 40) + (p.city ? ' · 📍 ' + clean(p.city, 40) : ''), [[{ text: '👀 Ko‘rish', web_app: { url: appUrl() + '/?post=' + Number(p.id || 0) } }]]);
+        await db('profiles?user_id=eq.' + N(u), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ alert_at: new Date().toISOString() }) }).catch(() => {});
+      }
+      return n;
+    } catch (e) { console.error('onNewPost', e.message); return 0; }
+  }
+  // Taklif qilingan odam profil yaratsa — taklif qilganga «Ko'tarish» (ro'yxatda tepada) +REF_DAYS kun
+  async function onProfileCreated(uid) {
+    try {
+      const [r] = await db('referrals?select=*&user_id=eq.' + N(uid) + '&rewarded=eq.false');
+      if (!r) return;
+      const [x] = await upd('referrals?user_id=eq.' + N(uid) + '&rewarded=eq.false', { rewarded: true });
+      if (!x) return;
+      const [p] = await db('profiles?select=boost_until&user_id=eq.' + N(r.ref_by));
+      if (!p) return;
+      const base = p.boost_until && new Date(p.boost_until) > new Date() ? new Date(p.boost_until).getTime() : Date.now();
+      await db('profiles?user_id=eq.' + N(r.ref_by), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ boost_until: new Date(base + REF_DAYS * 864e5).toISOString() }) });
+      await say(N(r.ref_by), '🎁 Siz taklif qilgan do‘stingiz profil yaratdi! Profilingiz ' + REF_DAYS + ' kun ro‘yxatda tepada turadi 🚀');
+    } catch (e) { console.error('ref', e.message); }
+  }
+
+  return { route, adminButton, onNewPost, onProfileCreated };
 };

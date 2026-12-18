@@ -755,6 +755,49 @@ body.cv-on .nav{visibility:hidden}
 .seg.four{grid-template-columns:repeat(4,1fr)}
 .sortc{margin-top:-2px}
 @media (max-height:700px){.cv-deals .dl-d{display:none}.cv-deals .dl{padding:10px 12px}.cv-deals .dl-p{font-size:17px;margin:4px 0 0}}
+html{overflow-x:hidden}
+/* ===== BOZOR: paketlar, video, status, aqlli tanlash, admin ===== */
+.pk-ed{padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(232,201,135,.22);margin:8px 0}
+.pk-ed-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pk-ed-h b{color:#e8c987;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.pk-ed input{margin:4px 0}.pk-ed-g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+.vd-ed{margin:6px 0}.vd-ed input{min-width:0}
+.pk-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 6px}
+.pk{flex:0 0 78%;max-width:300px;scroll-snap-align:start;padding:16px;border-radius:20px;background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column}
+.pk.standard{border-color:rgba(232,201,135,.45);background:linear-gradient(165deg,rgba(232,201,135,.14),rgba(255,255,255,.02))}
+.pk.premium{border-color:rgba(232,201,135,.8);background:linear-gradient(165deg,rgba(232,201,135,.24),rgba(40,30,12,.4))}
+.pk-n{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#e8c987}
+.pk-t{font-size:16px;font-weight:700;margin:6px 0 4px;line-height:1.3}
+.pk-p{font-size:24px;font-weight:800;color:#f6e2b0;margin:2px 0}
+.pk-m{font-size:12px;opacity:.7;margin:2px 0 8px}.pk-i{font-size:13px;opacity:.85;line-height:1.4;margin-bottom:10px;flex:1}.pk .btn{margin-top:auto}
+.vd-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,#1a1c24,#101116);color:inherit;text-align:left;cursor:pointer;min-height:92px}
+.vd span{font-size:22px}.vd b{font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.vd small{font-size:11px;color:#e8c987;margin-top:auto}
+.st-line{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.st-line span{font-size:11.5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06)}
+.st-line .bz.free{background:rgba(126,226,184,.14);color:#9ff0cc}.st-line .bz.busy{background:rgba(245,200,76,.14);color:#f5d68a}.st-line .bz.away{background:rgba(140,150,255,.14);color:#b8c0ff}
+.mt-cta{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;margin:0 0 12px;border-radius:20px;border:1px solid rgba(232,201,135,.45);background:linear-gradient(120deg,rgba(232,201,135,.2),rgba(120,90,255,.12) 70%,rgba(255,255,255,.03));color:inherit;text-align:left;cursor:pointer;position:relative;overflow:hidden}
+.mt-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);transform:translateX(-100%);animation:mtShine 3.2s ease-in-out infinite}
+@keyframes mtShine{60%,100%{transform:translateX(100%)}}
+.mt-cta span{font-size:26px}.mt-cta div{flex:1;min-width:0}.mt-cta b{display:block;font-size:16px}.mt-cta small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}.mt-cta i{font-style:normal;color:#e8c987;font-weight:800}
+.mt-ex{margin:8px 0 10px}.mt-ex .key{font-size:12px}
+.mt-load{display:flex;justify-content:center;gap:8px;padding:26px}.mt-load i{width:10px;height:10px;border-radius:50%;background:#e8c987;animation:mtDot 1s ease-in-out infinite}.mt-load i:nth-child(2){animation-delay:.15s}.mt-load i:nth-child(3){animation-delay:.3s}
+@keyframes mtDot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-8px);opacity:1}}
+.mt-sc{text-align:center;flex:0 0 auto}.mt-sc b{display:block;font-size:20px;color:#f6e2b0}.mt-sc small{font-size:10px;opacity:.6}
+.mt-why{margin:8px 0 4px;gap:5px}.mt-why span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(232,201,135,.12);color:#f3dca0}
+.al-cta{display:block;width:100%;margin:2px 0 10px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(232,201,135,.45);background:rgba(232,201,135,.06);color:#f3dca0;font-weight:700;font-size:13px;cursor:pointer}
+.al-it{display:flex;justify-content:space-between;align-items:center;gap:10px}.al-it b{display:block;font-size:14px}.al-it small{display:block;font-size:12px;opacity:.65;margin-top:2px}
+.ref-c{text-align:center}.ref-big{font-size:34px;font-weight:800;color:#f6e2b0;margin:4px 0 6px}
+.ref-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.ref-st div{padding:12px;border-radius:14px;background:rgba(255,255,255,.04)}.ref-st b{display:block;font-size:22px;color:#e8c987}.ref-st span{font-size:11px;opacity:.6}
+.ref-link{font-size:12px;word-break:break-all;padding:10px;border-radius:12px;background:rgba(0,0,0,.3);margin-bottom:6px;font-family:ui-monospace,monospace}
+.top-p{position:relative}.tp-n{position:absolute;top:4px;left:8px;font-size:11px;font-weight:800;color:#14100a;background:#e8c987;border-radius:8px;padding:1px 6px;z-index:1}
+.adm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.adm-g div{padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.04);text-align:center}.adm-g b{display:block;font-size:14px}.adm-g span{font-size:10px;opacity:.6}
+.adm-m{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.adm-m div{padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(232,201,135,.14),rgba(255,255,255,.02));border:1px solid rgba(232,201,135,.25)}.adm-m small{display:block;font-size:10px;opacity:.65}.adm-m b{font-size:13px;color:#f6e2b0}
+.adm-c.dim{opacity:.5}.adm-c a{color:#e8c987;cursor:pointer}
+.card.terms b{display:block;font-size:15px;margin-bottom:6px}.card.terms .desc{margin:0;line-height:1.55}
+.me-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.me-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 13px;border-radius:16px;border:1px solid rgba(232,201,135,.22);background:linear-gradient(150deg,rgba(232,201,135,.1),rgba(255,255,255,.02));color:inherit;text-align:left;cursor:pointer}
+.me-t span{font-size:20px}.me-t b{font-size:14px}.me-t small{font-size:11px;opacity:.6}
+.lnk{display:block;width:100%;margin-top:8px;background:none;border:0;color:rgba(246,226,176,.7);font-size:11.5px;text-decoration:underline;cursor:pointer}
+@media (max-width:360px){.adm-g{grid-template-columns:repeat(2,1fr)}.adm-m{grid-template-columns:1fr}.pk-ed-g{grid-template-columns:1fr 1fr 1fr}}
 /* ===== Vision Coffee: burchakdagi doira + kirish animatsiyasi ===== */
 .cf-orb{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#3a2a17,#120d08 70%);box-shadow:0 0 0 1.5px #e8c987,0 4px 14px rgba(232,201,135,.28);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .cf-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(232,201,135,.55);animation:cfRing 2.6s ease-out infinite;pointer-events:none}
@@ -1245,6 +1288,7 @@ function shell() {
   <div id="tab-feed" class="tab">
     <div class="hero"><div class="hero-tag">${esc(t('hero_tag'))}</div><div class="hero-h">${esc(t('hero_h'))}</div><div class="stats" id="homeStats"></div></div>
     <button type="button" class="adc tap" data-act="ad" data-ad="feed"></button>
+    ${matchCta()}
     <div class="tiles" id="homeRoles"></div>
     <div class="soon" id="homeSoon"></div>
     <button type="button" class="key help-row" id="helpRow" data-act="help"></button>
@@ -1253,6 +1297,7 @@ function shell() {
     <div class="sec-title">${esc(t('all_posts'))}</div>
     <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
     <div class="chips" id="feedTypes"></div>
+    <button type="button" class="al-cta" data-act="alert-here">🔔 ${esc(L3('Mos e’lon chiqsa xabar bering', 'Уведомлять о новых объявлениях', 'Notify me about new posts'))}</button>
     <div class="row2"><input id="feedCity" type="search" placeholder="${esc(t('by_city'))}" value="${esc(S.feed.city)}"><select id="feedCat"></select></div>
     <div id="feedList"></div>
     <div id="feedSamples"></div>
@@ -1283,7 +1328,7 @@ function shell() {
   <div id="tab-chat" class="tab"><div id="chatBox"></div></div>
   <div id="tab-scen" class="tab"><div id="scenBox"></div></div>
   <div id="tab-pay" class="tab"><button type="button" class="key btn sm back-me" data-act="tab" data-v="me">← ${esc(t('n_me'))}</button><div id="payBox"></div></div>
-  <div id="tab-me" class="tab"><button type="button" class="key me-plan" data-act="tab" data-v="pay"><span>⭐</span><b>${esc(t('n_pay'))}</b><em>VIP · Premium</em><i>→</i></button><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
+  <div id="tab-me" class="tab"><div id="meTools"></div><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
   $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span>' + (k === 'chat' ? '<i class="nb" id="chatBadge" style="display:none"></i>' : '') + '</button>').join('');
   document.documentElement.lang = LANGS[LI];
@@ -1328,7 +1373,7 @@ function showTab(tab, keep) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
   document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === (NAV_OF[tab] || tab)));
   requestAnimationFrame(movePill);
-  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); }
+  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); if (!S.top) loadTop(); }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
   if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
   if (tab === 'post') renderPostForm();
@@ -1668,7 +1713,7 @@ function renderHome() {
     h += '<div class="sec-title">' + esc(t('art_sale')) + '<button type="button" data-act="tab" data-v="art">' + esc(t('all')) + '</button></div><div class="hs">' + d.art.map(w =>
       '<button type="button" class="ma" data-act="open-art-id" data-id="' + Number(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '<div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></button>').join('') + '</div>';
   }
-  $('homeRows').innerHTML = newsBlock() + h;
+  $('homeRows').innerHTML = newsBlock() + topBlock() + h;
 }
 
 // ============ LENTA ============
@@ -1782,7 +1827,7 @@ function renderPeopleFilters() {
     $('peopleSpecs').innerHTML = chip('people-spec', '', t('hammasi'), !p.spec) + S.meta.groups.face.items.map(i => chip('people-spec', i, cat(i), p.spec === i)).join('');
   }
   const so = [['', L3('Tavsiya', 'Рекомендуем', 'Recommended')], ['rating', L3('★ Reyting', '★ Рейтинг', '★ Rating')], ['deals', L3('Ko‘p ish', 'Больше работ', 'Most jobs')], ['new', L3('Yangi', 'Новые', 'New')]];
-  $('peopleSort').innerHTML = so.map(([k, n]) => chip('people-sort', k, n, (p.sort || '') === k)).join('') + '<button type="button" class="key ' + (p.top ? 'on' : '') + '" data-act="people-top">🏅 4.5+</button>';
+  $('peopleSort').innerHTML = so.map(([k, n]) => chip('people-sort', k, n, (p.sort || '') === k)).join('') + '<button type="button" class="key ' + (p.top ? 'on' : '') + '" data-act="people-top">🏅 4.5+</button><button type="button" class="key ' + (p.free ? 'on' : '') + '" data-act="people-free">🟢 ' + esc(L3('Bo‘sh', 'Свободны', 'Available')) + '</button>';
   renderCtas();
   }
 async function loadPeople() {
@@ -1794,12 +1839,13 @@ async function loadPeople() {
   if (p.city) qs.set('city', p.city);
   if (p.sort) qs.set('sort', p.sort);
   if (p.top) qs.set('top', '1');
+  if (p.free) qs.set('free', '1');
   if (fr()) qs.set('fresh', '1');
   try {
     const d = await api(P + '&' + qs.toString());
     if (seq !== p.seq) return;
     p.items = d.items; p.error = '';
-    if (!p.group && !p.spec && !p.q && !p.city && !p.sort && !p.top) cset('people_' + p.kind, d.items.slice(0, 20));
+    if (!p.group && !p.spec && !p.q && !p.city && !p.sort && !p.top && !p.free) cset('people_' + p.kind, d.items.slice(0, 20));
   } catch (e) { if (seq !== p.seq) return; p.error = p.items.length ? '' : errMsg(e.message); }
   p.loaded = true;
   if (S.tab === 'people') renderPeople();
@@ -1809,11 +1855,11 @@ function pcard(p, sample) {
   return `<div class="card tap ${p.plan === 'pro' ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-profile" data-id="' + Number(p.id) + '"'}>
     <div class="p-head">${sample ? '<div class="av">' + esc(p.name.slice(0, 1)) + '</div>' : avatar(p)}
       <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div>
-      <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div>${!sample && (p.rating || p.done) ? '<div class="trust sm">' + trustLine(p) + '</div>' : ''}</div>
-      ${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
+      <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div>${!sample && (p.rating || p.done) ? '<div class="trust sm">' + trustLine(p) + '</div>' : ''}${!sample && (p.busy || p.resp != null || p.seen) ? statusLine(p) : ''}</div>
+      ${p.boost ? '<span class="tag gold">🚀</span>' : ''}${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
     <div class="desc" style="margin-bottom:4px">${esc(p.bio)}</div>
     ${th ? '<div class="thumbs">' + th + '</div>' : ''}
-    <div class="foot"><div class="sub"><b style="color:var(--gold)">${p.price_from ? esc(p.price_from) : esc(t('price_ask'))}</b></div><span class="key btn sm gold">${esc(t('view_profile'))}</span></div></div>`;
+    <div class="foot"><div class="sub"><b style="color:var(--gold)">${p.from ? esc(somX(p.from)) + esc(L3(' dan', ' от', '+')) : p.price_from ? esc(p.price_from) : esc(t('price_ask'))}</b></div><span class="key btn sm gold">${esc(t('view_profile'))}</span></div></div>`;
 }
 function renderPeople() {
   const p = S.people, box = $('peopleList');
@@ -1909,12 +1955,15 @@ async function openProfile(id) {
       <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
         ${p.avatar_cfg ? '<div id="pvAv" class="pv-av">' + avFlip(pa.avatar || '', p.avatar_cfg) + '</div>' + emoRow(p.avatar_cfg, 'pvAv') : ''}
         <div class="p-head">${p.avatar_cfg ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div>${p.rating_n || p.deals_done ? '<div class="trust">' + trustLine({ rating: p.rating_n ? p.rating_sum / p.rating_n : 0, reviews: p.rating_n, done: p.deals_done }) + (p.rating_n >= 3 && p.rating_sum / p.rating_n >= 4.7 ? ' · <span class="lvl">🏅 Top</span>' : (p.deals_done || 0) >= 3 ? ' · <span class="lvl">🛡 ' + esc(L3('Ishonchli', 'Надёжный', 'Trusted')) + '</span>' : '') + '</div>' : '<div class="trust new">🌱 ' + esc(L3('Yangi ijrochi', 'Новый исполнитель', 'New creator')) + '</div>'}</div></div>
+        ${statusLine(p)}
         ${mkView(p.mediakit)}
         <div class="pills" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat">' + esc(cat(x)) + '</span>').join('')}</div>
         ${line(t('f_city2'), p.city)}${line(t('f_exp'), p.experience)}${line(isArt ? t('f_from_art') : t('f_from'), p.price_from)}${line(t('f_params'), p.params)}${line(t('f_links'), p.links)}
         <div class="desc" style="margin-top:10px;white-space:pre-wrap">${esc(p.bio)}</div>
-        ${d.mine ? '<div class="hint">' + esc(t('mine_hint')) + '</div>' : '<button type="button" class="key gold btn block" data-act="chat-user" data-id="' + Number(p.user_id) + '">💬 ' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button><div class="pv-sec"><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(p.username) + '">✈️ Telegram</button><button type="button" class="key btn sm" data-act="report-user" data-id="' + Number(p.user_id) + '">🚩 ' + esc(L3('Shikoyat', 'Жалоба', 'Report')) + '</button></div>'}
+        ${d.mine ? '<div class="hint">' + esc(t('mine_hint')) + '</div>' : '<button type="button" class="key gold btn block" data-act="chat-user" data-id="' + Number(p.user_id) + '">💬 ' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button><div class="pv-sec"><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(p.username) + '">✈️ Telegram</button></div>'}
       </div>
+      ${pkView(p, d.mine)}
+      ${vdView(p)}
       <div id="pvRev"></div>
       <div class="sec-title">${esc(isArt ? t('arts') : p.kind === 'face' ? t('photos') : t('portfolio'))} (${d.works.length})</div>
       ${worksHtml ? '<div class="grid2">' + worksHtml + '</div>' : '<div class="empty">' + esc(t('no_works')) + '</div>'}
@@ -2148,6 +2197,7 @@ async function createPost() {
 // ============ KABINET ============
 async function loadMe() {
   renderMeTabs();
+  if ($('meTools')) $('meTools').innerHTML = meTools();
   if (!S.me) $('meBody').innerHTML = skeleton(2);
   else renderMe();
   try {
@@ -2177,11 +2227,12 @@ function renderMeTabs() {
 function resetDraft() {
   const p = S.me && S.me.profile;
   S.draft = p
-    ? { kind: p.kind, name: p.name, city: p.city || '', bio: p.bio, specs: [...p.specialties], experience: p.experience || '', price_from: p.price_from || '', params: p.params || '', links: p.links || '', hidden: p.hidden, agree: true, avatar: null, prev: p.avatar || '', avatar_cfg: p.avatar_cfg || null, mediakit: Array.isArray(p.mediakit) ? p.mediakit.map(x => ({ ...x })) : [] }
-    : { kind: 'specialist', name: (S.user && S.user.first_name) || '', city: '', bio: '', specs: [], experience: '', price_from: '', params: '', links: '', hidden: false, agree: false, avatar: null, prev: '', avatar_cfg: null, mediakit: [] };
+    ? { kind: p.kind, name: p.name, city: p.city || '', bio: p.bio, specs: [...p.specialties], experience: p.experience || '', price_from: p.price_from || '', params: p.params || '', links: p.links || '', hidden: p.hidden, agree: true, avatar: null, prev: p.avatar || '', avatar_cfg: p.avatar_cfg || null, mediakit: Array.isArray(p.mediakit) ? p.mediakit.map(x => ({ ...x })) : [], packages: Array.isArray(p.packages) ? p.packages.map(x => ({ ...x })) : [], videos: Array.isArray(p.videos) ? p.videos.map(x => ({ ...x })) : [], busy: p.busy || 'free' }
+    : { kind: 'specialist', name: (S.user && S.user.first_name) || '', city: '', bio: '', specs: [], experience: '', price_from: '', params: '', links: '', hidden: false, agree: false, avatar: null, prev: '', avatar_cfg: null, mediakit: [], packages: [], videos: [], busy: 'free' };
 }
 function renderMe() {
   renderMeTabs();
+  if ($('meTools')) $('meTools').innerHTML = meTools();
   const box = $('meBody');
   if (S.meError) { box.innerHTML = '<div class="card"><div class="title">' + esc(S.meError) + '</div><button type="button" class="key btn block" data-act="retry-me">' + esc(t('retry')) + '</button></div>'; return; }
   if (!S.me) return;
@@ -2220,6 +2271,9 @@ function profileForm() {
     ${f('links', t('f_links'), t('f_links_ph'), 300)}
     <label class="chk"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>${esc(t('hide_p'))}</span></label>
     ${p ? '' : '<label class="chk"><input type="checkbox" data-f="agree"><span>' + esc(t('agree')) + '</span></label>'}
+    ${busyForm()}
+    ${d.kind !== 'artist' ? pkForm() : ''}
+    ${vdForm()}
     ${d.kind !== 'artist' ? mkForm() : ''}
     <button type="button" class="key gold btn block" data-act="save-profile">${esc(p ? t('save') : t('create_p'))}</button>
     ${p ? '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(p.user_id) + '">' + esc(t('view_mine')) + '</button><button type="button" class="key danger btn block" data-act="del-profile">' + esc(t('del_profile')) + '</button>' : ''}
@@ -2506,6 +2560,11 @@ const A = {
     if (d.avatar) body.avatar = d.avatar;
     if (d.avatar_cfg) body.avatar_cfg = d.avatar_cfg;
     body.mediakit = (d.mediakit || []).filter(x => x.h || x.f);
+    const pks = (d.packages || []).filter(x => (x.t || '').trim() || x.p);
+    if (pks.some(x => !(x.t || '').trim() || !(x.p >= 10000))) return toast(L3('Har bir paketga nom va kamida 10 000 so‘m narx yozing', 'У каждого пакета — название и цена от 10 000', 'Each package needs a title and a price from 10,000'));
+    const vds = (d.videos || []).filter(x => x.u);
+    if (vds.some(x => !/^https:\/\/([a-z0-9-]+\.)*(instagram\.com|tiktok\.com|youtube\.com|youtu\.be|t\.me|vimeo\.com|drive\.google\.com|behance\.net|dribbble\.com|pinterest\.com)\//i.test(x.u))) return toast(L3('Video havola Instagram, TikTok, YouTube, Telegram, Vimeo, Drive, Behance yoki Dribbble’dan bo‘lsin (https://)', 'Ссылка должна быть с Instagram, TikTok, YouTube, Telegram, Vimeo, Drive, Behance', 'Use an Instagram, TikTok, YouTube, Telegram, Vimeo, Drive or Behance link'));
+    body.packages = pks; body.videos = vds; body.busy = d.busy || 'free';
     if (await run(() => api(P + '&act=profile', 'POST', body), t('saved_p'))) { S.draft = null; S.home = null; await loadMe(); }
   },
   'del-profile': async () => { if (await ask(t('confirm_delp')) && await run(() => api(P + '&act=delprofile', 'POST', {}), t('deleted'))) { S.draft = null; S.home = null; await loadMe(); } },
@@ -3257,7 +3316,7 @@ function renderChatHead() {
   const d = CH.d, el = $('cvWho'); if (!d || !el) return;
   const w = d.who || {};
   el.innerHTML = (w.avatar ? '<img class="ch-av" src="' + esc(w.avatar) + '" alt="">' : '<span class="ch-av">' + esc(String(d.chat.name || '?').slice(0, 1).toUpperCase()) + '</span>') +
-    '<button type="button" class="cv-nm" data-act="open-profile" data-id="' + Number(d.chat.with) + '"><b>' + esc(d.chat.name || '') + (w.verified ? ' <span class="ver">✔</span>' : '') + '</b><small>' + (trustLine(w) || esc(w.spec ? cat(w.spec) : L3('Profil', 'Профиль', 'Profile'))) + '</small></button>';
+    '<button type="button" class="cv-nm" data-act="open-profile" data-id="' + Number(d.chat.with) + '"><b>' + esc(d.chat.name || '') + (w.verified ? ' <span class="ver">✔</span>' : '') + '</b><small>' + ([seenTxt(w.seen), trustLine(w)].filter(Boolean).join(' · ') || esc(w.spec ? cat(w.spec) : L3('Profil', 'Профиль', 'Profile'))) + '</small></button>';
   const inp = $('cvIn'); if (inp) inp.classList.toggle('off', !!d.chat.blocked);
   if (d.chat.blocked && !$('cvBlk')) { const b = document.createElement('div'); b.id = 'cvBlk'; b.className = 'cv-blk'; b.innerHTML = '🚫 ' + esc(L3('Chat bloklangan', 'Чат заблокирован', 'Chat blocked')) + (d.chat.blockedByMe ? ' · <button type="button" data-act="chat-unblock">' + esc(L3('Blokdan chiqarish', 'Разблокировать', 'Unblock')) + '</button>' : ''); inp && inp.after(b); }
   if (!d.chat.blocked && $('cvBlk')) $('cvBlk').remove();
@@ -3313,7 +3372,7 @@ function dealForm() {
     '<div class="row2"><div><label class="f">' + esc(L3('Narx (so‘m)', 'Цена (сум)', 'Price (UZS)')) + ' *</label><input id="dfP" inputmode="numeric" maxlength="13" placeholder="500 000" value="' + esc(f.price) + '"></div><div><label class="f">' + esc(L3('Muddat', 'Срок', 'Deadline')) + '</label><input id="dfDl" type="date" value="' + esc(f.deadline) + '"></div></div>' +
     '<label class="f">' + esc(L3('Bepul tuzatishlar', 'Бесплатные правки', 'Free revisions')) + '</label><div class="seg four">' + [0, 1, 2, 3].map(n => '<button type="button" class="key ' + (f.revisions === n ? 'on' : '') + '" data-act="df-rev" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
     '<div class="hint">💡 ' + esc(L3('Platforma komissiyasi — ', 'Комиссия платформы — ', 'Platform fee — ') + (CH.d ? CH.d.fee : 10) + '% ' + L3('(ijrochi summasidan). Mijoz qo‘shimcha to‘lamaydi.', '(из суммы исполнителя). Клиент не доплачивает.', '(from the creator’s amount). The client pays nothing extra.')) + '</div>' +
-    '<button type="button" class="key gold btn block" data-act="df-send">' + esc(L3('Taklif yuborish', 'Отправить предложение', 'Send offer')) + '</button></div>';
+    '<button type="button" class="key gold btn block" data-act="df-send">' + esc(L3('Taklif yuborish', 'Отправить предложение', 'Send offer')) + '</button><button type="button" class="lnk" data-act="terms">📜 ' + esc(L3('Yuborish orqali foydalanish shartlariga rozilik bildirasiz', 'Отправляя, вы принимаете условия', 'By sending you accept the terms')) + '</button></div>';
 }
 const dfRead = () => { const f = CH.form; if (!f) return; f.title = ($('dfT') || {}).value ?? f.title; f.details = ($('dfD') || {}).value ?? f.details; f.price = ($('dfP') || {}).value ?? f.price; f.deadline = ($('dfDl') || {}).value ?? f.deadline; };
 function noteSheet(id, act) {
@@ -3427,6 +3486,229 @@ Object.assign(A, {
 setInterval(loadUnread, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadUnread(); });
 
+// ============ BOZOR: paketlar, video, bandlik, aqlli tanlash, qidiruv, taklif, top, admin, shartlar ============
+const BUSY = () => ({ free: ['🟢', L3('Bo‘sh — buyurtma olaman', 'Свободен — беру заказы', 'Available')], busy: ['🟡', L3('Band — navbat bilan', 'Занят — по очереди', 'Busy — queue')], away: ['🌙', L3('Ta’tilda', 'В отпуске', 'Away')] });
+const TIER = () => ({ basic: 'Basic', standard: 'Standard', premium: 'Premium' });
+const seenTxt = iso => { if (!iso) return ''; const m = (Date.now() - new Date(iso)) / 6e4; if (m < 10) return '🟢 ' + L3('onlayn', 'онлайн', 'online'); if (m < 60 * 24) return L3('bugun faol', 'был сегодня', 'active today'); if (m < 60 * 24 * 7) return L3('shu hafta faol', 'был на неделе', 'active this week'); return ''; };
+const respTxt = m => m == null ? '' : '⚡ ' + (m <= 15 ? L3('15 daqiqada javob beradi', 'отвечает за 15 мин', 'replies in 15 min') : m <= 60 ? L3('1 soatda javob beradi', 'отвечает за час', 'replies within an hour') : m <= 360 ? L3('bir necha soatda javob beradi', 'отвечает за пару часов', 'replies in a few hours') : L3('bir kunda javob beradi', 'отвечает за день', 'replies within a day'));
+const vidIcon = u => /instagram/.test(u) ? '📸' : /tiktok/.test(u) ? '🎵' : /youtu/.test(u) ? '▶️' : /t\.me/.test(u) ? '✈️' : /behance|dribbble|pinterest/.test(u) ? '🎨' : '🎬';
+const openUrl = u => { if (!/^https:\/\//.test(u || '')) return; if (/^https:\/\/t\.me\//.test(u) && tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else if (tgApp && tgApp.openLink) tgApp.openLink(u); else window.open(u, '_blank', 'noopener'); };
+
+// --- Profil tahrirlash: paketlar, videolar, bandlik ---
+function pkForm() {
+  const d = S.draft, L = d.packages || (d.packages = []);
+  const T = TIER(), names = ['basic', 'standard', 'premium'];
+  const inp = (i, k, ph, v, num, w) => '<input data-pk="' + i + ':' + k + '" ' + (num ? 'inputmode="numeric" ' : '') + 'placeholder="' + esc(ph) + '" value="' + esc(v == null || v === 0 ? '' : v) + '"' + (w ? ' style="' + w + '"' : '') + '>';
+  return '<label class="f">📦 ' + esc(L3('Paket narxlar — mijoz bir bosishda buyurtma beradi', 'Пакеты — клиент заказывает в один клик', 'Packages — one-tap ordering')) + '</label>' +
+    '<div class="hint" style="margin-top:-2px">' + esc(L3('Aniq narx va muddat — ishonch va ko‘proq buyurtma', 'Чёткая цена и срок — больше заказов', 'Clear price & time = more orders')) + '</div>' +
+    L.map((x, i) => '<div class="pk-ed"><div class="pk-ed-h"><b>' + esc(T[names[i]]) + '</b><button type="button" class="key btn sm" data-act="pk-del" data-i="' + i + '">✕</button></div>' +
+      inp(i, 't', L3('Nomi: masalan, 3 ta Reels', 'Название: напр. 3 Reels', 'Title: e.g. 3 Reels'), x.t) +
+      '<div class="pk-ed-g"><label class="mk-lb"><small>' + esc(L3('Narx, so‘m', 'Цена, сум', 'Price, UZS')) + '</small>' + inp(i, 'p', '500000', x.p, 1) + '</label><label class="mk-lb"><small>' + esc(L3('Kun', 'Дней', 'Days')) + '</small>' + inp(i, 'd', '3', x.d, 1) + '</label><label class="mk-lb"><small>' + esc(L3('Tuzatish', 'Правки', 'Revisions')) + '</small>' + inp(i, 'r', '1', x.r, 1) + '</label></div>' +
+      inp(i, 'inc', L3('Nima kiradi: montaj, musiqa, 2 variant…', 'Что входит: монтаж, музыка…', 'Includes: editing, music…'), x.inc) + '</div>').join('') +
+    (L.length < 3 ? '<button type="button" class="key btn block" data-act="pk-add">+ ' + esc(T[names[L.length]] + ' ' + L3('paket qo‘shish', 'добавить пакет', 'package')) + '</button>' : '');
+}
+function vdForm() {
+  const L = S.draft.videos || (S.draft.videos = []);
+  return '<label class="f">🎬 ' + esc(L3('Video portfolio — Reels, TikTok, YouTube havolalari', 'Видео-портфолио — ссылки Reels, TikTok, YouTube', 'Video portfolio — Reels/TikTok/YouTube links')) + '</label>' +
+    L.map((x, i) => '<div class="mk-ed-t vd-ed"><input data-vd="' + i + ':u" inputmode="url" placeholder="https://instagram.com/reel/…" value="' + esc(x.u || '') + '"><input data-vd="' + i + ':t" placeholder="' + esc(L3('Nomi', 'Название', 'Title')) + '" value="' + esc(x.t || '') + '" style="max-width:34%"><button type="button" class="key btn sm" data-act="vd-del" data-i="' + i + '">✕</button></div>').join('') +
+    (L.length < 8 ? '<button type="button" class="key btn block" data-act="vd-add">+ ' + esc(L3('Video havola qo‘shish', 'Добавить видео', 'Add video link')) + '</button>' : '');
+}
+function busyForm() {
+  const d = S.draft, B = BUSY();
+  return '<label class="f">' + esc(L3('Hozirgi holatingiz', 'Ваш статус', 'Your status')) + '</label><div class="seg three">' + Object.entries(B).map(([k, v]) => '<button type="button" class="key ' + ((d.busy || 'free') === k ? 'on' : '') + '" data-act="busy-set" data-v="' + k + '">' + v[0] + ' ' + esc(v[1].split(' — ')[0]) + '</button>').join('') + '</div>';
+}
+document.addEventListener('input', e => {
+  const ds = e.target && e.target.dataset; if (!ds || !S.draft) return;
+  if (ds.pk) { const [i, f] = ds.pk.split(':'), row = (S.draft.packages || [])[Number(i)]; if (row) row[f] = ['p', 'd', 'r'].includes(f) ? Number(String(e.target.value).replace(/\D/g, '')) || 0 : e.target.value; }
+  if (ds.vd) { const [i, f] = ds.vd.split(':'), row = (S.draft.videos || [])[Number(i)]; if (row) row[f] = e.target.value.trim(); }
+});
+
+// --- Profil ko'rinishi: paketlar va videolar ---
+function pkView(p, mine) {
+  const L = Array.isArray(p.packages) ? p.packages : []; if (!L.length) return '';
+  const T = TIER();
+  return '<div class="sec-title">📦 ' + esc(L3('Paketlar', 'Пакеты', 'Packages')) + '</div><div class="pk-row">' + L.map((x, i) =>
+    '<div class="pk ' + esc(x.n) + '"><div class="pk-n">' + esc(T[x.n] || '') + '</div><div class="pk-t">' + esc(x.t) + '</div><div class="pk-p">' + esc(somX(x.p)) + '</div>' +
+    '<div class="pk-m">⏱ ' + Number(x.d) + ' ' + esc(L3('kun', 'дн.', 'days')) + ' · 🔁 ' + Number(x.r) + ' ' + esc(L3('tuzatish', 'правки', 'rev.')) + '</div>' + (x.inc ? '<div class="pk-i">' + esc(x.inc) + '</div>' : '') +
+    (mine ? '' : '<button type="button" class="key gold btn block" data-act="pk-order" data-u="' + Number(p.user_id) + '" data-i="' + i + '">' + esc(L3('Buyurtma berish', 'Заказать', 'Order')) + '</button>') + '</div>').join('') + '</div>' +
+    (mine ? '' : '<div class="hint" style="text-align:center">🔒 ' + esc(L3('To‘lov ish qabul qilinguncha platformada saqlanadi', 'Оплата хранится на платформе до приёмки', 'Payment is held until you accept the work')) + '</div>');
+}
+function vdView(p) {
+  const L = Array.isArray(p.videos) ? p.videos : []; if (!L.length) return '';
+  return '<div class="sec-title">🎬 ' + esc(L3('Video ishlar', 'Видео работы', 'Video work')) + '</div><div class="vd-row">' + L.map(x => '<button type="button" class="vd" data-act="open-url" data-u="' + esc(x.u) + '"><span>' + vidIcon(x.u) + '</span><b>' + esc(x.t || (() => { try { return new URL(x.u).hostname.replace('www.', ''); } catch (e) { return 'Video'; } })()) + '</b><small>' + esc(L3('Ochish', 'Открыть', 'Open')) + ' ↗</small></button>').join('') + '</div>';
+}
+function statusLine(p) {
+  const b = BUSY()[p.busy || ''], parts = [];
+  if (b) parts.push('<span class="bz ' + esc(p.busy) + '">' + b[0] + ' ' + esc(b[1]) + '</span>');
+  const s = seenTxt(p.last_seen || p.seen); if (s) parts.push('<span>' + esc(s) + '</span>');
+  const r = respTxt(p.resp_n >= 2 ? p.resp_avg : p.resp); if (r) parts.push('<span>' + esc(r) + '</span>');
+  return parts.length ? '<div class="st-line">' + parts.join('') + '</div>' : '';
+}
+
+// --- Aqlli tanlash ---
+function matchSheet() {
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">✨ ' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Nima kerakligini oddiy so‘z bilan yozing — mos ijrochilarni reyting, narx, bandlik va shahar bo‘yicha tanlab beramiz.', 'Опишите задачу — подберём исполнителей по рейтингу, цене и городу.', 'Describe the job — we’ll pick creators by rating, price, availability and city.')) + '</div>' +
+    '<div class="card"><textarea id="mtT" maxlength="600" placeholder="' + esc(L3('Masalan: Kofe shop uchun 3 ta Reels, Toshkent, budjet 700 ming', 'Например: 3 Reels для кофейни, Ташкент, бюджет 700 тыс.', 'e.g. 3 Reels for a coffee shop, Tashkent, budget 700k')) + '">' + esc(S.mt || '') + '</textarea>' +
+    '<div class="wrap mt-ex">' + [L3('Restoran uchun mobilograf', 'Мобилограф для ресторана', 'Mobilographer for a restaurant'), L3('Logo va brend-buk', 'Логотип и брендбук', 'Logo & brand book'), L3('Instagram SMM, oyiga', 'SMM Instagram, в месяц', 'Monthly Instagram SMM'), L3('Kiyim brendiga model', 'Модель для бренда одежды', 'Model for a clothing brand')].map(x => '<button type="button" class="key" data-act="mt-ex" data-v="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
+    '<button type="button" class="key gold btn block" data-act="mt-go">✨ ' + esc(L3('Mos ijrochilarni topish', 'Найти исполнителей', 'Find matches')) + '</button></div><div id="mtR"></div>');
+}
+async function matchRun() {
+  const v = (($('mtT') || {}).value || '').trim(); S.mt = v;
+  const box = $('mtR'); if (!box) return;
+  if (v.length < 4) { toast(L3('Brifni yozing', 'Опишите задачу', 'Describe the job')); return; }
+  box.innerHTML = '<div class="mt-load"><i></i><i></i><i></i></div>';
+  try {
+    const d = await api('/api/posts?match=' + encodeURIComponent(v));
+    box.innerHTML = (d.understood && d.understood.length ? '<div class="hint">🧠 ' + esc(L3('Tushundim: ', 'Понял: ', 'Understood: ') + d.understood.map(cat).join(', ')) + '</div>' : '') +
+      (d.items.length ? d.items.map(x => '<div class="card mt-c"><div class="p-head">' + avatar(x) + '<div style="flex:1;min-width:0"><div class="p-name">' + esc(x.name) + (x.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="sub">' + esc((x.specialties || []).map(cat).join(' · ')) + '</div>' + (x.rating || x.done ? '<div class="trust sm">' + trustLine(x) + '</div>' : '') + '</div><div class="mt-sc"><b>' + Number(x.score) + '%</b><small>' + esc(L3('mos', 'совпад.', 'match')) + '</small></div></div>' +
+        '<div class="wrap mt-why">' + x.why.map(w => '<span>' + esc(cat(w)) + '</span>').join('') + (x.from ? '<span>💰 ' + esc(somX(x.from)) + L3(' dan', ' от', '+') + '</span>' : '') + '</div>' +
+        '<div class="pv-sec"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(x.id) + '">👤 ' + esc(L3('Profil', 'Профиль', 'Profile')) + '</button><button type="button" class="key btn sm gold" data-act="chat-user" data-id="' + Number(x.id) + '">💬 ' + esc(L3('Yozish', 'Написать', 'Message')) + '</button></div></div>').join('')
+        : '<div class="card"><div class="desc">' + esc(L3('Hozircha mos ijrochi topilmadi. E’lon joylang — mos mutaxassislarga botdan xabar boradi.', 'Пока нет подходящих. Разместите объявление — исполнители получат уведомление.', 'No matches yet. Post a job — matching creators get notified.')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="post">' + esc(L3('E’lon joylash', 'Разместить', 'Post a job')) + '</button></div>');
+  } catch (e) { box.innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
+}
+
+// --- Saqlangan qidiruv (xabarnomalar) ---
+async function alertsSheet(add) {
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">🔔 ' + esc(L3('Ish xabarnomalari', 'Уведомления о работе', 'Job alerts')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Mos e’lon chiqishi bilan bot sizga yozadi. Ko‘pi bilan 5 ta.', 'Бот напишет, как только появится подходящее объявление. До 5 шт.', 'The bot messages you when a matching post appears. Up to 5.')) + '</div>' +
+    '<div class="card"><label class="f">' + esc(L3('Yo‘nalish', 'Направление', 'Category')) + '</label><select id="alC"><option value="">' + esc(t('all_dirs')) + '</option>' + (S.catOpts || '') + '</select>' +
+    '<label class="f">' + esc(L3('Kimdan', 'От кого', 'From')) + '</label><div class="seg">' + [['Brend', L3('Brend ish beradi', 'Бренд ищет', 'Brands hiring')], ['Ijrochi', L3('Ijrochi xizmati', 'Услуги', 'Services')]].map(([k, n]) => '<button type="button" class="key ' + ((S.alRole || 'Brend') === k ? 'on' : '') + '" data-act="al-role" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
+    '<div class="row2"><input id="alCity" placeholder="' + esc(L3('Shahar (ixtiyoriy)', 'Город', 'City')) + '" maxlength="40"><input id="alQ" placeholder="' + esc(L3('Kalit so‘z', 'Ключевое слово', 'Keyword')) + '" maxlength="60"></div>' +
+    '<button type="button" class="key gold btn block" data-act="al-save">🔔 ' + esc(L3('Xabarnoma yoqish', 'Включить уведомление', 'Turn on alert')) + '</button></div><div id="alList"><div class="sk ph"></div></div>');
+  if (add) { const f = S.feed; if ($('alC')) $('alC').value = f.cat || ''; if ($('alCity')) $('alCity').value = f.city || ''; if ($('alQ')) $('alQ').value = f.q || ''; if (f.type === 'offer') S.alRole = 'Ijrochi'; }
+  alertsLoad();
+}
+async function alertsLoad() {
+  const box = $('alList'); if (!box) return;
+  try {
+    const d = await api('/api/posts?saved=1');
+    box.innerHTML = d.items.length ? '<div class="sec-title">' + esc(L3('Faol xabarnomalar', 'Активные', 'Active')) + '</div>' + d.items.map(x => '<div class="card al-it"><div><b>' + esc(x.cat ? cat(x.cat) : L3('Barcha yo‘nalishlar', 'Все направления', 'All categories')) + '</b><small>' + esc([x.role === 'Ijrochi' ? L3('xizmatlar', 'услуги', 'services') : L3('brend ishlari', 'работа от брендов', 'brand jobs'), x.city, x.q && '«' + x.q + '»'].filter(Boolean).join(' · ')) + '</small></div><button type="button" class="key btn sm" data-act="al-del" data-id="' + Number(x.id) + '">✕</button></div>').join('') : '';
+  } catch (e) { box.innerHTML = ''; }
+}
+
+// --- Taklif qilish ---
+async function referSheet() {
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">🎁 ' + esc(L3('Do‘stingizni taklif qiling', 'Пригласите друга', 'Invite a friend')) + '</div><div id="refBox"><div class="sk ph"></div></div>');
+  try {
+    const d = await api('/api/posts?refme=1'); S.refLink = d.link;
+    $('refBox').innerHTML = '<div class="card ref-c"><div class="ref-big">🚀 +' + Number(d.days) + ' ' + esc(L3('kun', 'дня', 'days')) + '</div><div class="desc" style="text-align:center">' + esc(L3('Har bir do‘stingiz profil yaratsa, profilingiz ro‘yxatda eng tepada turadi.', 'За каждого друга с профилем ваш профиль поднимается в топ.', 'Each friend who creates a profile boosts you to the top.')) + '</div>' +
+      '<div class="ref-st"><div><b>' + Number(d.invited) + '</b><span>' + esc(L3('taklif qilindi', 'приглашено', 'invited')) + '</span></div><div><b>' + Number(d.joined) + '</b><span>' + esc(L3('profil yaratdi', 'создали профиль', 'joined')) + '</span></div></div>' +
+      (d.boost ? '<div class="hint" style="text-align:center">🚀 ' + esc(L3('Tepada: ', 'В топе до: ', 'Boosted until: ') + new Date(d.boost).toLocaleDateString()) + '</div>' : '') +
+      '<div class="ref-link">' + esc(d.link) + '</div><div class="pv-sec"><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(d.link) + '">' + esc(L3('Nusxa olish', 'Копировать', 'Copy')) + '</button><button type="button" class="key btn sm gold" data-act="ref-share">✈️ ' + esc(L3('Ulashish', 'Поделиться', 'Share')) + '</button></div></div>';
+  } catch (e) { $('refBox').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
+}
+
+// --- Haftaning eng yaxshilari ---
+async function loadTop() {
+  try { const d = await api('/api/posts?topweek=1'); S.top = d.items || []; } catch (e) { S.top = S.top || []; }
+  if (S.tab === 'feed' && !document.body.classList.contains('sheet-on')) renderHome();
+}
+const topBlock = () => (S.top && S.top.length >= 2) ? '<div class="sec-title">🏆 ' + esc(L3('Haftaning eng yaxshilari', 'Лучшие недели', 'Top creators')) + '</div><div class="hs">' + S.top.map((p, i) => '<button type="button" class="mp top-p" data-act="open-profile" data-id="' + Number(p.id) + '"><span class="tp-n">' + (i + 1) + '</span>' + avatar(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="s">' + (p.rating ? '★ ' + Number(p.rating).toFixed(1) + ' · ' : '') + '✓ ' + Number(p.done) + '</div></button>').join('') + '</div>' : '';
+const matchCta = () => '<button type="button" class="mt-cta" data-act="match"><span>✨</span><div><b>' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</b><small>' + esc(L3('Nima kerakligini yozing — mos ijrochini topamiz', 'Опишите задачу — подберём исполнителя', 'Describe the job — we’ll find the creator')) + '</small></div><i>→</i></button>';
+
+// --- Admin paneli ---
+async function adminSheet(tab) {
+  S.admTab = tab || S.admTab || 'paying';
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 10px">🛠 Admin</div><div id="admSt"><div class="sk ph" style="height:120px"></div></div><div class="chips" id="admTabs"></div><div id="admList"></div>');
+  try {
+    const s = await api('/api/posts?adm=stats');
+    const g = [['👥', s.users, 'bot'], ['🪪', s.profiles, L3('profil', 'профили', 'profiles')], ['🆕', s.newProf7, L3('7 kunda', 'за 7 дн.', '7 days')], ['📣', s.posts, L3('e’lon', 'объявл.', 'posts')], ['💬', s.chats, 'chat'], ['✉️', s.msgs24, L3('24 soat xabar', 'сообщ. 24ч', 'msgs 24h')], ['🤝', s.total, L3('kelishuv', 'сделок', 'deals')], ['🚩', s.reports, L3('yangi shikoyat', 'жалоб', 'reports')]];
+    $('admSt').innerHTML = '<div class="adm-g">' + g.map(([i, v, n]) => '<div><b>' + i + ' ' + (v == null ? '—' : Number(v)) + '</b><span>' + esc(n) + '</span></div>').join('') + '</div>' +
+      '<div class="adm-m"><div><small>' + esc(L3('Aylanma (yakunlangan)', 'Оборот', 'GMV')) + '</small><b>' + esc(somX(s.gmv)) + '</b></div><div><small>' + esc(L3('Komissiya', 'Комиссия', 'Commission')) + ' ' + Number(s.fee) + '%</small><b>' + esc(somX(s.comm)) + '</b></div><div><small>' + esc(L3('Platformada turgan pul', 'Удерживается', 'Held')) + '</small><b>' + esc(somX(s.held)) + '</b></div></div>';
+    const T = [['paying', '💳 ' + L3('To‘lov', 'Оплата', 'Payment'), s.deals.paying], ['dispute', '⚖️ ' + L3('Nizo', 'Спор', 'Dispute'), s.deals.dispute], ['payout', '💸 ' + L3('To‘lash kerak', 'К выплате', 'Payout'), s.payout], ['all', '📋 ' + L3('Hammasi', 'Все', 'All'), s.total], ['reports', '🚩 ' + L3('Shikoyat', 'Жалобы', 'Reports'), s.reports]];
+    $('admTabs').innerHTML = T.map(([k, n, c]) => '<button type="button" class="key ' + (S.admTab === k ? 'on' : '') + '" data-act="adm-tab" data-v="' + k + '">' + esc(n) + (c ? ' · ' + Number(c) : '') + '</button>').join('');
+  } catch (e) { $('admSt').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
+  admList();
+}
+async function admList() {
+  const box = $('admList'); if (!box) return;
+  box.innerHTML = '<div class="sk ph"></div>';
+  const B = (k, id, n, cls) => '<button type="button" class="key btn sm ' + (cls || '') + '" data-act="adm-do" data-k="' + k + '" data-id="' + Number(id) + '">' + esc(n) + '</button>';
+  try {
+    if (S.admTab === 'reports') {
+      const d = await api('/api/posts?adm=reports');
+      box.innerHTML = d.items.length ? d.items.map(r => '<div class="card adm-c ' + (r.status === 'done' ? 'dim' : '') + '"><div class="dl-h"><b>🚩 ' + esc({ fraud: L3('Firibgarlik', 'Мошенничество', 'Fraud'), spam: 'Spam', rude: L3('Haqorat', 'Оскорбления', 'Abuse'), fake: L3('Soxta profil', 'Фейк', 'Fake'), other: L3('Boshqa', 'Другое', 'Other') }[r.reason] || r.reason) + '</b><span class="dl-st">' + esc(dshort(r.created_at)) + '</span></div>' + (r.text ? '<div class="dl-d">' + esc(r.text) + '</div>' : '') +
+        '<div class="dl-meta">' + esc(L3('Kimga', 'На кого', 'Target')) + ': ' + Number(r.target) + ' · ' + esc(L3('Kimdan', 'От', 'From')) + ': ' + Number(r.author) + '</div><div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(r.target) + '">👤</button>' + (r.status === 'done' ? '' : '<button type="button" class="key btn sm" data-act="adm-rep" data-id="' + Number(r.id) + '" data-t="' + Number(r.target) + '">✅ ' + esc(L3('Yopish', 'Закрыть', 'Close')) + '</button><button type="button" class="key btn sm danger" data-act="adm-rep" data-hide="1" data-id="' + Number(r.id) + '" data-t="' + Number(r.target) + '">🙈 ' + esc(L3('Yashirish', 'Скрыть', 'Hide')) + '</button>') + '</div></div>').join('') : '<div class="empty">✨ ' + esc(L3('Shikoyat yo‘q', 'Жалоб нет', 'No reports')) + '</div>';
+      return;
+    }
+    const d = await api('/api/posts?adm=deals&st=' + encodeURIComponent(S.admTab));
+    const who = u => esc(u.name || ('ID ' + u.id)) + (u.username ? ' <a data-act="tg" data-v="' + esc(u.username) + '">@' + esc(u.username) + '</a>' : '');
+    box.innerHTML = d.items.length ? d.items.map(x => { const st = DSTF()[x.status] || ['', x.status]; const net = Math.round(x.price * (100 - x.fee) / 100);
+      return '<div class="card adm-c"><div class="dl-h"><b>#' + Number(x.id) + ' ' + esc(x.title) + '</b><span class="dl-st">' + st[0] + ' ' + esc(st[1]) + '</span></div><div class="dl-p">' + esc(somX(x.price)) + '<small>' + esc(L3('Ijrochiga: ', 'Исполнителю: ', 'To creator: ') + somX(net)) + (x.paid_out ? ' · 💸 ✓' : '') + '</small></div>' +
+        '<div class="dl-meta">👤 ' + esc(L3('Mijoz', 'Клиент', 'Client')) + ': ' + who(x.client) + '<br>🛠 ' + esc(L3('Ijrochi', 'Исполнитель', 'Creator')) + ': ' + who(x.worker) + '</div>' + (x.pay_ref ? '<div class="dl-d">🧾 ' + esc(x.pay_ref) + '</div>' : '') + (x.dispute_note ? '<div class="dl-d">⚖️ ' + esc(x.dispute_note) + '</div>' : '') +
+        '<div class="dl-a">' + (x.status === 'paying' ? B('dp', x.id, '✅ ' + L3('Pul tushdi', 'Деньги пришли', 'Received'), 'gold') + B('dn', x.id, '❌ ' + L3('Tushmadi', 'Не пришли', 'Not received')) : '') + (x.status === 'dispute' ? B('dw', x.id, '✅ ' + L3('Ijrochi haq', 'Прав исполнитель', 'Creator wins'), 'gold') + B('dc', x.id, '↩️ ' + L3('Mijozga qaytarish', 'Вернуть клиенту', 'Refund client')) : '') + (x.status === 'done' && !x.paid_out ? B('po', x.id, '💸 ' + L3('To‘landi', 'Выплачено', 'Paid out'), 'gold') : '') + '</div></div>'; }).join('') : '<div class="empty">✨ ' + esc(L3('Bu yerda hozircha hech narsa yo‘q', 'Пока пусто', 'Nothing here')) + '</div>';
+  } catch (e) { box.innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
+}
+
+// --- Foydalanish shartlari va maxfiylik ---
+function termsSheet() {
+  const U = [
+    ['1. Platforma nima', 'SYNAPSE — brendlar, ijrochilar (mobilograf, SMM, dizayner va boshqalar), brend yuzlari va rassomlarni bog‘laydigan Telegram ilova. Platforma xizmatni o‘zi bajarmaydi; ishni ijrochi bajaradi, platforma esa uchrashish, kelishish va xavfsiz to‘lovni ta’minlaydi.'],
+    ['2. Hisob va profil', 'Profilda faqat o‘zingiz haqingizda haqiqiy ma’lumot bering. Boshqa odam nomidan profil ochish, soxta obunachi soni yoki birovning ishini o‘zingizniki deb ko‘rsatish taqiqlanadi — bunday profil ogohlantirishsiz yashiriladi.'],
+    ['3. Xavfsiz kelishuv (escrow)', 'Kelishuv «🤝 Kelishuv» orqali tuziladi. Mijoz to‘lovni platforma kartasiga o‘tkazadi, admin tushganini tasdiqlaydi. Pul ish qabul qilinguncha platformada turadi. Mijoz qabul qilgach (yoki ish topshirilganidan 72 soat o‘tib, javob bo‘lmasa) pul komissiya ushlab qolingan holda ijrochiga o‘tkaziladi.'],
+    ['4. Komissiya', 'Platforma muvaffaqiyatli yakunlangan har bir kelishuvdan ijrochi summasining ' + (CH.d ? CH.d.fee : 10) + '% ini oladi. Mijoz qo‘shimcha to‘lamaydi. Bekor qilingan yoki pul qaytarilgan kelishuvdan komissiya olinmaydi.'],
+    ['5. Tuzatish, bekor qilish, qaytarish', 'Tuzatishlar soni kelishuvda yoziladi. To‘lovdan oldin istalgan tomon kelishuvni bekor qilishi mumkin. To‘lovdan keyin muammo bo‘lsa — «⚖️ Nizo». Admin ikkala tomon yozishmasi va topshirilgan ishni ko‘rib, pulni ijrochiga o‘tkazish yoki mijozga qaytarish haqida qaror qiladi.'],
+    ['6. Platformadan tashqari to‘lov', 'Chatda karta raqami almashish bloklanadi. Platformadan tashqari to‘langan pul himoyalanmaydi va bunday holatda platforma javobgar emas. Tashqariga to‘lashga undash — profilni yashirishga sabab.'],
+    ['7. Taqiqlangan kontent', 'Firibgarlik, haqorat, spam, kattalar uchun kontent, qonunga zid xizmatlar, boshqalarning shaxsiy ma’lumotlarini tarqatish taqiqlanadi. 🚩 Shikoyat tugmasi orqali xabar bering.'],
+    ['8. Maxfiylik', 'Biz faqat Telegram bergan ma’lumot (ID, ism, username), profilingizdagi ma’lumot, chat xabarlari va kelishuv tarixini saqlaymiz. Chatni faqat ikki tomon va nizo bo‘lganda admin ko‘radi. Ma’lumot uchinchi shaxslarga sotilmaydi. Profilni o‘chirish uchun Kabinet → Profil → O‘chirish yoki /support.'],
+    ['9. Javobgarlik', 'Platforma ishning sifati uchun bevosita javob bermaydi, lekin nizoni adolatli hal qilishga va qoidabuzarlarni chetlatishga majbur. Shartlar o‘zgarsa, bot orqali e’lon qilinadi.'],
+    ['10. Aloqa', 'Savol va shikoyatlar: botda /support yoki /paysupport.']
+  ];
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">📜 ' + esc(L3('Foydalanish shartlari va maxfiylik', 'Условия и конфиденциальность', 'Terms & privacy')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Kuchga kirgan sana: 18.12.2026', 'Действует с 18.12.2026', 'Effective 18 Dec 2026')) + (LI ? ' · ' + esc(L3('', 'Полный текст — на узбекском', 'Full text in Uzbek')) : '') + '</div>' +
+    U.map(([h, b]) => '<div class="card terms"><b>' + esc(h) + '</b><div class="desc">' + esc(b) + '</div></div>').join(''));
+}
+
+// --- Kabinet asboblari ---
+function meTools() {
+  const tile = (act, ic, n, s, extra) => '<button type="button" class="me-t" data-act="' + act + '"' + (extra || '') + '><span>' + ic + '</span><b>' + esc(n) + '</b><small>' + esc(s) + '</small></button>';
+  return '<div class="me-tools">' + tile('tab', '⭐', t('n_pay'), 'VIP · Premium', ' data-v="pay"') + tile('refer', '🎁', L3('Taklif qilish', 'Пригласить', 'Invite'), L3('+3 kun tepada', '+3 дня в топе', '+3 days boost')) +
+    tile('alerts', '🔔', L3('Xabarnomalar', 'Уведомления', 'Alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs')) + tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) +
+    (S.isAdmin ? tile('admin', '🛠', 'Admin', L3('to‘lov, nizo, statistika', 'оплаты, споры', 'payments, disputes')) : '') + '</div>';
+}
+
+Object.assign(A, {
+  'pk-add': () => { S.draft.packages = S.draft.packages || []; if (S.draft.packages.length < 3) S.draft.packages.push({ t: '', p: 0, d: 3, r: 1, inc: '' }); renderMe(); },
+  'pk-del': el => { S.draft.packages.splice(Number(el.dataset.i), 1); renderMe(); },
+  'vd-add': () => { S.draft.videos = S.draft.videos || []; if (S.draft.videos.length < 8) S.draft.videos.push({ u: '', t: '' }); renderMe(); },
+  'vd-del': el => { S.draft.videos.splice(Number(el.dataset.i), 1); renderMe(); },
+  'busy-set': el => { S.draft.busy = el.dataset.v; renderMe(); },
+  'open-url': el => openUrl(el.dataset.u),
+  'pk-order': el => {
+    const u = Number(el.dataset.u), i = Number(el.dataset.i);
+    if (!S.initData) { toast(L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')); return; }
+    openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">📦 ' + esc(L3('Buyurtma', 'Заказ', 'Order')) + '</div><div class="card"><label class="f">' + esc(L3('Qisqa brif (ixtiyoriy)', 'Короткий бриф', 'Short brief')) + '</label><textarea id="poB" maxlength="600" placeholder="' + esc(L3('Brend, joy, uslub, namunalar…', 'Бренд, место, стиль…', 'Brand, place, style…')) + '"></textarea><div class="hint">🔒 ' + esc(L3('Ijrochi taklifni qabul qilgach, to‘lovni platformaga qilasiz. Pul ish qabul qilinguncha xavfsiz turadi.', 'После принятия вы оплачиваете платформе — деньги в безопасности до приёмки.', 'After acceptance you pay the platform; funds are safe until you accept.')) + '</div><button type="button" class="key gold btn block" data-act="po-send" data-u="' + u + '" data-i="' + i + '">' + esc(L3('Buyurtma yuborish', 'Отправить заказ', 'Send order')) + '</button></div>');
+  },
+  'po-send': async el => {
+    el.disabled = true;
+    try { const d = await api('/api/posts?pkgorder=1', 'POST', { user: Number(el.dataset.u), i: Number(el.dataset.i), brief: ($('poB') || {}).value || '' }); closeSheet(); haptic(); confetti(); openChat(d.chat); if (d.note === 'open') toast(L3('Bu ijrochi bilan ochiq kelishuvlar ko‘p — avval ularni yakunlang', 'Слишком много открытых сделок', 'Too many open deals')); }
+    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
+  },
+  match: () => matchSheet(),
+  'mt-ex': el => { const ta = $('mtT'); if (ta) ta.value = el.dataset.v; },
+  'mt-go': () => matchRun(),
+  alerts: () => alertsSheet(false),
+  'alert-here': () => alertsSheet(true),
+  'al-role': el => { S.alRole = el.dataset.v; document.querySelectorAll('[data-act=al-role]').forEach(b => b.classList.toggle('on', b.dataset.v === S.alRole)); },
+  'al-save': async el => {
+    el.disabled = true;
+    try { await api('/api/posts?saved=1', 'POST', { cat: ($('alC') || {}).value || '', role: S.alRole || 'Brend', city: ($('alCity') || {}).value || '', q: ($('alQ') || {}).value || '' }); haptic(); toast(L3('Yoqildi! Mos e’lon chiqsa bot yozadi', 'Включено!', 'Alert on!')); await alertsLoad(); }
+    catch (e) { toast(errMsg(e.message)); } el.disabled = false;
+  },
+  'al-del': async el => { try { await api('/api/posts?savedel=' + Number(el.dataset.id), 'POST', {}); alertsLoad(); } catch (e) { toast(errMsg(e.message)); } },
+  refer: () => referSheet(),
+  'ref-share': () => { const u = S.refLink; if (!u) return; const txt = L3('SYNAPSE — brend va kreatorlar bozori. Qo‘shiling!', 'SYNAPSE — биржа брендов и креаторов. Присоединяйся!', 'SYNAPSE — the brand & creator marketplace. Join!'); openUrl('https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(txt)); },
+  terms: () => termsSheet(),
+  admin: () => adminSheet(),
+  'adm-tab': el => { S.admTab = el.dataset.v; document.querySelectorAll('[data-act=adm-tab]').forEach(b => b.classList.toggle('on', b.dataset.v === S.admTab)); admList(); },
+  'adm-do': async el => {
+    const k = el.dataset.k; if (['dn', 'dc'].includes(k) && !confirm(L3('Ishonchingiz komilmi?', 'Вы уверены?', 'Are you sure?'))) return;
+    el.disabled = true;
+    try { const d = await api('/api/posts?adm=act', 'POST', { kind: k, id: Number(el.dataset.id) }); toast(d.result || 'OK'); haptic(); adminSheet(); }
+    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
+  },
+  'adm-rep': async el => { try { await api('/api/posts?adm=report', 'POST', { id: Number(el.dataset.id), status: 'done', hide: !!el.dataset.hide, target: Number(el.dataset.t) }); toast('OK'); admList(); } catch (e) { toast(errMsg(e.message)); } },
+  'people-free': () => { S.people.free = !S.people.free; renderPeopleFilters(); loadPeople(); }
+});
+
 // ============ ISHGA TUSHIRISH ============
 (async function init() {
   const intro = runIntro();
@@ -3456,7 +3738,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
   await intro.done;
   hide();
   loadUnread();
-  { const sp = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '', m = /^chat_(\d+)$/.exec(sp), q = new URLSearchParams(location.search).get('chat'); const cid = (m && m[1]) || (/^\d+$/.test(q || '') && q); if (cid) setTimeout(() => openChat(cid), 300); }
+  { const sp = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '', m = /^chat_(\d+)$/.exec(sp), q = new URLSearchParams(location.search).get('chat'); const cid = (m && m[1]) || (/^\d+$/.test(q || '') && q); if (cid) setTimeout(() => openChat(cid), 300);
+    const pm = /^post_(\d+)$/.exec(sp), pq = new URLSearchParams(location.search).get('post'), pid = (pm && pm[1]) || (/^\d+$/.test(pq || '') && pq); if (pid && !cid) setTimeout(() => openPost(Number(pid)), 600);
+    if (/^ref_\d+$/.test(sp) && S.initData) api('/api/posts?refjoin=1', 'POST', {}).catch(() => {}); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') { loadFeed(); loadHome(); } });
   setInterval(() => { const ae = document.activeElement; if (!document.hidden && S.tab === 'feed' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) && !$('sheet').classList.contains('open')) loadFeed(); }, 45000);
 })();

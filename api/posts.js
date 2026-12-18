@@ -114,6 +114,8 @@ async function plans() {
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max + 1);
 const avatarUrl = p => (p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null);
 const rt = p => (p.rating_n ? p.rating_sum / p.rating_n : 0);
+const boosted = p => !!(p.boost_until && new Date(p.boost_until) > new Date());
+const score = x => PLAN_RANK[x.plan] + (x.p.verified ? 1 : 0) + Math.min(2, (x.p.deals_done || 0) / 5) + (boosted(x.p) ? 3 : 0) + (rt(x.p) >= 4.5 ? 1 : 0) - (x.p.busy === 'away' ? 2 : 0);
 const lc = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
 
 // Base64 rasmni tekshiradi: faqat JPEG va kichik hajm
@@ -171,7 +173,7 @@ return async (req, res) => {
       out.kutilayotgan_xabarlar = w.pending_update_count;
       out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
       // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports'];
+      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals'];
       const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
       out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
       if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
@@ -284,11 +286,12 @@ return async (req, res) => {
         .filter(p => !city || lc(p.city).includes(city))
         .filter(p => !s || lc([p.name, p.bio, p.city, p.username, p.specialties.join(' ')].join(' ')).includes(s))
         .filter(p => !q.top || rt(p) >= 4.5)
+        .filter(p => !q.free || !p.busy || p.busy === 'free')
         .map(p => ({ p, plan: planMap.get(String(p.user_id)) || 'free' }))
         .sort((a, b) => q.sort === 'rating' ? rt(b.p) - rt(a.p) || (b.p.rating_n || 0) - (a.p.rating_n || 0)
           : q.sort === 'deals' ? (b.p.deals_done || 0) - (a.p.deals_done || 0)
           : q.sort === 'new' ? (a.p.created_at < b.p.created_at ? 1 : -1)
-          : (PLAN_RANK[b.plan] + b.p.verified + Math.min(2, (b.p.deals_done || 0) / 5)) - (PLAN_RANK[a.plan] + a.p.verified + Math.min(2, (a.p.deals_done || 0) / 5)))
+          : score(b) - score(a))
         .slice(0, 60);
       const ids = list.map(x => x.p.user_id);
       const works = ids.length ? await db('works?select=id,user_id,image_id&user_id=in.(' + ids.join(',') + ')&order=created_at.desc&limit=600') : [];
@@ -300,7 +303,8 @@ return async (req, res) => {
             bio: p.bio.length > 130 ? p.bio.slice(0, 130) + '…' : p.bio, experience: p.experience, price_from: p.price_from,
             params: p.params, verified: p.verified, plan, avatar: avatarUrl(p),
             worksCount: mine.length, previews: mine.slice(0, 3).map(w => w.image_id),
-            rating: p.rating_n ? Math.round(rt(p) * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0
+            rating: p.rating_n ? Math.round(rt(p) * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0,
+            busy: p.busy || null, boost: boosted(p), from: Array.isArray(p.packages) && p.packages.length ? Math.min(...p.packages.map(x => x.p)) : null, resp: p.resp_n >= 2 ? p.resp_avg : null, seen: p.last_seen || null
           };
         })
       });
@@ -361,19 +365,33 @@ return async (req, res) => {
           post: Math.max(0, Math.min(1e10, Math.floor(Number(x && x.post) || 0))), story: Math.max(0, Math.min(1e10, Math.floor(Number(x && x.story) || 0))), reels: Math.max(0, Math.min(1e10, Math.floor(Number(x && x.reels) || 0)))
         })).filter(x => x.h || x.f);
       }
+      // Paket narxlar (Basic/Standard/Premium), video portfolio havolalari, bandlik holati
+      if (Array.isArray(b.packages)) {
+        extra.packages = b.packages.slice(0, 3).map((x, i) => ({
+          n: ['basic', 'standard', 'premium'][i], t: clean(x && x.t, 60), inc: clean(x && x.inc, 240),
+          p: Math.max(0, Math.min(1e9, Math.floor(Number(x && x.p) || 0))), d: Math.max(1, Math.min(90, Math.floor(Number(x && x.d) || 3))), r: Math.max(0, Math.min(5, Math.floor(Number(x && x.r) || 0)))
+        })).filter(x => x.t && x.p >= 10000);
+      }
+      if (Array.isArray(b.videos)) {
+        extra.videos = b.videos.slice(0, 8).map(x => ({ u: String((x && x.u) || '').trim().slice(0, 300), t: clean(x && x.t, 60) }))
+          .filter(x => { try { const u = new URL(x.u); return u.protocol === 'https:' && /(^|\.)(instagram\.com|tiktok\.com|youtube\.com|youtu\.be|t\.me|vimeo\.com|drive\.google\.com|behance\.net|dribbble\.com|pinterest\.com)$/.test(u.hostname); } catch (e) { return false; } });
+      }
+      if (['free', 'busy', 'away'].includes(b.busy)) extra.busy = b.busy;
       if (Object.keys(extra).length) Object.assign(data, extra);
       // SQL hali ishga tushmagan bo'lsa (ustun yo'q), profil baribir saqlanadi
-      const noCol = e => /avatar_cfg|mediakit|column/i.test(String(e && e.message));
+      const noCol = e => /avatar_cfg|mediakit|packages|videos|busy|column/i.test(String(e && e.message));
+      const dropExtra = () => Object.keys(extra).forEach(k => delete data[k]);
       if (old) {
         await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username })).catch(async e => {
-          if (!noCol(e)) throw e; delete data.avatar_cfg; delete data.mediakit; await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
+          if (!noCol(e)) throw e; dropExtra(); await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
         });
         if (!isAdmin) await notify(adminId(), 'PROFIL YANGILANDI\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
       } else {
         await db('profiles', post({ ...data, user_id: uid, username: user.username })).catch(async e => {
-          if (!noCol(e)) throw e; delete data.avatar_cfg; delete data.mediakit; await db('profiles', post({ ...data, user_id: uid, username: user.username }));
+          if (!noCol(e)) throw e; dropExtra(); await db('profiles', post({ ...data, user_id: uid, username: user.username }));
         });
         await notify(adminId(), 'YANGI PROFIL\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
+        await DEALS().onProfileCreated(uid);
       }
       return send(200, { ok: true });
     }
@@ -727,7 +745,7 @@ async function onAdminButton(q) {
 }
 
 let DEALS_M = null;
-const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl }));
+const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl, dbCount }));
 const hookSecret = () => crypto.createHmac('sha256', process.env.BOT_TOKEN.trim()).update('webhook').digest('hex');
 
 async function activeSub(userId) {
@@ -925,7 +943,7 @@ module.exports = async (req, res) => {
       out.kutilayotgan_xabarlar = w.pending_update_count;
       out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
       // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports'];
+      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals'];
       const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
       out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
       if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
@@ -939,8 +957,8 @@ module.exports = async (req, res) => {
 
   try {
     // Chat, kelishuv, baho, shikoyat — api/_deals.js
-    if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals'].some(k => req.query[k] != null)) {
-      const r = await DEALS().route(req, user, isAdmin, send);
+    if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm'].some(k => req.query[k] != null)) {
+      const r = await DEALS().route(req, user, isAdmin, send, res);
       if (r !== false) return;
     }
     if (req.method === 'GET' && req.query.quotes) {
@@ -1346,14 +1364,15 @@ module.exports = async (req, res) => {
         if (recent.length >= limit) return send(429, { error: '24 soatlik limit tugadi (' + limit + ' ta). Tariflar bo‘limiga qarang' });
       }
 
-      await db('posts', {
-        method: 'POST',
+      const [np] = await db('posts', {
+        method: 'POST', headers: { Prefer: 'return=representation' },
         body: JSON.stringify({
           user_id: user.id, cat: b.cat, role: b.role, title, description: desc,
           price, contact, vip: isAdmin && b.vip === true,
           city: city || null, deadline: deadline || null, format: format || null
         })
       });
+      if (np) await DEALS().onNewPost(np).catch(() => {});
       if (!isAdmin) await notify(adminId(), 'YANGI E’LON\n' + b.cat + ' · ' + (b.role === 'Brend' ? 'kerak' : 'xizmat') + '\n' + title + '\n' + price + '\nAloqa: @' + contact + '\nKim: ' + (user.username ? '@' + user.username : user.id));
       return send(201, { ok: true });
     }
