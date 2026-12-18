@@ -1,5 +1,8 @@
 {
   "functions": {
     "api/posts.js": { "maxDuration": 60 }
-  }
+  },
+  "crons": [
+    { "path": "/api/posts?cron=digest", "schedule": "0 5 * * 1" }
+  ]
 }

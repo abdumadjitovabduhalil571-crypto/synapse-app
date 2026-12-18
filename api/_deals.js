@@ -4,6 +4,9 @@
 
 const MSG_MAX = 1000;
 const REF_DAYS = 3;
+const FOUNDERS = 100;                          // birinchi 100 ta profil — «🌱 Asoschi»
+const FOUNDER_UNTIL = '2027-04-01T00:00:00Z';  // asoschilar uchun 0% komissiya shu sanagacha
+const IG_RE = /^[a-z0-9._]{2,30}$/;
 // Brifdagi so'zlar -> yo'nalishlar (aqlli tanlash)
 const SYN = {
   reels: ['Mobilograf', 'Reels-maker', 'Montajchi'], rils: ['Mobilograf', 'Reels-maker'], mobilograf: ['Mobilograf'], video: ['Videograf', 'Mobilograf', 'Montajchi'], ролик: ['Videograf', 'Mobilograf'], видео: ['Videograf', 'Mobilograf'],
@@ -99,6 +102,7 @@ module.exports = function makeDeals(ctx) {
   async function ping(c, to, text, force) {
     const k = String(to) === String(c.a) ? 'a' : 'b', col = k + '_notified';
     if (!force && c[col] && Date.now() - new Date(c[col]).getTime() < 180000) return;
+    if (!force && !(await prefsOf(to)).chat) return;
     await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ [col]: new Date().toISOString() }) }).catch(() => {});
     await say(N(to), text, openBtn(c.id));
   }
@@ -119,6 +123,18 @@ module.exports = function makeDeals(ctx) {
       [[{ text: '✅ To‘landi', callback_data: 'po:' + d.id }]]);
   }
 
+  async function workerFee(workerId) {
+    if (Date.now() >= Date.parse(FOUNDER_UNTIL)) return fee();
+    const [p] = await db('profiles?select=founder&user_id=eq.' + N(workerId)).catch(() => []);
+    return p && p.founder ? 0 : fee();
+  }
+  // Bildirishnoma sozlamalari (jadval yo'q bo'lsa — hammasi yoqiq)
+  async function prefsOf(uid) {
+    const [r] = await db('notif_prefs?select=chat,jobs,digest&user_id=eq.' + N(uid)).catch(() => []);
+    return { chat: !r || r.chat !== false, jobs: !r || r.jobs !== false, digest: !r || r.digest !== false };
+  }
+  const igCode = (uid, h) => 'SYN-' + require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('ig:' + uid + ':' + h).digest('hex').slice(0, 6).toUpperCase();
+  const aktSig = (id, uid) => require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('akt:' + id + ':' + uid).digest('hex').slice(0, 24);
   const dealView = (d, uid) => ({
     id: d.id, chat_id: d.chat_id, title: d.title, details: d.details, price: d.price, deadline: d.deadline, revisions: d.revisions, rev_used: d.rev_used || 0,
     status: d.status, fee: d.fee ?? fee(), by: String(d.by_user) === String(uid) ? 'me' : 'them', role: String(d.client) === String(uid) ? 'client' : 'worker',
@@ -219,7 +235,7 @@ module.exports = function makeDeals(ctx) {
       if (open.length >= 3) return send(400, { error: 'Bu chatda 3 ta ochiq kelishuv bor. Avval ularni yakunlang' });
       if (limited('d' + uid, 3000, 10)) return send(429, { error: 'Biroz kuting' });
       const o = other(c, uid), iAmClient = b.role !== 'worker';
-      const [d] = await ins('deals', { chat_id: c.id, client: iAmClient ? uid : N(o), worker: iAmClient ? N(o) : uid, by_user: uid, title, details, price, deadline, revisions, rev_used: 0, fee: fee(), status: 'offer' });
+      const [d] = await ins('deals', { chat_id: c.id, client: iAmClient ? uid : N(o), worker: iAmClient ? N(o) : uid, by_user: uid, title, details, price, deadline, revisions, rev_used: 0, fee: await workerFee(iAmClient ? N(o) : uid), status: 'offer' });
       await addMsg(c, null, '🤝 Yangi taklif: ' + title + ' — ' + som(price), 'deal', d.id);
       await ping(c, o, '🤝 Sizga kelishuv taklifi: ' + title + '\nNarx: ' + som(price) + (deadline ? '\nMuddat: ' + deadline : ''), true);
       return send(200, { ok: true, deal: dealView(d, uid) });
@@ -320,7 +336,7 @@ module.exports = function makeDeals(ctx) {
       const tier = { basic: 'Basic', standard: 'Standard', premium: 'Premium' }[pk.n] || 'Paket';
       const dl = new Date(Date.now() + (pk.d || 3) * 864e5).toISOString().slice(0, 10);
       const brief = clean(b.brief, 600);
-      const [d] = await ins('deals', { chat_id: c.id, client: uid, worker: N(p.user_id), by_user: uid, title: clean(tier + ': ' + pk.t, 90), details: clean((pk.inc ? 'Paketga kiradi: ' + pk.inc : '') + (brief ? '\nBrif: ' + brief : ''), 800), price: pk.p, deadline: dl, revisions: pk.r || 0, rev_used: 0, fee: fee(), status: 'offer' });
+      const [d] = await ins('deals', { chat_id: c.id, client: uid, worker: N(p.user_id), by_user: uid, title: clean(tier + ': ' + pk.t, 90), details: clean((pk.inc ? 'Paketga kiradi: ' + pk.inc : '') + (brief ? '\nBrif: ' + brief : ''), 800), price: pk.p, deadline: dl, revisions: pk.r || 0, rev_used: 0, fee: await workerFee(p.user_id), status: 'offer' });
       await addMsg(c, null, '📦 Paket buyurtmasi: ' + tier + ' — ' + som(pk.p), 'deal', d.id);
       await ping(c, p.user_id, '📦 Yangi buyurtma: ' + tier + ' «' + pk.t + '» — ' + som(pk.p) + '\nQabul qilish uchun chatni oching.', true);
       return send(200, { chat: c.id });
@@ -432,6 +448,88 @@ module.exports = function makeDeals(ctx) {
       }
       return send(400, { error: 'Noma’lum so‘rov' });
     }
+
+    // ===== Profil statistikasi (faqat egasi ko'radi) =====
+    if (M === 'GET' && q.mystats != null) {
+      if (!need()) return;
+      const d7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      const cnt = p => ctx.dbCount(p).catch(() => 0);
+      const [v7, v30, ca, cb, dw, [p]] = await Promise.all([cnt('profile_views?select=viewer&profile_id=eq.' + uid + '&day=gte.' + d7), cnt('profile_views?select=viewer&profile_id=eq.' + uid + '&day=gte.' + d30),
+        cnt('chats?select=id&a=eq.' + uid), cnt('chats?select=id&b=eq.' + uid), cnt('deals?select=id&worker=eq.' + uid), db('profiles?select=user_id,verified,founder,rating_sum,rating_n,deals_done,ig_handle,packages,videos,avatar_id,bio&user_id=eq.' + uid).catch(() => [])]);
+      const steps = p ? [!!p.avatar_id, (p.bio || '').length >= 60, Array.isArray(p.packages) && p.packages.length > 0, Array.isArray(p.videos) && p.videos.length > 0, !!p.verified] : [];
+      return send(200, { has: !!p, views7: v7, views30: v30, chats: ca + cb, deals: dw, rating: p && p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, done: p ? p.deals_done || 0 : 0, verified: !!(p && p.verified), founder: !!(p && p.founder), ig: p && p.ig_handle || null, complete: steps.length ? Math.round(steps.filter(Boolean).length / steps.length * 100) : 0, missing: ['photo', 'bio', 'packages', 'videos', 'verified'].filter((k, i) => steps.length && !steps[i]), link: appUrl() + '/?u=' + uid });
+    }
+    // ===== Bildirishnoma sozlamalari =====
+    if (q.notif != null) {
+      if (!need()) return;
+      if (M === 'GET') return send(200, await prefsOf(uid));
+      const row = { user_id: uid, chat: b.chat !== false, jobs: b.jobs !== false, digest: b.digest !== false };
+      await db('notif_prefs?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) });
+      return send(200, { ok: true });
+    }
+    // ===== Instagram orqali tasdiqlash: bio'ga kod -> avtomatik tekshiruv, bo'lmasa admin bir bosishda =====
+    if (M === 'POST' && q.igverify != null) {
+      if (!need()) return;
+      const h = String(b.handle || '').trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').toLowerCase();
+      if (!IG_RE.test(h)) return send(400, { error: 'Instagram username noto‘g‘ri' });
+      const [p] = await db('profiles?select=user_id,name,verified&user_id=eq.' + uid);
+      if (!p) return send(400, { error: 'Avval profil yarating' });
+      if (p.verified) return send(200, { verified: true });
+      const code = igCode(uid, h);
+      if (!b.check) return send(200, { code, handle: h });
+      if (limited('ig' + uid, 30000, 4)) return send(429, { error: 'Biroz kutib, qayta tekshiring' });
+      let found = false;
+      try {
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch('https://www.instagram.com/' + h + '/', { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', 'Accept-Language': 'en' } });
+        clearTimeout(tm);
+        if (r.ok) found = (await r.text()).toUpperCase().includes(code);
+      } catch (e) {}
+      if (found) {
+        await db('profiles?user_id=eq.' + uid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ verified: true, ig_handle: h }) });
+        return send(200, { verified: true });
+      }
+      await db('profiles?user_id=eq.' + uid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ig_handle: h }) }).catch(() => {});
+      await say(adminId(), '✔ TASDIQLASH SO‘ROVI\n' + clean(p.name, 60) + ' (ID ' + uid + (user.username ? ', @' + user.username : '') + ')\nInstagram: https://instagram.com/' + h + '\nBio’da kod bo‘lishi kerak: ' + code, [[{ text: '✅ Tasdiqlash', callback_data: 'iv:' + uid }, { text: '❌ Rad etish', callback_data: 'ix:' + uid }]]);
+      return send(200, { pending: true });
+    }
+    // ===== Akt (bajarilgan ish dalolatnomasi) — imzolangan havola =====
+    if (M === 'POST' && q.aktlink != null) {
+      if (!need()) return;
+      if (!isId(b.deal)) return send(400, { error: 'ID noto‘g‘ri' });
+      const [d] = await db('deals?select=id,client,worker,status&id=eq.' + N(b.deal));
+      if (!d || (String(d.client) !== String(uid) && String(d.worker) !== String(uid))) return send(404, { error: 'Kelishuv topilmadi' });
+      if (d.status !== 'done') return send(400, { error: 'Akt faqat yakunlangan ish uchun' });
+      return send(200, { url: appUrl() + '/api/posts?akt=' + d.id + '&u=' + uid + '&s=' + aktSig(d.id, uid) });
+    }
+    if (M === 'GET' && q.akt != null) {
+      const id = String(q.akt), u = String(q.u || ''), sig = String(q.s || '');
+      if (!isId(id) || !isId(u) || sig.length !== 24 || !require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(aktSig(id, u)))) { res.status(403); res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end('Havola noto‘g‘ri'); }
+      const [d] = await db('deals?select=*&id=eq.' + N(id));
+      if (!d || (String(d.client) !== u && String(d.worker) !== u) || d.status !== 'done') { res.status(404); res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end('Topilmadi'); }
+      const ps = await db('profiles?select=user_id,name,username,city&user_id=in.(' + N(d.client) + ',' + N(d.worker) + ')').catch(() => []);
+      const P = id => ps.find(p => String(p.user_id) === String(id)) || {};
+      const H = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const dt = v => v ? new Date(v).toLocaleDateString('uz-UZ', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+      const f = Number(d.fee ?? fee()), net = Math.round(d.price * (100 - f) / 100);
+      const party = (r, p) => '<tr><td>' + r + '</td><td><b>' + H(p.name || 'ID ' + (p.user_id || '')) + '</b>' + (p.username ? ' (@' + H(p.username) + ')' : '') + (p.city ? '<br><small>' + H(p.city) + '</small>' : '') + '</td></tr>';
+      res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Robots-Tag', 'noindex');
+      return res.status(200).end('<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akt №' + d.id + '</title><style>body{font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#111;max-width:720px;margin:0 auto;padding:28px 20px;background:#fff}h1{font-size:22px;margin:0 0 4px}small{color:#666}table{width:100%;border-collapse:collapse;margin:16px 0}td{border:1px solid #ddd;padding:10px;vertical-align:top}td:first-child{width:34%;color:#555}.sum{font-size:20px;font-weight:700}.sig{display:flex;gap:30px;margin-top:40px}.sig div{flex:1;border-top:1px solid #333;padding-top:6px;font-size:13px;color:#444}.btn{display:inline-block;margin-top:24px;padding:12px 20px;border-radius:10px;background:#111;color:#fff;text-decoration:none;font-weight:600}@media print{.btn{display:none}}</style></head><body>' +
+        '<h1>BAJARILGAN ISHLAR DALOLATNOMASI (AKT) №' + d.id + '</h1><small>SYNAPSE platformasi orqali tuzilgan elektron kelishuv · ' + dt(d.done_at || d.updated_at) + '</small>' +
+        '<table>' + party('Buyurtmachi (mijoz)', P(d.client)) + party('Ijrochi', P(d.worker)) +
+        '<tr><td>Bajarilgan ish</td><td><b>' + H(d.title) + '</b>' + (d.details ? '<br><small>' + H(d.details).replace(/\n/g, '<br>') + '</small>' : '') + '</td></tr>' +
+        '<tr><td>Kelishuv sanasi</td><td>' + dt(d.created_at) + '</td></tr><tr><td>To‘lov sanasi</td><td>' + dt(d.paid_at) + '</td></tr><tr><td>Topshirilgan / qabul qilingan</td><td>' + dt(d.delivered_at) + ' / ' + dt(d.done_at) + '</td></tr>' +
+        '<tr><td>Ish qiymati</td><td class="sum">' + H(Number(d.price).toLocaleString('ru-RU')) + ' so‘m</td></tr><tr><td>Platforma komissiyasi</td><td>' + f + '% (ijrochi summasidan)</td></tr><tr><td>Ijrochiga o‘tkaziladigan summa</td><td>' + H(net.toLocaleString('ru-RU')) + ' so‘m</td></tr></table>' +
+        '<p>Yuqorida ko‘rsatilgan ish to‘liq hajmda va belgilangan muddatda bajarildi. Buyurtmachi ish sifati va muddati bo‘yicha e’tirozga ega emas. Ushbu dalolatnoma SYNAPSE platformasida tomonlarning elektron tasdig‘i asosida shakllantirildi.</p>' +
+        '<div class="sig"><div>Buyurtmachi: ' + H(P(d.client).name || '') + '</div><div>Ijrochi: ' + H(P(d.worker).name || '') + '</div></div>' +
+        '<a class="btn" href="javascript:print()">🖨 Chop etish / PDF saqlash</a></body></html>');
+    }
+    // ===== Haftalik dayjest (Vercel cron, dushanba 10:00) =====
+    if (M === 'GET' && q.cron === 'digest') {
+      const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || '')); // haftasiga bir marta: digest_runs takrorni to'xtatadi
+      if (!ok && !isAdmin) return send(401, { error: 'Ruxsat yo‘q' });
+      return send(200, { result: await digest() });
+    }
     return false; // bu modulga tegishli emas
   }
 
@@ -476,8 +574,10 @@ module.exports = function makeDeals(ctx) {
         pros.filter(x => (x.specialties || []).includes(p.cat) && x.busy !== 'away' && String(x.user_id) !== String(p.user_id) && (!p.city || !x.city || String(x.city).toLowerCase().slice(0, 5) === String(p.city).toLowerCase().slice(0, 5)))
           .forEach(x => { if (!to.has(String(x.user_id)) && (!x.alert_at || Date.now() - new Date(x.alert_at).getTime() > 3 * 36e5)) to.set(String(x.user_id), '💼 Sizga mos yangi ish'); });
       }
+      const off = new Set((await db('notif_prefs?select=user_id&jobs=eq.false&limit=5000').catch(() => [])).map(r => String(r.user_id)));
       let n = 0;
       for (const [u, head] of to) {
+        if (off.has(u)) continue;
         if (n >= 40) break; n++;
         await say(N(u), head + ':\n' + p.cat + ' · ' + clean(p.title, 100) + '\n💰 ' + clean(p.price, 40) + (p.city ? ' · 📍 ' + clean(p.city, 40) : ''), [[{ text: '👀 Ko‘rish', web_app: { url: appUrl() + '/?post=' + Number(p.id || 0) } }]]);
         await db('profiles?user_id=eq.' + N(u), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ alert_at: new Date().toISOString() }) }).catch(() => {});
@@ -500,5 +600,45 @@ module.exports = function makeDeals(ctx) {
     } catch (e) { console.error('ref', e.message); }
   }
 
-  return { route, adminButton, onNewPost, onProfileCreated };
+
+  // Haftalik dayjest: hafta kaliti bo'yicha davom etadi (vaqt tugasa — admin «Davom ettirish» bosadi)
+  async function digest() {
+    const started = Date.now(), wk = new Date(Date.now() + 5 * 36e5); const week = wk.getUTCFullYear() + '-' + Math.ceil(((wk - new Date(Date.UTC(wk.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7);
+    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const [posts, camps, profs] = await Promise.all([db('posts?select=cat,role&created_at=gte.' + since + '&limit=2000').catch(() => []), ctx.dbCount('campaigns?select=id&created_at=gte.' + since).catch(() => 0), ctx.dbCount('profiles?select=user_id&created_at=gte.' + since).catch(() => 0)]);
+    const jobs = posts.filter(p => p.role === 'Brend'), by = {}; jobs.forEach(p => { by[p.cat] = (by[p.cat] || 0) + 1; });
+    const top = Object.entries(by).sort((a, z) => z[1] - a[1]).slice(0, 3).map(([c, n]) => '• ' + c + ' — ' + n + ' ta').join('\n');
+    if (!jobs.length && !camps && !profs) return 'ℹ️ Bu hafta yangilik yo‘q — dayjest yuborilmadi';
+    const msg = '📬 SYNAPSE — haftalik dayjest\n\n💼 ' + jobs.length + ' ta yangi ish e’loni' + (camps ? '\n📢 ' + camps + ' ta bloger reklamasi' : '') + (profs ? '\n🆕 ' + profs + ' ta yangi ijrochi' : '') + (top ? '\n\nEng ko‘p so‘ralganlar:\n' + top : '') + '\n\n🎬 Bu hafta yangi senariy bilan biror narsa suratga oling!';
+    const [st] = await db('digest_runs?select=*&week=eq.' + week).catch(() => []);
+    if (st && st.done) return '✅ Bu hafta dayjest allaqachon yuborilgan';
+    let last = st ? Number(st.last_user_id || 0) : 0, sent = st ? st.sent || 0 : 0, complete = true;
+    if (!st) await db('digest_runs', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ week, last_user_id: 0, sent: 0, done: false }) }).catch(() => {});
+    const off = new Set((await db('notif_prefs?select=user_id&digest=eq.false&limit=10000').catch(() => [])).map(r => String(r.user_id)));
+    const kb = { inline_keyboard: [[{ text: '👀 Ishlarni ko‘rish', web_app: { url: appUrl() } }]] };
+    for (;;) {
+      if (Date.now() - started > 45000) { complete = false; break; }
+      const users = await db('bot_users?select=user_id,chat_id&active=eq.true&user_id=gt.' + last + '&order=user_id.asc&limit=250').catch(() => []);
+      if (!users.length) break;
+      const list = users.filter(u => !off.has(String(u.user_id)));
+      for (let i = 0; i < list.length; i += 25) {
+        const r = await Promise.all(list.slice(i, i + 25).map(u => tg('sendMessage', { chat_id: u.chat_id, text: msg, reply_markup: kb }).then(() => 1, () => 0)));
+        sent += r.reduce((a, x) => a + x, 0);
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      last = Number(users[users.length - 1].user_id);
+      await db('digest_runs?week=eq.' + week, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_user_id: last, sent }) }).catch(() => {});
+    }
+    await db('digest_runs?week=eq.' + week, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ done: complete, sent, last_user_id: last }) }).catch(() => {});
+    if (!complete) await say(adminId(), '⏸ Dayjest qisman yuborildi (' + sent + ' ta). Davom ettirish:', [[{ text: '▶️ Davom ettirish', callback_data: 'dg:1' }]]);
+    return (complete ? '✅ Dayjest yuborildi: ' : '⏸ Qisman: ') + sent + ' ta';
+  }
+  async function igButton(kind, id) {
+    if (!isId(id)) return 'ID noto‘g‘ri';
+    if (kind === 'iv') { await db('profiles?user_id=eq.' + N(id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ verified: true }) }); await say(N(id), '✔ Profilingiz tasdiqlandi! Endi ismingiz yonida ✔ belgisi turadi.'); return '✅ Tasdiqlandi'; }
+    if (kind === 'ix') { await say(N(id), 'Tasdiqlash amalga oshmadi: bio’da kod topilmadi. Kodni Instagram bio’ga qo‘yib, qayta urinib ko‘ring.'); return '❌ Rad etildi'; }
+    return null;
+  }
+
+  return { route, adminButton, onNewPost, onProfileCreated, digest, igButton };
 };
