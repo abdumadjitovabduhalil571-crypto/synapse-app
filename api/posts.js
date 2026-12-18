@@ -513,7 +513,7 @@ async function grantScen(userId, charge, method) {
   SCEN_C.delete(String(userId));
   await db('scen_access', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ user_id: Number(userId), charge_id: charge || null, method }) });
 }
-const LIMITS = { free: 3, middle: 10, pro: 30 }; // 24 soatda e'lon soni
+const LIMITS = { free: 15, middle: 40, pro: 100 }; // 24 soatda e'lon soni — bozor boshida e'lon cheklanmaydi, faqat spamdan himoya
 
 // Telegram foydalanuvchisini tekshirish (soxtalashtirib bo'lmaydi)
 function getUser(initData) {
@@ -1125,12 +1125,12 @@ module.exports = async (req, res) => {
       } catch (e) { return send(200, { items: [] }); }
     }
     if (req.method === 'GET' && req.query.scen) {
-      if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
-      if (!isAdmin && !(await hasScen(user.id))) return send(200, { locked: true });
+      // Senariylar hamma uchun BEPUL — ilhom va bozorga kirish eshigi
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       const id = Number(req.query.id);
       if (id) { const one = SCN.get(id); return one ? send(200, one) : send(404, { error: 'Topilmadi' }); }
       const r = SCN.list({ cat: String(req.query.cat || ''), style: String(req.query.style ?? ''), q: String(req.query.q || '').slice(0, 60), page: Math.max(0, Number(req.query.page) || 0) });
-      return send(200, { ...r, all: SCN.TOTAL, cats: SCN.CATS, styles: SCN.STYLES, owner: isAdmin });
+      return send(200, { ...r, all: SCN.TOTAL, cats: SCN.CATS, styles: SCN.STYLES, owner: false });
     }
     if (req.method === 'GET') {
       if (req.query.fresh) feedC = null;
