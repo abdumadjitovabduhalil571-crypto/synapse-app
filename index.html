@@ -798,6 +798,56 @@ html{overflow-x:hidden}
 .me-t span{font-size:20px}.me-t b{font-size:14px}.me-t small{font-size:11px;opacity:.6}
 .lnk{display:block;width:100%;margin-top:8px;background:none;border:0;color:rgba(246,226,176,.7);font-size:11.5px;text-decoration:underline;cursor:pointer}
 @media (max-width:360px){.adm-g{grid-template-columns:repeat(2,1fr)}.adm-m{grid-template-columns:1fr}.pk-ed-g{grid-template-columns:1fr 1fr 1fr}}
+/* ===== ILHOM: Senariylar, Lenta ilhomi, iliqroq dizayn ===== */
+.pk-kind{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.pk-kind .key{font-size:13px;padding:12px 8px}
+.gold-file{border-color:rgba(232,201,135,.6)!important;color:#f3dca0}
+.lnk.inl{display:inline;width:auto;margin:0;padding:0;font-size:12px;color:#e8c987}
+.scn-head{margin:4px 2px 14px}.scn-h{font-family:'Unbounded',sans-serif;font-weight:700;font-size:25px;line-height:1.2;margin-top:6px;background:linear-gradient(100deg,#fff 20%,#f6e2b0 60%,#c9a050);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scn-feat{position:relative;overflow:hidden;border-radius:26px;padding:20px 18px 16px;margin-bottom:14px;border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.45);cursor:pointer}
+.scn-feat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55));pointer-events:none}
+.scn-feat>*{position:relative;z-index:1}
+.scn-feat .scn-ic{font-size:44px;margin:10px 0 4px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));animation:scnFloat 5s ease-in-out infinite}
+@keyframes scnFloat{50%{transform:translateY(-6px) rotate(-3deg)}}
+.scn-ft{font-family:'Unbounded',sans-serif;font-weight:700;font-size:21px;line-height:1.25;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.scn-fi{font-size:14px;line-height:1.5;color:rgba(255,255,255,.88);margin-top:8px}
+.scn-q{font-size:13.5px;font-style:italic;line-height:1.45;color:#f6e2b0;margin-top:10px;padding-left:10px;border-left:2px solid rgba(246,226,176,.6)}
+.scn-fm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}.scn-fm span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff}
+.scn-fm b{margin-left:auto;font-size:13px;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#f6e2b0,#c9a050);color:#17120a}
+#scenCats,#scenStyles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}#scenCats::-webkit-scrollbar,#scenStyles::-webkit-scrollbar{display:none}#scenCats .key,#scenStyles .key{flex:0 0 auto}
+.scn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scn-p{position:relative;overflow:hidden;min-height:178px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;padding:14px 12px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.1);color:#fff;text-align:left;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:transform .2s}
+.scn-p:active{transform:scale(.97)}
+.scn-p::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.6));pointer-events:none}
+.scn-p>*{position:relative;z-index:1}
+.scn-p .scn-ic{position:absolute;top:12px;right:10px;font-size:30px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.scn-p b{font-size:14.5px;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.6)}.scn-p small{font-size:11.5px;opacity:.8}.scn-p em{font-style:normal;font-size:10.5px;opacity:.7;margin-top:2px}
+.scn-n{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.4)}
+.scn-p .sc-pb{position:absolute;top:38px;left:12px}.scn-fv{position:absolute;top:44px;right:12px;font-size:14px}
+.scn-top{border-radius:24px;padding:18px 16px;margin-bottom:12px;border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.scn-tt{font-family:'Unbounded',sans-serif;font-weight:700;font-size:22px;line-height:1.25;margin:6px 0 2px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.scn-idea{font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.92);margin-top:8px}
+.scn-mood{display:flex;align-items:center;gap:6px;margin-top:12px}.scn-mood i{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 10px rgba(0,0,0,.3)}.scn-mood small{font-size:11px;opacity:.7;margin-left:4px}
+.scn-tips .tip-r{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}.scn-tips .tip-r:first-of-type{border-top:0}
+.tip-r b{flex:0 0 24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;background:linear-gradient(135deg,#f6e2b0,#c9a050);color:#17120a}.tip-r span{font-size:14px;line-height:1.45}
+.scn-ch{margin:12px 0;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,138,76,.16),rgba(232,201,135,.08));border:1px solid rgba(255,170,100,.35)}
+.scn-cht{font-size:15px;font-weight:700;line-height:1.4;margin-top:6px}.scn-ch .btn{margin-top:10px}
+.scn-pro{margin:12px 0;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(232,201,135,.3)}.scn-pro b{display:block;font-size:15px}.scn-pro small{display:block;font-size:12.5px;opacity:.75;margin:4px 0 10px;line-height:1.4}
+.inspo{position:relative;overflow:hidden;border-radius:24px;padding:16px;margin:0 0 14px;border:1px solid rgba(255,255,255,.12);cursor:pointer;box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.inspo::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.07),transparent 30%);animation:inspoSpin 14s linear infinite;pointer-events:none}
+@keyframes inspoSpin{to{transform:rotate(360deg)}}
+.inspo>*{position:relative;z-index:1}
+.inspo-g{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f6e2b0}
+.inspo-q{font-family:'Unbounded',sans-serif;font-weight:600;font-size:17px;line-height:1.4;margin:8px 0 12px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.inspo-b{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.inspo-b .scn-ic{font-size:26px}.inspo-b div{flex:1;min-width:0}.inspo-b small{display:block;font-size:10.5px;opacity:.7}.inspo-b b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inspo-b i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f6e2b0,#c9a050);color:#17120a;font-size:13px}
+/* iliqroq, jonliroq umumiy kayfiyat */
+.hero-h{background:linear-gradient(100deg,#fff 30%,#f6e2b0 70%,#d9b26a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.amb i:nth-child(1){background:radial-gradient(closest-side,rgba(255,190,110,.2),transparent 70%)}
+.amb i:nth-child(3){background:radial-gradient(closest-side,rgba(255,120,90,.1),transparent 70%)}
+.tab.active>*{animation:riseIn .5s cubic-bezier(.2,.8,.2,1) both}.tab.active>*:nth-child(2){animation-delay:.04s}.tab.active>*:nth-child(3){animation-delay:.08s}.tab.active>*:nth-child(4){animation-delay:.12s}.tab.active>*:nth-child(5){animation-delay:.16s}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.inspo::after,.scn-feat .scn-ic,.tab.active>*{animation:none}}
 /* ===== Vision Coffee: burchakdagi doira + kirish animatsiyasi ===== */
 .cf-orb{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#3a2a17,#120d08 70%);box-shadow:0 0 0 1.5px #e8c987,0 4px 14px rgba(232,201,135,.28);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .cf-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(232,201,135,.55);animation:cfRing 2.6s ease-out infinite;pointer-events:none}
@@ -1287,12 +1337,9 @@ function shell() {
 
   <div id="tab-feed" class="tab">
     <div class="hero"><div class="hero-tag">${esc(t('hero_tag'))}</div><div class="hero-h">${esc(t('hero_h'))}</div><div class="stats" id="homeStats"></div></div>
-    <button type="button" class="adc tap" data-act="ad" data-ad="feed"></button>
     ${matchCta()}
     <div class="tiles" id="homeRoles"></div>
     <div class="soon" id="homeSoon"></div>
-    <button type="button" class="key help-row" id="helpRow" data-act="help"></button>
-    <div class="cta" id="feedCta"></div>
     <div id="homeRows"></div>
     <div class="sec-title">${esc(t('all_posts'))}</div>
     <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
@@ -1304,7 +1351,6 @@ function shell() {
   </div>
 
   <div id="tab-people" class="tab">
-    <button type="button" class="adc tap" data-act="ad" data-ad="people"></button>
     <div class="seg" id="peopleSeg"></div>
     <div class="cta" id="peopleCta"></div>
     <div class="row2"><input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}"><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"></div>
@@ -1316,7 +1362,6 @@ function shell() {
   </div>
 
   <div id="tab-art" class="tab">
-    <button type="button" class="adc tap" data-act="ad" data-ad="art"></button>
     <div class="cta" id="artCta"></div>
     <input id="artSearch" type="search" placeholder="${esc(t('search_art'))}" value="${esc(S.art.q)}">
     <div class="chips" id="artStyles"></div>
@@ -1373,7 +1418,7 @@ function showTab(tab, keep) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
   document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === (NAV_OF[tab] || tab)));
   requestAnimationFrame(movePill);
-  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); if (!S.top) loadTop(); }
+  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); if (!S.top) loadTop(); if (!S.inspo) loadInspo(); }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
   if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
   if (tab === 'post') renderPostForm();
@@ -1396,8 +1441,8 @@ const ROLES = [
 ];
 function renderHomeTiles() {
   $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" class="key" data-act="role" data-i="' + i + '"><span class="ic">' + r[1] + '</span>' + esc(t(r[0])) + '</button>').join('');
-  $('homeSoon').innerHTML = adTile() + SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
-  $('helpRow').textContent = '💬 ' + t('help_btn');
+  $('homeSoon').innerHTML = SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
+
 }
 async function loadHome(n) {
   try { S.home = await api(P + '&home=1' + (fr() ? '&fresh=1' : '')); cset('home', S.home); }
@@ -1699,9 +1744,10 @@ async function loadNews() {
 function renderHome() {
   const d = S.home;
   const keys = ['profiles', 'works', 'artists', 'posts'];
-  if (!d) { $('homeStats').innerHTML = keys.map(k => '<div><b class="shim">0</b><span>' + esc(t('st_' + k)) + '</span></div>').join(''); return; }
+  if (!d) { $('homeStats').style.display = 'none'; $('homeStats').innerHTML = keys.map(k => '<div><b class="shim">0</b><span>' + esc(t('st_' + k)) + '</span></div>').join(''); return; }
   if (!$('homeStats').querySelector('b[data-k]')) $('homeStats').innerHTML = keys.map(k => '<div><b data-k="' + k + '" data-v="0">0</b><span>' + esc(t('st_' + k)) + '</span></div>').join('');
   keys.forEach(k => { const b = $('homeStats').querySelector('b[data-k="' + k + '"]'); if (b) countUp(b, Number(d.stats[k]) || 0); });
+  $('homeStats').style.display = (Number(d.stats.profiles) || 0) >= 1000 ? '' : 'none';
   let h = '';
   if (d.profiles.length) {
     h += '<div class="sec-title">' + esc(t('new_profiles')) + '</div><div class="hs">' + d.profiles.map(p =>
@@ -1709,11 +1755,7 @@ function renderHome() {
   } else {
     h += '<div class="card"><div class="title">' + esc(t('first')) + '</div><div class="desc">' + esc(t('first_d')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="me">' + esc(t('create_profile')) + '</button></div>';
   }
-  if (d.art.length) {
-    h += '<div class="sec-title">' + esc(t('art_sale')) + '<button type="button" data-act="tab" data-v="art">' + esc(t('all')) + '</button></div><div class="hs">' + d.art.map(w =>
-      '<button type="button" class="ma" data-act="open-art-id" data-id="' + Number(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '<div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></button>').join('') + '</div>';
-  }
-  $('homeRows').innerHTML = newsBlock() + topBlock() + h;
+  $('homeRows').innerHTML = inspoBlock() + newsBlock() + topBlock() + h;
 }
 
 // ============ LENTA ============
@@ -1726,7 +1768,7 @@ function buildFeedCats() {
 }
 function renderFeedTypes() {
   const ty = [['', 'f_all'], ['need', 'f_need'], ['offer', 'f_offer'], ['vip', 'f_vip'], ['fav', 'f_fav']];
-  $('feedTypes').innerHTML = ty.map(([v, k]) => '<button type="button" class="key ' + (S.feed.type === v ? 'on' : '') + '" data-act="feed-type" data-v="' + v + '">' + esc(t(k)) + '</button>').join('');
+  $('feedTypes').innerHTML = ty.map(([v, k]) => '<button type="button" class="key ' + (S.feed.type === v ? 'on' : '') + '" data-act="feed-type" data-v="' + v + '">' + esc(t(k)) + '</button>').join('') + '<button type="button" class="key" data-act="ads">📢 ' + esc(L3('Bloger reklamasi', 'Реклама', 'Influencer ads')) + '</button>';
 }
 async function loadFeed() {
   let same = false;
@@ -1953,8 +1995,8 @@ async function openProfile(id) {
     S.pcfg = p.avatar_cfg || null;
     setSheet(`
       <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
-        ${p.avatar_cfg ? '<div id="pvAv" class="pv-av">' + avFlip(pa.avatar || '', p.avatar_cfg) + '</div>' + emoRow(p.avatar_cfg, 'pvAv') : ''}
-        <div class="p-head">${p.avatar_cfg ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div>${p.rating_n || p.deals_done ? '<div class="trust">' + trustLine({ rating: p.rating_n ? p.rating_sum / p.rating_n : 0, reviews: p.rating_n, done: p.deals_done }) + (p.rating_n >= 3 && p.rating_sum / p.rating_n >= 4.7 ? ' · <span class="lvl">🏅 Top</span>' : (p.deals_done || 0) >= 3 ? ' · <span class="lvl">🛡 ' + esc(L3('Ishonchli', 'Надёжный', 'Trusted')) + '</span>' : '') + '</div>' : '<div class="trust new">🌱 ' + esc(L3('Yangi ijrochi', 'Новый исполнитель', 'New creator')) + '</div>'}</div></div>
+        ${p.avatar_cfg && !p.avatar_id ? '<div id="pvAv" class="pv-av">' + avFlip('', p.avatar_cfg) + '</div>' + emoRow(p.avatar_cfg, 'pvAv') : ''}
+        <div class="p-head">${p.avatar_cfg && !p.avatar_id ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div>${p.rating_n || p.deals_done ? '<div class="trust">' + trustLine({ rating: p.rating_n ? p.rating_sum / p.rating_n : 0, reviews: p.rating_n, done: p.deals_done }) + (p.rating_n >= 3 && p.rating_sum / p.rating_n >= 4.7 ? ' · <span class="lvl">🏅 Top</span>' : (p.deals_done || 0) >= 3 ? ' · <span class="lvl">🛡 ' + esc(L3('Ishonchli', 'Надёжный', 'Trusted')) + '</span>' : '') + '</div>' : '<div class="trust new">🌱 ' + esc(L3('Yangi ijrochi', 'Новый исполнитель', 'New creator')) + '</div>'}</div></div>
         ${statusLine(p)}
         ${mkView(p.mediakit)}
         <div class="pills" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat">' + esc(cat(x)) + '</span>').join('')}</div>
@@ -2083,9 +2125,9 @@ function tplFor(c) {
 // ============ HAR BO'LIMDA ALOHIDA "POST" TUGMALARI ============
 const MOBI_CATS = ['Mobilograf', 'Reels-maker'];
 function renderCtas() {
-  if (!$('feedCta')) return;
+  if (!$('peopleCta')) return;
   const k = (act, label, extra, cls) => '<button type="button" class="key ' + (cls || '') + '" data-act="' + act + '" ' + (extra || '') + '>' + esc(label) + '</button>';
-  $('feedCta').innerHTML = k('post-for', t('btn_need'), 'data-role="Brend" data-cat="' + esc(S.feed.cat) + '"', 'gold') + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(S.feed.cat) + '"') + k('post-for', t('btn_mobi'), 'data-role="Brend" data-cat="Mobilograf"', 'mobi full');
+  if ($('feedCta')) $('feedCta').innerHTML = k('post-for', t('btn_need'), 'data-role="Brend" data-cat="' + esc(S.feed.cat) + '"', 'gold') + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(S.feed.cat) + '"') + k('post-for', t('btn_mobi'), 'data-role="Brend" data-cat="Mobilograf"', 'mobi full');
   const p = S.people, showMobi = p.group === 'media' || MOBI_CATS.includes(p.spec);
   $('peopleCta').innerHTML = k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(p.spec) + '"', 'gold') + k('goto-portfolio', t('btn_portfolio')) + (showMobi ? k('post-for', t('btn_mobi'), 'data-role="Ijrochi" data-cat="Mobilograf"', 'mobi full') : '');
   $('artCta').innerHTML = k('goto-sell', t('btn_sell'), '', 'gold') + k('post-for', t('btn_order'), 'data-role="Brend" data-cat="Rassom (buyurtma)"');
@@ -2145,7 +2187,7 @@ function renderPostForm() {
   if ($('postTitle')) return; // yozilayotgan matn o'chib ketmasin
   let pf = S.pf, dr = null;
   if (!pf.fresh) { dr = loadDraft(); if (dr) { pf = S.pf = { cat: dr.cat, role: dr.role, x: dr.x || {}, fresh: false }; } }
-  $('postBox').innerHTML = `<div class="card"><div class="title" style="margin-bottom:12px">${esc(t('new_post'))}</div>
+  $('postBox').innerHTML = `<div class="pk-kind"><button type="button" class="key on">📣 ${esc(L3('Ish / xizmat e’loni', 'Объявление', 'Job / service'))}</button><button type="button" class="key" data-act="ads">📢 ${esc(L3('Bloger reklamasi', 'Реклама у блогеров', 'Influencer ads'))}</button></div><div class="card"><div class="title" style="margin-bottom:12px">${esc(t('new_post'))}</div>
     <label class="f">${esc(t('post_type'))}</label>
     <select id="postType"><option value="Brend">${esc(t('ty_need'))}</option><option value="Ijrochi">${esc(t('ty_offer'))}</option></select>
     <label class="f">${esc(t('direction'))}</label><select id="postCat">${S.catOpts}</select>
@@ -2222,7 +2264,7 @@ function favGet() { try { const a = JSON.parse(localStorage.getItem('syn_scen_fa
 function favSet(s) { try { localStorage.setItem('syn_scen_fav', JSON.stringify([...s])); } catch (e) {} }
 const favChip = () => '<button type="button" class="key ' + (S.scen.favOnly ? 'on' : '') + '" data-act="scen-favonly">' + esc(t('fav_only')) + '</button>';
 function renderMeTabs() {
-  $('meTabs').innerHTML = [['profile', 'me_profile'], ['works', 'me_works'], ['note', 'note_t']].map(([k, n]) => '<button type="button" class="key ' + (S.meTab === k ? 'on' : '') + '" data-act="me-tab" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
+  $('meTabs').innerHTML = [['profile', 'me_profile'], ['works', 'me_works']].map(([k, n]) => '<button type="button" class="key ' + (S.meTab === k ? 'on' : '') + '" data-act="me-tab" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
 }
 function resetDraft() {
   const p = S.me && S.me.profile;
@@ -2237,7 +2279,8 @@ function renderMe() {
   if (S.meError) { box.innerHTML = '<div class="card"><div class="title">' + esc(S.meError) + '</div><button type="button" class="key btn block" data-act="retry-me">' + esc(t('retry')) + '</button></div>'; return; }
   if (!S.me) return;
   if (!S.draft) resetDraft();
-  box.innerHTML = S.meTab === 'profile' ? profileForm() : S.meTab === 'note' ? noteTab() : worksTab();
+  if (S.meTab === 'note') S.meTab = 'profile';
+  box.innerHTML = S.meTab === 'profile' ? profileForm() : worksTab();
 }
 function specChips() {
   const d = S.draft;
@@ -2258,7 +2301,7 @@ function profileForm() {
     <label class="f">${esc(t('who'))}</label>
     <div class="seg three">${kinds.map(([k, n]) => '<button type="button" class="key ' + (d.kind === k ? 'on' : '') + '" data-act="kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('')}</div>
     ${hasWorks ? '<div class="hint">' + esc(t('kind_lock')) + '</div>' : ''}
-    <div class="avb-pick"><label class="file"><input type="file" accept="image/*" data-file="avatar">${esc(t('avatar_pick'))}</label><button type="button" class="key gold btn" data-act="avb-open">✨ ${esc(t('avb_make'))}</button></div>
+    <div class="avb-pick"><label class="file gold-file"><input type="file" accept="image/*" data-file="avatar">📷 ${esc(L3('Haqiqiy rasmingizni qo‘ying', 'Добавьте настоящее фото', 'Add your real photo'))}</label></div><div class="hint">${esc(L3('Haqiqiy yuzli profillarga 3 barobar ko‘p yozishadi.', 'Профилям с реальным фото пишут втрое чаще.', 'Profiles with a real face get 3× more messages.'))} <button type="button" class="lnk inl" data-act="avb-open">${esc(L3('Rasm yo‘qmi? Avatar yarating', 'Нет фото? Создайте аватар', 'No photo? Make an avatar'))}</button></div>
     <div id="avWrap">${avFlip(d.prev, d.avatar_cfg, true)}</div>
     ${f('name', t('f_name'), t('f_name_ph'), 60)}
     <label class="f">${esc(d.kind === 'artist' ? t('f_style') : t('f_dir'))} ${esc(t('f_specs'))}</label>
@@ -2701,7 +2744,6 @@ const fmtN = n => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ').replace(/
 async function loadScen(force) {
   const box = $('scenBox'); if (!box) return;
   if (S.scen.locked === false && !force) return renderScen();
-  if (!S.initData) { S.scen.locked = true; return renderScen(); }
   box.innerHTML = '<div class="card"><div class="title">' + esc(t('loading')) + '</div></div>';
   try {
     const d = await api('/api/posts?scen=1&page=0');
@@ -2721,47 +2763,29 @@ async function scenFetch(reset) {
   } catch (e) { toast(errMsg(e.message)); }
   renderScenList(reset);
 }
+const moodBg = m => { const c = Array.isArray(m) && m.length >= 3 && m.every(v => /^#[0-9a-f]{6}$/i.test(v)) ? m : ['#e8c987', '#3a2a17', '#0b0806']; return 'radial-gradient(120% 90% at 85% 0%,' + c[0] + '55,transparent 60%),linear-gradient(160deg,' + c[1] + ' 0%,' + c[2] + ' 100%)'; };
+const scenOfDay = items => items && items.length ? items[Math.floor((Date.now() + 5 * 36e5) / 864e5) % items.length] : null;
 function renderScen() {
   const box = $('scenBox'); if (!box) return;
-  if (S.scen.locked !== false) {
-    const pr = S.pay && S.pay.products && S.pay.products.scen;
-    box.innerHTML = '<div class="card vip vault"><div class="orb">🔒</div><div class="hero-tag">' + esc(t('n_scen')) + '</div><div class="title" style="font-size:22px;margin:6px 0">' + esc(t('sc_lock_t')) + '</div><div class="desc">' + esc(t('sc_lock_s')) + '</div>' +
-      '<div class="feat">' + ['sc_f1', 'sc_prev_n', 'sc_f2', 'sc_f3', 'sc_f4', 'sc_f5'].map(k => '<div>' + esc(t(k)) + '</div>').join('') + '</div>' +
-      (S.pay && !S.pay.scenSale ? (pr ? '<div class="big-g">' + esc(money(pr.uzs)) + '</div>' : '') + '<div class="key gold btn block" style="pointer-events:none">' + esc(t('soon_badge')) + '</div>' : pr ? '<div class="big-g">⭐ ' + pr.stars + '</div><div class="desc" style="margin-bottom:6px">≈ ' + esc(money(pr.uzs)) + '</div>' + payButtons('scen', 0) : '<div class="desc">' + esc(S.initData ? t('loading') : t('sc_tg')) + '</div>') + '</div>' +
-      '<div class="sec-title">' + esc(t('sc_sample')) + '</div><div class="teaser">' +
-      [['#1', 'Restoran: kechki zal — oldin / keyin', 'Sinematik · 20 s'], ['#2', 'Kofe-shop: qahva tayyorlash (ASMR)', 'Jarayon · 25 s'], ['#7', 'Ko‘chmas mulk: xonadon taqdimoti', 'Minimalistik · 30 s']].map(x => '<div class="card scn"><div class="n" style="width:auto;padding:0 8px;font-size:10.5px">' + x[0] + '</div><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>';
-    return;
-  }
-  box.innerHTML = '<div class="title" style="font-size:22px;margin:2px 2px 2px">' + esc(t('n_scen')) + '</div><div class="desc" style="margin:0 2px 12px" id="scenCount"></div>' +
-    '<input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div id="scenHero"><div class="card hero-scn"><div class="hero-tag">▶ SYNAPSE · SENARIYLAR</div><video class="demo-vid" src="img/senariy-demo.mp4" poster="img/senariy-poster.jpg" autoplay muted loop playsinline preload="auto"></video></div></div><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div id="scenList"></div>';
+  box.innerHTML = '<div class="scn-head"><div class="hero-tag">🎬 ' + esc(L3('SENARIYLAR · BEPUL', 'СЦЕНАРИИ · БЕСПЛАТНО', 'SCRIPTS · FREE')) + '</div><div class="scn-h">' + esc(L3('Bugun nima suratga olasan?', 'Что снимешь сегодня?', 'What will you shoot today?')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('10 ta kinematik senariy: g‘oya, kadrlar, kamera, yorug‘lik va musiqa. Oling — suratga oling — ilhom bering.', '10 кинематографичных сценариев: идея, кадры, камера, свет, музыка.', '10 cinematic scripts: idea, shots, camera, light and music.')) + '</div></div>' +
+    '<div id="scenFeat"></div><input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div class="desc" style="margin:0 2px 8px" id="scenCount"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
-  loadHero();
-}
-async function loadHero() {
-  const first = S.scen.items && S.scen.items[0];
-  if (!first || !$('scenHero')) return;
-  try {
-    const x = await api('/api/posts?scen=1&id=' + first.id);
-    if (!$('scenHero') || x.locked) return;
-    $('scenHero').insertAdjacentHTML('beforeend', '<div class="card hero-scn"><div class="hero-tag">▶ ' + esc(t('sc_prev')) + ' · #' + fmtN(x.id) + '</div><div class="title" style="font-size:18px;margin:2px 0 10px">' + esc(x.format) + '</div><div class="prev big"><canvas id="prevCv"></canvas><button type="button" class="prev-b" id="prevBtn" data-act="prev-toggle">❚❚</button></div></div>');
-    PREV.start(x);
-  } catch (e) { /* ro'yxat baribir ishlaydi */ }
 }
 function renderScenList(head) {
   const sc = S.scen; if (!$('scenList')) return;
   if (head) {
-    $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.cats).map(c => '<button type="button" class="key ' + (sc.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('') + favChip();
+    $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.cats).map(c => '<button type="button" class="key ' + (sc.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + (c.id ? (NICHE_IC[c.id] || '🎬') + ' ' : '') + esc(c.name) + '</button>').join('') + favChip();
     $('scenStyles').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.styles).map(c => '<button type="button" class="key ' + (sc.style === c.id ? 'on' : '') + '" data-act="scen-style" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
   }
-  $('scenCount').textContent = t('sc_count', { n: fmtN(sc.total) }) + (sc.total !== sc.all ? ' / ' + fmtN(sc.all) : '') + (sc.owner ? t('sc_owner') : '');
-  let rec = []; try { rec = JSON.parse(localStorage.getItem('syn_sc_recent') || '[]'); } catch (e) {}
-  const pick = sc.items.length ? sc.items[Math.floor(Date.now() / 864e5) % sc.items.length] : null;
-  const top = (!sc.q && !sc.cat && sc.style === '' && !sc.favOnly && pick ? '<div class="card tap scn-day" data-act="scen-open" data-id="' + pick.id + '"><span class="hero-tag">⭐ ' + esc(['Bugungi senariy', 'Сценарий дня', 'Scenario of the day'][LI]) + '</span><b>#' + fmtN(pick.id) + ' · ' + esc(pick.title) + '</b></div>' : '') +
-    (rec.length && !sc.q ? '<div class="sc-rec"><span>🕘</span>' + rec.map(r => '<button type="button" data-act="scen-recent" data-id="' + Number(r.id) + '">#' + Number(r.id) + ' ' + esc(String(r.t).slice(0, 24)) + '</button>').join('') + '</div>' : '');
+  $('scenCount').textContent = t('sc_count', { n: fmtN(sc.total) }) + (sc.total !== sc.all ? ' / ' + fmtN(sc.all) : '');
+  const d = !sc.q && !sc.cat && sc.style === '' && !sc.favOnly ? scenOfDay(sc.items) : null;
+  if ($('scenFeat')) $('scenFeat').innerHTML = d ? '<div class="scn-feat tap" data-act="scen-open" data-id="' + Number(d.id) + '" style="background:' + moodBg(d.mood) + '"><span class="hero-tag">⭐ ' + esc(L3('Bugungi senariy', 'Сценарий дня', 'Scenario of the day')) + '</span><div class="scn-ic">' + (NICHE_IC[d.catId] || '🎬') + '</div><div class="scn-ft">' + esc(d.title) + '</div><div class="scn-fi">' + esc(d.idea || '') + '</div>' + (d.quote ? '<div class="scn-q">“' + esc(d.quote) + '”</div>' : '') + '<div class="scn-fm"><span>⏱ ' + Number(d.dur) + ' s</span><span>🎞 ' + Number(d.shots || 0) + ' ' + esc(L3('kadr', 'кадров', 'shots')) + '</span><span>' + esc(d.diff) + '</span><b>▶ ' + esc(L3('Ochish', 'Открыть', 'Open')) + '</b></div></div>' : '';
   const pb = id => { const o = scSt(id), p = scPct(o); return p ? '<span class="sc-pb' + (p === 100 ? ' full' : '') + '">' + (p === 100 ? '✓' : p + '%') + '</span>' : ''; };
-  $('scenList').innerHTML = top + (sc.items.filter(x => !sc.favOnly || favGet().has(String(x.id))).map(x => '<div class="card tap scn" data-act="scen-open" data-id="' + x.id + '"><div class="n" style="width:auto;min-width:44px;padding:0 8px;font-size:10.5px">#' + fmtN(x.id) + '</div><div style="min-width:0"><b>' + esc(x.title) + '</b><small>' + esc(x.variant) + ' · ' + esc(x.diff) + '</small></div>' + pb(x.id) + '<button type="button" class="key btn sm" data-act="scen-fav" data-id="' + Number(x.id) + '" aria-label="save">' + (favGet().has(String(x.id)) ? '⭐' : '☆') + '</button></div>').join('') || '<div class="card"><div class="desc">—</div></div>') +
-    (sc.items.length < sc.total ? '<button type="button" class="key btn block" data-act="scen-more">' + esc(t('sc_more')) + '</button>' : '');
+  const fav = favGet();
+  const list = sc.items.filter(x => !sc.favOnly || fav.has(String(x.id)));
+  $('scenList').innerHTML = list.length ? '<div class="scn-grid">' + list.map(x => '<button type="button" class="scn-p" data-act="scen-open" data-id="' + Number(x.id) + '" style="background:' + moodBg(x.mood) + '"><span class="scn-n">#' + Number(x.id) + '</span>' + pb(x.id) + (fav.has(String(x.id)) ? '<span class="scn-fv">⭐</span>' : '') + '<span class="scn-ic">' + (NICHE_IC[x.catId] || '🎬') + '</span><b>' + esc(x.title) + '</b><small>' + esc(x.format || x.variant) + '</small><em>⏱ ' + Number(x.dur) + ' s · ' + esc(x.diff) + '</em></button>').join('') + '</div>'
+    : '<div class="empty">' + esc(sc.favOnly ? L3('Sevimlilar hali yo‘q — ☆ bosing', 'Избранного пока нет', 'No favourites yet') : t('no_posts')) + '</div>';
 }
 
 // ============ VIDEO-NAMUNA: har bir senariy kadrlarini jonli ko'rsatadi ============
@@ -2884,7 +2908,8 @@ async function scenSheet(id) {
   setTimeout(() => PREV.start(x), 30);
   const L = a => '<ul class="ul">' + a.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>';
   const W = ['Tayyorlik', 'Готовность', 'Readiness'][LI];
-  setSheet('<div class="card"><div class="hero-tag">#' + fmtN(x.id) + ' · ' + esc(x.cat) + '</div><div class="title" style="font-size:22px;margin:4px 0 10px">' + esc(x.format) + '</div>' +
+  const mood = Array.isArray(x.mood) ? x.mood.filter(v => /^#[0-9a-f]{6}$/i.test(v)) : [];
+  setSheet('<div class="scn-top" style="background:' + moodBg(x.mood) + '"><div class="hero-tag">#' + fmtN(x.id) + ' · ' + esc(x.cat) + ' · ' + esc(x.format) + '</div><div class="scn-tt">' + esc(x.title) + '</div>' + (x.idea ? '<div class="scn-idea">' + esc(x.idea) + '</div>' : '') + (x.quote ? '<div class="scn-q">“' + esc(x.quote) + '”</div>' : '') + (mood.length ? '<div class="scn-mood">' + mood.map(c => '<i style="background:' + c + '"></i>').join('') + '<small>' + esc(L3('kayfiyat ranglari', 'палитра настроения', 'mood palette')) + '</small></div>' : '') + '</div><div class="card">' +
     '<div class="pills"><span class="tag gold">' + x.dur + ' s</span><span class="tag">' + esc(x.style) + '</span><span class="tag">' + esc(x.hook) + '</span><span class="tag">' + esc(x.setting) + '</span><span class="tag">' + esc(x.diff) + '</span><span class="tag">9:16</span></div>' +
     '<div class="sc-prog-w"><div class="sc-prog-l"><b>' + esc(W) + '</b><span id="scPct"></span></div><div class="sc-prog"><i id="scBar"></i></div></div>' +
     '<div class="sc-tools"><button type="button" class="key gold btn" data-act="sc-shoot">🎬 ' + esc(['Syomka rejimi', 'Режим съёмки', 'Shoot mode'][LI]) + '</button>' +
@@ -2893,12 +2918,15 @@ async function scenSheet(id) {
     '<div class="blk"><h4>' + esc(t('sc_goal')) + '</h4><div style="font-size:14px">' + esc(x.goal) + '</div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Auditoriya:</b> ' + esc(x.audience) + '</li><li><b>Joy:</b> ' + esc(x.location) + '</li><li><b>Aktyorlar:</b> ' + esc(x.cast) + '</li><li><b>Yorug‘lik:</b> ' + esc(x.light) + '</li><li><b>Musiqa:</b> ' + esc(x.music) + '</li></ul></div>' +
     '<div class="blk"><h4>' + esc(t('sc_shots')) + ' <small class="hint">' + esc(['bosib belgilang', 'нажмите, чтобы отметить', 'tap to mark'][LI]) + '</small></h4>' + x.shots.map((h, i) => '<div class="shot tap" data-act="sc-shot" data-i="' + i + '"><div class="tm">' + esc(h.t) + '</div><div style="flex:1">' + esc(h.what) + (h.cam ? '<small>🎥 ' + esc(h.cam) + '</small>' : '') + (h.text ? '<small>💬 ' + esc(h.text) + '</small>' : '') + '</div><span class="ck"></span></div>').join('') + '</div>' +
+    (Array.isArray(x.tips) && x.tips.length ? '<div class="blk scn-tips"><h4>🎥 ' + esc(L3('Rejissyor sirlari', 'Секреты режиссёра', 'Director’s secrets')) + '</h4>' + x.tips.map((v, i) => '<div class="tip-r"><b>' + (i + 1) + '</b><span>' + esc(v) + '</span></div>').join('') + '</div>' : '') +
     '<div class="blk"><h4>' + esc(t('sc_props')) + '</h4>' + L(x.props) + '</div><div class="blk"><h4>' + esc(t('sc_gear')) + '</h4>' + L(x.equipment) + '</div><div class="blk"><h4>' + esc(t('sc_edit')) + '</h4>' + L(x.edit) + '</div>' +
     '<div class="blk"><h4>' + esc(t('sc_cap')) + '</h4><div class="desc">' + esc(x.caption) + '\n' + esc(x.cta) + '\n<span style="color:var(--lime)">' + esc(x.tags.join(' ')) + '</span></div>' +
     '<div class="sc-tools"><button type="button" class="key btn sm" data-act="sc-cap">📋 ' + esc(['Matnni nusxalash', 'Копировать текст', 'Copy caption'][LI]) + '</button><button type="button" class="key btn sm" data-act="sc-tags"># ' + esc(['Heshteglar', 'Хештеги', 'Hashtags'][LI]) + '</button></div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Byudjet:</b> ' + esc(x.budget) + '</li><li><b>Vaqt:</b> ' + esc(x.time) + '</li></ul></div>' +
     '<div class="blk"><h4>' + esc(t('sc_check')) + '</h4>' + x.checklist.map((v, i) => '<div class="chk tap" data-act="sc-chk" data-i="' + i + '"><span class="ck"></span>' + esc(v) + '</div>').join('') + '</div>' +
     '<div class="blk"><h4>📝 ' + esc(['Mening eslatmalarim', 'Мои заметки', 'My notes'][LI]) + '</h4><textarea id="scNote" maxlength="1000" placeholder="' + esc(['Joy, aktyor, g‘oya… faqat siz ko‘rasiz', 'Место, актёр, идея… видите только вы', 'Location, cast, ideas… only you see this'][LI]) + '">' + esc(o.n) + '</textarea></div>' +
+    (x.challenge ? '<div class="scn-ch"><div class="hero-tag">🏆 CHALLENGE</div><div class="scn-cht">' + esc(x.challenge) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('Natijani #synapsechallenge bilan joylang va SYNAPSE profilingizga video portfolio sifatida qo‘shing — brendlar aynan shuni ko‘radi.', 'Публикуйте с #synapsechallenge и добавьте в видео-портфолио SYNAPSE.', 'Post with #synapsechallenge and add it to your SYNAPSE video portfolio.')) + '</div><button type="button" class="key btn block" data-act="sc-chal">🎬 ' + esc(L3('Men qabul qildim!', 'Принимаю вызов!', 'I accept!')) + '</button></div>' : '') +
+    '<div class="scn-pro"><div><b>🤝 ' + esc(L3('O‘zingiz olishga vaqt yo‘qmi?', 'Нет времени снимать сами?', 'No time to shoot it yourself?')) + '</b><small>' + esc(L3('Bu senariyni professional ', 'Отдайте сценарий профи: ', 'Hand it to a pro ') + cat(x.need || 'Mobilograf') + L3('ga topshiring. Narx: ', '. Бюджет: ', '. Budget: ') + (x.budget || '')) + '</small></div><button type="button" class="key gold btn block" data-act="sc-pro" data-q="' + esc(x.title + ' — ' + (x.need || 'Mobilograf') + ' kerak') + '">✨ ' + esc(L3('Mos ijrochini topish', 'Найти исполнителя', 'Find a creator')) + '</button></div>' +
     '<div class="acts"><button type="button" class="key gold btn" style="flex:1" data-act="scen-copy">' + esc(t('sc_copy')) + '</button><button type="button" class="key btn" style="flex:1" data-act="scen-share">' + esc(t('sc_share')) + '</button></div></div>');
   scProg();
 }
@@ -3661,7 +3689,7 @@ function termsSheet() {
 function meTools() {
   const tile = (act, ic, n, s, extra) => '<button type="button" class="me-t" data-act="' + act + '"' + (extra || '') + '><span>' + ic + '</span><b>' + esc(n) + '</b><small>' + esc(s) + '</small></button>';
   return '<div class="me-tools">' + tile('tab', '⭐', t('n_pay'), 'VIP · Premium', ' data-v="pay"') + tile('refer', '🎁', L3('Taklif qilish', 'Пригласить', 'Invite'), L3('+3 kun tepada', '+3 дня в топе', '+3 days boost')) +
-    tile('alerts', '🔔', L3('Xabarnomalar', 'Уведомления', 'Alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs')) + tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) +
+    tile('alerts', '🔔', L3('Xabarnomalar', 'Уведомления', 'Alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs')) + tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) + tile('help', '💬', t('help_btn'), L3('savol va taklif', 'вопросы', 'questions')) +
     (S.isAdmin ? tile('admin', '🛠', 'Admin', L3('to‘lov, nizo, statistika', 'оплаты, споры', 'payments, disputes')) : '') + '</div>';
 }
 
@@ -3707,6 +3735,23 @@ Object.assign(A, {
   },
   'adm-rep': async el => { try { await api('/api/posts?adm=report', 'POST', { id: Number(el.dataset.id), status: 'done', hide: !!el.dataset.hide, target: Number(el.dataset.t) }); toast('OK'); admList(); } catch (e) { toast(errMsg(e.message)); } },
   'people-free': () => { S.people.free = !S.people.free; renderPeopleFilters(); loadPeople(); }
+});
+
+// ============ ILHOM: Lentada kun ilhomi (Senariylardan) ============
+async function loadInspo() {
+  try { const d = await api('/api/posts?scen=1'); S.inspo = d.items || []; if (!S.scen.items.length) Object.assign(S.scen, { items: d.items, total: d.total, all: d.all, cats: d.cats, styles: d.styles, locked: false }); } catch (e) { S.inspo = []; }
+  if (S.tab === 'feed' && !document.body.classList.contains('sheet-on')) renderHome();
+}
+function inspoBlock() {
+  const d = scenOfDay(S.inspo); if (!d) return '';
+  const h = new Date().getHours(), g = h < 5 ? L3('Tun — g‘oyalar vaqti', 'Ночь — время идей', 'Night — time for ideas') : h < 12 ? L3('Xayrli tong, ijodkor', 'Доброе утро, автор', 'Good morning, creator') : h < 18 ? L3('Bugun nimadir yarating', 'Создайте что-то сегодня', 'Make something today') : L3('Oltin soat yaqin — kamerani oling', 'Скоро золотой час', 'Golden hour is near');
+  return '<div class="inspo tap" data-act="inspo-open" data-id="' + Number(d.id) + '" style="background:' + moodBg(d.mood) + '"><div class="inspo-g">✦ ' + esc(g) + '</div>' + (d.quote ? '<div class="inspo-q">“' + esc(d.quote) + '”</div>' : '') +
+    '<div class="inspo-b"><span class="scn-ic">' + (NICHE_IC[d.catId] || '🎬') + '</span><div><small>' + esc(L3('Bugungi senariy', 'Сценарий дня', 'Today’s script')) + '</small><b>' + esc(d.title) + '</b></div><i>▶</i></div></div>';
+}
+Object.assign(A, {
+  'inspo-open': el => { const id = Number(el.dataset.id); openTab('scen'); setTimeout(() => scenSheet(id), 250); },
+  'sc-chal': () => { haptic(); confetti(); toast(L3('Zo‘r! Natijani #synapsechallenge bilan joylang 🎬', 'Отлично! Публикуйте с #synapsechallenge 🎬', 'Great! Post it with #synapsechallenge 🎬')); try { const a = JSON.parse(localStorage.getItem('syn_chal') || '[]'); if (S.scen.cur && !a.includes(S.scen.cur.id)) { a.push(S.scen.cur.id); localStorage.setItem('syn_chal', JSON.stringify(a)); } } catch (e) {} },
+  'sc-pro': el => { S.mt = el.dataset.q; closeSheet(); setTimeout(() => { matchSheet(); matchRun(); }, 320); }
 });
 
 // ============ ISHGA TUSHIRISH ============
