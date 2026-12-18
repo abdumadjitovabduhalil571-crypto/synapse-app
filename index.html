@@ -554,17 +554,6 @@ body.sheet-on .nav{transform:translateY(130%)}
 .avb-row{display:flex;gap:10px;margin-top:14px}.avb-row .btn{flex:1}
 .avb-pick{display:flex;gap:8px;align-items:stretch}.avb-pick>*{flex:1}
 .card.mood{background:linear-gradient(140deg,rgba(232,201,135,.16),rgba(126,226,184,.06) 60%,rgba(255,255,255,.03))}
-.mood-g{font-size:19px;font-weight:800}
-.mood-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-.mood-chips span,.mood-chips button{font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:inherit}
-.mood-q{margin-top:10px;font-size:13px;opacity:.75}
-.mood-row{display:flex;gap:8px;margin-top:8px}
-.mood-row button{flex:1;font-size:24px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:transform .15s ease}
-.mood-row button.on{background:rgba(232,201,135,.22);border-color:#e8c987;transform:scale(1.06)}
-.mood-a{margin-top:10px;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
-.mood-a.idea{background:rgba(232,201,135,.12)}
-.mood-qt{margin-top:12px;font-size:14px;font-style:italic;opacity:.85}
-.mood-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.mood-act .btn{flex:1}
 .sc-prog-w{margin:12px 0 4px}
 .sc-prog-l{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-bottom:6px}
 .sc-prog{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
@@ -633,24 +622,8 @@ h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
 .ad-apps{margin-top:10px}.ad-app{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 input{width:100%;box-sizing:border-box}
-#homeSoon{grid-template-columns:1fr 1fr}
-.nw{position:relative;border-radius:18px;overflow:hidden;margin:10px 0;background:#15181f center/cover no-repeat;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(255,255,255,.07)}
-.nw.has{min-height:190px}
-.nw-tap{padding:14px 14px 8px;cursor:pointer}
-.nw-src{font-size:11px;font-weight:800;letter-spacing:.4px;color:#e8c987;text-transform:uppercase}
-.nw-t{font-size:16px;font-weight:800;line-height:1.3;margin-top:4px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-.nw-act{display:flex;gap:6px;padding:0 10px 10px}
-.ind-w{margin:14px 0}
-.nw-act button{border:0;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.nw-act button:last-child{margin-left:auto}
-.nw-act button.on{background:rgba(255,59,92,.25)}
-.nc-in{display:flex;gap:8px;margin:10px 0}.nc-in input{flex:1;min-width:0;margin:0}.nc-in .btn{flex:0 0 52px}
-.nc{display:flex;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.4}
-.nc small{opacity:.55;font-size:11px}
+#homeSoon{grid-template-columns:1fr}
 .c-bar{margin-top:10px;font-size:12px;color:#666;text-align:center}
-.nw-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 0 0;padding:0 16px 4px 0;scrollbar-width:none}
-.nw-row::-webkit-scrollbar{display:none}
-.nw-row .nw{flex:0 0 80%;max-width:320px;margin:0;scroll-snap-align:start;min-height:170px}
 .tops-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .top-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
 .top-r:first-of-type{border-top:0}
@@ -661,10 +634,7 @@ h4 .hint{font-weight:500;opacity:.55;font-size:11px;margin-left:6px}
 .ind-r{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
 .ind-r:first-of-type{border-top:0}
 .q-cnt{text-align:right;font-size:11px;opacity:.55;margin:-6px 2px 8px}
-.mood-tip{margin-top:8px;font-size:13px;opacity:.8;line-height:1.4}
 .focus-t{font-size:44px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
-#snowBox{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
-#snowBox i{position:absolute;top:-10px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.75);animation:snowF linear infinite;will-change:transform}
 @keyframes snowF{to{transform:translate3d(30px,105vh,0)}}
 #coffeeRoot{padding-bottom:80px}
 #cartBar{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:160;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#e8c987,#c9a050);color:#111;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:cbIn .25s ease}
@@ -696,9 +666,7 @@ body::before{content:'';position:fixed;inset:-20% -10% auto;height:70vh;pointer-
 .brand-name{font-weight:700;letter-spacing:.32em;font-size:14px}
 .brand-sub{letter-spacing:.06em;font-weight:600}
 .stats b{font-weight:600;background:var(--champ);-webkit-background-clip:text;background-clip:text;color:transparent}
-.mood-g{font-weight:600;font-size:18px}
 .top-t,.mi-n{font-family:var(--sans);font-weight:700;letter-spacing:-.01em}
-.nw-t{font-weight:600;font-size:15px;line-height:1.35}
 .hero-tag,.nw-src,.ad-br{font-family:var(--sans);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 /* kartalar — nozik shisha, ingichka chegara, yuqori yorug'lik */
 .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018)),#0b0c10!important;border:1px solid var(--hair)!important;border-radius:22px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px -24px rgba(0,0,0,.9)!important}
@@ -717,12 +685,42 @@ body::before{content:'';position:fixed;inset:-20% -10% auto;height:70vh;pointer-
 input,textarea,select{border-radius:14px!important;border:1px solid var(--hair)!important;background:rgba(255,255,255,.035)!important}
 input:focus,textarea:focus,select:focus{border-color:rgba(233,207,150,.55)!important;box-shadow:0 0 0 3px rgba(233,207,150,.12)!important;outline:none}
 .mcard input,.mcard textarea,#cartBox input{background:#f6f6f6!important;border-color:#e6e6e6!important;color:#111}
-.nw{border-radius:22px;border-color:var(--hair)}
-.mood-row button.on,.avb-tabs button.on{background:var(--champ)!important;color:#1b1407;border-color:transparent}
 .sc-prog i{background:var(--champ)}
 #cartBar{background:var(--champ)}
 ::selection{background:rgba(233,207,150,.35)}
 @media (max-width:360px){.brand-name{letter-spacing:.16em;font-size:13px}.brand-sub{display:none}.emo-row{flex-wrap:nowrap;gap:6px}.emo-b{width:40px;height:40px}.pv-av .avf{width:130px;height:130px}}
+
+/* ===== Vision Coffee: burchakdagi doira + kirish animatsiyasi ===== */
+.cf-orb{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#3a2a17,#120d08 70%);box-shadow:0 0 0 1.5px #e8c987,0 4px 14px rgba(232,201,135,.28);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.cf-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(232,201,135,.55);animation:cfRing 2.6s ease-out infinite;pointer-events:none}
+.cf-orb:active{transform:scale(.9)}
+.cf-orb svg{width:22px;height:22px;fill:none;stroke:#e8c987;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cf-orb .cup{fill:rgba(232,201,135,.18)}
+.cf-orb .st{animation:cfSteam 2.2s ease-in-out infinite;opacity:0}.cf-orb .s2{animation-delay:.5s}.cf-orb .s3{animation-delay:1s}
+@keyframes cfSteam{0%{opacity:0;transform:translateY(3px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-3px)}}
+@keyframes cfRing{0%{transform:scale(.85);opacity:.9}80%,100%{transform:scale(1.35);opacity:0}}
+#cfIntro{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#2a1a0d 0%,#0b0806 62%);animation:cfiIn .28s ease-out both;cursor:pointer}
+#cfIntro.out{animation:cfiOut .4s ease-in both}
+.cfi-glow{position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(232,201,135,.28),transparent 65%);top:calc(50% - 230px);animation:cfiGlow 1.8s ease-in-out both}
+.cfi-cup{position:relative;width:min(56vw,230px);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));animation:cfiPop .55s cubic-bezier(.2,1.4,.4,1) both}
+.cfi-pour{transform-origin:50% 0;animation:cfiPour 1.2s ease-in-out both}
+.cfi-fill{animation:cfiFill 1.05s .15s cubic-bezier(.4,0,.2,1) both}
+.cfi-steam path{opacity:0;animation:cfiSteam 1.4s 1.05s ease-out infinite}.cfi-steam .b{animation-delay:1.25s}.cfi-steam .c{animation-delay:1.45s}
+.cfi-t{margin-top:18px;font-family:'Unbounded',sans-serif;font-weight:700;font-size:22px;letter-spacing:.32em;background:linear-gradient(90deg,#b8894a,#f6e2b0,#b8894a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:cfiTxt .7s .55s ease-out both}
+.cfi-s{margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.55);animation:cfiTxt .7s .75s ease-out both}
+@keyframes cfiIn{from{opacity:0}to{opacity:1}}
+@keyframes cfiOut{to{opacity:0;transform:scale(1.06)}}
+@keyframes cfiPop{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes cfiPour{0%{transform:scaleY(0)}25%,80%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(150px);opacity:0}}
+@keyframes cfiFill{from{transform:translateY(78px)}to{transform:translateY(4px)}}
+@keyframes cfiSteam{0%{opacity:0;transform:translateY(10px)}35%{opacity:.75}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes cfiTxt{from{opacity:0;transform:translateY(10px);letter-spacing:.6em}to{opacity:1;transform:none}}
+@keyframes cfiGlow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.me-plan{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;margin-bottom:12px;border-radius:16px;background:linear-gradient(135deg,rgba(232,201,135,.16),rgba(255,255,255,.03));border:1px solid rgba(232,201,135,.35)}
+.me-plan span{font-size:20px}.me-plan b{font-size:15px}.me-plan em{font-style:normal;font-size:12px;opacity:.6;margin-left:4px}.me-plan i{margin-left:auto;font-style:normal;color:#e8c987;font-weight:800}
+.back-me{margin-bottom:10px}
+@media (max-width:340px){.brand-name{letter-spacing:.06em;font-size:12px}.langs [data-act=refresh]{display:none}.stats b{font-size:17px}}
+@media (max-width:360px){.brand{overflow:hidden}.brand-name{white-space:nowrap;overflow:hidden;text-overflow:clip}.langs{gap:4px}.langs .key{padding:7px 7px}.cf-orb{width:32px;height:32px}}
 .key.mobi{background:linear-gradient(180deg,rgba(233,207,150,.10),rgba(233,207,150,.03))!important;color:var(--gold)!important;border:1px solid rgba(233,207,150,.4)!important;box-shadow:none!important}
 </style>
 </head>
@@ -1001,6 +999,7 @@ const ICON = {
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>'
 };
 const TABS = ['feed', 'people', 'art', 'post', 'scen', 'pay', 'me'];
+const NAV = TABS.filter(k => k !== 'pay'); // Tariflar Kabinet ichida
 
 // ============ VAQT VA KO'RISHLAR ============
 const agoT = d => { if (!d) return ''; const m = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? t('ago_now') : m < 60 ? t('ago_m', { n: m }) : m < 1440 ? t('ago_h', { n: Math.floor(m / 60) }) : t('ago_d', { n: Math.floor(m / 1440) }); };
@@ -1173,7 +1172,7 @@ function shell() {
   $('root').innerHTML = `
   <div class="topbar">
     <div class="brand"><div class="brand-mark">S</div><div style="min-width:0"><div class="brand-name">SYNAPSE</div><div class="brand-sub">${esc(t('tagline'))}</div></div></div>
-    <div class="langs"><button type="button" class="key" data-act="refresh" aria-label="refresh">↻</button>${LANGS.map((l, i) => '<button type="button" class="key ' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('')}</div>
+    <div class="langs"><button type="button" class="cf-orb" data-act="coffee" aria-label="Vision Coffee"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="st" d="M12 9c-1.5-2 1.5-3 0-5"/><path class="st s2" d="M16.5 9c-1.5-2 1.5-3 0-5"/><path class="st s3" d="M21 9c-1.5-2 1.5-3 0-5"/><path class="cup" d="M7 12h18v5a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z"/><path class="hd" d="M25 14h1.5a3 3 0 0 1 0 6H24"/><path class="sau" d="M6 28h20"/></svg></button><button type="button" class="key" data-act="refresh" aria-label="refresh">↻</button>${LANGS.map((l, i) => '<button type="button" class="key ' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('')}</div>
   </div>
 
   <div id="tab-feed" class="tab">
@@ -1214,10 +1213,10 @@ function shell() {
 
   <div id="tab-post" class="tab"><div id="postBox"></div></div>
   <div id="tab-scen" class="tab"><div id="scenBox"></div></div>
-  <div id="tab-pay" class="tab"><button type="button" class="adc tap" data-act="ad" data-ad="pay"></button><div id="payBox"></div></div>
-  <div id="tab-me" class="tab"><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
+  <div id="tab-pay" class="tab"><button type="button" class="key btn sm back-me" data-act="tab" data-v="me">← ${esc(t('n_me'))}</button><div id="payBox"></div></div>
+  <div id="tab-me" class="tab"><button type="button" class="key me-plan" data-act="tab" data-v="pay"><span>⭐</span><b>${esc(t('n_pay'))}</b><em>VIP · Premium</em><i>→</i></button><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
-  $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + TABS.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
+  $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
   document.documentElement.lang = LANGS[LI];
   bindInputs();
   buildFeedCats();
@@ -1258,9 +1257,9 @@ function showTab(tab, keep) {
   if (tab !== 'scen') { try { PREV.stop(); } catch (e) {} }
   document.querySelectorAll('.demo-vid').forEach(v => { if (tab === 'scen') v.play().catch(() => {}); else v.pause(); });
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
-  document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+  document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === (tab === 'pay' ? 'me' : tab)));
   requestAnimationFrame(movePill);
-  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); loadLentaExtra(); }
+  if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
   if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
   if (tab === 'post') renderPostForm();
@@ -1281,7 +1280,7 @@ const ROLES = [
 ];
 function renderHomeTiles() {
   $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" class="key" data-act="role" data-i="' + i + '"><span class="ic">' + r[1] + '</span>' + esc(t(r[0])) + '</button>').join('');
-  $('homeSoon').innerHTML = adTile() + coffeeTile() + SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
+  $('homeSoon').innerHTML = adTile() + SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
   $('helpRow').textContent = '💬 ' + t('help_btn');
 }
 async function loadHome(n) {
@@ -1325,7 +1324,6 @@ const MENU_ALL = MENU.flatMap(g => g.items);
 const MENU_BY = Object.fromEntries(MENU_ALL.map(x => [x[0], x]));
 const IMGS = x => [].concat(x[2]).map(k => 'img/menu/' + k + '.jpg');
 const som = n => Number(n).toLocaleString('ru-RU').replace(/ /g, '.') + ' so‘m';
-const coffeeTile = () => '<button type="button" class="key" data-act="coffee"><span class="ic">☕</span><b>' + esc(t('coffee_t')) + '</b><em>' + esc(t('coffee_tile')) + '</em></button>';
 const cartQ = n => (S.cart && S.cart[n]) || 0;
 const cartSum = () => MENU_ALL.reduce((a, [n, p]) => a + p * cartQ(n), 0);
 const cartCnt = () => MENU_ALL.reduce((a, [n]) => a + cartQ(n), 0);
@@ -1415,63 +1413,55 @@ async function loadQuotes(fresh) {
   else if ($('quotesRoot')) { const sh = $('sheet'), y = sh ? sh.scrollTop : 0, v = ($('qIn') || {}).value || ''; setSheet(quotesSheet()); if (sh) sh.scrollTop = y; if ($('qIn')) $('qIn').value = v; }
 }
 function openCoffee() { S.cart = S.cart || {}; openSheet(coffeeHtml()); cartBar(); loadQuotes(); }
-
-// ============ KAYFIYAT: salom, seriya, Yangi yil, kayfiyat, g'oya, sitata, tavsiya, fokus, konfetti, qor ============
-const tgName = () => { try { return (S.me && S.me.profile && S.me.profile.name) || (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.first_name) || ''; } catch (e) { return ''; } };
-function greet() {
-  const h = new Date().getHours(), n = tgName();
-  const g = h < 5 ? ['Xayrli tun', 'Доброй ночи', 'Good night', '🌙'] : h < 12 ? ['Xayrli tong', 'Доброе утро', 'Good morning', '☀️'] : h < 18 ? ['Xayrli kun', 'Добрый день', 'Good afternoon', '🌤'] : ['Xayrli kech', 'Добрый вечер', 'Good evening', '🌆'];
-  return g[LI] + (n ? ', ' + n : '') + ' ' + g[3];
-}
-function streak() { // ketma-ket kunlar
+// Vision Coffee kirish animatsiyasi: kofe quyiladi, bug' chiqadi, ovoz (WebAudio, fayl yo'q). Bosilsa o'tkazib yuboriladi.
+let CF_AC = null;
+function cfSound() {
   try {
-    const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-    const o = JSON.parse(localStorage.getItem('syn_streak') || '{}');
-    if (o.d !== d) { o.n = o.d === d - 1 ? (o.n || 0) + 1 : 1; o.d = d; localStorage.setItem('syn_streak', JSON.stringify(o)); }
-    return o.n || 1;
-  } catch (e) { return 1; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const a = CF_AC = CF_AC || new AC(); if (a.state === 'suspended') a.resume();
+    const t0 = a.currentTime + 0.02, out = a.createGain(); out.gain.value = 0.9; out.connect(a.destination);
+    // quyilish: filtrlangan shovqin, idish to'lgani sari tovush ko'tariladi
+    const n = a.createBuffer(1, a.sampleRate * 1.3, a.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i / 180));
+    const src = a.createBufferSource(); src.buffer = n;
+    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(420, t0); bp.frequency.exponentialRampToValueAtTime(1700, t0 + 1.05);
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.12);
+    g.gain.setValueAtTime(0.16, t0 + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.2);
+    src.connect(bp); bp.connect(g); g.connect(out); src.start(t0); src.stop(t0 + 1.3);
+    // finjon "dzing"i
+    [[2093, 0.07], [3136, 0.045], [5274, 0.02]].forEach(([f, v]) => {
+      const o = a.createOscillator(), og = a.createGain(), ts = t0 + 1.18; o.type = 'sine'; o.frequency.value = f;
+      og.gain.setValueAtTime(0.0001, ts); og.gain.exponentialRampToValueAtTime(v, ts + 0.005); og.gain.exponentialRampToValueAtTime(0.0001, ts + 0.9);
+      o.connect(og); og.connect(out); o.start(ts); o.stop(ts + 1);
+    });
+  } catch (e) {}
 }
-const nyDays = () => { const n = new Date(), ny = new Date(n.getFullYear() + 1, 0, 1); return Math.ceil((ny - n) / 864e5); };
-const MOODS = [
-  ['🔥', ['Zo‘r! Bugun eng qiyin ishni birinchi qiling.', 'Отлично! Сделайте самое сложное первым.', 'Great! Do the hardest task first.']],
-  ['🙂', ['Yaxshi kun. Bitta kichik g‘oyani oxiriga yetkazing.', 'Хороший день. Доведите одну идею до конца.', 'Good day. Finish one small idea.']],
-  ['😴', ['Kofe vaqti ☕ Keyin 25 daqiqalik fokus.', 'Время кофе ☕ Потом 25 минут фокуса.', 'Coffee time ☕ Then a 25-minute focus.']],
-  ['😕', ['Hammasi yaxshi bo‘ladi. 10 daqiqa sayr qilib keling.', 'Всё будет хорошо. Прогуляйтесь 10 минут.', 'It’ll be fine. Take a 10-minute walk.']]
-];
-const QUOTES = [
-  ['Mukammal bo‘lishini kutmang — boshlang.', 'Не ждите идеала — начинайте.', 'Don’t wait for perfect — start.'],
-  ['Kichik qadamlar katta natija beradi.', 'Маленькие шаги дают большой результат.', 'Small steps make big results.'],
-  ['Brend — bu va’da. Uni har kuni bajaring.', 'Бренд — это обещание. Выполняйте его каждый день.', 'A brand is a promise. Keep it daily.'],
-  ['Ijod — mashq qilinadigan odat.', 'Творчество — это привычка, которую тренируют.', 'Creativity is a habit you train.'],
-  ['Bugungi ish — ertangi portfolio.', 'Сегодняшняя работа — завтрашнее портфолио.', 'Today’s work is tomorrow’s portfolio.'],
-  ['Tinglang, keyin yarating.', 'Сначала слушайте, потом создавайте.', 'Listen first, then create.'],
-  ['Sifat — tafsilotlarda.', 'Качество — в деталях.', 'Quality lives in details.']
-];
-const IDEAS = [
-  ['Reels: “1 kun — 1 kadr” seriyasini boshlang', 'Reels: серия «1 день — 1 кадр»', 'Reels: start a “1 day, 1 shot” series'],
-  ['Mijoz bilan “oldin / keyin” video', 'Видео «до / после» с клиентом', 'A before/after video with a client'],
-  ['Ish joyingiz tongi: 15 soniyalik timelapse', 'Утро вашего рабочего места: таймлапс 15 сек', 'Your workspace morning: a 15-sec timelapse'],
-  ['3 ta xato va ularni qanday tuzatish — karusel', '3 ошибки и как их исправить — карусель', '3 mistakes and fixes — a carousel'],
-  ['Bitta mahsulot, uch xil yorug‘lik — taqqoslash', 'Один продукт, три света — сравнение', 'One product, three lights — a comparison'],
-  ['Kofe tayyorlash ASMR — tovush bilan', 'ASMR приготовления кофе — со звуком', 'Coffee-making ASMR with sound'],
-  ['“Bir kunim” — mutaxassis sifatida vlog', '«Мой день» — влог специалиста', '“A day in my life” as a creator'],
-  ['Shahar ko‘chasida 5 soniyalik portretlar', '5-секундные портреты на улице', '5-second street portraits']
-];
-function moodBlock() {
-  const st = streak(), qi = Math.floor(Date.now() / 864e5) % QUOTES.length, h = new Date().getHours();
-  const rec = h < 11 ? ['Ertalabki kombo ☕🥐', 'Утреннее комбо ☕🥐', 'Morning combo ☕🥐'] : h < 17 ? ['Cappuccino ☕', 'Капучино ☕', 'Cappuccino ☕'] : ['Lemon tea 🍋', 'Чай с лимоном 🍋', 'Lemon tea 🍋'];
-  const m = S.mood != null ? MOODS[S.mood] : null;
-  return '<div class="card mood"><div class="mood-g">' + esc(greet()) + '</div>' +
-    '<div class="mood-chips"><span>🔥 ' + st + ' ' + esc(['kun ketma-ket', 'дн. подряд', 'day streak'][LI]) + '</span><span>🎄 ' + esc(['Yangi yilgacha', 'До Нового года', 'New Year in'][LI]) + ' ' + nyDays() + ' ' + esc(['kun', 'дн.', 'days'][LI]) + '</span>' +
-    '<button type="button" data-act="snow">' + (S.snow ? '❄️ ' + esc(['Qor: yoniq', 'Снег: вкл', 'Snow: on'][LI]) : '❄️ ' + esc(['Qor', 'Снег', 'Snow'][LI])) + '</button></div>' +
-    '<div class="mood-q">' + esc(['Kayfiyatingiz qanday?', 'Как настроение?', 'How are you feeling?'][LI]) + '</div>' +
-    '<div class="mood-row">' + MOODS.map((x, i) => '<button type="button" class="' + (S.mood === i ? 'on' : '') + '" data-act="mood" data-v="' + i + '">' + x[0] + '</button>').join('') + '</div>' +
-    (m ? '<div class="mood-a">' + esc(m[1][LI]) + '</div>' : '') +
-    '<div class="mood-qt">“' + esc(QUOTES[qi][LI]) + '”</div>' +
-    '<div class="mood-act"><button type="button" class="key btn sm" data-act="idea">🎲 ' + esc(['G‘oya ber', 'Дай идею', 'Give me an idea'][LI]) + '</button>' +
-    '<button type="button" class="key btn sm" data-act="coffee">☕ ' + esc(rec[LI]) + '</button></div>' +
-    (S.idea != null ? '<div class="mood-a idea">💡 ' + esc(IDEAS[S.idea][LI]) + '</div>' : '') + '</div>';
+function coffeeIntro() {
+  if ($('cfIntro')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { openCoffee(); return; }
+  haptic(); cfSound();
+  const el = document.createElement('div'); el.id = 'cfIntro'; el.setAttribute('role', 'presentation');
+  el.innerHTML = '<div class="cfi-glow"></div><svg class="cfi-cup" viewBox="0 0 200 200" aria-hidden="true"><defs>' +
+    '<clipPath id="cfiClip"><path d="M52 92h96v30a44 44 0 0 1-44 44h-8a44 44 0 0 1-44-44z"/></clipPath>' +
+    '<linearGradient id="cfiCof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a4a"/><stop offset=".18" stop-color="#7a4520"/><stop offset="1" stop-color="#3a1d0c"/></linearGradient>' +
+    '<linearGradient id="cfiPor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d4cc"/><stop offset=".45" stop-color="#fffdf8"/><stop offset="1" stop-color="#bdb6ab"/></linearGradient></defs>' +
+    '<rect class="cfi-pour" x="97" y="0" width="6" height="150" rx="3" fill="#6b3a18"/>' +
+    '<ellipse cx="100" cy="176" rx="70" ry="12" fill="url(#cfiPor)"/><ellipse cx="100" cy="174" rx="46" ry="6" fill="#cfc8bd"/>' +
+    '<path d="M148 104h8a18 18 0 0 1 0 36h-12" fill="none" stroke="url(#cfiPor)" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M52 92h96v30a44 44 0 0 1-44 44h-8a44 44 0 0 1-44-44z" fill="url(#cfiPor)"/>' +
+    '<g clip-path="url(#cfiClip)"><g class="cfi-fill"><rect x="40" y="92" width="120" height="90" fill="url(#cfiCof)"/><ellipse cx="100" cy="93" rx="48" ry="5" fill="#d9a066" opacity=".55"/></g></g>' +
+    '<ellipse cx="100" cy="92" rx="48" ry="6" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/>' +
+    '<g class="cfi-steam" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M80 78c-10-14 10-20 0-36"/><path class="b" d="M100 72c-10-14 10-20 0-36"/><path class="c" d="M120 78c-10-14 10-20 0-36"/></g></svg>' +
+    '<div class="cfi-t">VISION COFFEE</div><div class="cfi-s">Coffee &amp; Tea · Snacks</div>';
+  document.body.appendChild(el);
+  let done = false;
+  const finish = () => { if (done) return; done = true; openCoffee(); el.classList.add('out'); setTimeout(() => el.remove(), 420); };
+  el.addEventListener('click', finish);
+  setTimeout(finish, 1750);
 }
+
+// ============ KONFETTI va FOKUS TAYMER ============
 // konfetti: 1 soniya, 60 ta zarracha, keyin o'zi o'chadi
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1486,16 +1476,6 @@ function confetti() {
     if (k < 1) requestAnimationFrame(f); else c.remove();
   })(t0);
 }
-// qor: 24 ta CSS zarracha, faqat yoqilganda
-function setSnow(on) {
-  S.snow = on; try { localStorage.setItem('syn_snow', on ? '1' : ''); } catch (e) {}
-  let b = $('snowBox'); if (b) b.remove();
-  if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  b = document.createElement('div'); b.id = 'snowBox';
-  b.innerHTML = [...Array(24)].map((_, i) => '<i style="left:' + (i * 4.2 + Math.random() * 3).toFixed(1) + '%;animation-duration:' + (7 + Math.random() * 7).toFixed(1) + 's;animation-delay:-' + (Math.random() * 10).toFixed(1) + 's;width:' + (3 + Math.random() * 4).toFixed(1) + 'px"></i>').join('');
-  document.body.appendChild(b);
-}
-try { if (localStorage.getItem('syn_snow')) setTimeout(() => setSnow(true), 1500); } catch (e) {}
 // fokus taymer (Note ichida)
 const FOCUS = { end: 0, timer: 0 };
 function focusHtml() {
@@ -1592,66 +1572,7 @@ async function adsLoad(fresh) {
 }
 const cfRead = () => { const f = S.ads.form; if (!f) return; f.brand = ($('cfBrand') || {}).value ?? f.brand; f.title = ($('cfTitle') || {}).value ?? f.title; f.budget = ($('cfBudget') || {}).value ?? f.budget; f.deadline = ($('cfDate') || {}).value ?? f.deadline; f.niche = ($('cfNiche') || {}).value ?? f.niche; f.req = ($('cfReq') || {}).value ?? f.req; };
 
-// ============ HAFTA TOPLARI va SOHA YANGILIKLARI (Lenta) ============
-const ago = iso => { const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 6e4)); return m < 60 ? m + ' ' + ['daq', 'мин', 'min'][LI] : m < 1440 ? Math.round(m / 60) + ' ' + ['soat', 'ч', 'h'][LI] : Math.round(m / 1440) + ' ' + ['kun', 'дн', 'd'][LI]; };
-function topsBlock() {
-  const T = S.tops; if (!T) return '';
-  const q = T.quotes || [], p = T.posts || [];
-  if (!q.length && !p.length) return '';
-  return '<div class="card tops"><div class="tops-h"><span class="hero-tag">🏆 ' + esc(['Hafta toplari', 'Топ недели', 'Top of the week'][LI]) + '</span><button type="button" class="key btn sm" data-act="quotes">✍️ ' + esc(['Sitata yozish', 'Написать цитату', 'Write a quote'][LI]) + '</button></div>' +
-    q.map((x, i) => '<div class="top-r"><span class="medal">' + ['🥇', '🥈', '🥉'][i] + '</span><div><div class="top-t">“' + esc(x.text) + '”</div><small>' + esc(x.name) + ' · ❤️ ' + Number(x.likes) + '</small></div></div>').join('') +
-    (p.length ? '<div class="top-sub">🔥 ' + esc(['Eng ko‘p ko‘rilgan e’lonlar', 'Самые просматриваемые', 'Most viewed posts'][LI]) + '</div>' + p.map((x, i) => '<div class="top-r tap" data-act="open-post" data-id="' + Number(x.id) + '"><span class="medal">' + (i + 1) + '</span><div><div class="top-t">' + esc(x.title) + '</div><small>👁 ' + Number(x.views) + '</small></div></div>').join('') : '') + '</div>';
-}
-function feedBlock() {
-  const F = S.ind; if (!F || !F.length) return '';
-  return '<div class="ind-w"><div class="tops-h"><span class="hero-tag">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</span><button type="button" class="key btn sm" data-act="ind-all">' + esc(['Hammasi', 'Все', 'All'][LI]) + ' →</button></div>' +
-    '<div class="nw-row">' + F.slice(0, 8).map(indRow).join('') + '</div></div>';
-}
-const NS = { likes: {}, coms: {}, mine: [] };
-const cssUrl = u => /^https:\/\/[^"'()\s]+$/.test(u || '') ? "url('/api/posts?nimg=" + encodeURIComponent(u) + "')" : 'none';
-const indRow = x => '<div class="nw' + (x.img ? ' has' : '') + '" style="background-image:linear-gradient(180deg,rgba(8,9,12,.15) 0%,rgba(8,9,12,.55) 45%,rgba(8,9,12,.94) 100%),' + cssUrl(x.img) + '">' +
-  '<div class="nw-tap" data-act="ind-open" data-u="' + esc(x.link) + '"><span class="nw-src">' + esc(x.src) + ' · ' + ago(x.date) + '</span><div class="nw-t">' + esc(x.title) + '</div></div>' +
-  '<div class="nw-act"><button type="button" class="' + (NS.mine.includes(x.key) ? 'on' : '') + '" data-act="n-like" data-k="' + esc(x.key) + '">' + (NS.mine.includes(x.key) ? '❤️' : '🤍') + ' <b>' + (NS.likes[x.key] || 0) + '</b></button>' +
-  '<button type="button" data-act="n-com" data-k="' + esc(x.key) + '">💬 <b>' + (NS.coms[x.key] || 0) + '</b></button>' +
-  '<button type="button" data-act="ind-open" data-u="' + esc(x.link) + '">↗ ' + esc(['O‘qish', 'Читать', 'Read'][LI]) + '</button></div></div>';
-async function loadNS() {
-  const keys = (S.ind || []).map(x => x.key).filter(Boolean); if (!keys.length) return;
-  try { const d = await api('/api/posts?nstats=1&keys=' + keys.join(',')); NS.likes = d.likes || {}; NS.coms = d.coms || {}; NS.mine = d.mine || []; } catch (e) {}
-  refreshNews();
-}
-function refreshNews() {
-  if (S.tab === 'feed' && !document.body.classList.contains('sheet-on')) renderHome();
-  if ($('indRoot')) $('indRoot').innerHTML = (S.ind || []).map(indRow).join('');
-  if ($('ncRoot')) ncRender();
-}
-function ncHtml() {
-  const x = (S.ind || []).find(n => n.key === S.nc.key); if (!x) return '';
-  return '<div id="ncRoot">' + indRow(x) + '<div class="card"><div class="title" style="font-size:17px">💬 ' + esc(['Izohlar', 'Комментарии', 'Comments'][LI]) + ' <span class="tag">' + (NS.coms[x.key] || 0) + '</span></div>' +
-    '<div class="nc-in"><input id="ncIn" maxlength="300" placeholder="' + esc(['Fikringizni yozing…', 'Напишите мнение…', 'Write a comment…'][LI]) + '"><button type="button" class="key gold btn" data-act="n-com-send">➤</button></div>' +
-    (S.nc.items === null ? '<div class="card ph" style="height:60px"></div>' : S.nc.items.length ? S.nc.items.map(c => '<div class="nc"><span class="qc-av">' + esc(String(c.name || '?').slice(0, 1).toUpperCase()) + '</span><div><b>' + esc(c.name) + '</b> <small>' + ago(c.created_at) + '</small><div>' + esc(c.text) + '</div></div></div>').join('') : '<div class="desc">' + esc(['Birinchi bo‘lib fikr bildiring!', 'Будьте первым!', 'Be the first to comment!'][LI]) + '</div>') + '</div></div>';
-}
-function ncRender() { const v = ($('ncIn') || {}).value || ''; const r = $('ncRoot'); if (r) { r.outerHTML = ncHtml(); if ($('ncIn')) $('ncIn').value = v; } }
-async function ncLoad() { try { const d = await api('/api/posts?ncom=' + S.nc.key); S.nc.items = d.items || []; } catch (e) { S.nc.items = []; } ncRender(); }
-async function loadLentaExtra() {
-  const [a, b] = await Promise.all([api('/api/posts?tops=1').catch(() => null), S.ind ? null : api('/api/posts?feed=4').catch(() => null)]);
-  if (a) S.tops = a; if (b && Array.isArray(b.items)) S.ind = b.items;
-  if (S.tab === 'feed') renderHome();
-  loadNS();
-}
-// ============ KUN ILHOMI + YANGILIKLAR (Lenta) ============
-const TIPS = [
-  ['Eng yaxshi e’lon — aniq sarlavha, narx va bitta rasm.', 'Лучшее объявление — понятный заголовок, цена и одно фото.', 'The best post has a clear title, a price and one photo.'],
-  ['Portfolioga 5–7 ta eng kuchli ishingizni qo‘ying, qolganini arxivga oling.', 'В портфолио — 5–7 лучших работ, остальное в архив.', 'Keep 5–7 of your strongest works in your portfolio.'],
-  ['Javobni tez yozing: birinchi 10 daqiqa mijozni ushlab turadi.', 'Отвечайте быстро: первые 10 минут удерживают клиента.', 'Reply fast: the first 10 minutes keep a client engaged.'],
-  ['Reels uchun birinchi 2 soniyada natija ko‘rsating, keyin tushuntiring.', 'Для Reels первые 2 секунды — результат, потом объяснение.', 'For Reels, show the result in the first 2 seconds, explain after.'],
-  ['Narxni oldindan aytib qo‘ying: bu ishonchni oshiradi.', 'Назовите цену заранее — это повышает доверие.', 'State your price upfront; it builds trust.'],
-  ['Kadrda bitta g‘oya bo‘lsin: bitta odam, bitta harakat, bitta xabar.', 'В кадре одна идея: один человек, одно действие, один месседж.', 'One idea per frame: one person, one action, one message.'],
-  ['Shartnomani yozma tuzing, hatto do‘st bilan ishlasangiz ham.', 'Оформляйте договор письменно, даже с друзьями.', 'Put agreements in writing, even with friends.'],
-  ['Ovoz sifatini telefonda ham tekshiring: shovqin videoni buzadi.', 'Проверяйте звук и на телефоне: шум портит видео.', 'Check audio on your phone too; noise ruins a video.'],
-  ['Yorug‘lik oynaga qarab tushsin: yuz tekis va yumshoq ko‘rinadi.', 'Свет от окна — лицо выглядит ровно и мягко.', 'Face a window for soft, even light on your face.'],
-  ['Har hafta bitta ishni yakunlab, lentaga joylang — profil jonli turadi.', 'Каждую неделю завершайте одну работу и публикуйте — профиль оживает.', 'Finish one piece a week and post it; your profile stays alive.']
-];
-const tipBlock = () => { const i = Math.floor(Date.now() / 864e5) % TIPS.length; return '<div class="card tip"><div class="hero-tag">✦ ' + esc(t('tip_t')) + '</div><div class="desc" style="margin:6px 0 0;color:var(--text)">' + esc(TIPS[i][LI]) + '</div></div>'; };
+// ============ BOT YANGILIKLARI (Lenta) ============
 const newsBlock = () => (S.news && S.news.length) ? '<div class="sec-title">' + esc(t('news_t')) + '</div>' + S.news.map(n => {
   const s = String(n.text || ''); return '<div class="card news"><div class="desc" style="white-space:pre-line;margin:0;color:var(--text)">' + esc(s.length > 280 ? s.slice(0, 280) + '…' : s) + '</div></div>';
 }).join('') : '';
@@ -1676,7 +1597,7 @@ function renderHome() {
     h += '<div class="sec-title">' + esc(t('art_sale')) + '<button type="button" data-act="tab" data-v="art">' + esc(t('all')) + '</button></div><div class="hs">' + d.art.map(w =>
       '<button type="button" class="ma" data-act="open-art-id" data-id="' + Number(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '<div class="n">' + esc(w.title) + '</div><div class="s">' + esc(w.price || w.artist) + '</div></button>').join('') + '</div>';
   }
-  $('homeRows').innerHTML = moodBlock() + newsBlock() + topsBlock() + feedBlock() + h;
+  $('homeRows').innerHTML = newsBlock() + h;
 }
 
 // ============ LENTA ============
@@ -2346,9 +2267,6 @@ const A = {
   'scen-style': el => { S.scen.style = el.dataset.v; scenFetch(true); },
   'scen-more': () => { S.scen.page++; scenFetch(false); },
   'prev-toggle': () => PREV.toggle(),
-  mood: el => { S.mood = Number(el.dataset.v); haptic(); renderHome(); },
-  idea: () => { let i; do { i = Math.random() * IDEAS.length | 0; } while (i === S.idea && IDEAS.length > 1); S.idea = i; haptic(); renderHome(); },
-  snow: () => { setSnow(!S.snow); renderHome(); },
   focus: () => { clearInterval(FOCUS.timer); if (FOCUS.end > Date.now()) FOCUS.end = 0; else { FOCUS.end = Date.now() + 25 * 6e4; FOCUS.timer = setInterval(focusTick, 1000); } haptic(); renderMe(); },
   'note-add': () => {
     const el = $('noteIn'), v = ((el && el.value) || '').trim().slice(0, 1000); if (!v) return;
@@ -2401,22 +2319,8 @@ const A = {
   'ad-close': async el => { if (!(await ask(['Kampaniyani yopasizmi?', 'Закрыть кампанию?', 'Close the campaign?'][LI]))) return; try { await api('/api/posts?campclose=' + Number(el.dataset.id), 'POST', {}); await adsLoad(true); } catch (e) { toast(errMsg(e.message)); } },
   'mk-add': () => { S.draft.mediakit = S.draft.mediakit || []; S.draft.mediakit.push({ p: 'instagram', h: '', f: 0, post: 0, story: 0, reels: 0 }); renderMe(); },
   'mk-del': el => { S.draft.mediakit.splice(Number(el.dataset.i), 1); renderMe(); },
-  coffee: () => openCoffee(),
+  coffee: () => coffeeIntro(),
   quotes: () => openQuotes(),
-  'ind-all': () => openSheet('<div class="title" style="font-size:22px;margin:4px 2px 4px">📰 ' + esc(['Soha yangiliklari', 'Новости индустрии', 'Industry news'][LI]) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(['SMM, media, brend va kontent bo‘yicha. Har 30 daqiqada yangilanadi.', 'SMM, медиа, бренды и контент. Обновляется каждые 30 минут.', 'SMM, media, brands and content. Updates every 30 minutes.'][LI]) + '</div><div id="indRoot">' + (S.ind || []).map(indRow).join('') + '</div>'),
-  'n-like': async el => {
-    const k = el.dataset.k, on = NS.mine.includes(k);
-    NS.mine = on ? NS.mine.filter(x => x !== k) : NS.mine.concat(k); NS.likes[k] = Math.max(0, (NS.likes[k] || 0) + (on ? -1 : 1)); haptic(); refreshNews();
-    try { const d = await api('/api/posts?nlike=' + k, 'POST', {}); if (d.likes != null) NS.likes[k] = d.likes; refreshNews(); } catch (e) { toast(errMsg(e.message)); }
-  },
-  'n-com': el => { S.nc = { key: el.dataset.k, items: null }; openSheet(ncHtml()); ncLoad(); },
-  'n-com-send': async el => {
-    const v = (($('ncIn') || {}).value || '').trim(); if (v.length < 2) return;
-    el.disabled = true;
-    try { await api('/api/posts?ncom=' + S.nc.key, 'POST', { text: v }); $('ncIn').value = ''; NS.coms[S.nc.key] = (NS.coms[S.nc.key] || 0) + 1; haptic(); await ncLoad(); }
-    catch (e) { toast(errMsg(e.message)); } el.disabled = false;
-  },
-  'ind-open': el => { const u = el.dataset.u; if (!/^https:\/\//.test(u)) return; if (tgApp && tgApp.openLink) tgApp.openLink(u); else window.open(u, '_blank', 'noopener'); },
   'c-inc': el => { const n = el.dataset.n; S.cart[n] = Math.min(20, cartQ(n) + 1); haptic(); refreshCoffee(); },
   'c-dec': el => { const n = el.dataset.n; S.cart[n] = Math.max(0, cartQ(n) - 1); haptic(); refreshCoffee(); },
   'c-pdp': el => openPdp(el.dataset.n),
