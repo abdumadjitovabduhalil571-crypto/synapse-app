@@ -315,7 +315,7 @@ input:focus,select:focus,textarea:focus{background:rgba(255,255,255,.07);border-
 .tab.active>*{animation:tabIn .55s var(--ge) both}
 .tab.active>*:nth-child(2){animation-delay:.03s}.tab.active>*:nth-child(3){animation-delay:.06s}.tab.active>*:nth-child(4){animation-delay:.09s}.tab.active>*:nth-child(n+5){animation-delay:.12s}
 /* pastki menyu — suzuvchi shisha kapsula */
-.nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;gap:2px;border-radius:24px;grid-template-columns:repeat(7,1fr);background:rgba(14,15,20,.74);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 44px -14px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
+.nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;gap:2px;border-radius:24px;grid-template-columns:repeat(6,1fr);background:rgba(14,15,20,.74);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 44px -14px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
 .nav .key{background:transparent;border-color:transparent;box-shadow:none;padding:8px 0 6px;font-size:9px;border-radius:17px}
 .nav .key.on{background:linear-gradient(160deg,#b4f5df,#5fd8b0 45%,#33b98e);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px -8px rgba(123,224,192,.8)}
 .nav .key svg{transition:transform .5s var(--gs)}
@@ -875,6 +875,10 @@ html{overflow-x:hidden}
 /* Admin voronka */
 .fun{display:flex;flex-direction:column;gap:6px}.fun>b{margin-bottom:4px}
 .fun-r{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;font-size:12px}.fun-r i{height:10px;border-radius:5px;background:linear-gradient(90deg,#e8c987,#c9a050)}.fun-r b{text-align:right;font-size:13px}.fun-r small{opacity:.55;font-size:10px}
+/* Pastki menyu: 6 ta tab, butun kenglik, yozuvlar to'liq */
+.nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.nav .key span{font-size:10px;letter-spacing:-.01em;overflow:visible;text-overflow:clip}
+@media (max-width:360px){.nav .key span{font-size:8.6px;letter-spacing:-.03em}.nav{gap:0}}
 /* ===== Vision Coffee: burchakdagi doira + kirish animatsiyasi ===== */
 .cf-orb{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#3a2a17,#120d08 70%);box-shadow:0 0 0 1.5px #e8c987,0 4px 14px rgba(232,201,135,.28);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .cf-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(232,201,135,.55);animation:cfRing 2.6s ease-out infinite;pointer-events:none}
@@ -1845,7 +1849,8 @@ function renderFeed() {
   const filtered = !!(q || city || f.cat || f.type);
   const fk = [f.type, f.cat, q, city].join('|'); if (f._k !== fk) { f._k = fk; f.shown = 20; }
   const vis = list.slice(0, f.shown || 20);
-  box.innerHTML = list.length ? vis.map(p => postCard(p)).join('') + (list.length > vis.length ? '<button type="button" class="key btn block" data-act="more-feed">' + esc(t('more')) + ' (' + (list.length - vis.length) + ')</button>' : '') : (filtered ? '<div class="empty">' + esc(t('no_found')) + '</div>' : '<div class="empty">' + esc(t('no_posts')) + '</div>');
+  box.innerHTML = list.length ? vis.map(p => postCard(p)).join('') + (list.length > vis.length ? '<button type="button" class="key btn block" id="feedMore" data-act="more-feed">' + esc(t('more')) + ' (' + (list.length - vis.length) + ')</button>' : '') : (filtered ? '<div class="empty">' + esc(t('no_found')) + '</div>' : '<div class="empty">' + esc(t('no_posts')) + '</div>');
+  { const fm = $('feedMore'); if (fm && FEED_IO) FEED_IO.observe(fm); }
   const tk = f.cat ? tplFor(f.cat) : '';
   if (f.cat && !list.length && tk && !f.type && !q && !city) {
     const sp = TPL[tk].sample;
@@ -1856,6 +1861,8 @@ function renderFeed() {
     postCard({ cat: 'Targetolog', role: 'Brend', title: t('s_post1'), desc: t('s_post1d'), price: '3 000 000', city: 'Toshkent', format: t('f_mixed'), vip: false }, true),
     postCard({ cat: 'Mobilograf', role: 'Ijrochi', title: t('s_post2'), desc: t('s_post2d'), price: '1 200 000', city: 'Toshkent', format: t('f_remote'), vip: false }, true)].join('') : '';
 }
+// Lenta oxiriga yetganda keyingi e'lonlar o'zi yuklanadi (cheksiz lenta)
+const FEED_IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting && S.tab === 'feed' && e.target.isConnected) e.target.click(); }); }, { rootMargin: '400px 0px' }) : null;
 const sampleHead = () => '<div class="sec-title">' + esc(t('sample_h')) + '</div>';
 
 function openPost(id) {
