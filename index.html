@@ -690,6 +690,71 @@ input:focus,textarea:focus,select:focus{border-color:rgba(233,207,150,.55)!impor
 ::selection{background:rgba(233,207,150,.35)}
 @media (max-width:360px){.brand-name{letter-spacing:.16em;font-size:13px}.brand-sub{display:none}.emo-row{flex-wrap:nowrap;gap:6px}.emo-b{width:40px;height:40px}.pv-av .avf{width:130px;height:130px}}
 
+/* ===== CHAT va KELISHUV ===== */
+.nav .key{position:relative}
+.nb{position:absolute;top:2px;right:calc(50% - 20px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff3b5c;color:#fff;font-style:normal;font-size:10px;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px #0b0c10}
+.ch-top{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 12px}
+.ch-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ch-sum div{padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(232,201,135,.14),rgba(255,255,255,.03));border:1px solid rgba(232,201,135,.25)}
+.ch-sum b{display:block;font-size:17px;color:#e8c987}.ch-sum span{font-size:11px;opacity:.65}
+.ch-list{border-radius:18px;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.ch-it{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:inherit;text-align:left;cursor:pointer}
+.ch-it:first-child{border-top:0}.ch-it:active{background:rgba(255,255,255,.05)}
+.ch-av{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#1a1408;background:linear-gradient(135deg,#f3dca0,#c49a4c);object-fit:cover}
+.ch-m{flex:1;min-width:0}.ch-m b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-m small{display:block;font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ch-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.ch-r small{font-size:11px;opacity:.5}
+.ch-r i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e8c987;color:#14100a;font-size:11px;font-weight:800;line-height:20px;text-align:center}
+.ch-empty{text-align:center;padding:26px 18px}
+.ch-how{margin:12px 2px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:13px}
+.ch-how summary{cursor:pointer;font-weight:700;list-style:none}.ch-how summary::-webkit-details-marker{display:none}
+.ch-how ol{margin:10px 0 0;padding-left:20px;line-height:1.5;opacity:.8}.ch-how li{margin:4px 0}
+#cv{position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:#0a0b0f;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#cv.on{transform:none}
+body.cv-on .nav{visibility:hidden}
+.cv-h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:rgba(14,15,20,.96);border-bottom:1px solid rgba(255,255,255,.07)}
+.cv-x{flex:0 0 38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer}
+.cv-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px}.cv-who .ch-av{flex-basis:38px;width:38px;height:38px;font-size:15px}
+.cv-nm{min-width:0;background:none;border:0;color:inherit;text-align:left;padding:0;cursor:pointer}.cv-nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cv-nm small{display:block;font-size:12px;opacity:.75;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cv-nm small small{display:inline;font-size:11px}
+.cv-deals:empty{display:none}.cv-deals{padding:8px 10px 0;max-height:46vh;overflow-y:auto}
+.cv-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 14px;display:flex;flex-direction:column;gap:6px}
+.cv-tip{align-self:center;max-width:92%;text-align:center;font-size:11.5px;line-height:1.45;padding:8px 12px;border-radius:12px;background:rgba(232,201,135,.08);color:rgba(246,226,176,.85);margin-bottom:6px}
+.cv-day{align-self:center;font-size:11px;opacity:.5;margin:8px 0 2px}
+.cv-sys{align-self:center;max-width:88%;text-align:center;font-size:12.5px;line-height:1.4;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.06);white-space:pre-line}
+.cv-m{align-self:flex-start;max-width:80%;padding:8px 12px 6px;border-radius:18px 18px 18px 6px;background:#1b1d25;font-size:15px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap}
+.cv-m.me{align-self:flex-end;border-radius:18px 18px 6px 18px;background:linear-gradient(135deg,#e8c987,#c9a050);color:#17120a}
+.cv-m small{display:block;text-align:right;font-size:10px;opacity:.55;margin-top:2px}
+.cv-in{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(14,15,20,.98);border-top:1px solid rgba(255,255,255,.07)}
+.cv-in.off{display:none}
+.cv-in textarea{flex:1;min-height:42px;max-height:120px;margin:0;resize:none;border-radius:21px;padding:11px 15px;font-size:15px;line-height:1.3}
+.cv-send{flex:0 0 42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#e8c987,#c9a050);color:#17120a;font-size:17px;cursor:pointer}
+.cv-deal{flex:0 0 auto;height:42px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:21px;border:1px solid rgba(232,201,135,.45);background:rgba(232,201,135,.1);color:#f3dca0;font-weight:700;font-size:13px;cursor:pointer}
+.cv-blk{padding:12px;text-align:center;font-size:13px;background:rgba(255,59,92,.1);color:#ffb3c0}.cv-blk button{background:none;border:0;color:#e8c987;font-weight:700;text-decoration:underline}
+.dl{padding:12px 13px;border-radius:16px;background:linear-gradient(160deg,rgba(232,201,135,.12),rgba(255,255,255,.03));border:1px solid rgba(232,201,135,.3);margin-bottom:8px}
+.dl.dispute{border-color:rgba(255,120,120,.5);background:linear-gradient(160deg,rgba(255,90,90,.12),rgba(255,255,255,.02))}
+.dl.done{border-color:rgba(126,226,184,.4);background:linear-gradient(160deg,rgba(126,226,184,.1),rgba(255,255,255,.02))}
+.dl-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.dl-row .dl{flex:0 0 86%;scroll-snap-align:start}
+.dl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.dl-h b{font-size:15px;line-height:1.3}
+.dl-st{flex:0 0 auto;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(0,0,0,.35);white-space:nowrap}
+.dl-p{font-size:20px;font-weight:800;color:#f3dca0;margin:6px 0 2px}.dl-p small{display:block;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.6);margin-top:2px}
+.dl-d{font-size:13px;opacity:.8;margin:6px 0;white-space:pre-wrap;max-height:4.2em;overflow:hidden}
+.dl-meta{font-size:12px;opacity:.65;margin:4px 0}
+.dl-steps{display:flex;gap:3px;margin:8px 0}.dl-steps span{flex:1;text-align:center;font-size:10px;font-weight:700;padding:5px 2px;border-radius:7px;background:rgba(255,255,255,.06);opacity:.55}
+.dl-steps span.ok{background:rgba(232,201,135,.22);opacity:1;color:#f3dca0}.dl-steps span.now{background:linear-gradient(135deg,#e8c987,#c9a050);color:#17120a;opacity:1}
+.dl-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dl-a .btn{flex:1 1 auto}
+.dl-w{flex:1 1 100%;font-size:12.5px;opacity:.75;line-height:1.4}
+.pay-card{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;margin-bottom:10px;background:linear-gradient(135deg,#2a2112,#141008);border:1px solid rgba(232,201,135,.4)}
+.pay-card b{font-size:21px;letter-spacing:.08em;color:#f3dca0;font-variant-numeric:tabular-nums}.pay-card small{font-size:11px;opacity:.6}.pay-card .btn{align-self:flex-start;margin-top:6px}
+.pay-sum{font-size:14px;margin:0 2px 8px}.pay-sum b{color:#f3dca0}
+.rate-st{display:flex;justify-content:center;gap:6px;margin:6px 0 14px}
+.rate-st button{font-size:38px;background:none;border:0;color:rgba(255,255,255,.18);cursor:pointer;transition:transform .15s}.rate-st button.on{color:#f5c84c;transform:scale(1.08)}
+.trust{margin-top:5px;font-size:12.5px}.trust.sm{font-size:12px;margin-top:4px}.trust.new{opacity:.7}
+.rt{color:#f5c84c;font-weight:800}.rt i{font-style:normal;color:rgba(255,255,255,.18)}.trust small{opacity:.6}.dn{color:#7ee2b8;font-weight:700}.lvl{color:#e8c987;font-weight:800}
+.pv-sec{display:flex;gap:8px;margin-top:8px}.pv-sec .btn{flex:1}
+.rv .rv-h{display:flex;justify-content:space-between;gap:8px}.rv small{display:block;font-size:11px;opacity:.5;margin-top:6px}
+.card.menu{display:flex;flex-direction:column;gap:8px}
+.seg.four{grid-template-columns:repeat(4,1fr)}
+.sortc{margin-top:-2px}
+@media (max-height:700px){.cv-deals .dl-d{display:none}.cv-deals .dl{padding:10px 12px}.cv-deals .dl-p{font-size:17px;margin:4px 0 0}}
 /* ===== Vision Coffee: burchakdagi doira + kirish animatsiyasi ===== */
 .cf-orb{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#3a2a17,#120d08 70%);box-shadow:0 0 0 1.5px #e8c987,0 4px 14px rgba(232,201,135,.28);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .cf-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(232,201,135,.55);animation:cfRing 2.6s ease-out infinite;pointer-events:none}
@@ -807,7 +872,7 @@ const D = {
   pl_posts: ['E’lon / 24 soat', 'Объявл. / 24 ч', 'Posts / 24h'], pl_works: ['Portfolio ishlari', 'Работ в портфолио', 'Portfolio works'], pl_badge: ['Belgi', 'Метка', 'Badge'], pl_place: ['Ro‘yxatda o‘rin', 'Место в списке', 'List position'],
   pl_free: ['Bepul', 'Бесплатно', 'Free'], pl_up: ['yuqori', 'выше', 'higher'], pl_top: ['eng yuqori', 'самый верх', 'top'], pl_norm: ['oddiy', 'обычное', 'normal'],
   n_feed: ['Lenta', 'Лента', 'Feed'], n_people: ['Ijrochilar', 'Талант', 'Talent'], n_art: ['San’at', 'Арт', 'Art'],
-  n_post: ['E’lon', 'Подать', 'Post'], n_pay: ['Tariflar', 'Тарифы', 'Plans'], n_me: ['Kabinet', 'Кабинет', 'Me'],
+  n_post: ['E’lon', 'Подать', 'Post'], n_pay: ['Tariflar', 'Тарифы', 'Plans'], n_chat: ['Chat', 'Чат', 'Chat'], n_me: ['Kabinet', 'Кабинет', 'Me'],
   hero_tag: ['JONLI BOZOR · PROFILLAR OCHIQ', 'ЖИВОЙ РЫНОК · ПРОФИЛИ ОТКРЫТЫ', 'LIVE MARKET · OPEN PROFILES'],
   hero_h: ['Brend, mutaxassis, brend yuzi va rassom bir joyda', 'Бренды, специалисты, лица брендов и художники в одном месте', 'Brands, specialists, brand faces and artists in one place'],
   st_profiles: ['Profil', 'Профили', 'Profiles'], st_works: ['Ish', 'Работы', 'Works'], st_artists: ['Rassom', 'Художн.', 'Artists'], st_posts: ['E’lon', 'Объявл.', 'Posts'],
@@ -983,7 +1048,7 @@ const fr = () => Date.now() < (window._fresh || 0);
 const S = {
   meta: null, tab: 'feed', busy: false, initData: '', user: null, isAdmin: false, pay: null, home: null,
   feed: { posts: [], type: '', cat: '', q: '', city: '', loaded: false, error: '' },
-  people: { kind: 'specialist', group: '', spec: '', q: '', city: '', items: [], loaded: false, error: '', seq: 0 },
+  people: { kind: 'specialist', group: '', spec: '', q: '', city: '', sort: '', top: false, items: [], loaded: false, error: '', seq: 0 },
   art: { style: '', q: '', items: [], loaded: false, error: '', seq: 0 },
   me: null, meError: '', meTab: 'profile', draft: null, wdraft: { title: '', description: '', price: '', style: '', image: null, prev: '' },
   vipPost: null
@@ -996,10 +1061,12 @@ const ICON = {
   post: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   scen: '<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M3 8l2.5-4.5h13L21 8M8.5 3.5 7 8M14 3.5 12.5 8"/><path d="M10 12.2v4.6l4-2.3z"/>',
   pay: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  chat: '<path d="M4.5 6A2.5 2.5 0 0 1 7 3.5h10A2.5 2.5 0 0 1 19.5 6v7.5A2.5 2.5 0 0 1 17 16h-6.5L6 20v-4A2.5 2.5 0 0 1 4.5 13.5z"/><path d="M8.5 8.5h7M8.5 12H13"/>',
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>'
 };
-const TABS = ['feed', 'people', 'art', 'post', 'scen', 'pay', 'me'];
-const NAV = TABS.filter(k => k !== 'pay'); // Tariflar Kabinet ichida
+const TABS = ['feed', 'people', 'art', 'post', 'chat', 'scen', 'pay', 'me'];
+const NAV = ['feed', 'people', 'post', 'chat', 'scen', 'me']; // San'at — Ijrochilar ichida, Tariflar — Kabinet ichida
+const NAV_OF = { art: 'people', pay: 'me' };
 
 // ============ VAQT VA KO'RISHLAR ============
 const agoT = d => { if (!d) return ''; const m = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? t('ago_now') : m < 60 ? t('ago_m', { n: m }) : m < 1440 ? t('ago_h', { n: Math.floor(m / 60) }) : t('ago_d', { n: Math.floor(m / 1440) }); };
@@ -1198,6 +1265,7 @@ function shell() {
     <div class="row2"><input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}"><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"></div>
     <div class="chips" id="peopleGroups"></div>
     <div class="chips" id="peopleSpecs"></div>
+    <div class="chips sortc" id="peopleSort"></div>
     <div id="peopleList"></div>
     <div id="peopleSamples"></div>
   </div>
@@ -1212,11 +1280,12 @@ function shell() {
   </div>
 
   <div id="tab-post" class="tab"><div id="postBox"></div></div>
+  <div id="tab-chat" class="tab"><div id="chatBox"></div></div>
   <div id="tab-scen" class="tab"><div id="scenBox"></div></div>
   <div id="tab-pay" class="tab"><button type="button" class="key btn sm back-me" data-act="tab" data-v="me">← ${esc(t('n_me'))}</button><div id="payBox"></div></div>
   <div id="tab-me" class="tab"><button type="button" class="key me-plan" data-act="tab" data-v="pay"><span>⭐</span><b>${esc(t('n_pay'))}</b><em>VIP · Premium</em><i>→</i></button><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
-  $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span></button>').join('');
+  $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span>' + (k === 'chat' ? '<i class="nb" id="chatBadge" style="display:none"></i>' : '') + '</button>').join('');
   document.documentElement.lang = LANGS[LI];
   bindInputs();
   buildFeedCats();
@@ -1257,12 +1326,14 @@ function showTab(tab, keep) {
   if (tab !== 'scen') { try { PREV.stop(); } catch (e) {} }
   document.querySelectorAll('.demo-vid').forEach(v => { if (tab === 'scen') v.play().catch(() => {}); else v.pause(); });
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + tab));
-  document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === (tab === 'pay' ? 'me' : tab)));
+  document.querySelectorAll('#nav .key').forEach(b => b.classList.toggle('on', b.dataset.v === (NAV_OF[tab] || tab)));
   requestAnimationFrame(movePill);
   if (tab === 'feed') { renderHome(); renderFeed(); if (!keep || !S.feed.loaded) { loadFeed(); loadHome(); } loadNews(); }
   if (tab === 'people') { renderPeopleFilters(); renderPeople(); loadPeople(); }
   if (tab === 'art') { renderArtFilters(); renderArt(); loadArt(); renderCtas(); }
   if (tab === 'post') renderPostForm();
+  if (tab === 'chat') { renderChats(); loadChats(); }
+  if (CH.cur) closeChat();
   if (tab === 'pay') { renderPay(); loadFeed().then(() => { if (S.tab === 'pay' && !document.querySelector('#payRef')) renderPay(); }); }
   if (tab === 'me') loadMe();
   if (tab === 'scen') loadScen();
@@ -1558,7 +1629,7 @@ function adsHtml() {
   if (A.tab === 'mine') {
     return head + (A.mine.length ? A.mine.map(c => '<div class="card"><div class="ad-top"><span class="tag ' + (c.status === 'open' ? 'gold' : '') + '">' + esc(c.status === 'open' ? ['Ochiq', 'Открыта', 'Open'][LI] : ['Yopilgan', 'Закрыта', 'Closed'][LI]) + '</span><span class="tag">👥 ' + Number(c.apps || 0) + '</span><span class="tag">' + esc(somS(c.budget)) + '</span></div><div class="title" style="font-size:16px;margin:6px 0">' + esc(c.title) + '</div>' +
       '<div class="acts"><button type="button" class="key btn" data-act="ad-apps" data-id="' + c.id + '">📥 ' + esc(['Arizalar', 'Отклики', 'Applications'][LI]) + '</button>' + (c.status === 'open' ? '<button type="button" class="key btn danger" data-act="ad-close" data-id="' + c.id + '">' + esc(['Yopish', 'Закрыть', 'Close'][LI]) + '</button>' : '') + '</div>' +
-      (A.apps[c.id] ? '<div class="ad-apps">' + (A.apps[c.id].length ? A.apps[c.id].map(a => '<div class="ad-app"><b>' + esc(a.name) + '</b> <span class="tag">' + esc(somS(a.price)) + '</span><div class="desc">' + esc(a.message) + '</div><div class="acts"><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(a.username) + '">✈️ @' + esc(a.username) + '</button><span class="hint">' + esc({ new: ['Yangi — botda qabul qiling', 'Новая — примите в боте', 'New — accept in the bot'], accepted: ['✅ Qabul qilingan', '✅ Принята', '✅ Accepted'], rejected: ['❌ Rad etilgan', '❌ Отклонена', '❌ Rejected'] }[a.status][LI]) + '</span></div></div>').join('') : '<div class="desc">' + esc(['Hali ariza yo‘q', 'Откликов пока нет', 'No applications yet'][LI]) + '</div>') + '</div>' : '') + '</div>').join('')
+      (A.apps[c.id] ? '<div class="ad-apps">' + (A.apps[c.id].length ? A.apps[c.id].map(a => '<div class="ad-app"><b>' + esc(a.name) + '</b> <span class="tag">' + esc(somS(a.price)) + '</span><div class="desc">' + esc(a.message) + '</div><div class="acts"><button type="button" class="key btn sm gold" data-act="chat-app" data-id="' + Number(a.id) + '">💬 Chat</button><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(a.username) + '">✈️ @' + esc(a.username) + '</button><span class="hint">' + esc({ new: ['Yangi — botda qabul qiling', 'Новая — примите в боте', 'New — accept in the bot'], accepted: ['✅ Qabul qilingan', '✅ Принята', '✅ Accepted'], rejected: ['❌ Rad etilgan', '❌ Отклонена', '❌ Rejected'] }[a.status][LI]) + '</span></div></div>').join('') : '<div class="desc">' + esc(['Hali ariza yo‘q', 'Откликов пока нет', 'No applications yet'][LI]) + '</div>') + '</div>' : '') + '</div>').join('')
       : '<div class="card"><div class="desc">' + esc(['Sizda hali kampaniya yo‘q. Yuqoridagi tugma orqali joylang.', 'У вас пока нет кампаний.', 'You have no campaigns yet.'][LI]) + '</div></div>') + '</div>';
   }
   return head + (A.items.length ? A.items.map(adsCard).join('') : '<div class="card"><div class="desc">' + esc(['Hozircha ochiq kampaniya yo‘q. Birinchi bo‘lib joylang!', 'Открытых кампаний пока нет. Разместите первую!', 'No open campaigns yet. Be the first!'][LI]) + '</div></div>') +
@@ -1636,7 +1707,7 @@ function postCard(p, sample) {
     ${loc ? '<div class="sub">📍 ' + esc(loc) + '</div>' : ''}
     ${sample ? '' : metaLine(p)}
     ${sample ? '' : `<div class="foot"><div class="sub">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b></div>
-      <div class="acts"><button type="button" class="key btn sm gold" data-act="tg" data-v="${esc(p.contact)}">${esc(t('contact'))}</button>${p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
+      <div class="acts">${p.mine ? '' : '<button type="button" class="key btn sm gold" data-act="chat-post" data-id="' + Number(p.id) + '">💬 ' + esc(L3('Yozish', 'Написать', 'Message')) + '</button>'}${p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
   </div>`;
 }
 
@@ -1686,7 +1757,8 @@ function openPost(id) {
     <div class="title" style="margin:12px 0 6px;font-size:13px">${esc(t('detail'))}</div>
     <div class="desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
     <div class="hint" style="margin-top:12px">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b>. ${esc(t('safe_hint'))}</div>
-    <button type="button" class="key gold btn block" data-act="tg" data-v="${esc(p.contact)}">${esc(t('write_tg'))}</button>
+    ${p.mine ? '' : '<button type="button" class="key gold btn block" data-act="chat-post" data-id="' + Number(p.id) + '">💬 ' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button>'}
+    <button type="button" class="key btn block" data-act="tg" data-v="${esc(p.contact)}">✈️ ${esc(t('write_tg'))}</button>
     <button type="button" class="key btn block" data-act="share" data-id="${Number(p.id)}">${esc(t('share'))}</button>
     <button type="button" class="key btn block ${FAV.has(p.id) ? 'fav' : ''}" data-act="fav" data-id="${Number(p.id)}">${esc(FAV.has(p.id) ? t('fav_del') : t('fav_add'))}</button>
   </div>
@@ -1709,6 +1781,8 @@ function renderPeopleFilters() {
     $('peopleSpecs').style.display = 'flex';
     $('peopleSpecs').innerHTML = chip('people-spec', '', t('hammasi'), !p.spec) + S.meta.groups.face.items.map(i => chip('people-spec', i, cat(i), p.spec === i)).join('');
   }
+  const so = [['', L3('Tavsiya', 'Рекомендуем', 'Recommended')], ['rating', L3('★ Reyting', '★ Рейтинг', '★ Rating')], ['deals', L3('Ko‘p ish', 'Больше работ', 'Most jobs')], ['new', L3('Yangi', 'Новые', 'New')]];
+  $('peopleSort').innerHTML = so.map(([k, n]) => chip('people-sort', k, n, (p.sort || '') === k)).join('') + '<button type="button" class="key ' + (p.top ? 'on' : '') + '" data-act="people-top">🏅 4.5+</button>';
   renderCtas();
   }
 async function loadPeople() {
@@ -1718,12 +1792,14 @@ async function loadPeople() {
   if (p.spec) qs.set('spec', p.spec);
   if (p.q) qs.set('q', p.q);
   if (p.city) qs.set('city', p.city);
+  if (p.sort) qs.set('sort', p.sort);
+  if (p.top) qs.set('top', '1');
   if (fr()) qs.set('fresh', '1');
   try {
     const d = await api(P + '&' + qs.toString());
     if (seq !== p.seq) return;
     p.items = d.items; p.error = '';
-    if (!p.group && !p.spec && !p.q && !p.city) cset('people_' + p.kind, d.items.slice(0, 20));
+    if (!p.group && !p.spec && !p.q && !p.city && !p.sort && !p.top) cset('people_' + p.kind, d.items.slice(0, 20));
   } catch (e) { if (seq !== p.seq) return; p.error = p.items.length ? '' : errMsg(e.message); }
   p.loaded = true;
   if (S.tab === 'people') renderPeople();
@@ -1733,7 +1809,7 @@ function pcard(p, sample) {
   return `<div class="card tap ${p.plan === 'pro' ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-profile" data-id="' + Number(p.id) + '"'}>
     <div class="p-head">${sample ? '<div class="av">' + esc(p.name.slice(0, 1)) + '</div>' : avatar(p)}
       <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div>
-      <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div></div>
+      <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div>${!sample && (p.rating || p.done) ? '<div class="trust sm">' + trustLine(p) + '</div>' : ''}</div>
       ${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
     <div class="desc" style="margin-bottom:4px">${esc(p.bio)}</div>
     ${th ? '<div class="thumbs">' + th + '</div>' : ''}
@@ -1832,19 +1908,21 @@ async function openProfile(id) {
     setSheet(`
       <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
         ${p.avatar_cfg ? '<div id="pvAv" class="pv-av">' + avFlip(pa.avatar || '', p.avatar_cfg) + '</div>' + emoRow(p.avatar_cfg, 'pvAv') : ''}
-        <div class="p-head">${p.avatar_cfg ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div></div></div>
+        <div class="p-head">${p.avatar_cfg ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div>${p.rating_n || p.deals_done ? '<div class="trust">' + trustLine({ rating: p.rating_n ? p.rating_sum / p.rating_n : 0, reviews: p.rating_n, done: p.deals_done }) + (p.rating_n >= 3 && p.rating_sum / p.rating_n >= 4.7 ? ' · <span class="lvl">🏅 Top</span>' : (p.deals_done || 0) >= 3 ? ' · <span class="lvl">🛡 ' + esc(L3('Ishonchli', 'Надёжный', 'Trusted')) + '</span>' : '') + '</div>' : '<div class="trust new">🌱 ' + esc(L3('Yangi ijrochi', 'Новый исполнитель', 'New creator')) + '</div>'}</div></div>
         ${mkView(p.mediakit)}
         <div class="pills" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat">' + esc(cat(x)) + '</span>').join('')}</div>
         ${line(t('f_city2'), p.city)}${line(t('f_exp'), p.experience)}${line(isArt ? t('f_from_art') : t('f_from'), p.price_from)}${line(t('f_params'), p.params)}${line(t('f_links'), p.links)}
         <div class="desc" style="margin-top:10px;white-space:pre-wrap">${esc(p.bio)}</div>
-        ${d.mine ? '<div class="hint">' + esc(t('mine_hint')) + '</div>' : '<button type="button" class="key gold btn block" data-act="tg" data-v="' + esc(p.username) + '">' + esc(t('write_tg')) + '</button>'}
+        ${d.mine ? '<div class="hint">' + esc(t('mine_hint')) + '</div>' : '<button type="button" class="key gold btn block" data-act="chat-user" data-id="' + Number(p.user_id) + '">💬 ' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button><div class="pv-sec"><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(p.username) + '">✈️ Telegram</button><button type="button" class="key btn sm" data-act="report-user" data-id="' + Number(p.user_id) + '">🚩 ' + esc(L3('Shikoyat', 'Жалоба', 'Report')) + '</button></div>'}
       </div>
+      <div id="pvRev"></div>
       <div class="sec-title">${esc(isArt ? t('arts') : p.kind === 'face' ? t('photos') : t('portfolio'))} (${d.works.length})</div>
       ${worksHtml ? '<div class="grid2">' + worksHtml + '</div>' : '<div class="empty">' + esc(t('no_works')) + '</div>'}
       ${d.mine ? '' : '<button type="button" class="key btn block" data-act="report" data-type="profile" data-id="' + Number(p.user_id) + '">' + esc(t('report_long')) + '</button>'}
       ${d.isAdmin ? `<div class="card" style="margin-top:12px"><div class="title">${esc(t('admin'))}</div>
         <div class="acts" style="justify-content:flex-start"><button type="button" class="key btn sm gold" data-act="verify" data-id="${Number(p.user_id)}" data-on="${p.verified ? 0 : 1}">${esc(p.verified ? t('unverify') : t('verify'))}</button>
         <button type="button" class="key btn sm danger" data-act="admin-del-profile" data-id="${Number(p.user_id)}">${esc(t('del_p_admin'))}</button></div></div>` : ''}`);
+    loadReviews(p.user_id);
   } catch (e) {
     setSheet('<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>');
   }
@@ -3083,6 +3161,272 @@ function runIntro() {
   return { done, skip: finish };
 }
 
+// ============ CHAT va KELISHUV (kafolatli to'lov) ============
+const L3 = (a, b, c) => [a, b, c][LI];
+const CH = { list: null, err: '', cur: 0, d: null, lastId: 0, timer: 0, unread: 0, my: null, busy: false };
+const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const dshort = iso => { const d = new Date(iso), n = new Date(); if (isNaN(d)) return ''; return d.toDateString() === n.toDateString() ? hhmm(iso) : d.getDate() + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
+const somX = n => Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ' + L3('so‘m', 'сум', 'UZS');
+const DSTF = () => ({
+  offer: ['🟡', L3('Taklif', 'Предложение', 'Offer')], accepted: ['🤝', L3('Kelishildi', 'Согласовано', 'Agreed')], paying: ['⏳', L3('To‘lov tekshirilmoqda', 'Проверка оплаты', 'Checking payment')],
+  paid: ['🔒', L3('Pul platformada', 'Деньги на платформе', 'Funds held')], delivered: ['📦', L3('Topshirildi', 'Сдано', 'Delivered')], done: ['✅', L3('Yakunlandi', 'Завершено', 'Completed')],
+  dispute: ['⚖️', L3('Nizo', 'Спор', 'Dispute')], cancelled: ['✖️', L3('Bekor qilindi', 'Отменено', 'Cancelled')], declined: ['✖️', L3('Rad etildi', 'Отклонено', 'Declined')], refunded: ['↩️', L3('Pul qaytarildi', 'Возврат', 'Refunded')]
+});
+const STEP = { offer: 0, accepted: 1, paying: 1, paid: 2, delivered: 3, done: 4, dispute: 2 };
+const starRow = (r, n) => r ? '<span class="rt">★ ' + Number(r).toFixed(1) + '</span>' + (n ? ' <small>(' + Number(n) + ')</small>' : '') : '';
+const trustLine = p => [p.rating ? starRow(p.rating, p.reviews) : '', p.done ? '<span class="dn">✓ ' + Number(p.done) + ' ' + esc(L3('ish', 'работ', 'jobs')) + '</span>' : ''].filter(Boolean).join(' · ');
+
+async function loadUnread() {
+  if (!S.initData || document.hidden) return;
+  try { const d = await api('/api/posts?unread=1'); CH.unread = Number(d.n) || 0; } catch (e) { return; }
+  const b = $('chatBadge'); if (b) { b.textContent = CH.unread > 99 ? '99+' : CH.unread; b.style.display = CH.unread ? '' : 'none'; }
+  if (tgApp && tgApp.setBottomBarColor) { /* no-op: badge app ichida */ }
+}
+async function loadChats() {
+  try { const [a, m] = await Promise.all([api('/api/posts?chats=1'), api('/api/posts?mydeals=1').catch(() => null)]); CH.list = a.items || []; CH.my = m; CH.err = ''; }
+  catch (e) { CH.err = errMsg(e.message); CH.list = CH.list || []; }
+  if (S.tab === 'chat') renderChats();
+}
+function renderChats() {
+  const box = $('chatBox'); if (!box) return;
+  const head = '<div class="ch-top"><div><div class="title" style="font-size:22px;margin:0">' + esc(L3('Xabarlar', 'Сообщения', 'Messages')) + '</div><div class="desc" style="margin:2px 0 0">' + esc(L3('Kelishuv va to‘lov shu yerning o‘zida', 'Сделка и оплата — прямо здесь', 'Deals and payment right here')) + '</div></div></div>';
+  const my = CH.my, sum = my && my.earned ? '<div class="ch-sum"><div><b>' + Number(my.active || 0) + '</b><span>' + esc(L3('faol kelishuv', 'активных сделок', 'active deals')) + '</span></div><div><b>' + esc(somX(my.earned || 0)) + '</b><span>' + esc(L3('ishlab topildi', 'заработано', 'earned')) + '</span></div></div>' : '';
+  const how = '<details class="ch-how"><summary>🔒 ' + esc(L3('Xavfsiz kelishuv qanday ishlaydi?', 'Как работает безопасная сделка?', 'How safe deals work')) + '</summary><ol>' +
+    [L3('Chatda «🤝 Kelishuv» tugmasi bilan ish, narx va muddatni yozasiz', 'В чате кнопкой «🤝 Сделка» укажите работу, цену и срок', 'Tap “🤝 Deal” in the chat: job, price, deadline'),
+     L3('Mijoz pulni platformaga o‘tkazadi — ijrochi ishni boshlaydi', 'Клиент переводит деньги платформе — исполнитель начинает', 'Client pays the platform; the creator starts'),
+     L3('Ish topshiriladi, mijoz qabul qiladi yoki tuzatish so‘raydi', 'Работа сдаётся, клиент принимает или просит правки', 'Work is delivered; client accepts or asks for revisions'),
+     L3('Shundan keyingina pul ijrochiga o‘tadi. Muammo bo‘lsa — nizo, admin hal qiladi', 'Только потом деньги уходят исполнителю. Проблема — спор, решает админ', 'Only then is the creator paid. Problems? Open a dispute')].map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>';
+  if (!S.initData) { box.innerHTML = head + '<div class="card"><div class="desc">' + esc(t('open_in_tg') || L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')) + '</div></div>' + how; return; }
+  if (CH.list === null) { box.innerHTML = head + skeleton(3); return; }
+  if (CH.err && !CH.list.length) { box.innerHTML = head + '<div class="card"><div class="title">' + esc(CH.err) + '</div><button type="button" class="key btn block" data-act="chats-retry">' + esc(t('retry')) + '</button></div>'; return; }
+  const items = CH.list.map(c => '<button type="button" class="ch-it" data-act="chat-open" data-id="' + Number(c.id) + '"><span class="ch-av">' + esc(String(c.name || '?').slice(0, 1).toUpperCase()) + '</span><span class="ch-m"><b>' + esc(c.name || '') + '</b><small>' + (c.blocked ? '🚫 ' : '') + esc(c.last || '…') + '</small></span><span class="ch-r"><small>' + esc(dshort(c.at)) + '</small>' + (c.unread ? '<i>' + Number(c.unread) + '</i>' : '') + '</span></button>').join('');
+  box.innerHTML = head + sum + (items ? '<div class="ch-list">' + items + '</div>' : '<div class="card ch-empty"><div style="font-size:40px">💬</div><div class="title">' + esc(L3('Hali suhbat yo‘q', 'Пока нет диалогов', 'No chats yet')) + '</div><div class="desc">' + esc(L3('Ijrochilar yoki e’lonlardan kerakli odamni toping va «💬 Yozish»ni bosing.', 'Найдите исполнителя и нажмите «💬 Написать».', 'Find a creator and tap “💬 Message”.')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="people">' + esc(L3('Ijrochilarni ko‘rish', 'Смотреть исполнителей', 'Browse creators')) + '</button></div>') + how;
+}
+
+async function chatWith(body) {
+  if (!S.initData) { toast(L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')); return; }
+  haptic();
+  try { const d = await api('/api/posts?chatstart=1', 'POST', body); closeSheet(); openChat(d.chat); }
+  catch (e) { toast(errMsg(e.message)); }
+}
+function openChat(id) {
+  id = Number(id); if (!id) return;
+  CH.cur = id; CH.d = null; CH.lastId = 0;
+  let v = $('cv'); if (!v) { v = document.createElement('div'); v.id = 'cv'; document.body.appendChild(v); }
+  v.innerHTML = '<div class="cv-h"><button type="button" class="cv-x" data-act="chat-close" aria-label="back">←</button><div class="cv-who" id="cvWho"><span class="ch-av ph"></span></div><button type="button" class="cv-x" data-act="chat-more" aria-label="more">⋯</button></div><div class="cv-deals" id="cvDeals"></div><div class="cv-body" id="cvBody"><div class="sk ph" style="height:40px"></div></div>' +
+    '<div class="cv-in" id="cvIn"><button type="button" class="cv-deal" data-act="deal-new">🤝<span>' + esc(L3('Kelishuv', 'Сделка', 'Deal')) + '</span></button><textarea id="cvTxt" rows="1" maxlength="1000" placeholder="' + esc(L3('Xabar yozing…', 'Сообщение…', 'Message…')) + '"></textarea><button type="button" class="cv-send" data-act="chat-send" aria-label="send">➤</button></div>';
+  v.classList.add('on'); document.body.classList.add('cv-on');
+  const ta = $('cvTxt');
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); A['chat-send'](); } });
+  try { if (tgApp && tgApp.BackButton) { tgApp.BackButton.show(); tgApp.BackButton.onClick(closeChat); } } catch (e) {}
+  pollChat(true);
+  clearInterval(CH.timer); CH.timer = setInterval(() => { if (!document.hidden) pollChat(); }, 4000);
+}
+function closeChat() {
+  clearInterval(CH.timer); CH.cur = 0;
+  const v = $('cv'); if (v) { v.classList.remove('on'); setTimeout(() => { if (!CH.cur && v.parentNode) v.remove(); }, 300); }
+  document.body.classList.remove('cv-on');
+  try { if (tgApp && tgApp.BackButton) { tgApp.BackButton.offClick(closeChat); tgApp.BackButton.hide(); } } catch (e) {}
+  if (S.tab === 'chat') loadChats();
+  loadUnread();
+}
+async function pollChat(first) {
+  const id = CH.cur; if (!id) return;
+  if (CH.busy) { CH.again = true; return; }
+  CH.busy = true;
+  let d;
+  try { d = await api('/api/posts?msgs=' + id + (CH.lastId ? '&after=' + CH.lastId : '')); }
+  catch (e) { CH.busy = false; if (first) { const b = $('cvBody'); if (b) b.innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; } return; }
+  CH.busy = false;
+  if (CH.cur !== id) return;
+  if (CH.again) { CH.again = false; setTimeout(pollChat, 0); }
+  const old = CH.d;
+  if (!old) CH.d = d; else {
+    const fresh = d.messages.filter(m => !old.messages.some(o => o.id === m.id));
+    let kept = old.messages;
+    fresh.forEach(m => { if (m.me) { const i = kept.findIndex(o => String(o.id).startsWith('tmp') && o.text === m.text); if (i >= 0) kept = kept.filter((_, j) => j !== i); } });
+    CH.d = { ...d, messages: kept.concat(fresh) };
+  }
+  if (d.messages.length) CH.lastId = d.messages[d.messages.length - 1].id;
+  const body = $('cvBody'), near = body && body.scrollHeight - body.scrollTop - body.clientHeight < 120;
+  renderChatHead(); renderDeals();
+  if (first || d.messages.length || (old && old.messages.some(m => m.pending === false))) { renderMsgs(); if (first || near) requestAnimationFrame(() => { const b = $('cvBody'); if (b) b.scrollTop = b.scrollHeight; }); }
+}
+function renderChatHead() {
+  const d = CH.d, el = $('cvWho'); if (!d || !el) return;
+  const w = d.who || {};
+  el.innerHTML = (w.avatar ? '<img class="ch-av" src="' + esc(w.avatar) + '" alt="">' : '<span class="ch-av">' + esc(String(d.chat.name || '?').slice(0, 1).toUpperCase()) + '</span>') +
+    '<button type="button" class="cv-nm" data-act="open-profile" data-id="' + Number(d.chat.with) + '"><b>' + esc(d.chat.name || '') + (w.verified ? ' <span class="ver">✔</span>' : '') + '</b><small>' + (trustLine(w) || esc(w.spec ? cat(w.spec) : L3('Profil', 'Профиль', 'Profile'))) + '</small></button>';
+  const inp = $('cvIn'); if (inp) inp.classList.toggle('off', !!d.chat.blocked);
+  if (d.chat.blocked && !$('cvBlk')) { const b = document.createElement('div'); b.id = 'cvBlk'; b.className = 'cv-blk'; b.innerHTML = '🚫 ' + esc(L3('Chat bloklangan', 'Чат заблокирован', 'Chat blocked')) + (d.chat.blockedByMe ? ' · <button type="button" data-act="chat-unblock">' + esc(L3('Blokdan chiqarish', 'Разблокировать', 'Unblock')) + '</button>' : ''); inp && inp.after(b); }
+  if (!d.chat.blocked && $('cvBlk')) $('cvBlk').remove();
+}
+function renderMsgs() {
+  const b = $('cvBody'), d = CH.d; if (!b || !d) return;
+  let day = '';
+  const tip = '<div class="cv-tip">🔒 ' + esc(L3('Pulni faqat «🤝 Kelishuv» orqali to‘lang — shunda u ish topshirilguncha platformada xavfsiz turadi.', 'Платите только через «🤝 Сделку» — деньги хранятся на платформе до сдачи работы.', 'Pay only via “🤝 Deal” — funds stay safe until the work is delivered.')) + '</div>';
+  b.innerHTML = tip + (d.messages.length ? d.messages.map(m => {
+    const dd = new Date(m.at).toDateString(), sep = dd !== day ? '<div class="cv-day">' + esc(new Date(m.at).toLocaleDateString(LANGS[LI] === 'en' ? 'en-GB' : LANGS[LI] === 'ru' ? 'ru-RU' : 'uz-UZ', { day: 'numeric', month: 'long' })) + '</div>' : ''; day = dd;
+    if (m.sys) return sep + '<div class="cv-sys">' + esc(m.text) + '</div>';
+    return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + '"><div>' + esc(m.text) + '</div><small>' + esc(hhmm(m.at)) + (m.me ? (m.pending ? ' 🕓' : ' ✓') : '') + '</small></div>';
+  }).join('') : '<div class="empty" style="padding:30px 10px">👋 ' + esc(L3('Salom yozing va ishni muhokama qiling', 'Напишите привет и обсудите задачу', 'Say hi and discuss the job')) + '</div>');
+}
+function dealActs(x, rated) {
+  const B = (act, label, cls) => '<button type="button" class="key btn sm ' + (cls || '') + '" data-act="deal-do" data-a="' + act + '" data-id="' + Number(x.id) + '">' + esc(label) + '</button>';
+  const W = s => '<div class="dl-w">' + esc(s) + '</div>';
+  const cl = x.role === 'client';
+  switch (x.status) {
+    case 'offer': return x.by === 'me' ? W(L3('Javob kutilmoqda…', 'Ждём ответа…', 'Waiting for reply…')) + B('cancel', L3('Bekor qilish', 'Отменить', 'Cancel')) : B('accept', L3('✅ Qabul qilish', '✅ Принять', '✅ Accept'), 'gold') + B('decline', L3('Rad etish', 'Отклонить', 'Decline'));
+    case 'accepted': return cl ? B('pay', L3('💳 To‘lash — pul platformada turadi', '💳 Оплатить — деньги на платформе', '💳 Pay — held safely'), 'gold') + B('cancel', L3('Bekor', 'Отмена', 'Cancel')) : W(L3('Mijoz to‘lovini kutyapmiz. To‘lov tasdiqlangach ishni boshlang.', 'Ждём оплату клиента. Начните после подтверждения.', 'Waiting for the client to pay. Start after confirmation.')) + B('cancel', L3('Bekor', 'Отмена', 'Cancel'));
+    case 'paying': return W(L3('Admin to‘lovni tekshiryapti — odatda 1 soatgacha.', 'Админ проверяет оплату — обычно до 1 часа.', 'Admin is checking the payment — usually within an hour.'));
+    case 'paid': return (cl ? W(L3('Ijrochi ishlayapti. Pulingiz platformada xavfsiz.', 'Исполнитель работает. Деньги в безопасности.', 'Work in progress. Your money is safe.')) : B('deliver', L3('📦 Ishni topshirish', '📦 Сдать работу', '📦 Deliver'), 'gold')) + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute'));
+    case 'delivered': return cl ? B('done', L3('✅ Qabul qilaman', '✅ Принимаю', '✅ Accept work'), 'gold') + (x.revisions - x.rev_used > 0 ? B('revise', L3('🔁 Tuzatish', '🔁 Правки', '🔁 Revise') + ' (' + (x.revisions - x.rev_used) + ')') : '') + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute')) : W(L3('Mijoz tekshiryapti. 72 soatda javob bo‘lmasa, avtomatik qabul qilinadi.', 'Клиент проверяет. Через 72 часа — автоприёмка.', 'Client is reviewing. Auto-accepted after 72 hours.'));
+    case 'dispute': return W(L3('Admin ikkala tomonni ko‘rib chiqyapti.', 'Админ рассматривает спор.', 'Admin is reviewing the dispute.'));
+    case 'done': return rated ? W(cl ? L3('Rahmat! Ijrochiga to‘lov o‘tkaziladi.', 'Спасибо! Исполнителю будет выплачено.', 'Thanks! The creator will be paid.') : (x.paid_out ? L3('💸 To‘lov o‘tkazildi', '💸 Выплачено', '💸 Paid out') : L3('💸 To‘lov tez orada kartangizga o‘tkaziladi', '💸 Выплата скоро поступит', '💸 Payout coming soon'))) : B('rate', L3('⭐ Baho qo‘yish', '⭐ Оценить', '⭐ Rate'), 'gold');
+    default: return '';
+  }
+}
+function dealCard(x, rated) {
+  const st = DSTF()[x.status] || ['', x.status], step = STEP[x.status];
+  const steps = [L3('Taklif', 'Оффер', 'Offer'), L3('To‘lov', 'Оплата', 'Pay'), L3('Ish', 'Работа', 'Work'), L3('Topshirish', 'Сдача', 'Deliver'), L3('Yakun', 'Итог', 'Done')];
+  return '<div class="dl ' + esc(x.status) + '"><div class="dl-h"><b>' + esc(x.title) + '</b><span class="dl-st">' + st[0] + ' ' + esc(st[1]) + '</span></div>' +
+    '<div class="dl-p">' + esc(somX(x.price)) + '<small>' + esc(x.role === 'client' ? L3('Siz — mijoz', 'Вы — клиент', 'You are the client') : L3('Siz — ijrochi · qo‘lingizga ', 'Вы — исполнитель · к выплате ', 'You are the creator · you get ') + (x.role === 'client' ? '' : somX(Math.round(x.price * (100 - x.fee) / 100)))) + '</small></div>' +
+    (x.details ? '<div class="dl-d">' + esc(x.details) + '</div>' : '') +
+    '<div class="dl-meta">' + (x.deadline ? '📅 ' + esc(x.deadline) + ' · ' : '') + '🔁 ' + Number(x.rev_used) + '/' + Number(x.revisions) + ' ' + esc(L3('tuzatish', 'правок', 'revisions')) + '</div>' +
+    (step != null ? '<div class="dl-steps">' + steps.map((s, i) => '<span class="' + (i < step ? 'ok' : i === step ? 'now' : '') + '">' + esc(s) + '</span>').join('') + '</div>' : '') +
+    '<div class="dl-a">' + dealActs(x, rated) + '</div></div>';
+}
+function renderDeals() {
+  const box = $('cvDeals'), d = CH.d; if (!box || !d) return;
+  const rated = d.rated || [];
+  const show = d.deals.filter(x => !['cancelled', 'declined', 'refunded'].includes(x.status) && !(x.status === 'done' && rated.includes(x.id) && x.paid_out));
+  const k = JSON.stringify([show, rated]); if (box.dataset.k === k) return; box.dataset.k = k;
+  box.innerHTML = show.length ? (show.length > 1 ? '<div class="dl-row">' + show.map(x => dealCard(x, rated.includes(x.id))).join('') + '</div>' : dealCard(show[0], rated.includes(show[0].id))) : '';
+}
+function dealForm() {
+  const f = CH.form;
+  return '<div class="title" style="font-size:21px;margin:2px 2px 4px">🤝 ' + esc(L3('Kelishuv taklifi', 'Предложение сделки', 'Deal offer')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Pul ish topshirilguncha platformada saqlanadi. Ikkala tomon ham himoyada.', 'Деньги хранятся на платформе до сдачи. Обе стороны защищены.', 'Funds are held until delivery. Both sides are protected.')) + '</div>' +
+    '<div class="card"><label class="f">' + esc(L3('Siz kimsiz?', 'Кто вы?', 'You are')) + '</label><div class="seg">' + [['client', L3('Men mijozman', 'Я клиент', 'I’m the client')], ['worker', L3('Men ijrochiman', 'Я исполнитель', 'I’m the creator')]].map(([k, n]) => '<button type="button" class="key ' + (f.role === k ? 'on' : '') + '" data-act="df-role" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
+    '<label class="f">' + esc(L3('Ish nomi', 'Название работы', 'Job title')) + ' *</label><input id="dfT" maxlength="90" placeholder="' + esc(L3('Masalan: 3 ta Reels kofe shop uchun', 'Например: 3 Reels для кофейни', 'e.g. 3 Reels for a coffee shop')) + '" value="' + esc(f.title) + '">' +
+    '<label class="f">' + esc(L3('Nima qilinadi (brif)', 'Что нужно сделать (бриф)', 'Brief')) + '</label><textarea id="dfD" maxlength="800" placeholder="' + esc(L3('Format, joy, uslub, namunalar, topshirish shakli…', 'Формат, место, стиль, примеры, формат сдачи…', 'Format, location, style, references, delivery…')) + '">' + esc(f.details) + '</textarea>' +
+    '<div class="row2"><div><label class="f">' + esc(L3('Narx (so‘m)', 'Цена (сум)', 'Price (UZS)')) + ' *</label><input id="dfP" inputmode="numeric" maxlength="13" placeholder="500 000" value="' + esc(f.price) + '"></div><div><label class="f">' + esc(L3('Muddat', 'Срок', 'Deadline')) + '</label><input id="dfDl" type="date" value="' + esc(f.deadline) + '"></div></div>' +
+    '<label class="f">' + esc(L3('Bepul tuzatishlar', 'Бесплатные правки', 'Free revisions')) + '</label><div class="seg four">' + [0, 1, 2, 3].map(n => '<button type="button" class="key ' + (f.revisions === n ? 'on' : '') + '" data-act="df-rev" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="hint">💡 ' + esc(L3('Platforma komissiyasi — ', 'Комиссия платформы — ', 'Platform fee — ') + (CH.d ? CH.d.fee : 10) + '% ' + L3('(ijrochi summasidan). Mijoz qo‘shimcha to‘lamaydi.', '(из суммы исполнителя). Клиент не доплачивает.', '(from the creator’s amount). The client pays nothing extra.')) + '</div>' +
+    '<button type="button" class="key gold btn block" data-act="df-send">' + esc(L3('Taklif yuborish', 'Отправить предложение', 'Send offer')) + '</button></div>';
+}
+const dfRead = () => { const f = CH.form; if (!f) return; f.title = ($('dfT') || {}).value ?? f.title; f.details = ($('dfD') || {}).value ?? f.details; f.price = ($('dfP') || {}).value ?? f.price; f.deadline = ($('dfDl') || {}).value ?? f.deadline; };
+function noteSheet(id, act) {
+  const x = CH.d && CH.d.deals.find(d => d.id === id); if (!x) return;
+  const T = {
+    pay: [L3('💳 To‘lov', '💳 Оплата', '💳 Payment'), L3('Chek raqami yoki izoh (ixtiyoriy)', 'Номер чека или комментарий', 'Receipt number or note'), L3('To‘ladim', 'Я оплатил', 'I’ve paid')],
+    deliver: [L3('📦 Ishni topshirish', '📦 Сдать работу', '📦 Deliver work'), L3('Havola (Google Drive, Telegram kanal…) va izoh', 'Ссылка (Drive, канал…) и комментарий', 'Link (Drive, channel…) and a note'), L3('Topshirish', 'Сдать', 'Deliver')],
+    revise: [L3('🔁 Tuzatish so‘rash', '🔁 Запросить правки', '🔁 Request revision'), L3('Nimani o‘zgartirish kerak?', 'Что исправить?', 'What should change?'), L3('Yuborish', 'Отправить', 'Send')],
+    dispute: [L3('⚖️ Nizo ochish', '⚖️ Открыть спор', '⚖️ Open dispute'), L3('Muammoni batafsil yozing (kamida 10 belgi)', 'Опишите проблему (мин. 10 символов)', 'Describe the problem (10+ chars)'), L3('Nizo ochish', 'Открыть спор', 'Open dispute')]
+  }[act];
+  const card = act === 'pay' && CH.d.card ? '<div class="pay-card"><small>' + esc(L3('Platforma kartasi', 'Карта платформы', 'Platform card')) + '</small><b>' + esc(CH.d.card.number) + '</b>' + (CH.d.card.name ? '<small>' + esc(CH.d.card.name) + '</small>' : '') + '<button type="button" class="key btn sm" data-act="copy" data-v="' + esc(CH.d.card.number.replace(/\s/g, '')) + '">' + esc(L3('Nusxa olish', 'Копировать', 'Copy')) + '</button></div><div class="pay-sum">' + esc(L3('To‘lanadigan summa', 'Сумма к оплате', 'Amount')) + ': <b>' + esc(somX(x.price)) + '</b></div><div class="hint">🔒 ' + esc(L3('Pul ish qabul qilinguncha ijrochiga o‘tmaydi. Kelishuv bekor bo‘lsa yoki nizo sizning foydangizga hal bo‘lsa, pul qaytariladi.', 'Деньги не уйдут исполнителю до приёмки. При отмене или споре в вашу пользу — возврат.', 'Funds go to the creator only after you accept. Refund if cancelled or the dispute is in your favour.')) + '</div>' : '';
+  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(T[0]) + '</div><div class="card"><div class="dl-h" style="margin-bottom:10px"><b>' + esc(x.title) + '</b><span class="dl-st">' + esc(somX(x.price)) + '</span></div>' + card +
+    '<label class="f">' + esc(T[1]) + '</label><textarea id="dnT" maxlength="500"></textarea><button type="button" class="key gold btn block" data-act="deal-go" data-a="' + act + '" data-id="' + id + '">' + esc(T[2]) + '</button></div>');
+}
+function rateSheet(id) {
+  CH.rate = { id, stars: 0 };
+  const stars = () => '<div class="rate-st" id="rateSt">' + [1, 2, 3, 4, 5].map(n => '<button type="button" class="' + (n <= CH.rate.stars ? 'on' : '') + '" data-act="rate-star" data-v="' + n + '">★</button>').join('') + '</div>';
+  CH.rateStars = stars;
+  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">⭐ ' + esc(L3('Baho qo‘ying', 'Поставьте оценку', 'Leave a rating')) + '</div><div class="card" style="text-align:center">' + stars() + '<textarea id="rateT" maxlength="500" placeholder="' + esc(L3('Qisqa sharh: nima yoqdi, nimani yaxshilash mumkin', 'Короткий отзыв', 'A short review')) + '"></textarea><button type="button" class="key gold btn block" data-act="rate-send">' + esc(L3('Yuborish', 'Отправить', 'Submit')) + '</button></div>');
+}
+function reportSheet(target) {
+  CH.rep = { target, reason: '' };
+  const R = [['fraud', L3('Firibgarlik', 'Мошенничество', 'Fraud')], ['spam', L3('Spam', 'Спам', 'Spam')], ['rude', L3('Haqorat', 'Оскорбления', 'Abuse')], ['fake', L3('Soxta profil', 'Фейк', 'Fake profile')], ['other', L3('Boshqa', 'Другое', 'Other')]];
+  CH.repHtml = () => '<div class="title" style="font-size:21px;margin:2px 2px 10px">🚩 ' + esc(L3('Shikoyat', 'Жалоба', 'Report')) + '</div><div class="card"><div class="wrap">' + R.map(([k, n]) => '<button type="button" class="key ' + (CH.rep.reason === k ? 'on' : '') + '" data-act="rep-r" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div><textarea id="repT" maxlength="500" placeholder="' + esc(L3('Nima bo‘ldi?', 'Что случилось?', 'What happened?')) + '"></textarea><button type="button" class="key gold btn block" data-act="rep-send">' + esc(L3('Yuborish', 'Отправить', 'Send')) + '</button></div>';
+  openSheet(CH.repHtml());
+}
+async function loadReviews(id) {
+  const box = $('pvRev'); if (!box) return;
+  try {
+    const d = await api('/api/posts?reviews=' + Number(id));
+    box.innerHTML = d.items.length ? '<div class="sec-title">⭐ ' + esc(L3('Sharhlar', 'Отзывы', 'Reviews')) + ' (' + d.items.length + ')</div>' + d.items.map(r => '<div class="card rv"><div class="rv-h"><b>' + esc(r.author_name || '') + '</b><span class="rt">' + '★'.repeat(r.stars) + '<i>' + '★'.repeat(5 - r.stars) + '</i></span></div>' + (r.text ? '<div class="desc" style="margin:4px 0 0">' + esc(r.text) + '</div>' : '') + '<small>' + esc(r.role === 'client' ? L3('Mijoz', 'Клиент', 'Client') : L3('Ijrochi', 'Исполнитель', 'Creator')) + ' · ' + esc(dshort(r.created_at)) + '</small></div>').join('') : '';
+  } catch (e) { box.innerHTML = ''; }
+}
+
+Object.assign(A, {
+  'chats-retry': () => { CH.list = null; renderChats(); loadChats(); },
+  'chat-open': el => openChat(el.dataset.id),
+  'chat-close': () => closeChat(),
+  'chat-user': el => chatWith({ user: Number(el.dataset.id) }),
+  'chat-post': (el, ev) => { if (ev) ev.stopPropagation(); chatWith({ post: Number(el.dataset.id) }); },
+  'chat-app': el => chatWith({ app: Number(el.dataset.id) }),
+  'chat-send': async () => {
+    const ta = $('cvTxt'), id = CH.cur; if (!ta || !id) return;
+    const v = ta.value.trim(); if (!v) return;
+    ta.value = ''; ta.style.height = 'auto';
+    const tmp = { id: 'tmp' + Date.now(), me: true, text: v, at: new Date().toISOString(), pending: true };
+    if (CH.d) { CH.d.messages.push(tmp); renderMsgs(); const b = $('cvBody'); if (b) b.scrollTop = b.scrollHeight; }
+    haptic();
+    try { await api('/api/posts?msg=' + id, 'POST', { text: v }); tmp.pending = false; }
+    catch (e) { toast(errMsg(e.message)); ta.value = v; if (CH.d) CH.d.messages = CH.d.messages.filter(m => m !== tmp); renderMsgs(); return; }
+    await pollChat();
+    const b = $('cvBody'); if (b) b.scrollTop = b.scrollHeight;
+  },
+  'chat-more': () => {
+    const d = CH.d; if (!d) return;
+    openSheet('<div class="title" style="font-size:20px;margin:2px 2px 12px">' + esc(d.chat.name || '') + '</div><div class="card menu">' +
+      '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(d.chat.with) + '">👤 ' + esc(L3('Profilni ko‘rish', 'Профиль', 'View profile')) + '</button>' +
+      '<button type="button" class="key btn block" data-act="deal-new">🤝 ' + esc(L3('Yangi kelishuv', 'Новая сделка', 'New deal')) + '</button>' +
+      (d.chat.blocked ? (d.chat.blockedByMe ? '<button type="button" class="key btn block" data-act="chat-unblock">✅ ' + esc(L3('Blokdan chiqarish', 'Разблокировать', 'Unblock')) + '</button>' : '') : '<button type="button" class="key btn block" data-act="chat-block">🚫 ' + esc(L3('Bloklash', 'Заблокировать', 'Block')) + '</button>') +
+      '<button type="button" class="key btn block danger" data-act="report-user" data-id="' + Number(d.chat.with) + '">🚩 ' + esc(L3('Shikoyat qilish', 'Пожаловаться', 'Report')) + '</button></div>');
+  },
+  'chat-block': async () => { try { await api('/api/posts?chatblock=' + CH.cur, 'POST', { on: true }); closeSheet(); toast(L3('Bloklandi', 'Заблокировано', 'Blocked')); CH.lastId = 0; CH.d = null; pollChat(true); } catch (e) { toast(errMsg(e.message)); } },
+  'chat-unblock': async () => { try { await api('/api/posts?chatblock=' + CH.cur, 'POST', { on: false }); closeSheet(); CH.lastId = 0; CH.d = null; pollChat(true); } catch (e) { toast(errMsg(e.message)); } },
+  'report-user': el => reportSheet(Number(el.dataset.id)),
+  'rep-r': el => { CH.rep.reason = el.dataset.v; const v = ($('repT') || {}).value || ''; setSheet(CH.repHtml()); $('repT').value = v; },
+  'rep-send': async el => {
+    if (!CH.rep.reason) { toast(L3('Sababni tanlang', 'Выберите причину', 'Choose a reason')); return; }
+    el.disabled = true;
+    try { await api('/api/posts?ureport=1', 'POST', { target: CH.rep.target, reason: CH.rep.reason, text: ($('repT') || {}).value || '' }); closeSheet(); toast(L3('Shikoyat yuborildi. Rahmat!', 'Жалоба отправлена', 'Report sent')); }
+    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
+  },
+  'deal-new': () => { CH.form = CH.form || { role: 'client', title: '', details: '', price: '', deadline: '', revisions: 1 }; openSheet(dealForm()); },
+  'df-role': el => { dfRead(); CH.form.role = el.dataset.v; setSheet(dealForm()); },
+  'df-rev': el => { dfRead(); CH.form.revisions = Number(el.dataset.v); setSheet(dealForm()); },
+  'df-send': async el => {
+    dfRead(); const f = CH.form, price = Number(String(f.price).replace(/\D/g, ''));
+    if (f.title.trim().length < 3) { toast(L3('Ish nomini yozing', 'Укажите название', 'Enter a title')); return; }
+    if (!(price >= 10000)) { toast(L3('Narx kamida 10 000 so‘m', 'Цена от 10 000 сум', 'Price from 10,000')); return; }
+    el.disabled = true;
+    try { await api('/api/posts?deal=1', 'POST', { chat: CH.cur, role: f.role, title: f.title, details: f.details, price, deadline: f.deadline, revisions: f.revisions }); CH.form = null; closeSheet(); haptic(); confetti(); await pollChat(); }
+    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
+  },
+  'deal-do': async el => {
+    const id = Number(el.dataset.id), a = el.dataset.a;
+    if (['pay', 'deliver', 'revise', 'dispute'].includes(a)) { if (a === 'pay' && !CH.d.card) { toast(L3('Karta orqali to‘lov hali yoqilmagan', 'Оплата картой пока не включена', 'Card payment is not enabled yet')); return; } noteSheet(id, a); return; }
+    if (a === 'rate') { rateSheet(id); return; }
+    if (['cancel', 'decline'].includes(a) && !confirm(L3('Ishonchingiz komilmi?', 'Вы уверены?', 'Are you sure?'))) return;
+    el.disabled = true;
+    try { await api('/api/posts?dealact=' + id, 'POST', { act: a }); haptic(); if (a === 'done') confetti(); }
+    catch (e) { toast(errMsg(e.message)); }
+    await pollChat(); el.disabled = false;
+  },
+  'deal-go': async el => {
+    const id = Number(el.dataset.id), a = el.dataset.a, note = ($('dnT') || {}).value || '';
+    if (a === 'dispute' && note.trim().length < 10) { toast(L3('Muammoni batafsilroq yozing', 'Опишите подробнее', 'Please describe in more detail')); return; }
+    el.disabled = true;
+    try { await api('/api/posts?dealact=' + id, 'POST', { act: a, note }); closeSheet(); haptic(); toast(a === 'pay' ? L3('Rahmat! Admin tekshiradi', 'Спасибо! Админ проверит', 'Thanks! Admin will verify') : L3('Yuborildi', 'Отправлено', 'Sent')); await pollChat(); }
+    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
+  },
+  'rate-star': el => { CH.rate.stars = Number(el.dataset.v); haptic(); $('rateSt').outerHTML = CH.rateStars(); },
+  'rate-send': async el => {
+    if (!CH.rate.stars) { toast(L3('Yulduzni tanlang', 'Выберите звёзды', 'Pick stars')); return; }
+    el.disabled = true;
+    try { await api('/api/posts?review=1', 'POST', { deal: CH.rate.id, stars: CH.rate.stars, text: ($('rateT') || {}).value || '' }); closeSheet(); confetti(); toast(L3('Rahmat!', 'Спасибо!', 'Thank you!')); CH.d && CH.d.rated && CH.d.rated.push(CH.rate.id); renderDeals(); }
+    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
+  },
+  copy: el => { const v = el.dataset.v; try { navigator.clipboard.writeText(v).then(() => toast(L3('Nusxa olindi', 'Скопировано', 'Copied'))); } catch (e) { toast(v); } },
+  'people-sort': el => { S.people.sort = el.dataset.v; renderPeopleFilters(); loadPeople(); },
+  'people-top': () => { S.people.top = !S.people.top; renderPeopleFilters(); loadPeople(); }
+});
+setInterval(loadUnread, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadUnread(); });
+
 // ============ ISHGA TUSHIRISH ============
 (async function init() {
   const intro = runIntro();
@@ -3111,6 +3455,8 @@ function runIntro() {
   if (cachedMeta) freshMeta.then(m => { if (JSON.stringify(m) !== JSON.stringify(S.meta)) { S.meta = m; buildFeedCats(); } }).catch(() => {});
   await intro.done;
   hide();
+  loadUnread();
+  { const sp = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '', m = /^chat_(\d+)$/.exec(sp), q = new URLSearchParams(location.search).get('chat'); const cid = (m && m[1]) || (/^\d+$/.test(q || '') && q); if (cid) setTimeout(() => openChat(cid), 300); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') { loadFeed(); loadHome(); } });
   setInterval(() => { const ae = document.activeElement; if (!document.hidden && S.tab === 'feed' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) && !$('sheet').classList.contains('open')) loadFeed(); }, 45000);
 })();

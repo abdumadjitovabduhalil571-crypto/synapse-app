@@ -113,6 +113,7 @@ async function plans() {
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max + 1);
 const avatarUrl = p => (p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null);
+const rt = p => (p.rating_n ? p.rating_sum / p.rating_n : 0);
 const lc = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
 
 // Base64 rasmni tekshiradi: faqat JPEG va kichik hajm
@@ -170,7 +171,7 @@ return async (req, res) => {
       out.kutilayotgan_xabarlar = w.pending_update_count;
       out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
       // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments'];
+      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports'];
       const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
       out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
       if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
@@ -282,8 +283,12 @@ return async (req, res) => {
         .filter(p => !spec || p.specialties.includes(spec))
         .filter(p => !city || lc(p.city).includes(city))
         .filter(p => !s || lc([p.name, p.bio, p.city, p.username, p.specialties.join(' ')].join(' ')).includes(s))
+        .filter(p => !q.top || rt(p) >= 4.5)
         .map(p => ({ p, plan: planMap.get(String(p.user_id)) || 'free' }))
-        .sort((a, b) => (PLAN_RANK[b.plan] + b.p.verified) - (PLAN_RANK[a.plan] + a.p.verified))
+        .sort((a, b) => q.sort === 'rating' ? rt(b.p) - rt(a.p) || (b.p.rating_n || 0) - (a.p.rating_n || 0)
+          : q.sort === 'deals' ? (b.p.deals_done || 0) - (a.p.deals_done || 0)
+          : q.sort === 'new' ? (a.p.created_at < b.p.created_at ? 1 : -1)
+          : (PLAN_RANK[b.plan] + b.p.verified + Math.min(2, (b.p.deals_done || 0) / 5)) - (PLAN_RANK[a.plan] + a.p.verified + Math.min(2, (a.p.deals_done || 0) / 5)))
         .slice(0, 60);
       const ids = list.map(x => x.p.user_id);
       const works = ids.length ? await db('works?select=id,user_id,image_id&user_id=in.(' + ids.join(',') + ')&order=created_at.desc&limit=600') : [];
@@ -294,7 +299,8 @@ return async (req, res) => {
             id: p.user_id, kind: p.kind, name: p.name, username: p.username, city: p.city, specialties: p.specialties,
             bio: p.bio.length > 130 ? p.bio.slice(0, 130) + '…' : p.bio, experience: p.experience, price_from: p.price_from,
             params: p.params, verified: p.verified, plan, avatar: avatarUrl(p),
-            worksCount: mine.length, previews: mine.slice(0, 3).map(w => w.image_id)
+            worksCount: mine.length, previews: mine.slice(0, 3).map(w => w.image_id),
+            rating: p.rating_n ? Math.round(rt(p) * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0
           };
         })
       });
@@ -710,6 +716,8 @@ async function onAdminButton(q) {
     } else if (kind === 'rh') {
       await db('profiles?user_id=eq.' + Number(id), patch({ hidden: true }));
       result = '🙈 Profil yashirildi';
+    } else if (['dp', 'dn', 'dw', 'dc', 'po'].includes(kind)) {
+      result = await DEALS().adminButton(kind, id) || 'Noma’lum amal';
     } else if (kind === 'ok') {
       result = '✅ Ko‘rib chiqildi — o‘zgarish qilinmadi';
     } else return answer('Noma’lum amal');
@@ -718,6 +726,8 @@ async function onAdminButton(q) {
   if (q.message) await tg('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text: q.message.text + '\n\n' + result }).catch(() => {});
 }
 
+let DEALS_M = null;
+const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl }));
 const hookSecret = () => crypto.createHmac('sha256', process.env.BOT_TOKEN.trim()).update('webhook').digest('hex');
 
 async function activeSub(userId) {
@@ -915,7 +925,7 @@ module.exports = async (req, res) => {
       out.kutilayotgan_xabarlar = w.pending_update_count;
       out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
       // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments'];
+      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports'];
       const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
       out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
       if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
@@ -928,6 +938,11 @@ module.exports = async (req, res) => {
   const send = (code, data) => res.status(code).json(data);
 
   try {
+    // Chat, kelishuv, baho, shikoyat — api/_deals.js
+    if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals'].some(k => req.query[k] != null)) {
+      const r = await DEALS().route(req, user, isAdmin, send);
+      if (r !== false) return;
+    }
     if (req.method === 'GET' && req.query.quotes) {
       try {
         const since = new Date(Date.now() - 7 * 864e5).toISOString();
