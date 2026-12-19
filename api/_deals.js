@@ -485,7 +485,7 @@ module.exports = function makeDeals(ctx) {
         if (b.hide && isId(b.target)) await db('profiles?user_id=eq.' + N(b.target), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ hidden: true }) });
         return send(200, { ok: true });
       }
-      if (!['funnel', 'newprof', 'approve', 'backup'].includes(String(q.adm))) return send(400, { error: 'Noma’lum so‘rov' });
+      if (!['funnel', 'newprof', 'approve', 'backup', 'archtest'].includes(String(q.adm))) return send(400, { error: 'Noma’lum so‘rov' });
     }
 
 
@@ -741,6 +741,14 @@ module.exports = function makeDeals(ctx) {
       if (!isId(b.id)) return send(400, { error: 'ID noto‘g‘ri' });
       await db('profiles?user_id=eq.' + N(b.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(b.hide ? { hidden: true } : { approved: true }) });
       return send(200, { ok: true });
+    }
+    if (M === 'POST' && q.adm === 'archtest') {
+      if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
+      const to = archiveChat();
+      try {
+        const fid = await tgUpload(Buffer.from('SYNAPSE arxiv sinovi\n' + new Date().toISOString() + '\nBu chatga har bir ovozli xabar va rasmning nusxasi keladi. Bu chatni o‘chirmang.\n'), 'arxiv_sinov.txt', 'text/plain', '🗄 SYNAPSE arxiv sinovi — shu chat arxiv. Chat tarixidagi ovoz va rasmlar nusxasi shu yerga keladi.');
+        return send(200, { ok: !!fid, to, channel: !!process.env.ARCHIVE_CHAT_ID });
+      } catch (e) { return send(400, { error: 'Arxivga yuborib bo‘lmadi: ' + e.message + (process.env.ARCHIVE_CHAT_ID ? ' — bot kanalda admin ekanini tekshiring' : '') }); }
     }
     if (M === 'POST' && q.adm === 'backup') {
       if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
