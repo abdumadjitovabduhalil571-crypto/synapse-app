@@ -1025,6 +1025,8 @@ html{overflow-x:hidden}
 @media (min-width:1300px){
   .app{max-width:1180px}
 }
+.cv-m.gone{font-size:13px;color:var(--muted);font-style:italic;background:rgba(255,255,255,.04)}.cv-m.me.gone{background:rgba(232,201,135,.12)}.img-gone{display:block;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--muted);font-size:13px}
+.soc-ico{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:6px;vertical-align:-4px;color:#fff;cursor:pointer;background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 40%,#d6249f 62%,#285aeb 100%)}.soc-ico svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -2045,9 +2047,9 @@ function pcard(p, sample) {
   const th = (p.previews || []).map(id => IMG(img(id, 't'), '', '')).join('');
   return `<div class="card tap ${p.plan === 'pro' ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-profile" data-id="' + Number(p.id) + '"'}>
     <div class="p-head">${sample ? '<div class="av">' + esc(p.name.slice(0, 1)) + '</div>' : avatar(p)}
-      <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${premB(p)}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}${p.fresh ? ' <span class="tag" style="font-size:10px">🆕 ' + esc(L3('tekshirilmoqda', 'на проверке', 'in review')) + '</span>' : ''}</div>
+      <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${premB(p)}${!sample && socOf(p).ig ? ' <button type="button" class="soc-ico ig" data-act="soc" data-k="ig" data-v="' + esc(socOf(p).ig) + '" aria-label="Instagram">' + SOC_IC.ig + '</button>' : ''}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}${p.fresh ? ' <span class="tag" style="font-size:10px">🆕 ' + esc(L3('tekshirilmoqda', 'на проверке', 'in review')) + '</span>' : ''}</div>
       <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div>${!sample && (p.rating || p.done) ? '<div class="trust sm">' + trustLine(p) + '</div>' : ''}${!sample && (p.busy || p.resp != null || p.seen) ? statusLine(p) : ''}</div>
-      ${!sample && socOf(p).ig ? '<button type="button" class="soc-mini ig" data-act="soc" data-k="ig" data-v="' + esc(socOf(p).ig) + '" aria-label="Instagram">' + SOC_IC.ig + '</button>' : ''}${p.boost ? '<span class="tag gold">🚀</span>' : ''}${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
+      ${p.boost ? '<span class="tag gold">🚀</span>' : ''}${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
     <div class="desc" style="margin-bottom:4px">${esc(p.bio)}</div>
     ${th ? '<div class="thumbs">' + th + '</div>' : ''}
     <div class="foot"><div class="sub"><b style="color:var(--gold)">${p.from ? esc(somX(p.from)) + esc(L3(' dan', ' от', '+')) : p.price_from ? esc(p.price_from) : esc(t('price_ask'))}</b></div><span class="key btn sm gold">${esc(t('view_profile'))}</span></div></div>`;
@@ -2749,7 +2751,7 @@ const A = {
     if (!d.specs.length) return toast(t('err_spec'));
     if (d.bio.trim().length < 10) return toast(t('err_bio'));
     const body = { kind: d.kind, name: d.name, city: d.city, bio: d.bio, specialties: d.specs, experience: d.experience, price_from: d.price_from, params: d.params, links: d.links, socials: d.socials || {}, hidden: d.hidden, agree: d.agree };
-    if (S.user && S.user.is_premium) body.pstatus = d.pstatus || '';
+    body.pstatus = d.pstatus || '';
     if (d.avatar) body.avatar = d.avatar;
     if (d.avatar_cfg) body.avatar_cfg = d.avatar_cfg;
     body.mediakit = (d.mediakit || []).filter(x => x.h || x.f);
@@ -3454,11 +3456,11 @@ function openChat(id) {
   CH.cur = id; CH.d = null; CH.lastId = 0;
   let v = $('cv'); if (!v) { v = document.createElement('div'); v.id = 'cv'; document.body.appendChild(v); }
   v.innerHTML = '<div class="cv-h"><button type="button" class="cv-x" data-act="chat-close" aria-label="back">←</button><div class="cv-who" id="cvWho"><span class="ch-av ph"></span></div><button type="button" class="cv-x" data-act="chat-more" aria-label="more">⋯</button></div><div class="cv-deals" id="cvDeals"></div><div class="cv-body" id="cvBody"><div class="sk ph" style="height:40px"></div></div>' +
-    '<div class="cv-in" id="cvIn"><button type="button" class="cv-deal" data-act="deal-new">🤝<span>' + esc(L3('Kelishuv', 'Сделка', 'Deal')) + '</span></button><label class="cv-att" aria-label="photo or video" title="' + esc(L3('Rasm yoki video', 'Фото или видео', 'Photo or video')) + '">📎<input type="file" accept="image/*,video/*" id="cvFile" hidden></label><textarea id="cvTxt" rows="1" maxlength="1000" placeholder="' + esc(L3('Xabar yozing…', 'Сообщение…', 'Message…')) + '"></textarea><button type="button" class="cv-send cv-mic" id="cvMic" data-act="rec-start" aria-label="voice" title="' + esc(L3('Ovozli xabar', 'Голосовое', 'Voice message')) + '"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="cv-send" id="cvSend" data-act="chat-send" aria-label="send">➤</button></div><div class="cv-rec" id="cvRec"><button type="button" class="rc-x" data-act="rec-cancel" aria-label="cancel">✕</button><i class="rc-dot"></i><b id="rcT">0:00</b><span class="rc-w" id="rcW"></span><button type="button" class="cv-send" data-act="rec-send" aria-label="send">➤</button></div><div class="cv-up" id="cvUp"><span id="cvUpT"></span><i><b id="cvUpB"></b></i></div>';
+    '<div class="cv-in" id="cvIn"><button type="button" class="cv-deal" data-act="deal-new">🤝<span>' + esc(L3('Kelishuv', 'Сделка', 'Deal')) + '</span></button><label class="cv-att" aria-label="photo" title="' + esc(L3('Rasm', 'Фото', 'Photo')) + '">📎<input type="file" accept="image/*" id="cvFile" hidden></label><textarea id="cvTxt" rows="1" maxlength="1000" placeholder="' + esc(L3('Xabar yozing…', 'Сообщение…', 'Message…')) + '"></textarea><button type="button" class="cv-send cv-mic" id="cvMic" data-act="rec-start" aria-label="voice" title="' + esc(L3('Ovozli xabar', 'Голосовое', 'Voice message')) + '"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="cv-send" id="cvSend" data-act="chat-send" aria-label="send">➤</button></div><div class="cv-rec" id="cvRec"><button type="button" class="rc-x" data-act="rec-cancel" aria-label="cancel">✕</button><i class="rc-dot"></i><b id="rcT">0:00</b><span class="rc-w" id="rcW"></span><button type="button" class="cv-send" data-act="rec-send" aria-label="send">➤</button></div><div class="cv-up" id="cvUp"><span id="cvUpT"></span><i><b id="cvUpB"></b></i></div>';
   v.classList.add('on'); document.body.classList.add('cv-on');
   const ta = $('cvTxt');
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
-  $('cvFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name)) sendChatMedia(f, 'video'); else sendChatImg(f); });
+  $('cvFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (/^video\//.test(f.type) || /\.(mp4|mov|m4v)$/i.test(f.name)) return toast(L3('Video yuborib bo‘lmaydi — rasm yoki ovozli xabar yuboring', 'Видео нельзя — отправьте фото или голосовое', 'Videos are off — send a photo or voice')); sendChatImg(f); });
   const micT = () => { const has = ta.value.trim().length > 0; v.classList.toggle('typing', has); };
   ta.addEventListener('input', micT); micT();
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); A['chat-send'](); } });
@@ -3513,8 +3515,9 @@ function renderMsgs() {
     const dd = new Date(m.at).toDateString(), sep = dd !== day ? '<div class="cv-day">' + esc(new Date(m.at).toLocaleDateString(LANGS[LI] === 'en' ? 'en-GB' : LANGS[LI] === 'ru' ? 'ru-RU' : 'uz-UZ', { day: 'numeric', month: 'long' })) + '</div>' : ''; day = dd;
     if (m.sys) return sep + '<div class="cv-sys">' + esc(m.text) + '</div>';
     if (m.kind === 'video' && m.media) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' pic vid"><video src="' + esc(m.media) + '" controls playsinline preload="metadata"></video><small>' + esc(hhmm(m.at)) + '</small></div>';
+    if (m.gone) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' gone">' + (m.kind === 'video' ? '🎬' : '🎤') + ' ' + esc(L3('Eski fayl joy bo‘shatish uchun o‘chirilgan', 'Старый файл удалён для экономии места', 'Old file removed to free space')) + (m.dur ? ' · ' + esc(mmss(m.dur)) : '') + '<small>' + esc(hhmm(m.at)) + '</small></div>';
     if (m.kind === 'voice' && m.media) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' voice"><button type="button" class="vc-p" data-act="vplay" data-u="' + esc(m.media) + '" data-id="' + Number(m.id) + '" aria-label="play">▶</button><span class="vc-w" id="vw' + Number(m.id) + '">' + vbars(m.id) + '</span><span class="vc-d" id="vd' + Number(m.id) + '">' + esc(mmss(m.dur)) + '</span><small>' + esc(hhmm(m.at)) + '</small></div>';
-    if (m.img) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' pic"><img src="' + esc(m.img) + '&t=1" alt="" loading="lazy" data-act="img-full" data-u="' + esc(m.img) + '"><small>' + esc(hhmm(m.at)) + '</small></div>';
+    if (m.img) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' pic"><img src="' + esc(m.img) + '&t=1" alt="" loading="lazy" data-act="img-full" data-u="' + esc(m.img) + '" onerror="this.outerHTML=\'<span class=img-gone>🖼 ' + esc(L3('Eski rasm o‘chirilgan', 'Старое фото удалено', 'Old photo removed')).replace(/'/g, '') + '</span>\'"><small>' + esc(hhmm(m.at)) + '</small></div>';
     return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + '"><div>' + esc(m.text) + '</div><small>' + esc(hhmm(m.at)) + (m.me ? (m.pending ? ' 🕓' : ' ✓') : '') + '</small></div>';
   }).join('') : '<div class="empty" style="padding:30px 10px">👋 ' + esc(L3('Salom yozing va ishni muhokama qiling', 'Напишите привет и обсудите задачу', 'Say hi and discuss the job')) + '</div>');
 }
@@ -4054,9 +4057,10 @@ const appUrlFE = () => location.origin;
 const PST_IC = { fire: '🔥', star: '⭐', crown: '👑', rocket: '🚀', diamond: '💎', camera: '🎥', heart: '❤️', bolt: '⚡', sparkle: '✨', music: '🎵' };
 const PSTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b93ff"/><stop offset=".5" stop-color="#976fff"/><stop offset="1" stop-color="#e46ace"/></linearGradient></defs><path fill="url(#pgS)" d="M12 1.8l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17l-6.2 3.5 1.6-6.9L2.1 8.9l7-.7z"/><path fill="#fff" opacity=".55" d="M12 5.2l1.5 3.4 3.4.4-1.2 1.1L12 9.6z"/></svg>';
 function premB(p, big) {
-  if (!p || !(p.premium || p.tg_premium)) return '';
+  if (!p) return '';
   const s = p.pstatus && PST_IC[p.pstatus];
-  return ' <span class="pbadge' + (big ? ' big' : '') + (s ? ' st' : '') + '" title="Telegram Premium" data-act="prem-info">' + (s ? '<i>' + s + '</i>' : PSTAR) + '</span>';
+  if (!s && !(p.premium || p.tg_premium)) return '';
+  return ' <span class="pbadge' + (big ? ' big' : '') + (s ? ' st' : '') + '" title="' + (p.premium || p.tg_premium ? 'Telegram Premium' : 'Premium') + '" data-act="prem-info">' + (s ? '<i>' + s + '</i>' : PSTAR) + '</span>';
 }
 const SOC = {
   ig: { n: 'Instagram', u: h => 'https://instagram.com/' + h, re: /^[A-Za-z0-9._]{2,30}$/ },
@@ -4088,10 +4092,9 @@ function socForm() {
     '</div><div class="hint">' + esc(L3('Faqat username yozing (masalan: synapse.uz) yoki havolani qo‘ying — o‘zimiz to‘g‘rilaymiz. Instagram’ni «Instagram tasdiqlash» orqali tasdiqlasangiz ✔ chiqadi.', 'Пишите username (напр. synapse.uz) или вставьте ссылку. Подтвердите Instagram — появится ✔.', 'Type a username or paste a link. Verify Instagram to get ✔.')) + '</div>';
 }
 function premForm() {
-  const prem = S.user && S.user.is_premium, cur = (S.draft && S.draft.pstatus) || '';
-  if (!prem) return '<div class="prem-card off"><span class="pbadge big">' + PSTAR + '</span><div><b>' + esc(L3('Telegram Premium belgisi', 'Значок Telegram Premium', 'Telegram Premium badge')) + '</b><small>' + esc(L3('Telegram Premium obunasi bo‘lganlarning ismi yonida avtomatik maxsus yulduz chiqadi va o‘z status-belgisini tanlay oladi.', 'У подписчиков Telegram Premium рядом с именем автоматически появляется особая звезда и свой статус-значок.', 'Telegram Premium users automatically get a special star and can pick a status badge.')) + '</small></div></div>';
-  return '<div class="prem-card"><span class="pbadge big">' + PSTAR + '</span><div><b>' + esc(L3('Siz Telegram Premium egasisiz', 'У вас Telegram Premium', 'You have Telegram Premium')) + '</b><small>' + esc(L3('Ismingiz yonidagi maxsus belgini tanlang — boshqalarda bunday belgi yo‘q.', 'Выберите особый значок у имени — у других его нет.', 'Pick your special badge — others can’t.')) + '</small></div></div><div class="pst-pick">' +
-    '<button type="button" class="pst-o ' + (!cur ? 'on' : '') + '" data-act="pst" data-v="">' + PSTAR + '</button>' +
+  const tg = S.user && S.user.is_premium, cur = (S.draft && S.draft.pstatus) || '';
+  return '<div class="prem-card"><span class="pbadge big' + (cur ? ' st' : '') + '">' + (cur ? '<i>' + PST_IC[cur] + '</i>' : PSTAR) + '</span><div><b>' + esc(L3('Premium belgi — ismingiz yonida', 'Премиум-значок у имени', 'Premium badge by your name')) + '</b><small>' + esc(tg ? L3('Sizda Telegram Premium bor — yulduz avtomatik chiqadi. Xohlasangiz o‘z belgingizni tanlang.', 'У вас Telegram Premium — звезда ставится сама. Можно выбрать свой значок.', 'You have Telegram Premium — the star is automatic. Pick your own badge if you like.') : L3('Animatsiyali belgini tanlang — profilingiz ro‘yxatda ajralib turadi.', 'Выберите анимированный значок — профиль выделится в списке.', 'Pick an animated badge — your profile stands out.')) + '</small></div></div><div class="pst-pick">' +
+    '<button type="button" class="pst-o ' + (!cur ? 'on' : '') + '" data-act="pst" data-v="" aria-label="none">' + (tg ? PSTAR : '✕') + '</button>' +
     Object.keys(PST_IC).map(k => '<button type="button" class="pst-o ' + (cur === k ? 'on' : '') + '" data-act="pst" data-v="' + k + '"><i>' + PST_IC[k] + '</i></button>').join('') + '</div>';
 }
 const mmss = s => { s = Math.max(0, Math.round(Number(s) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -4116,7 +4119,7 @@ function mediaDur(file, kind) {
 }
 async function sendChatMedia(file, kind, dur) {
   const id = CH.cur; if (!id) return;
-  const MAX = kind === 'video' ? 50 : 10;
+  const MAX = 5;
   if (file.size > MAX * 1024 * 1024) return toast(kind === 'video' ? L3('Video 50 MB dan oshmasin. Qisqaroq qilib yoki siqib yuboring.', 'Видео до 50 МБ. Обрежьте или сожмите.', 'Video must be under 50 MB.') : L3('Ovozli xabar juda uzun', 'Слишком длинное голосовое', 'Voice message too long'));
   let type = String(file.type || '').split(';')[0];
   if (!type) type = /\.mov$/i.test(file.name) ? 'video/quicktime' : /\.webm$/i.test(file.name) ? 'video/webm' : 'video/mp4';
@@ -4127,7 +4130,7 @@ async function sendChatMedia(file, kind, dur) {
     const u = await api('/api/posts?mediaup=1', 'POST', { chat: id, kind, mime: type, size: file.size });
     await putFile(u.upload, file, type, pc => upBar(label + ' ' + Math.round(pc) + '%', pc));
     upBar(label + ' 100%', 100);
-    await api('/api/posts?mediadone=1', 'POST', { chat: id, kind, path: u.path, dur });
+    await api('/api/posts?mediadone=1', 'POST', { chat: id, kind, path: u.path, dur, size: file.size });
     haptic(); upBar(null); await pollChat(); const b = $('cvBody'); if (b) b.scrollTop = b.scrollHeight;
   } catch (e) { upBar(null); toast(errMsg(e.message)); }
 }
@@ -4177,7 +4180,7 @@ function vPlay(el) {
 Object.assign(A, {
   soc: el => { const k = el.dataset.k, h = el.dataset.v; if (!SOC[k] || !SOC[k].re.test(h || '')) return; haptic(); openUrl(SOC[k].u(h)); },
   pst: el => { if (!S.draft) return; S.draft.pstatus = el.dataset.v || ''; document.querySelectorAll('.pst-o').forEach(b => b.classList.toggle('on', b === el)); haptic(); },
-  'prem-info': () => toast('⭐ ' + L3('Telegram Premium foydalanuvchisi', 'Пользователь Telegram Premium', 'Telegram Premium user')),
+  'prem-info': el => toast(/Telegram/.test(el.title) ? '⭐ ' + L3('Telegram Premium foydalanuvchisi', 'Пользователь Telegram Premium', 'Telegram Premium user') : '✨ ' + L3('Premium belgi — Kabinet → Profil’da tanlanadi', 'Премиум-значок выбирается в профиле', 'Pick a badge in your profile')),
   'rec-start': () => recStart(),
   'rec-cancel': () => recStop(true),
   'rec-send': () => recStop(false),

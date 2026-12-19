@@ -305,7 +305,7 @@ return async (req, res) => {
             params: p.params, verified: p.verified, plan, avatar: avatarUrl(p),
             worksCount: mine.length, previews: mine.slice(0, 3).map(w => w.image_id),
             rating: p.rating_n ? Math.round(rt(p) * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0,
-            busy: p.busy || null, founder: !!p.founder, fresh: p.approved === false, premium: !!p.tg_premium, pstatus: p.tg_premium ? p.pstatus || null : null, socials: p.socials && typeof p.socials === 'object' ? { ig: p.socials.ig || undefined, tt: p.socials.tt || undefined, yt: p.socials.yt || undefined, tg: p.socials.tg || undefined } : null, boost: boosted(p), from: Array.isArray(p.packages) && p.packages.length ? Math.min(...p.packages.map(x => x.p)) : null, resp: p.resp_n >= 2 ? p.resp_avg : null, seen: p.last_seen || null
+            busy: p.busy || null, founder: !!p.founder, fresh: p.approved === false, premium: !!p.tg_premium, pstatus: p.pstatus || null, socials: p.socials && typeof p.socials === 'object' ? { ig: p.socials.ig || undefined, tt: p.socials.tt || undefined, yt: p.socials.yt || undefined, tg: p.socials.tg || undefined } : null, boost: boosted(p), from: Array.isArray(p.packages) && p.packages.length ? Math.min(...p.packages.map(x => x.p)) : null, resp: p.resp_n >= 2 ? p.resp_avg : null, seen: p.last_seen || null
           };
         })
       });
@@ -388,7 +388,7 @@ return async (req, res) => {
       // Telegram Premium: belgi Telegram'ning o'zi bergan ma'lumotdan (initData) olinadi, soxtalashtirib bo'lmaydi
       data.tg_premium = !!user.is_premium;
       const PST = ['fire', 'star', 'crown', 'rocket', 'diamond', 'camera', 'heart', 'bolt', 'sparkle', 'music'];
-      if (user.is_premium && (PST.includes(b.pstatus) || b.pstatus === '')) extra.pstatus = b.pstatus || null;
+      if (PST.includes(b.pstatus) || b.pstatus === '') extra.pstatus = b.pstatus || null; // maxsus belgi hammaga ochiq
       if (Object.keys(extra).length) Object.assign(data, extra);
       // SQL hali ishga tushmagan bo'lsa (ustun yo'q), profil baribir saqlanadi
       const noCol = e => /avatar_cfg|mediakit|packages|videos|busy|founder|approved|socials|pstatus|tg_premium|column/i.test(String(e && e.message));
@@ -987,7 +987,7 @@ module.exports = async (req, res) => {
 
   try {
     // Chat, kelishuv, baho, shikoyat — api/_deals.js
-    if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm', 'mystats', 'notif', 'igverify', 'aktlink', 'akt', 'cron', 'clicklink', 'ping', 'clienterr', 'chatimg', 'cimg', 'propose', 'props', 'myprops', 'propacc', 'propdec', 'kit', 'mediaup', 'mediadone', 'cmedia'].some(k => req.query[k] != null)) {
+    if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm', 'mystats', 'notif', 'igverify', 'aktlink', 'akt', 'cron', 'clicklink', 'ping', 'clienterr', 'chatimg', 'cimg', 'propose', 'props', 'myprops', 'propacc', 'propdec', 'kit', 'mediaup', 'mediadone', 'cmedia', 'ctg'].some(k => req.query[k] != null)) {
       const r = await DEALS().route(req, user, isAdmin, send, res);
       if (r !== false) return;
     }

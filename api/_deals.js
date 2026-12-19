@@ -212,8 +212,8 @@ module.exports = function makeDeals(ctx) {
       const p = prof[0];
       return send(200, {
         chat: { id: c.id, with: c[o], name: c[o + '_name'], blocked: !!c.blocked_by, blockedByMe: String(c.blocked_by) === String(uid) },
-        who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null, premium: !!p.tg_premium, pstatus: p.tg_premium ? p.pstatus || null : null, ig: (p.socials && p.socials.ig) || p.ig_handle || null } : null,
-        messages: msgs.reverse().map(m => { const md = (m.kind === 'video' || m.kind === 'voice') && /^media:[0-9a-z/._-]+\|\d{0,5}$/i.test(m.text || '') ? m.text.slice(6).split('|') : null; if (md) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: m.kind, text: m.kind === 'video' ? '🎬' : '🎤', media: '/api/posts?cmedia=' + encodeURIComponent(md[0]) + '&s=' + mediaSig(md[0]), dur: Number(md[1]) || 0, deal: null, at: m.created_at }; const im = m.kind === 'image' && /^img:\d+$/.test(m.text || '') ? m.text.slice(4) : null; return { id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || (m.kind !== 'text' && m.kind !== 'image'), text: im ? '📷' : m.text, kind: m.kind, img: im ? '/api/posts?cimg=' + im + '&s=' + imgSig(im) : null, deal: m.deal_id, at: m.created_at }; }),
+        who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null, premium: !!p.tg_premium, pstatus: p.pstatus || null, ig: (p.socials && p.socials.ig) || p.ig_handle || null } : null,
+        messages: msgs.reverse().map(m => { if (m.kind === 'voice' && /^media:tg\|/.test(m.text || '')) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: 'voice', text: '🎤', media: '/api/posts?ctg=' + m.id + '&s=' + mediaSig('tg:' + m.id), dur: Number(m.text.split('|')[1]) || 0, deal: null, at: m.created_at }; if ((m.kind === 'video' || m.kind === 'voice') && /^media:expired\|/.test(m.text || '')) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: m.kind, text: m.kind === 'video' ? '🎬' : '🎤', media: null, gone: true, dur: Number(m.text.split('|')[1]) || 0, deal: null, at: m.created_at }; const md = (m.kind === 'video' || m.kind === 'voice') && /^media:[0-9a-z/._-]+\|\d{0,5}(\|\d{0,8})?$/i.test(m.text || '') ? m.text.slice(6).split('|') : null; if (md) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: m.kind, text: m.kind === 'video' ? '🎬' : '🎤', media: '/api/posts?cmedia=' + encodeURIComponent(md[0]) + '&s=' + mediaSig(md[0]), dur: Number(md[1]) || 0, deal: null, at: m.created_at }; const im = m.kind === 'image' && /^img:\d+$/.test(m.text || '') ? m.text.slice(4) : null; return { id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || (m.kind !== 'text' && m.kind !== 'image'), text: im ? '📷' : m.text, kind: m.kind, img: im ? '/api/posts?cimg=' + im + '&s=' + imgSig(im) : null, deal: m.deal_id, at: m.created_at }; }),
         deals: ds, rated, fee: fee(), click: !!clickCfg(), escrow: escrowOn(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
       });
     }
@@ -495,12 +495,13 @@ module.exports = function makeDeals(ctx) {
       if (!need()) return;
       const c = await getChat(b.chat, uid); if (!c) return send(404, { error: 'Chat topilmadi' });
       if (c.blocked_by) return send(403, { error: 'Bu chat bloklangan' });
-      const kind = b.kind === 'voice' ? 'voice' : b.kind === 'video' ? 'video' : null;
+      if (b.kind === 'video') return send(400, { error: 'Video yuborish o‘chirilgan. Videoni Telegram’da yuboring yoki havola tashlang' });
+      const kind = b.kind === 'voice' ? 'voice' : null;
       const mime = String(b.mime || '').toLowerCase().split(';')[0].trim(), size = Number(b.size) || 0;
       const EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'video/x-m4v': 'm4v' };
       if (!kind || !EXT[mime] || (kind === 'video') !== mime.startsWith('video/') && !(kind === 'voice' && mime === 'video/webm')) return send(400, { error: 'Bu fayl turi qo‘llab-quvvatlanmaydi' });
-      const MAX = kind === 'video' ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
-      if (!(size > 0 && size <= MAX)) return send(400, { error: kind === 'video' ? 'Video 50 MB dan oshmasin (taxminan 1–2 daqiqa)' : 'Ovozli xabar juda uzun' });
+      const MAX = 5 * 1024 * 1024;
+      if (!(size > 0 && size <= MAX)) return send(400, { error: 'Ovozli xabar juda uzun (5 daqiqagacha)' });
       if (limited('v' + uid, 3000, 10) || await dbLimited('v:' + uid, 3600, 40)) return send(429, { error: 'Juda ko‘p fayl. Biroz kuting' });
       const path = c.id + '/' + uid + '-' + Date.now() + '-' + require('crypto').randomBytes(4).toString('hex') + '.' + EXT[mime];
       try {
@@ -513,16 +514,24 @@ module.exports = function makeDeals(ctx) {
     if (M === 'POST' && q.mediadone != null) {
       if (!need()) return;
       const c = await getChat(b.chat, uid); if (!c) return send(404, { error: 'Chat topilmadi' });
-      const path = String(b.path || ''), kind = b.kind === 'voice' ? 'voice' : 'video', dur = Math.max(0, Math.min(36000, Math.round(Number(b.dur) || 0)));
+      const path = String(b.path || ''), kind = 'voice', size = Math.max(0, Math.min(5242880, Math.round(Number(b.size) || 0))), dur = Math.max(0, Math.min(36000, Math.round(Number(b.dur) || 0)));
       if (!new RegExp('^' + c.id + '/' + uid + '-\\d+-[0-9a-f]{8}\\.(mp4|mov|webm|m4a|aac|mp3|ogg|wav|m4v)$').test(path)) return send(400, { error: 'Fayl topilmadi' });
       const exists = await fetch(stoBase() + '/storage/v1/object/authenticated/' + BUCKET + '/' + path, { method: 'HEAD', headers: stoHeaders() }).then(r => r.ok).catch(() => false);
       if (!exists) return send(400, { error: 'Fayl yuklanmadi. Qayta urinib ko‘ring' });
-      const [dup] = await db('messages?select=id&chat_id=eq.' + c.id + '&text=eq.' + encodeURIComponent('media:' + path + '|' + dur)).catch(() => []);
+      const [dup] = await db('messages?select=id&chat_id=eq.' + c.id + '&text=like.' + encodeURIComponent('media:' + path + '|*')).catch(() => []);
       if (dup) return send(200, { ok: true });
-      await addMsg(c, uid, 'media:' + path + '|' + dur, kind);
+      const vm = await addMsg(c, uid, 'media:' + path + '|' + dur + '|' + size, kind);
+      if (vm) await archiveVoice(vm, c).catch(e => console.error('arxiv ovoz', e.message));
       await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_text: kind === 'video' ? '🎬 Video' : '🎤 Ovozli xabar' }) }).catch(() => {});
       await ping(c, other(c, uid), (kind === 'video' ? '🎬 ' : '🎤 ') + c[side(c, uid) + '_name'] + (kind === 'video' ? ' video yubordi' : ' ovozli xabar yubordi'));
       return send(200, { ok: true });
+    }
+    if (M === 'GET' && q.ctg != null) {
+      const id = String(q.ctg), sig = String(q.s || '');
+      if (!isId(id) || sig.length !== 24 || !require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(mediaSig('tg:' + id)))) { res.status(403); return res.end(); }
+      const [m] = await db('messages?select=tg_file,text&id=eq.' + N(id)).catch(() => []);
+      if (!m || !m.tg_file) { res.status(404); return res.end(); }
+      return tgProxy(res, m.tg_file, /\.webm\|?/.test(m.text) ? 'audio/webm' : /\.ogg/.test(m.text) ? 'audio/ogg' : 'audio/mp4');
     }
     if (M === 'GET' && q.cmedia != null) {
       const path = String(q.cmedia), sig = String(q.s || '');
@@ -545,7 +554,8 @@ module.exports = function makeDeals(ctx) {
       let row;
       try { [row] = await ins('chat_images', { chat_id: c.id, user_id: uid, img_full: f, img_thumb: t }); }
       catch (e) { if (/chat_images|42P01|PGRST205/.test(e.message)) return send(400, { error: 'Rasm yuborish uchun bazani yangilash kerak (SQL)' }); throw e; }
-      await addMsg(c, uid, 'img:' + row.id, 'image');
+      const im = await addMsg(c, uid, 'img:' + row.id, 'image');
+      await archiveImage(row.id, Buffer.from(f, 'base64'), c, uid, im && im.id).catch(e => console.error('arxiv rasm', e.message));
       await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_text: '📷 Rasm' }) }).catch(() => {});
       await ping(c, other(c, uid), '📷 ' + c[side(c, uid) + '_name'] + ' rasm yubordi');
       return send(200, { ok: true });
@@ -554,8 +564,10 @@ module.exports = function makeDeals(ctx) {
       const id = String(q.cimg), sig = String(q.s || '');
       if (!isId(id) || sig.length !== 20 || !require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(imgSig(id)))) { res.status(403); return res.end(); }
       const col = q.t === '1' ? 'img_thumb' : 'img_full';
-      const [r] = await db('chat_images?select=' + col + '&id=eq.' + N(id)).catch(() => []);
+      let [r] = await db('chat_images?select=' + col + ',tg_file&id=eq.' + N(id)).catch(() => []);
+      if (!r) [r] = await db('chat_images?select=' + col + '&id=eq.' + N(id)).catch(() => []);
       if (!r) { res.status(404); return res.end(); }
+      if (!r[col] && r.tg_file) return tgProxy(res, r.tg_file, 'image/jpeg');
       res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
       return res.status(200).end(Buffer.from(r[col], 'base64'));
     }
@@ -588,7 +600,7 @@ module.exports = function makeDeals(ctx) {
       const ids = [...new Set(rows.map(r => r.user_id))];
       const ps = ids.length ? await db('profiles?select=user_id,name,specialties,city,verified,founder,avatar_id,rating_sum,rating_n,deals_done,tg_premium,pstatus,socials&user_id=in.(' + ids.join(',') + ')').catch(() => []) : [];
       const P = Object.fromEntries(ps.map(x => [String(x.user_id), x]));
-      return send(200, { post: { id: p.id, title: p.title }, items: rows.map(r => { const x = P[String(r.user_id)] || {}; return { id: r.id, price: r.price, days: r.days, note: r.note, status: r.status, at: r.created_at, who: { id: r.user_id, name: x.name || 'Ijrochi', spec: (x.specialties || [])[0] || '', city: x.city || '', verified: !!x.verified, founder: !!x.founder, premium: !!x.tg_premium, pstatus: x.tg_premium ? x.pstatus || null : null, ig: x.socials && x.socials.ig || null, avatar: x.avatar_id ? '/api/posts?r=people&img=' + x.avatar_id + '&s=t' : null, rating: x.rating_n ? Math.round(x.rating_sum / x.rating_n * 10) / 10 : null, reviews: x.rating_n || 0, done: x.deals_done || 0 } }; }) });
+      return send(200, { post: { id: p.id, title: p.title }, items: rows.map(r => { const x = P[String(r.user_id)] || {}; return { id: r.id, price: r.price, days: r.days, note: r.note, status: r.status, at: r.created_at, who: { id: r.user_id, name: x.name || 'Ijrochi', spec: (x.specialties || [])[0] || '', city: x.city || '', verified: !!x.verified, founder: !!x.founder, premium: !!x.tg_premium, pstatus: x.pstatus || null, ig: x.socials && x.socials.ig || null, avatar: x.avatar_id ? '/api/posts?r=people&img=' + x.avatar_id + '&s=t' : null, rating: x.rating_n ? Math.round(x.rating_sum / x.rating_n * 10) / 10 : null, reviews: x.rating_n || 0, done: x.deals_done || 0 } }; }) });
     }
     if (M === 'GET' && q.myprops != null) {
       if (!need()) return;
@@ -745,6 +757,24 @@ module.exports = function makeDeals(ctx) {
       if (msg && !limited('ce' + (uid || 'anon'), 5000, 5)) await reportError('📱 Ilova xatosi', msg + (where ? '\n' + where : '') + (uid ? '\nFoydalanuvchi: ' + uid : ''));
       return send(200, { ok: true });
     }
+
+    // ===== Kunlik xizmat (Vercel cron): Supabase uxlab qolmasin + ombor to'lsa tozalash + dushanba dayjest + yakshanba zaxira =====
+    if (M === 'GET' && q.cron === 'daily') {
+      const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
+      if (!ok && !isAdmin) return send(401, { error: 'Ruxsat yo‘q' });
+      const out = {};
+      try { out.alive = await keepAlive(); } catch (e) { out.alive = 'xato: ' + e.message; }
+      try { out.clean = await cleanup(); } catch (e) { out.clean = 'xato: ' + e.message; await reportError('🧹 Tozalashda xato', e.message).catch(() => {}); }
+      const wd = new Date(Date.now() + 5 * 36e5).getUTCDay();
+      if (wd === 1) { try { out.digest = await digest(); } catch (e) { out.digest = 'xato: ' + e.message; } }
+      if (wd === 0) { try { out.backup = await backup(); } catch (e) { out.backup = 'xato: ' + e.message; } }
+      return send(200, out);
+    }
+    if (M === 'GET' && q.cron === 'clean') {
+      const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
+      if (!ok && !isAdmin) return send(401, { error: 'Ruxsat yo‘q' });
+      return send(200, { result: await cleanup(true) });
+    }
     // ===== Zaxira (Vercel cron, yakshanba 02:00) =====
     if (M === 'GET' && q.cron === 'backup') {
       const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
@@ -882,9 +912,114 @@ module.exports = function makeDeals(ctx) {
   let bucketOk = false;
   async function ensureBucket() {
     if (bucketOk) return;
-    try { await sto('bucket', { method: 'POST', body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, file_size_limit: 52428800 }) }); }
+    try { await sto('bucket', { method: 'POST', body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, file_size_limit: 5242880 }) }); }
     catch (e) { if (!/already exists|Duplicate|409/i.test(e.message + JSON.stringify(e.body || {}))) throw e; }
     bucketOk = true;
+  }
+
+
+  // ===== Supabase uyg'oq tursin: kuniga bir marta haqiqiy so'rov (o'qish + yozish) =====
+  async function keepAlive() {
+    const t = new Date().toISOString();
+    await db('profiles?select=user_id&limit=1');
+    await db('rate_limits?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: 'keepalive', n: 1, win_start: t }) }).catch(() => {});
+    await fetch(stoBase() + '/storage/v1/bucket/' + BUCKET, { headers: stoHeaders() }).catch(() => {});
+    return t;
+  }
+  // ===== TELEGRAM ARXIVI: har bir ovoz va rasm yopiq Telegram kanal/chatga ham yuboriladi =====
+  // Supabase to'lsa faqat Telegram'da nusxasi bor fayl Supabase'dan olinadi. Chat tarixi hech qachon o'chmaydi:
+  // odamlar eski ovoz va rasmlarni Telegram arxividan ko'raveradi.
+  const archiveChat = () => String(process.env.ARCHIVE_CHAT_ID || process.env.ADMIN_ID || '').trim();
+  async function tgUpload(buf, name, mime, caption) {
+    const chat = archiveChat(); if (!chat || !process.env.BOT_TOKEN) throw new Error('ARCHIVE_CHAT_ID/ADMIN_ID yo‘q');
+    const fd = new FormData();
+    fd.append('chat_id', chat); fd.append('caption', String(caption).slice(0, 1000)); fd.append('disable_notification', 'true');
+    fd.append('document', new Blob([buf], { type: mime }), name);
+    const r = await fetch('https://api.telegram.org/bot' + String(process.env.BOT_TOKEN).trim() + '/sendDocument', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error('telegram ' + (j.description || r.status));
+    const d = j.result && (j.result.document || j.result.audio || j.result.voice || j.result.video || (j.result.photo && j.result.photo[j.result.photo.length - 1]));
+    if (!d || !d.file_id) throw new Error('file_id yo‘q');
+    return d.file_id;
+  }
+  const arcCap = (kind, c, uid, msgId, at) => '🗄 SYNAPSE arxiv · ' + kind + '\nChat #' + (c && c.id) + ' · ' + (c ? (c.a_name || c.a) + ' ↔ ' + (c.b_name || c.b) : '') + '\nYuboruvchi ID: ' + uid + (msgId ? ' · xabar #' + msgId : '') + '\nVaqt: ' + (at || new Date().toISOString());
+  async function archiveImage(imgId, buf, c, uid, msgId) {
+    const fid = await tgUpload(buf, 'chat' + (c && c.id) + '_img' + imgId + '.jpg', 'image/jpeg', arcCap('rasm', c, uid, msgId));
+    await db('chat_images?id=eq.' + N(imgId), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ tg_file: fid }) });
+    return fid;
+  }
+  async function archiveVoice(m, c) {
+    const path = String(m.text || '').slice(6).split('|')[0];
+    if (!/^[0-9a-z/._-]+$/i.test(path)) return null;
+    const r = await fetch(stoBase() + '/storage/v1/object/authenticated/' + BUCKET + '/' + path, { headers: stoHeaders() });
+    if (!r.ok) throw new Error('fayl ombordan olinmadi ' + r.status);
+    const buf = Buffer.from(await r.arrayBuffer());
+    const ext = (path.split('.').pop() || 'm4a').toLowerCase();
+    const mime = { webm: 'audio/webm', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac' }[ext] || 'audio/mp4';
+    if (!c) [c] = await db('chats?select=id,a,b,a_name,b_name&id=eq.' + N(m.chat_id)).catch(() => []);
+    const fid = await tgUpload(buf, 'chat' + (c && c.id) + '_ovoz' + m.id + '.' + ext, mime, arcCap('ovozli xabar', c, m.sender, m.id, m.created_at));
+    await db('messages?id=eq.' + N(m.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ tg_file: fid }) });
+    return fid;
+  }
+  async function tgProxy(res, fileId, mime) {
+    try {
+      const tok = String(process.env.BOT_TOKEN).trim();
+      const g = await (await fetch('https://api.telegram.org/bot' + tok + '/getFile?file_id=' + encodeURIComponent(fileId))).json();
+      if (!g.ok || !g.result || !g.result.file_path) throw new Error('getFile');
+      const f = await fetch('https://api.telegram.org/file/bot' + tok + '/' + g.result.file_path);
+      if (!f.ok) throw new Error('download');
+      const buf = Buffer.from(await f.arrayBuffer());
+      res.setHeader('Content-Type', mime); res.setHeader('Cache-Control', 'private, max-age=86400');
+      return res.status(200).end(buf);
+    } catch (e) { res.status(404); return res.end(); }
+  }
+  // ===== Ombor to'lsa: faqat Telegram'da nusxasi bor fayllar Supabase'dan olinadi. Hech narsa yo'qolmaydi =====
+  const MB = 1024 * 1024;
+  const CLEAN = { stoHigh: 600 * MB, stoLow: 350 * MB, imgHigh: 150 * MB, imgLow: 80 * MB };
+  const rpc = (fn, body) => db('rpc/' + fn, { method: 'POST', body: JSON.stringify(body || {}) });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function cleanup(force) {
+    const res = { archived: 0, audio: 0, images: 0, notArchived: 0 }, t0 = Date.now(), time = () => Date.now() - t0 < 40000;
+    // 0) Nusxasi yo'q eski fayllarni Telegram'ga yuborish (kuniga ko'pi bilan ~25 ta, Telegram cheklovi uchun)
+    try {
+      const v = await db('messages?select=id,chat_id,sender,text,created_at&kind=eq.voice&tg_file=is.null&text=like.media:*&order=id.asc&limit=15');
+      for (const m of v) { if (!time() || /^media:(expired|tg)\|/.test(m.text)) continue; try { await archiveVoice(m); res.archived++; } catch (e) {} await wait(1100); }
+      const im = await db('chat_images?select=id,chat_id,user_id,img_full,created_at&tg_file=is.null&order=id.asc&limit=10');
+      for (const x of im) { if (!time() || !x.img_full) continue; try { const [c] = await db('chats?select=id,a,b,a_name,b_name&id=eq.' + N(x.chat_id)).catch(() => []); await archiveImage(x.id, Buffer.from(x.img_full, 'base64'), c, x.user_id); res.archived++; } catch (e) {} await wait(1100); }
+    } catch (e) { res.archiveErr = 'SQL yangilanmagan (tg_file ustuni yo‘q)'; }
+    // 1) Ovozlar (Supabase Storage, bepulda ~1 GB)
+    let used = 0; try { const r = await rpc('syn_media_bytes'); used = Number(Array.isArray(r) ? r[0] : r) || 0; } catch (e) {}
+    res.audioUsedMB = Math.round(used / MB);
+    if (used > CLEAN.stoHigh || (force && used > CLEAN.stoLow)) {
+      let guard = 0;
+      while (used > CLEAN.stoLow && guard++ < 30 && time()) {
+        const old = await db('messages?select=id,text,tg_file&kind=eq.voice&tg_file=not.is.null&text=like.media:*&order=id.asc&limit=50').catch(() => []);
+        const live = old.filter(m => !/^media:(expired|tg)\|/.test(m.text));
+        if (!live.length) break;
+        await fetch(stoBase() + '/storage/v1/object/' + BUCKET, { method: 'DELETE', headers: { ...stoHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: live.map(m => String(m.text).slice(6).split('|')[0]) }) }).catch(() => {});
+        for (const m of live) {
+          const p = String(m.text).split('|'); used -= Number(p[2]) || 2 * MB;
+          await db('messages?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ text: 'media:tg|' + (Number(p[1]) || 0) + '|' + (Number(p[2]) || 0) }) }).catch(() => {});
+          res.audio++;
+        }
+      }
+      if (used > CLEAN.stoHigh) res.notArchived++;
+    }
+    // 2) Chat rasmlari (Postgres, bepulda 500 MB) — bayt Telegram nusxasi bor bo'lsa bo'shatiladi, qator qoladi
+    let ib = 0; try { const r = await rpc('syn_chatimg_bytes'); ib = Number(Array.isArray(r) ? r[0] : r) || 0; } catch (e) {}
+    res.imagesUsedMB = Math.round(ib / MB);
+    if (ib > CLEAN.imgHigh || (force && ib > CLEAN.imgLow)) {
+      let guard = 0;
+      while (ib > CLEAN.imgLow && guard++ < 30 && time()) {
+        const old = await db('chat_images?select=id,img_full,img_thumb&tg_file=not.is.null&img_full=neq.&order=id.asc&limit=40').catch(() => []);
+        if (!old.length) break;
+        await db('chat_images?id=in.(' + old.map(x => N(x.id)).join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ img_full: '', img_thumb: '' }) });
+        old.forEach(x => { ib -= String(x.img_full || '').length + String(x.img_thumb || '').length; res.images++; });
+      }
+      if (ib > CLEAN.imgHigh) res.notArchived++;
+    }
+    if (res.audio || res.images || res.notArchived) await reportError('🗄 Ombor', 'Supabase’dan bo‘shatildi (Telegram arxivida bor): ovoz ' + res.audio + ', rasm ' + res.images + '. Chat tarixi to‘liq, hammasi ko‘rinadi.' + (res.notArchived ? '\n⚠️ Ba’zi fayllar hali arxivlanmagan — ular o‘chirilmadi. ARCHIVE_CHAT_ID ni tekshiring.' : '')).catch(() => {});
+    return res;
   }
 
   // ===== CLICK SHOP-API =====
