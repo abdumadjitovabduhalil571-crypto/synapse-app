@@ -149,6 +149,7 @@ module.exports = function makeDeals(ctx) {
     return { chat: !r || r.chat !== false, jobs: !r || r.jobs !== false, digest: !r || r.digest !== false };
   }
   const igCode = (uid, h) => 'SYN-' + require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('ig:' + uid + ':' + h).digest('hex').slice(0, 6).toUpperCase();
+  const mediaSig = path => require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('media:' + path).digest('hex').slice(0, 24);
   const imgSig = id => require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('cimg:' + id).digest('hex').slice(0, 20);
   const escrowOn = () => !!(process.env.PAY_CARD || clickCfg());
   const aktSig = (id, uid) => require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('akt:' + id + ':' + uid).digest('hex').slice(0, 24);
@@ -211,8 +212,8 @@ module.exports = function makeDeals(ctx) {
       const p = prof[0];
       return send(200, {
         chat: { id: c.id, with: c[o], name: c[o + '_name'], blocked: !!c.blocked_by, blockedByMe: String(c.blocked_by) === String(uid) },
-        who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null } : null,
-        messages: msgs.reverse().map(m => { const im = m.kind === 'image' && /^img:\d+$/.test(m.text || '') ? m.text.slice(4) : null; return { id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || (m.kind !== 'text' && m.kind !== 'image'), text: im ? '📷' : m.text, kind: m.kind, img: im ? '/api/posts?cimg=' + im + '&s=' + imgSig(im) : null, deal: m.deal_id, at: m.created_at }; }),
+        who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null, premium: !!p.tg_premium, pstatus: p.tg_premium ? p.pstatus || null : null, ig: (p.socials && p.socials.ig) || p.ig_handle || null } : null,
+        messages: msgs.reverse().map(m => { const md = (m.kind === 'video' || m.kind === 'voice') && /^media:[0-9a-z/._-]+\|\d{0,5}$/i.test(m.text || '') ? m.text.slice(6).split('|') : null; if (md) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: m.kind, text: m.kind === 'video' ? '🎬' : '🎤', media: '/api/posts?cmedia=' + encodeURIComponent(md[0]) + '&s=' + mediaSig(md[0]), dur: Number(md[1]) || 0, deal: null, at: m.created_at }; const im = m.kind === 'image' && /^img:\d+$/.test(m.text || '') ? m.text.slice(4) : null; return { id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || (m.kind !== 'text' && m.kind !== 'image'), text: im ? '📷' : m.text, kind: m.kind, img: im ? '/api/posts?cimg=' + im + '&s=' + imgSig(im) : null, deal: m.deal_id, at: m.created_at }; }),
         deals: ds, rated, fee: fee(), click: !!clickCfg(), escrow: escrowOn(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
       });
     }
@@ -488,6 +489,51 @@ module.exports = function makeDeals(ctx) {
     }
 
 
+
+    // ===== Chatda video va ovozli xabar: fayl Supabase Storage'ga to'g'ridan yuklanadi (Vercel 4.5 MB chekloviga tushmaydi) =====
+    if (M === 'POST' && q.mediaup != null) {
+      if (!need()) return;
+      const c = await getChat(b.chat, uid); if (!c) return send(404, { error: 'Chat topilmadi' });
+      if (c.blocked_by) return send(403, { error: 'Bu chat bloklangan' });
+      const kind = b.kind === 'voice' ? 'voice' : b.kind === 'video' ? 'video' : null;
+      const mime = String(b.mime || '').toLowerCase().split(';')[0].trim(), size = Number(b.size) || 0;
+      const EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'video/x-m4v': 'm4v' };
+      if (!kind || !EXT[mime] || (kind === 'video') !== mime.startsWith('video/') && !(kind === 'voice' && mime === 'video/webm')) return send(400, { error: 'Bu fayl turi qo‘llab-quvvatlanmaydi' });
+      const MAX = kind === 'video' ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+      if (!(size > 0 && size <= MAX)) return send(400, { error: kind === 'video' ? 'Video 50 MB dan oshmasin (taxminan 1–2 daqiqa)' : 'Ovozli xabar juda uzun' });
+      if (limited('v' + uid, 3000, 10) || await dbLimited('v:' + uid, 3600, 40)) return send(429, { error: 'Juda ko‘p fayl. Biroz kuting' });
+      const path = c.id + '/' + uid + '-' + Date.now() + '-' + require('crypto').randomBytes(4).toString('hex') + '.' + EXT[mime];
+      try {
+        await ensureBucket();
+        const r = await sto('object/upload/sign/' + BUCKET + '/' + path, { method: 'POST', body: '{}' });
+        if (!r.url) throw new Error('imzo yo‘q');
+        return send(200, { upload: stoBase() + '/storage/v1' + r.url, path });
+      } catch (e) { console.error('mediaup', e.message); return send(500, { error: 'Fayl omboriga ulanib bo‘lmadi. Birozdan keyin urinib ko‘ring' }); }
+    }
+    if (M === 'POST' && q.mediadone != null) {
+      if (!need()) return;
+      const c = await getChat(b.chat, uid); if (!c) return send(404, { error: 'Chat topilmadi' });
+      const path = String(b.path || ''), kind = b.kind === 'voice' ? 'voice' : 'video', dur = Math.max(0, Math.min(36000, Math.round(Number(b.dur) || 0)));
+      if (!new RegExp('^' + c.id + '/' + uid + '-\\d+-[0-9a-f]{8}\\.(mp4|mov|webm|m4a|aac|mp3|ogg|wav|m4v)$').test(path)) return send(400, { error: 'Fayl topilmadi' });
+      const exists = await fetch(stoBase() + '/storage/v1/object/authenticated/' + BUCKET + '/' + path, { method: 'HEAD', headers: stoHeaders() }).then(r => r.ok).catch(() => false);
+      if (!exists) return send(400, { error: 'Fayl yuklanmadi. Qayta urinib ko‘ring' });
+      const [dup] = await db('messages?select=id&chat_id=eq.' + c.id + '&text=eq.' + encodeURIComponent('media:' + path + '|' + dur)).catch(() => []);
+      if (dup) return send(200, { ok: true });
+      await addMsg(c, uid, 'media:' + path + '|' + dur, kind);
+      await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_text: kind === 'video' ? '🎬 Video' : '🎤 Ovozli xabar' }) }).catch(() => {});
+      await ping(c, other(c, uid), (kind === 'video' ? '🎬 ' : '🎤 ') + c[side(c, uid) + '_name'] + (kind === 'video' ? ' video yubordi' : ' ovozli xabar yubordi'));
+      return send(200, { ok: true });
+    }
+    if (M === 'GET' && q.cmedia != null) {
+      const path = String(q.cmedia), sig = String(q.s || '');
+      if (!/^[0-9a-z/._-]{10,120}$/i.test(path) || path.includes('..') || sig.length !== 24 || !require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(mediaSig(path)))) { res.status(403); return res.end(); }
+      try {
+        const r = await sto('object/sign/' + BUCKET + '/' + path, { method: 'POST', body: JSON.stringify({ expiresIn: 3600 }) });
+        if (!r.signedURL) throw new Error('imzo yo‘q');
+        res.setHeader('Cache-Control', 'private, max-age=1800'); res.setHeader('Location', stoBase() + '/storage/v1' + r.signedURL);
+        res.status(302); return res.end();
+      } catch (e) { res.status(404); return res.end(); }
+    }
     // ===== Chatda rasm =====
     if (M === 'POST' && q.chatimg != null) {
       if (!need()) return;
@@ -540,9 +586,9 @@ module.exports = function makeDeals(ctx) {
       if (!p || (String(p.user_id) !== String(uid) && !isAdmin)) return send(404, { error: 'E’lon topilmadi' });
       const rows = await db('proposals?select=*&post_id=eq.' + p.id + '&order=id.desc&limit=100').catch(() => []);
       const ids = [...new Set(rows.map(r => r.user_id))];
-      const ps = ids.length ? await db('profiles?select=user_id,name,specialties,city,verified,founder,avatar_id,rating_sum,rating_n,deals_done&user_id=in.(' + ids.join(',') + ')').catch(() => []) : [];
+      const ps = ids.length ? await db('profiles?select=user_id,name,specialties,city,verified,founder,avatar_id,rating_sum,rating_n,deals_done,tg_premium,pstatus,socials&user_id=in.(' + ids.join(',') + ')').catch(() => []) : [];
       const P = Object.fromEntries(ps.map(x => [String(x.user_id), x]));
-      return send(200, { post: { id: p.id, title: p.title }, items: rows.map(r => { const x = P[String(r.user_id)] || {}; return { id: r.id, price: r.price, days: r.days, note: r.note, status: r.status, at: r.created_at, who: { id: r.user_id, name: x.name || 'Ijrochi', spec: (x.specialties || [])[0] || '', city: x.city || '', verified: !!x.verified, founder: !!x.founder, avatar: x.avatar_id ? '/api/posts?r=people&img=' + x.avatar_id + '&s=t' : null, rating: x.rating_n ? Math.round(x.rating_sum / x.rating_n * 10) / 10 : null, reviews: x.rating_n || 0, done: x.deals_done || 0 } }; }) });
+      return send(200, { post: { id: p.id, title: p.title }, items: rows.map(r => { const x = P[String(r.user_id)] || {}; return { id: r.id, price: r.price, days: r.days, note: r.note, status: r.status, at: r.created_at, who: { id: r.user_id, name: x.name || 'Ijrochi', spec: (x.specialties || [])[0] || '', city: x.city || '', verified: !!x.verified, founder: !!x.founder, premium: !!x.tg_premium, pstatus: x.tg_premium ? x.pstatus || null : null, ig: x.socials && x.socials.ig || null, avatar: x.avatar_id ? '/api/posts?r=people&img=' + x.avatar_id + '&s=t' : null, rating: x.rating_n ? Math.round(x.rating_sum / x.rating_n * 10) / 10 : null, reviews: x.rating_n || 0, done: x.deals_done || 0 } }; }) });
     }
     if (M === 'GET' && q.myprops != null) {
       if (!need()) return;
@@ -584,9 +630,10 @@ module.exports = function makeDeals(ctx) {
       const d7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
       const cnt = p => ctx.dbCount(p).catch(() => 0);
       const [v7, v30, ca, cb, dw, [p]] = await Promise.all([cnt('profile_views?select=viewer&profile_id=eq.' + uid + '&day=gte.' + d7), cnt('profile_views?select=viewer&profile_id=eq.' + uid + '&day=gte.' + d30),
-        cnt('chats?select=id&a=eq.' + uid), cnt('chats?select=id&b=eq.' + uid), cnt('deals?select=id&worker=eq.' + uid), db('profiles?select=user_id,verified,founder,rating_sum,rating_n,deals_done,ig_handle,packages,videos,avatar_id,bio&user_id=eq.' + uid).catch(() => [])]);
+        cnt('chats?select=id&a=eq.' + uid), cnt('chats?select=id&b=eq.' + uid), cnt('deals?select=id&worker=eq.' + uid), db('profiles?select=*&user_id=eq.' + uid).catch(() => [])]);
+      if (p && !!user.is_premium !== !!p.tg_premium) await db('profiles?user_id=eq.' + uid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ tg_premium: !!user.is_premium }) }).catch(() => {});
       const steps = p ? [!!p.avatar_id, (p.bio || '').length >= 60, Array.isArray(p.packages) && p.packages.length > 0, Array.isArray(p.videos) && p.videos.length > 0, !!p.verified] : [];
-      return send(200, { has: !!p, views7: v7, views30: v30, chats: ca + cb, deals: dw, rating: p && p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, done: p ? p.deals_done || 0 : 0, verified: !!(p && p.verified), founder: !!(p && p.founder), ig: p && p.ig_handle || null, complete: steps.length ? Math.round(steps.filter(Boolean).length / steps.length * 100) : 0, missing: ['photo', 'bio', 'packages', 'videos', 'verified'].filter((k, i) => steps.length && !steps[i]), link: appUrl() + '/?u=' + uid });
+      return send(200, { premium: !!user.is_premium, pstatus: p && p.pstatus || null, has: !!p, views7: v7, views30: v30, chats: ca + cb, deals: dw, rating: p && p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, done: p ? p.deals_done || 0 : 0, verified: !!(p && p.verified), founder: !!(p && p.founder), ig: p && p.ig_handle || null, complete: steps.length ? Math.round(steps.filter(Boolean).length / steps.length * 100) : 0, missing: ['photo', 'bio', 'packages', 'videos', 'verified'].filter((k, i) => steps.length && !steps[i]), link: appUrl() + '/?u=' + uid });
     }
     // ===== Bildirishnoma sozlamalari =====
     if (q.notif != null) {
@@ -820,6 +867,25 @@ module.exports = function makeDeals(ctx) {
     return null;
   }
 
+
+
+  // ===== Supabase Storage =====
+  const BUCKET = 'chat-media';
+  const stoBase = () => String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+  const stoHeaders = () => { const k = String(process.env.SUPABASE_KEY || '').trim(); return { apikey: k, Authorization: 'Bearer ' + k }; };
+  async function sto(path, opts) {
+    const r = await fetch(stoBase() + '/storage/v1/' + path, { ...opts, headers: { ...stoHeaders(), 'Content-Type': 'application/json', ...(opts && opts.headers) } });
+    const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (e) {}
+    if (!r.ok) throw Object.assign(new Error('storage ' + r.status + ' ' + t.slice(0, 160)), { status: r.status, body: j });
+    return j;
+  }
+  let bucketOk = false;
+  async function ensureBucket() {
+    if (bucketOk) return;
+    try { await sto('bucket', { method: 'POST', body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, file_size_limit: 52428800 }) }); }
+    catch (e) { if (!/already exists|Duplicate|409/i.test(e.message + JSON.stringify(e.body || {}))) throw e; }
+    bucketOk = true;
+  }
 
   // ===== CLICK SHOP-API =====
   // Prepare (action=0): md5(click_trans_id + service_id + SECRET + merchant_trans_id + amount + action + sign_time)
