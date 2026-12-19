@@ -3,6 +3,10 @@
 // mijoz qabul qiladi -> admin ijrochiga (komissiyasiz qismini) o'tkazadi. Nizo bo'lsa admin hal qiladi.
 
 const MSG_MAX = 1000;
+const IMG_FULL = 420 * 1024, IMG_THUMB = 120 * 1024;
+const OPEN_ST = '(offer,accepted,paying,paying_direct,paid,delivered,paying2,dispute)';
+const checkJpeg = (b64, max) => { const s = String(b64 || '').replace(/^data:image\/jpeg;base64,/, ''); if (!s || s.length > max * 1.4 || !/^[A-Za-z0-9+/]+=*$/.test(s)) return null; const buf = Buffer.from(s, 'base64'); return buf.length >= 100 && buf.length <= max && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff ? s : null; };
+const cardDigits = v => String(v || '').replace(/\D/g, '');
 const REF_DAYS = 3;
 const FOUNDERS = 100;                          // birinchi 100 ta profil — «🌱 Asoschi»
 const FOUNDER_UNTIL = '2027-04-01T00:00:00Z';  // asoschilar uchun 0% komissiya shu sanagacha
@@ -29,6 +33,7 @@ const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u00
 const som = n => Number(n || 0).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' so‘m';
 const fee = () => { const p = Number(process.env.COMMISSION || 10); return Number.isFinite(p) && p >= 0 && p <= 30 ? p : 10; };
 const ST = {
+  paying_direct: '⏳ Ijrochi to‘lovni tasdiqlashi kerak', paying2: '⏳ Qolgan to‘lov tasdiqlanmoqda',
   offer: '🟡 Taklif', accepted: '🤝 Kelishildi', paying: '⏳ To‘lov tekshirilmoqda', paid: '🔒 Pul platformada', delivered: '📦 Topshirildi',
   done: '✅ Yakunlandi', dispute: '⚖️ Nizo', cancelled: '✖️ Bekor qilindi', declined: '✖️ Rad etildi', refunded: '↩️ Pul qaytarildi'
 };
@@ -110,7 +115,7 @@ module.exports = function makeDeals(ctx) {
 
   // 72 soat ichida mijoz javob bermasa — avtomatik qabul
   async function autoDone(d) {
-    if (d.status === 'delivered' && d.delivered_at && Date.now() - new Date(d.delivered_at).getTime() > AUTO_DONE_H * 36e5) {
+    if (d.status === 'delivered' && !(d.pay_mode === 'direct' && d.split) && d.delivered_at && Date.now() - new Date(d.delivered_at).getTime() > AUTO_DONE_H * 36e5) {
       const [x] = await upd('deals?id=eq.' + d.id + '&status=eq.delivered', { status: 'done', done_at: new Date().toISOString() }).catch(() => []);
       if (x) { await afterDone(x, true); return x; }
     }
@@ -119,6 +124,7 @@ module.exports = function makeDeals(ctx) {
   async function afterDone(d, auto) {
     const [p] = await db('profiles?select=deals_done&user_id=eq.' + N(d.worker)).catch(() => []);
     if (p) await db('profiles?user_id=eq.' + N(d.worker), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ deals_done: (p.deals_done || 0) + 1 }) }).catch(() => {});
+    if (d.pay_mode === 'direct') return; // pul to'g'ridan ijrochiga o'tgan
     const net = Math.round(d.price * (100 - (d.fee ?? fee())) / 100);
     await say(adminId(), '💸 IJROCHIGA TO‘LASH KERAK' + (auto ? ' (avto-qabul, 72 soat)' : '') + '\nKelishuv #' + d.id + ': ' + d.title + '\nSumma: ' + som(d.price) + ' → ijrochiga ' + som(net) + ' (' + (d.fee ?? fee()) + '% komissiya)\nIjrochi ID: ' + d.worker,
       [[{ text: '✅ To‘landi', callback_data: 'po:' + d.id }]]);
@@ -127,6 +133,10 @@ module.exports = function makeDeals(ctx) {
   async function dbLimited(key, win, max) {
     try { const r = await db('rpc/hit_rate', { method: 'POST', body: JSON.stringify({ k: String(key).slice(0, 80), win, mx: max }) }); return r === false || (Array.isArray(r) && r[0] === false); }
     catch (e) { return false; }
+  }
+  async function insDeal(row, mode, split) {
+    try { return (await ins('deals', { ...row, pay_mode: mode, split }))[0]; }
+    catch (e) { if (!/pay_mode|split|column/i.test(e.message)) throw e; return (await ins('deals', { ...row, fee: row.fee || fee() }))[0]; }
   }
   async function workerFee(workerId) {
     if (Date.now() >= Date.parse(FOUNDER_UNTIL)) return fee();
@@ -139,11 +149,16 @@ module.exports = function makeDeals(ctx) {
     return { chat: !r || r.chat !== false, jobs: !r || r.jobs !== false, digest: !r || r.digest !== false };
   }
   const igCode = (uid, h) => 'SYN-' + require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('ig:' + uid + ':' + h).digest('hex').slice(0, 6).toUpperCase();
+  const imgSig = id => require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('cimg:' + id).digest('hex').slice(0, 20);
+  const escrowOn = () => !!(process.env.PAY_CARD || clickCfg());
   const aktSig = (id, uid) => require('crypto').createHmac('sha256', String(process.env.BOT_TOKEN || 'x')).update('akt:' + id + ':' + uid).digest('hex').slice(0, 24);
   const dealView = (d, uid) => ({
     id: d.id, chat_id: d.chat_id, title: d.title, details: d.details, price: d.price, deadline: d.deadline, revisions: d.revisions, rev_used: d.rev_used || 0,
     status: d.status, fee: d.fee ?? fee(), by: String(d.by_user) === String(uid) ? 'me' : 'them', role: String(d.client) === String(uid) ? 'client' : 'worker',
-    created_at: d.created_at, delivered_at: d.delivered_at, paid_out: !!d.paid_out
+    created_at: d.created_at, delivered_at: d.delivered_at, paid_out: !!d.paid_out,
+    mode: d.pay_mode === 'direct' ? 'direct' : 'escrow', split: !!d.split,
+    card: d.worker_card ? (String(d.worker) === String(uid) ? '•••• ' + String(d.worker_card).slice(-4) : (['accepted', 'delivered', 'paying_direct', 'paying2'].includes(d.status) ? String(d.worker_card).replace(/(\d{4})(?=\d)/g, '$1 ') : '•••• ' + String(d.worker_card).slice(-4))) : null,
+    due: d.pay_mode === 'direct' ? (d.split ? Math.round(d.price / 2) : d.price) : d.price
   });
 
   async function route(req, user, isAdmin, send, res) {
@@ -197,8 +212,8 @@ module.exports = function makeDeals(ctx) {
       return send(200, {
         chat: { id: c.id, with: c[o], name: c[o + '_name'], blocked: !!c.blocked_by, blockedByMe: String(c.blocked_by) === String(uid) },
         who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null } : null,
-        messages: msgs.reverse().map(m => ({ id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || m.kind !== 'text', text: m.text, kind: m.kind, deal: m.deal_id, at: m.created_at })),
-        deals: ds, rated, fee: fee(), click: !!clickCfg(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
+        messages: msgs.reverse().map(m => { const im = m.kind === 'image' && /^img:\d+$/.test(m.text || '') ? m.text.slice(4) : null; return { id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || (m.kind !== 'text' && m.kind !== 'image'), text: im ? '📷' : m.text, kind: m.kind, img: im ? '/api/posts?cimg=' + im + '&s=' + imgSig(im) : null, deal: m.deal_id, at: m.created_at }; }),
+        deals: ds, rated, fee: fee(), click: !!clickCfg(), escrow: escrowOn(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
       });
     }
     if (M === 'POST' && q.msg != null) {
@@ -237,11 +252,13 @@ module.exports = function makeDeals(ctx) {
       if (title.length < 3) return send(400, { error: 'Ish nomini yozing' });
       if (price < 10000 || price > 1e9) return send(400, { error: 'Narx 10 000 so‘mdan 1 mlrd so‘mgacha bo‘lsin' });
       if (deadline && deadline < new Date().toISOString().slice(0, 10)) return send(400, { error: 'Muddat o‘tib ketgan sana bo‘lmasin' });
-      const open = await db('deals?select=id&chat_id=eq.' + c.id + '&status=in.(offer,accepted,paying,paid,delivered,dispute)');
+      const open = await db('deals?select=id&chat_id=eq.' + c.id + '&status=in.' + OPEN_ST);
       if (open.length >= 3) return send(400, { error: 'Bu chatda 3 ta ochiq kelishuv bor. Avval ularni yakunlang' });
       if (limited('d' + uid, 3000, 10) || await dbLimited('d:' + uid, 600, 12)) return send(429, { error: 'Biroz kuting' });
       const o = other(c, uid), iAmClient = b.role !== 'worker';
-      const [d] = await ins('deals', { chat_id: c.id, client: iAmClient ? uid : N(o), worker: iAmClient ? N(o) : uid, by_user: uid, title, details, price, deadline, revisions, rev_used: 0, fee: await workerFee(iAmClient ? N(o) : uid), status: 'offer' });
+      const mode = b.mode === 'escrow' && escrowOn() ? 'escrow' : 'direct', split = mode === 'direct' && !!b.split;
+      const row = { chat_id: c.id, client: iAmClient ? uid : N(o), worker: iAmClient ? N(o) : uid, by_user: uid, title, details, price, deadline, revisions, rev_used: 0, fee: mode === 'direct' ? 0 : await workerFee(iAmClient ? N(o) : uid), status: 'offer' };
+      const d = await insDeal(row, mode, split);
       await addMsg(c, null, '🤝 Yangi taklif: ' + title + ' — ' + som(price), 'deal', d.id);
       await ping(c, o, '🤝 Sizga kelishuv taklifi: ' + title + '\nNarx: ' + som(price) + (deadline ? '\nMuddat: ' + deadline : ''), true);
       return send(200, { ok: true, deal: dealView(d, uid) });
@@ -255,18 +272,32 @@ module.exports = function makeDeals(ctx) {
       const [c] = await db('chats?select=*&id=eq.' + N(d.chat_id));
       const isClient = String(d.client) === String(uid), isWorker = !isClient, byMe = String(d.by_user) === String(uid);
       const act = String(b.act || ''), note = clean(b.note, 500), now = new Date().toISOString();
+      const direct = d.pay_mode === 'direct', split = direct && !!d.split, half = Math.round(d.price / 2);
+      if (act === 'setcard') {
+        if (!direct || !isWorker || !['accepted', 'paying_direct', 'delivered', 'paying2', 'paid'].includes(d.status)) return send(409, { error: 'Bu amal hozir mumkin emas' });
+        const cd = cardDigits(b.card);
+        if (!/^(8600|9860|5614|4\d{3}|5[1-5]\d{2}|6262|2\d{3})\d{12}$/.test(cd)) return send(400, { error: 'Karta raqami 16 ta raqam bo‘lsin (Uzcard, Humo, Visa, Mastercard)' });
+        await db('deals?id=eq.' + d.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ worker_card: cd }) });
+        if (c) { await addMsg(c, null, '💳 Ijrochi to‘lov uchun kartasini qo‘shdi (•••• ' + cd.slice(-4) + ')', 'deal', d.id); await ping(c, d.client, '💳 Ijrochi kartasini qo‘shdi — endi to‘lashingiz mumkin\n«' + d.title + '»', true); }
+        return send(200, { ok: true });
+      }
       const T = {
-        accept: [d.status === 'offer' && !byMe, 'accepted', {}, '🤝 Taklif qabul qilindi. Endi mijoz to‘lovni platformaga o‘tkazadi.'],
+        dpaid: [direct && isClient && d.status === 'accepted' && !!d.worker_card, 'paying_direct', { pay_ref: note || null }, '💸 Mijoz ' + som(split ? half : d.price) + (split ? ' (50% oldindan)' : '') + ' o‘tkazdi. Ijrochi, pul kelganini tasdiqlang.'],
+        dpaid2: [split && isClient && d.status === 'delivered', 'paying2', {}, '💸 Mijoz qolgan ' + som(d.price - half) + ' ni o‘tkazdi. Ijrochi, pul kelganini tasdiqlang.'],
+        got: [direct && isWorker && ['paying_direct', 'paying2'].includes(d.status), d.status === 'paying2' ? 'done' : 'paid', d.status === 'paying2' ? { done_at: now } : { paid_at: now }, d.status === 'paying2' ? '✅ Ijrochi qolgan to‘lovni oldi. Kelishuv yakunlandi — bir-biringizga baho qo‘ying!' : '🔒 Ijrochi to‘lovni oldi. Ish boshlandi.'],
+        notgot: [direct && isWorker && ['paying_direct', 'paying2'].includes(d.status), d.status === 'paying2' ? 'delivered' : 'accepted', {}, '⚠️ Ijrochi pul hali kelmaganini aytdi. Chekni chatga yuboring yoki tekshirib, qayta urinib ko‘ring.'],
+        accept: [d.status === 'offer' && !byMe, 'accepted', {}, direct ? '🤝 Taklif qabul qilindi. Ijrochi kartasini qo‘shadi, mijoz ' + (split ? '50% oldindan' : 'to‘lovni') + ' to‘g‘ridan-to‘g‘ri ijrochiga o‘tkazadi.' : '🤝 Taklif qabul qilindi. Endi mijoz to‘lovni platformaga o‘tkazadi.'],
         decline: [d.status === 'offer' && !byMe, 'declined', {}, '✖️ Taklif rad etildi'],
         cancel: [(d.status === 'offer' && byMe) || d.status === 'accepted', 'cancelled', {}, '✖️ Kelishuv bekor qilindi'],
-        pay: [d.status === 'accepted' && isClient && !!process.env.PAY_CARD, 'paying', { pay_ref: note || null }, '⏳ Mijoz to‘lov qildi, admin tekshiryapti'],
+        pay: [!direct && d.status === 'accepted' && isClient && !!process.env.PAY_CARD, 'paying', { pay_ref: note || null }, '⏳ Mijoz to‘lov qildi, admin tekshiryapti'],
         deliver: [d.status === 'paid' && isWorker, 'delivered', { delivered_at: now }, '📦 Ish topshirildi' + (note ? ': ' + note : '') + '\nMijoz 72 soat ichida qabul qilmasa, avtomatik qabul qilinadi.'],
         revise: [d.status === 'delivered' && isClient && (d.rev_used || 0) < (d.revisions || 0), 'paid', { rev_used: (d.rev_used || 0) + 1, delivered_at: null }, '🔁 Mijoz tuzatish so‘radi' + (note ? ': ' + note : '')],
-        done: [d.status === 'delivered' && isClient, 'done', { done_at: now }, '✅ Ish qabul qilindi. Ijrochiga to‘lov o‘tkaziladi. Endi bir-biringizga baho qo‘ying!'],
-        dispute: [['paid', 'delivered'].includes(d.status), 'dispute', { dispute_note: note || null }, '⚖️ Nizo ochildi. Admin ikkala tomonni ko‘rib chiqadi.']
+        done: [d.status === 'delivered' && isClient && !split, 'done', { done_at: now }, direct ? '✅ Ish qabul qilindi. Kelishuv yakunlandi — bir-biringizga baho qo‘ying!' : '✅ Ish qabul qilindi. Ijrochiga to‘lov o‘tkaziladi. Endi bir-biringizga baho qo‘ying!'],
+        dispute: [['paid', 'delivered', 'paying_direct', 'paying2'].includes(d.status), 'dispute', { dispute_note: note || null }, '⚖️ Nizo ochildi. Admin ikkala tomonni ko‘rib chiqadi.']
       }[act];
       if (!T) return send(400, { error: 'Noma’lum amal' });
       if (act === 'pay' && !process.env.PAY_CARD) return send(400, { error: 'Karta orqali to‘lov hali yoqilmagan' });
+      if (act === 'dpaid' && direct && !d.worker_card) return send(400, { error: 'Ijrochi hali kartasini qo‘shmagan' });
       if (!T[0]) return send(409, { error: 'Bu amal hozir mumkin emas. Sahifani yangilang' });
       if (act === 'dispute' && note.length < 10) return send(400, { error: 'Muammoni qisqacha yozing (kamida 10 belgi)' });
       const [x] = await upd('deals?id=eq.' + d.id + '&status=eq.' + d.status, { status: T[1], updated_at: now, ...T[2] });
@@ -280,7 +311,7 @@ module.exports = function makeDeals(ctx) {
         [[{ text: '✅ Pul tushdi', callback_data: 'dp:' + d.id }, { text: '❌ Tushmadi', callback_data: 'dn:' + d.id }]]);
       if (act === 'dispute') await say(adminId(), '⚖️ NIZO\nKelishuv #' + d.id + ': ' + d.title + '\nSumma: ' + som(d.price) + '\nOchdi: ' + (isClient ? 'mijoz' : 'ijrochi') + ' (' + uid + ')\nSabab: ' + note + '\nMijoz: ' + d.client + ' · Ijrochi: ' + d.worker,
         [[{ text: '✅ Ijrochi haq (to‘lash)', callback_data: 'dw:' + d.id }], [{ text: '↩️ Mijozga qaytarish', callback_data: 'dc:' + d.id }]]);
-      if (act === 'done') await afterDone(x);
+      if (act === 'done' || (act === 'got' && x.status === 'done')) await afterDone(x);
       return send(200, { ok: true, deal: dealView(x, uid) });
     }
     if (M === 'POST' && q.review != null) {
@@ -337,7 +368,7 @@ module.exports = function makeDeals(ctx) {
       if (limited('d' + uid, 3000, 10)) return send(429, { error: 'Biroz kuting' });
       let c; try { c = await openChat(uid, user.first_name, p.user_id); } catch (e) { if (e.code) return send(e.code, { error: e.message }); throw e; }
       if (c.blocked_by) return send(403, { error: 'Bu chat bloklangan' });
-      const open = await db('deals?select=id&chat_id=eq.' + c.id + '&status=in.(offer,accepted,paying,paid,delivered,dispute)');
+      const open = await db('deals?select=id&chat_id=eq.' + c.id + '&status=in.' + OPEN_ST);
       if (open.length >= 3) return send(200, { chat: c.id, note: 'open' });
       const tier = { basic: 'Basic', standard: 'Standard', premium: 'Premium' }[pk.n] || 'Paket';
       const dl = new Date(Date.now() + (pk.d || 3) * 864e5).toISOString().slice(0, 10);
@@ -456,6 +487,97 @@ module.exports = function makeDeals(ctx) {
       if (!['funnel', 'newprof', 'approve', 'backup'].includes(String(q.adm))) return send(400, { error: 'Noma’lum so‘rov' });
     }
 
+
+    // ===== Chatda rasm =====
+    if (M === 'POST' && q.chatimg != null) {
+      if (!need()) return;
+      const c = await getChat(b.chat, uid); if (!c) return send(404, { error: 'Chat topilmadi' });
+      if (c.blocked_by) return send(403, { error: 'Bu chat bloklangan' });
+      const f = checkJpeg(b.full, IMG_FULL), t = checkJpeg(b.thumb, IMG_THUMB);
+      if (!f || !t) return send(400, { error: 'Rasm juda katta yoki noto‘g‘ri' });
+      if (limited('i' + uid, 2000, 15) || await dbLimited('i:' + uid, 3600, 60)) return send(429, { error: 'Juda ko‘p rasm. Biroz kuting' });
+      let row;
+      try { [row] = await ins('chat_images', { chat_id: c.id, user_id: uid, img_full: f, img_thumb: t }); }
+      catch (e) { if (/chat_images|42P01|PGRST205/.test(e.message)) return send(400, { error: 'Rasm yuborish uchun bazani yangilash kerak (SQL)' }); throw e; }
+      await addMsg(c, uid, 'img:' + row.id, 'image');
+      await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_text: '📷 Rasm' }) }).catch(() => {});
+      await ping(c, other(c, uid), '📷 ' + c[side(c, uid) + '_name'] + ' rasm yubordi');
+      return send(200, { ok: true });
+    }
+    if (M === 'GET' && q.cimg != null) {
+      const id = String(q.cimg), sig = String(q.s || '');
+      if (!isId(id) || sig.length !== 20 || !require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(imgSig(id)))) { res.status(403); return res.end(); }
+      const col = q.t === '1' ? 'img_thumb' : 'img_full';
+      const [r] = await db('chat_images?select=' + col + '&id=eq.' + N(id)).catch(() => []);
+      if (!r) { res.status(404); return res.end(); }
+      res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+      return res.status(200).end(Buffer.from(r[col], 'base64'));
+    }
+    // ===== Takliflar (proposals): brend e'loniga ijrochilar narx bilan taklif yuboradi =====
+    if (M === 'POST' && q.propose != null) {
+      if (!need()) return;
+      if (!isId(b.post)) return send(400, { error: 'ID noto‘g‘ri' });
+      const [p] = await db('posts?select=id,user_id,title,role,cat&id=eq.' + N(b.post));
+      if (!p) return send(404, { error: 'E’lon topilmadi' });
+      if (String(p.user_id) === String(uid)) return send(400, { error: 'O‘z e’loningizga taklif yuborib bo‘lmaydi' });
+      if (p.role !== 'Brend') return send(400, { error: 'Taklif faqat brend ish e’lonlariga yuboriladi' });
+      const [me] = await db('profiles?select=user_id,name&user_id=eq.' + uid).catch(() => []);
+      if (!me) return send(400, { error: 'Avval profil yarating — brend kimligingizni ko‘rishi kerak' });
+      const price = Math.floor(Number(b.price) || 0), days = Math.max(1, Math.min(90, Math.floor(Number(b.days) || 3))), note = clean(b.note, 600);
+      if (price < 10000 || price > 1e9) return send(400, { error: 'Narx 10 000 so‘mdan 1 mlrd so‘mgacha bo‘lsin' });
+      if (note.length < 15) return send(400, { error: 'Qisqacha yozing: nima qilasiz va nega aynan siz (kamida 15 belgi)' });
+      if (limited('p' + uid, 3000, 10) || await dbLimited('p:' + uid, 86400, 30)) return send(429, { error: 'Bugun juda ko‘p taklif. Ertaga urinib ko‘ring' });
+      const row = { post_id: p.id, user_id: uid, price, days, note, status: 'new' };
+      try { await ins('proposals', row); }
+      catch (e) { if (/23505|duplicate/.test(e.message)) return send(409, { error: 'Bu e’longa taklif yuborgansiz' }); if (/proposals|42P01|PGRST205/.test(e.message)) return send(400, { error: 'Takliflar uchun bazani yangilash kerak (SQL)' }); throw e; }
+      await say(N(p.user_id), '📨 Yangi taklif: «' + clean(p.title, 80) + '»\n' + clean(me.name, 60) + ' — ' + som(price) + ', ' + days + ' kun\n«' + note.slice(0, 200) + '»', [[{ text: '👀 Takliflarni ko‘rish', web_app: { url: appUrl() + '/?props=' + p.id } }]]);
+      return send(200, { ok: true });
+    }
+    if (M === 'GET' && q.props != null) {
+      if (!need()) return;
+      if (!isId(q.props)) return send(400, { error: 'ID noto‘g‘ri' });
+      const [p] = await db('posts?select=id,user_id,title&id=eq.' + N(q.props));
+      if (!p || (String(p.user_id) !== String(uid) && !isAdmin)) return send(404, { error: 'E’lon topilmadi' });
+      const rows = await db('proposals?select=*&post_id=eq.' + p.id + '&order=id.desc&limit=100').catch(() => []);
+      const ids = [...new Set(rows.map(r => r.user_id))];
+      const ps = ids.length ? await db('profiles?select=user_id,name,specialties,city,verified,founder,avatar_id,rating_sum,rating_n,deals_done&user_id=in.(' + ids.join(',') + ')').catch(() => []) : [];
+      const P = Object.fromEntries(ps.map(x => [String(x.user_id), x]));
+      return send(200, { post: { id: p.id, title: p.title }, items: rows.map(r => { const x = P[String(r.user_id)] || {}; return { id: r.id, price: r.price, days: r.days, note: r.note, status: r.status, at: r.created_at, who: { id: r.user_id, name: x.name || 'Ijrochi', spec: (x.specialties || [])[0] || '', city: x.city || '', verified: !!x.verified, founder: !!x.founder, avatar: x.avatar_id ? '/api/posts?r=people&img=' + x.avatar_id + '&s=t' : null, rating: x.rating_n ? Math.round(x.rating_sum / x.rating_n * 10) / 10 : null, reviews: x.rating_n || 0, done: x.deals_done || 0 } }; }) });
+    }
+    if (M === 'GET' && q.myprops != null) {
+      if (!need()) return;
+      const rows = await db('proposals?select=id,post_id,price,days,status,created_at&user_id=eq.' + uid + '&order=id.desc&limit=50').catch(() => []);
+      return send(200, { items: rows });
+    }
+    if (M === 'POST' && (q.propacc != null || q.propdec != null)) {
+      if (!need()) return;
+      const id = q.propacc != null ? q.propacc : q.propdec;
+      if (!isId(id)) return send(400, { error: 'ID noto‘g‘ri' });
+      const [r] = await db('proposals?select=*&id=eq.' + N(id));
+      const [p] = r ? await db('posts?select=id,user_id,title,description&id=eq.' + N(r.post_id)) : [];
+      if (!r || !p || String(p.user_id) !== String(uid)) return send(404, { error: 'Taklif topilmadi' });
+      if (r.status !== 'new') return send(409, { error: 'Bu taklifga javob berilgan' });
+      if (q.propdec != null) {
+        await upd('proposals?id=eq.' + r.id + '&status=eq.new', { status: 'declined' });
+        await say(N(r.user_id), 'Taklifingiz bu safar tanlanmadi: «' + clean(p.title, 80) + '». Boshqa e’lonlarga ham yuboring — omad!');
+        return send(200, { ok: true });
+      }
+      const [x] = await upd('proposals?id=eq.' + r.id + '&status=eq.new', { status: 'accepted' });
+      if (!x) return send(409, { error: 'Bu taklifga javob berilgan' });
+      let c; try { c = await openChat(uid, user.first_name, r.user_id); } catch (e) { if (e.code) return send(e.code, { error: e.message }); throw e; }
+      const dl = new Date(Date.now() + (r.days || 3) * 864e5).toISOString().slice(0, 10);
+      const d = await insDeal({ chat_id: c.id, client: uid, worker: N(r.user_id), by_user: N(r.user_id), title: clean(p.title, 90), details: clean('Taklif: ' + r.note, 800), price: r.price, deadline: dl, revisions: 1, rev_used: 0, fee: 0, status: 'accepted' }, 'direct', !!b.split);
+      await addMsg(c, null, '📨 Taklif qabul qilindi: ' + clean(p.title, 80) + ' — ' + som(r.price), 'deal', d.id);
+      await ping(c, r.user_id, '🎉 Taklifingiz qabul qilindi!\n«' + clean(p.title, 80) + '» — ' + som(r.price) + '\nChatda kartangizni qo‘shing va ishni boshlang.', true);
+      return send(200, { chat: c.id });
+    }
+    // ===== Bloger to'plami: shaxsiy havola va natija =====
+    if (M === 'GET' && q.kit != null) {
+      if (!need()) return;
+      const rows = await db('referrals?select=user_id,rewarded,created_at&ref_by=eq.' + uid + '&limit=1000').catch(() => []);
+      const wk = Date.now() - 7 * 864e5;
+      return send(200, { link: 'https://t.me/' + (process.env.BOT_USERNAME || 'synapse_uz_bot') + '/app?startapp=ref_' + uid, web: appUrl() + '/?how=1', invited: rows.length, joined: rows.filter(r => r.rewarded).length, week: rows.filter(r => new Date(r.created_at).getTime() > wk).length, days: REF_DAYS });
+    }
     // ===== Profil statistikasi (faqat egasi ko'radi) =====
     if (M === 'GET' && q.mystats != null) {
       if (!need()) return;
@@ -537,9 +659,10 @@ module.exports = function makeDeals(ctx) {
       if (!need()) return;
       const cfg = clickCfg(); if (!cfg) return send(400, { error: 'Click hali ulanmagan' });
       if (!isId(b.deal)) return send(400, { error: 'ID noto‘g‘ri' });
-      const [d] = await db('deals?select=id,client,price,status,chat_id&id=eq.' + N(b.deal));
+      const [d] = await db('deals?select=id,client,price,status,chat_id,pay_mode&id=eq.' + N(b.deal));
       if (!d || String(d.client) !== String(uid)) return send(404, { error: 'Kelishuv topilmadi' });
       if (d.status !== 'accepted') return send(409, { error: 'Bu kelishuvni hozir to‘lab bo‘lmaydi' });
+      if (d.pay_mode === 'direct') return send(409, { error: 'Bu kelishuvda to‘lov ijrochiga to‘g‘ridan-to‘g‘ri' });
       const url = 'https://my.click.uz/services/pay?service_id=' + encodeURIComponent(cfg.service) + '&merchant_id=' + encodeURIComponent(cfg.merchant) + '&amount=' + Number(d.price).toFixed(2) + '&transaction_param=D' + d.id + '&return_url=' + encodeURIComponent(appUrl() + '/?chat=' + d.chat_id);
       return send(200, { url });
     }
@@ -724,6 +847,7 @@ module.exports = function makeDeals(ctx) {
     if (action === '0') {
       if (['paid', 'delivered', 'done'].includes(d.status)) return out(-4, 'Already paid');
       if (!['accepted', 'paying'].includes(d.status)) return out(-9, 'Transaction cancelled');
+      if (d.pay_mode === 'direct') return out(-9, 'Transaction cancelled');
       const [ex] = await db('click_tx?select=*&click_trans_id=eq.' + encodeURIComponent(ctid));
       if (ex) return ex.status === 'cancelled' ? out(-9, 'Transaction cancelled') : out(0, 'Success', { merchant_prepare_id: ex.id });
       const [row] = await ins('click_tx', { click_trans_id: ctid, deal_id: d.id, amount, status: 'prepared' });

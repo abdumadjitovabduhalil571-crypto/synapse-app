@@ -173,7 +173,7 @@ return async (req, res) => {
       out.kutilayotgan_xabarlar = w.pending_update_count;
       out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
       // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals', 'profile_views', 'notif_prefs', 'digest_runs', 'click_tx', 'app_opens', 'rate_limits'];
+      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals', 'profile_views', 'notif_prefs', 'digest_runs', 'click_tx', 'app_opens', 'rate_limits', 'proposals', 'chat_images'];
       const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
       out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
       if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
@@ -962,7 +962,7 @@ module.exports = async (req, res) => {
       out.kutilayotgan_xabarlar = w.pending_update_count;
       out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
       // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals', 'profile_views', 'notif_prefs', 'digest_runs', 'click_tx', 'app_opens', 'rate_limits'];
+      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals', 'profile_views', 'notif_prefs', 'digest_runs', 'click_tx', 'app_opens', 'rate_limits', 'proposals', 'chat_images'];
       const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
       out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
       if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
@@ -976,7 +976,7 @@ module.exports = async (req, res) => {
 
   try {
     // Chat, kelishuv, baho, shikoyat — api/_deals.js
-    if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm', 'mystats', 'notif', 'igverify', 'aktlink', 'akt', 'cron', 'clicklink', 'ping', 'clienterr'].some(k => req.query[k] != null)) {
+    if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm', 'mystats', 'notif', 'igverify', 'aktlink', 'akt', 'cron', 'clicklink', 'ping', 'clienterr', 'chatimg', 'cimg', 'propose', 'props', 'myprops', 'propacc', 'propdec', 'kit'].some(k => req.query[k] != null)) {
       const r = await DEALS().route(req, user, isAdmin, send, res);
       if (r !== false) return;
     }
