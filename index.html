@@ -1026,6 +1026,7 @@ html{overflow-x:hidden}
   .app{max-width:1180px}
 }
 .cv-m.gone{font-size:13px;color:var(--muted);font-style:italic;background:rgba(255,255,255,.04)}.cv-m.me.gone{background:rgba(232,201,135,.12)}.img-gone{display:block;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--muted);font-size:13px}
+.soc-ico{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:6px;vertical-align:-4px;color:#fff;cursor:pointer;background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 40%,#d6249f 62%,#285aeb 100%)}.soc-ico svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -2046,9 +2047,9 @@ function pcard(p, sample) {
   const th = (p.previews || []).map(id => IMG(img(id, 't'), '', '')).join('');
   return `<div class="card tap ${p.plan === 'pro' ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-profile" data-id="' + Number(p.id) + '"'}>
     <div class="p-head">${sample ? '<div class="av">' + esc(p.name.slice(0, 1)) + '</div>' : avatar(p)}
-      <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${premB(p)}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}${p.fresh ? ' <span class="tag" style="font-size:10px">🆕 ' + esc(L3('tekshirilmoqda', 'на проверке', 'in review')) + '</span>' : ''}</div>
+      <div style="flex:1;min-width:0"><div class="p-name">${sample ? '<span class="tag sample" style="margin-right:6px">' + esc(t('sample')) + '</span>' : ''}${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${premB(p)}${!sample && socOf(p).ig ? ' <button type="button" class="soc-ico ig" data-act="soc" data-k="ig" data-v="' + esc(socOf(p).ig) + '" aria-label="Instagram">' + SOC_IC.ig + '</button>' : ''}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}${p.fresh ? ' <span class="tag" style="font-size:10px">🆕 ' + esc(L3('tekshirilmoqda', 'на проверке', 'in review')) + '</span>' : ''}</div>
       <div class="sub">${esc(p.specialties.map(cat).join(' · '))}</div><div class="sub">${esc([p.city, p.experience].filter(Boolean).join(' · '))}</div>${!sample && (p.rating || p.done) ? '<div class="trust sm">' + trustLine(p) + '</div>' : ''}${!sample && (p.busy || p.resp != null || p.seen) ? statusLine(p) : ''}</div>
-      ${!sample && socOf(p).ig ? '<button type="button" class="soc-mini ig" data-act="soc" data-k="ig" data-v="' + esc(socOf(p).ig) + '" aria-label="Instagram">' + SOC_IC.ig + '</button>' : ''}${p.boost ? '<span class="tag gold">🚀</span>' : ''}${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
+      ${p.boost ? '<span class="tag gold">🚀</span>' : ''}${p.plan && p.plan !== 'free' ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}</div>
     <div class="desc" style="margin-bottom:4px">${esc(p.bio)}</div>
     ${th ? '<div class="thumbs">' + th + '</div>' : ''}
     <div class="foot"><div class="sub"><b style="color:var(--gold)">${p.from ? esc(somX(p.from)) + esc(L3(' dan', ' от', '+')) : p.price_from ? esc(p.price_from) : esc(t('price_ask'))}</b></div><span class="key btn sm gold">${esc(t('view_profile'))}</span></div></div>`;
