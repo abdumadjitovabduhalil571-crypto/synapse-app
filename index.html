@@ -2751,7 +2751,7 @@ const A = {
     if (!d.specs.length) return toast(t('err_spec'));
     if (d.bio.trim().length < 10) return toast(t('err_bio'));
     const body = { kind: d.kind, name: d.name, city: d.city, bio: d.bio, specialties: d.specs, experience: d.experience, price_from: d.price_from, params: d.params, links: d.links, socials: d.socials || {}, hidden: d.hidden, agree: d.agree };
-    if (S.user && S.user.is_premium) body.pstatus = d.pstatus || '';
+    body.pstatus = d.pstatus || '';
     if (d.avatar) body.avatar = d.avatar;
     if (d.avatar_cfg) body.avatar_cfg = d.avatar_cfg;
     body.mediakit = (d.mediakit || []).filter(x => x.h || x.f);
@@ -4057,9 +4057,10 @@ const appUrlFE = () => location.origin;
 const PST_IC = { fire: '🔥', star: '⭐', crown: '👑', rocket: '🚀', diamond: '💎', camera: '🎥', heart: '❤️', bolt: '⚡', sparkle: '✨', music: '🎵' };
 const PSTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b93ff"/><stop offset=".5" stop-color="#976fff"/><stop offset="1" stop-color="#e46ace"/></linearGradient></defs><path fill="url(#pgS)" d="M12 1.8l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17l-6.2 3.5 1.6-6.9L2.1 8.9l7-.7z"/><path fill="#fff" opacity=".55" d="M12 5.2l1.5 3.4 3.4.4-1.2 1.1L12 9.6z"/></svg>';
 function premB(p, big) {
-  if (!p || !(p.premium || p.tg_premium)) return '';
+  if (!p) return '';
   const s = p.pstatus && PST_IC[p.pstatus];
-  return ' <span class="pbadge' + (big ? ' big' : '') + (s ? ' st' : '') + '" title="Telegram Premium" data-act="prem-info">' + (s ? '<i>' + s + '</i>' : PSTAR) + '</span>';
+  if (!s && !(p.premium || p.tg_premium)) return '';
+  return ' <span class="pbadge' + (big ? ' big' : '') + (s ? ' st' : '') + '" title="' + (p.premium || p.tg_premium ? 'Telegram Premium' : 'Premium') + '" data-act="prem-info">' + (s ? '<i>' + s + '</i>' : PSTAR) + '</span>';
 }
 const SOC = {
   ig: { n: 'Instagram', u: h => 'https://instagram.com/' + h, re: /^[A-Za-z0-9._]{2,30}$/ },
@@ -4091,10 +4092,9 @@ function socForm() {
     '</div><div class="hint">' + esc(L3('Faqat username yozing (masalan: synapse.uz) yoki havolani qo‘ying — o‘zimiz to‘g‘rilaymiz. Instagram’ni «Instagram tasdiqlash» orqali tasdiqlasangiz ✔ chiqadi.', 'Пишите username (напр. synapse.uz) или вставьте ссылку. Подтвердите Instagram — появится ✔.', 'Type a username or paste a link. Verify Instagram to get ✔.')) + '</div>';
 }
 function premForm() {
-  const prem = S.user && S.user.is_premium, cur = (S.draft && S.draft.pstatus) || '';
-  if (!prem) return '<div class="prem-card off"><span class="pbadge big">' + PSTAR + '</span><div><b>' + esc(L3('Telegram Premium belgisi', 'Значок Telegram Premium', 'Telegram Premium badge')) + '</b><small>' + esc(L3('Telegram Premium obunasi bo‘lganlarning ismi yonida avtomatik maxsus yulduz chiqadi va o‘z status-belgisini tanlay oladi.', 'У подписчиков Telegram Premium рядом с именем автоматически появляется особая звезда и свой статус-значок.', 'Telegram Premium users automatically get a special star and can pick a status badge.')) + '</small></div></div>';
-  return '<div class="prem-card"><span class="pbadge big">' + PSTAR + '</span><div><b>' + esc(L3('Siz Telegram Premium egasisiz', 'У вас Telegram Premium', 'You have Telegram Premium')) + '</b><small>' + esc(L3('Ismingiz yonidagi maxsus belgini tanlang — boshqalarda bunday belgi yo‘q.', 'Выберите особый значок у имени — у других его нет.', 'Pick your special badge — others can’t.')) + '</small></div></div><div class="pst-pick">' +
-    '<button type="button" class="pst-o ' + (!cur ? 'on' : '') + '" data-act="pst" data-v="">' + PSTAR + '</button>' +
+  const tg = S.user && S.user.is_premium, cur = (S.draft && S.draft.pstatus) || '';
+  return '<div class="prem-card"><span class="pbadge big' + (cur ? ' st' : '') + '">' + (cur ? '<i>' + PST_IC[cur] + '</i>' : PSTAR) + '</span><div><b>' + esc(L3('Premium belgi — ismingiz yonida', 'Премиум-значок у имени', 'Premium badge by your name')) + '</b><small>' + esc(tg ? L3('Sizda Telegram Premium bor — yulduz avtomatik chiqadi. Xohlasangiz o‘z belgingizni tanlang.', 'У вас Telegram Premium — звезда ставится сама. Можно выбрать свой значок.', 'You have Telegram Premium — the star is automatic. Pick your own badge if you like.') : L3('Animatsiyali belgini tanlang — profilingiz ro‘yxatda ajralib turadi.', 'Выберите анимированный значок — профиль выделится в списке.', 'Pick an animated badge — your profile stands out.')) + '</small></div></div><div class="pst-pick">' +
+    '<button type="button" class="pst-o ' + (!cur ? 'on' : '') + '" data-act="pst" data-v="" aria-label="none">' + (tg ? PSTAR : '✕') + '</button>' +
     Object.keys(PST_IC).map(k => '<button type="button" class="pst-o ' + (cur === k ? 'on' : '') + '" data-act="pst" data-v="' + k + '"><i>' + PST_IC[k] + '</i></button>').join('') + '</div>';
 }
 const mmss = s => { s = Math.max(0, Math.round(Number(s) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -4180,7 +4180,7 @@ function vPlay(el) {
 Object.assign(A, {
   soc: el => { const k = el.dataset.k, h = el.dataset.v; if (!SOC[k] || !SOC[k].re.test(h || '')) return; haptic(); openUrl(SOC[k].u(h)); },
   pst: el => { if (!S.draft) return; S.draft.pstatus = el.dataset.v || ''; document.querySelectorAll('.pst-o').forEach(b => b.classList.toggle('on', b === el)); haptic(); },
-  'prem-info': () => toast('⭐ ' + L3('Telegram Premium foydalanuvchisi', 'Пользователь Telegram Premium', 'Telegram Premium user')),
+  'prem-info': el => toast(/Telegram/.test(el.title) ? '⭐ ' + L3('Telegram Premium foydalanuvchisi', 'Пользователь Telegram Premium', 'Telegram Premium user') : '✨ ' + L3('Premium belgi — Kabinet → Profil’da tanlanadi', 'Премиум-значок выбирается в профиле', 'Pick a badge in your profile')),
   'rec-start': () => recStart(),
   'rec-cancel': () => recStop(true),
   'rec-send': () => recStop(false),
