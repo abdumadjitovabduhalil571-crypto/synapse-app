@@ -363,8 +363,8 @@ create table if not exists chat_images (
   id bigserial primary key,
   chat_id bigint not null references chats(id) on delete cascade,
   user_id bigint not null,
-  full text not null,
-  thumb text not null,
+  img_full text not null,   -- "full" Postgres'da band so'z, shuning uchun img_full
+  img_thumb text not null,
   created_at timestamptz not null default now()
 );
 create index if not exists chat_images_chat_idx on chat_images (chat_id);

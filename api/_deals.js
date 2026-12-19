@@ -497,7 +497,7 @@ module.exports = function makeDeals(ctx) {
       if (!f || !t) return send(400, { error: 'Rasm juda katta yoki noto‘g‘ri' });
       if (limited('i' + uid, 2000, 15) || await dbLimited('i:' + uid, 3600, 60)) return send(429, { error: 'Juda ko‘p rasm. Biroz kuting' });
       let row;
-      try { [row] = await ins('chat_images', { chat_id: c.id, user_id: uid, full: f, thumb: t }); }
+      try { [row] = await ins('chat_images', { chat_id: c.id, user_id: uid, img_full: f, img_thumb: t }); }
       catch (e) { if (/chat_images|42P01|PGRST205/.test(e.message)) return send(400, { error: 'Rasm yuborish uchun bazani yangilash kerak (SQL)' }); throw e; }
       await addMsg(c, uid, 'img:' + row.id, 'image');
       await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_text: '📷 Rasm' }) }).catch(() => {});
@@ -507,7 +507,7 @@ module.exports = function makeDeals(ctx) {
     if (M === 'GET' && q.cimg != null) {
       const id = String(q.cimg), sig = String(q.s || '');
       if (!isId(id) || sig.length !== 20 || !require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(imgSig(id)))) { res.status(403); return res.end(); }
-      const col = q.t === '1' ? 'thumb' : 'full';
+      const col = q.t === '1' ? 'img_thumb' : 'img_full';
       const [r] = await db('chat_images?select=' + col + '&id=eq.' + N(id)).catch(() => []);
       if (!r) { res.status(404); return res.end(); }
       res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
