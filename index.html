@@ -1027,6 +1027,17 @@ html{overflow-x:hidden}
 }
 .cv-m.gone{font-size:13px;color:var(--muted);font-style:italic;background:rgba(255,255,255,.04)}.cv-m.me.gone{background:rgba(232,201,135,.12)}.img-gone{display:block;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--muted);font-size:13px}
 .soc-ico{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:6px;vertical-align:-4px;color:#fff;cursor:pointer;background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 40%,#d6249f 62%,#285aeb 100%)}.soc-ico svg{width:13px;height:13px}
+.reg-o{display:flex;align-items:center;gap:14px;width:100%;padding:14px;margin:0 0 8px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);color:var(--text);text-align:left;cursor:pointer}
+.reg-o span{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(232,201,135,.12)}
+.reg-o b{display:block;font-size:15px}.reg-o small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.reg-o i{margin-left:auto;font-style:normal;color:var(--muted)}
+.reg-o:active{transform:scale(.98)}
+.reg-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.reg-head small{color:var(--muted)}.reg-head .btn{margin-left:auto}
+.reg-ic{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(232,201,135,.14)}
+.reg-std{padding:12px;border-radius:16px;background:rgba(232,201,135,.06);border:1px solid rgba(232,201,135,.2);margin:6px 0 4px}
+.reg-std b{font-size:13px;color:#f3dca0}.reg-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:8px}.reg-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a050,#f3dca0);transition:width .3s}
+.reg-ck{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12.5px;color:var(--muted)}.reg-ck .ok{color:#7be0c0}
+.reg-sec{display:flex;align-items:center;gap:8px;margin:18px 0 2px;font-weight:800;font-size:14px}.reg-sec span{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(232,201,135,.16);color:#f3dca0;font-size:12px}
+.reg-more{margin:16px 0 6px;border-radius:14px;background:rgba(255,255,255,.03);padding:10px 12px}.reg-more summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1902,7 +1913,7 @@ function renderHome() {
   } else {
     h += '<div class="card"><div class="title">' + esc(t('first')) + '</div><div class="desc">' + esc(t('first_d')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="me">' + esc(t('create_profile')) + '</button></div>';
   }
-  $('homeRows').innerHTML = creatorBlock() + inspoBlock() + newsBlock() + topBlock() + h;
+  $('homeRows').innerHTML = creatorBlock() + topBlock() + h + newsBlock();
   applyRole();
 }
 
@@ -2280,7 +2291,7 @@ function renderCtas() {
   const k = (act, label, extra, cls) => '<button type="button" class="key ' + (cls || '') + '" data-act="' + act + '" ' + (extra || '') + '>' + esc(label) + '</button>';
   if ($('feedCta')) $('feedCta').innerHTML = k('post-for', t('btn_need'), 'data-role="Brend" data-cat="' + esc(S.feed.cat) + '"', 'gold') + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(S.feed.cat) + '"') + k('post-for', t('btn_mobi'), 'data-role="Brend" data-cat="Mobilograf"', 'mobi full');
   const p = S.people, showMobi = p.group === 'media' || MOBI_CATS.includes(p.spec);
-  $('peopleCta').innerHTML = k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(p.spec) + '"', 'gold') + k('goto-portfolio', t('btn_portfolio')) + (showMobi ? k('post-for', t('btn_mobi'), 'data-role="Ijrochi" data-cat="Mobilograf"', 'mobi full') : '');
+  $('peopleCta').innerHTML = matchBtn() + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(p.spec) + '"', 'gold') + k('goto-portfolio', t('btn_portfolio')) + (showMobi ? k('post-for', t('btn_mobi'), 'data-role="Ijrochi" data-cat="Mobilograf"', 'mobi full') : '');
   $('artCta').innerHTML = k('goto-sell', t('btn_sell'), '', 'gold') + k('post-for', t('btn_order'), 'data-role="Brend" data-cat="Rassom (buyurtma)"');
 }
 function openPostFor(cat, role) {
@@ -2416,6 +2427,7 @@ function favGet() { try { const a = JSON.parse(localStorage.getItem('syn_scen_fa
 function favSet(s) { try { localStorage.setItem('syn_scen_fav', JSON.stringify([...s])); } catch (e) {} }
 const favChip = () => '<button type="button" class="key ' + (S.scen.favOnly ? 'on' : '') + '" data-act="scen-favonly">' + esc(t('fav_only')) + '</button>';
 function renderMeTabs() {
+  if (S.me && !S.me.profile) { $('meTabs').innerHTML = ''; $('meTabs').style.display = 'none'; return; } $('meTabs').style.display = '';
   $('meTabs').innerHTML = [['profile', 'me_profile'], ['works', 'me_works']].map(([k, n]) => '<button type="button" class="key ' + (S.meTab === k ? 'on' : '') + '" data-act="me-tab" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
 }
 function resetDraft() {
@@ -2436,42 +2448,106 @@ function renderMe() {
 }
 function specChips() {
   const d = S.draft;
-  const gs = Object.values(S.meta.groups).filter(g => g.kind === d.kind);
+  const rg = RG(d.reg);
+  const gs = rg && S.meta.groups[rg.grp] ? [S.meta.groups[rg.grp]] : Object.values(S.meta.groups).filter(g => g.kind === d.kind);
   return gs.map(g => (gs.length > 1 ? '<label class="f">' + esc(cat(g.title)) + '</label>' : '') +
     '<div class="wrap">' + g.items.map(i => '<button type="button" class="key ' + (d.specs.includes(i) ? 'on' : '') + '" data-act="spec" data-v="' + esc(i) + '">' + esc(cat(i)) + '</button>').join('') + '</div>').join('');
 }
+
+// ============ RO'YXATDAN O'TISH: har bir yo'nalishga alohida standart ============
+const REG = {
+  brand: { ic: '🏢', n: ['Brend / biznes', 'Бренд / бизнес', 'Brand / business'], d: ['Kreator, SMM, model yoki dizayner qidiraman', 'Ищу креатора, SMM, модель, дизайнера', 'I’m hiring creators'] },
+  smm: { kind: 'specialist', grp: 'smm', ic: '📈', n: ['SMM va target', 'SMM и таргет', 'SMM & ads'], d: ['SMM-menejer, targetolog, kopirayter, marketolog', 'SMM, таргетолог, копирайтер', 'SMM, ads, copywriting'],
+    price: ['Oylik xizmat narxi', 'Цена за месяц', 'Monthly price'], pricePh: 'oyiga 2 000 000 so‘m dan', exp: ['Tajriba va natijalar', 'Опыт и результаты', 'Experience & results'], expPh: '2 yil · 8 ta brend · +30% savdo',
+    bioPh: ['Qanday natija berasiz: obunachi, qamrov, savdo. Qaysi sohada kuchlisiz?', 'Какой результат даёте: подписчики, охват, продажи?', 'What results do you deliver?'], soc: ['ig', 'tg', 'tt'], blocks: ['pk', 'mk'] },
+  media: { kind: 'specialist', grp: 'media', ic: '🎬', n: ['Mobilograf va video', 'Мобилограф и видео', 'Mobile video'], d: ['Mobilograf, videograf, fotograf, montajchi', 'Мобилограф, видеограф, фотограф, монтаж', 'Video, photo, editing'],
+    price: ['1 ta Reels / video narxi', 'Цена 1 Reels / видео', 'Price per Reels/video'], pricePh: '1 ta Reels — 300 000 so‘m dan', exp: ['Tajriba', 'Опыт', 'Experience'], expPh: '3 yil · 150+ Reels',
+    bioPh: ['Qanday video olasiz: Reels, reklama, to‘y, mahsulot? Qanday texnika bor?', 'Какие видео снимаете? Какая техника?', 'What do you shoot? What gear?'], soc: ['ig', 'tt', 'yt'], blocks: ['vd', 'pk'] },
+  face: { kind: 'face', grp: 'face', ic: '⭐', n: ['Model / bloger / brend yuzi', 'Модель / блогер / лицо бренда', 'Model / blogger / face'], d: ['Model, bloger, UGC-kreator, aktyor, boshlovchi', 'Модель, блогер, UGC, актёр, ведущий', 'Model, blogger, UGC, actor'],
+    price: ['1 ta reklama narxi', 'Цена 1 рекламы', 'Price per ad'], pricePh: 'storis — 200 000, Reels — 500 000', exp: ['Tajriba', 'Опыт', 'Experience'], expPh: '20+ brend bilan ishlaganman',
+    bioPh: ['Auditoriyangiz kim, qanday reklama qilasiz, kim bilan ishlagansiz?', 'Кто ваша аудитория, с кем работали?', 'Who is your audience?'], soc: ['ig', 'tt', 'yt', 'tg'], blocks: ['mk', 'pk', 'vd'], params: true },
+  design: { kind: 'specialist', grp: 'design', ic: '🖌', n: ['Dizayner', 'Дизайнер', 'Designer'], d: ['Grafik, logo, motion, UI/UX, 3D', 'Графика, логотип, моушн, UI/UX, 3D', 'Graphic, logo, motion, UI/UX'],
+    price: ['Logo yoki post narxi', 'Цена логотипа или поста', 'Price for logo/post'], pricePh: 'logo — 800 000, post — 100 000', exp: ['Tajriba', 'Опыт', 'Experience'], expPh: '4 yil · 60+ logo',
+    bioPh: ['Qanday ishlar qilasiz, uslubingiz qanday, qaysi dasturlarda ishlaysiz?', 'Что делаете, ваш стиль, программы?', 'What do you design, your style, tools?'], soc: ['ig', 'tg'], blocks: ['pk'], linksN: ['Behance / portfolio havolasi', 'Behance / портфолио', 'Behance / portfolio'] },
+  art: { kind: 'artist', grp: 'art', ic: '🎨', n: ['Rassom', 'Художник', 'Artist'], d: ['Asarlaringizni soting va buyurtma oling', 'Продавайте картины и берите заказы', 'Sell artworks, take commissions'],
+    price: ['Asarlar narxi', 'Цены на работы', 'Artwork prices'], pricePh: '500 000 so‘m dan', exp: ['Tajriba', 'Опыт', 'Experience'], expPh: '5 yil · 3 ta ko‘rgazma',
+    bioPh: ['Uslubingiz, qaysi texnikada ishlaysiz, buyurtma olasizmi?', 'Ваш стиль, техника, берёте ли заказы?', 'Your style, technique, commissions?'], soc: ['ig', 'tg'], blocks: [] }
+};
+const RG = k => REG[k] || null;
+function regOf(p) {
+  if (!p) return '';
+  if (p.kind === 'face') return 'face';
+  if (p.kind === 'artist') return 'art';
+  const s = (p.specialties || p.specs || [])[0];
+  const g = Object.keys(S.meta.groups || {}).find(k => (S.meta.groups[k].items || []).includes(s));
+  return ['smm', 'media', 'design'].includes(g) ? g : 'smm';
+}
+function regPicker() {
+  return '<div class="card reg-c"><div class="hero-tag">' + esc(L3('RO‘YXATDAN O‘TISH', 'РЕГИСТРАЦИЯ', 'SIGN UP')) + '</div><div class="title" style="font-size:22px;margin:4px 0 2px">' + esc(L3('Siz kimsiz?', 'Кто вы?', 'Who are you?')) + '</div>' +
+    '<div class="desc" style="margin:0 0 12px">' + esc(L3('Tanlang — har biriga o‘z anketasi bor. 2 daqiqa.', 'Выберите — у каждого своя анкета. 2 минуты.', 'Pick one — each has its own form. 2 minutes.')) + '</div>' +
+    ['brand', 'smm', 'media', 'face', 'design', 'art'].map(k => '<button type="button" class="reg-o" data-act="reg-pick" data-v="' + k + '"><span>' + REG[k].ic + '</span><div><b>' + esc(REG[k].n[LI]) + '</b><small>' + esc(REG[k].d[LI]) + '</small></div><i>→</i></button>').join('') + '</div>';
+}
+function regChecks(d, p) {
+  const r = RG(d.reg) || {}, s = d.socials || {}, need = r.soc || [];
+  const L = [
+    [L3('Rasm', 'Фото', 'Photo'), !!(d.prev || (p && p.avatar_id) || d.avatar_cfg)],
+    [L3('Ism', 'Имя', 'Name'), d.name.trim().length >= 2],
+    [L3('Yo‘nalish', 'Направление', 'Specialty'), d.specs.length > 0],
+    [L3('O‘zingiz haqingizda (30+ belgi)', 'О себе (30+ символов)', 'About (30+ chars)'), d.bio.trim().length >= 30],
+    [L3('Shahar', 'Город', 'City'), d.city.trim().length >= 2],
+    [L3('Narx', 'Цена', 'Price'), String(d.price_from || '').trim().length >= 2],
+    [L3('Kamida 1 ta tarmoq', 'Хотя бы 1 соцсеть', 'At least 1 social'), need.some(k => SOC[k] && SOC[k].re.test(String(s[k] || '').replace(/^@/, '').replace(/^https?:\/\/[^/]+\/@?/, '').replace(/[/?#].*$/, '')))]
+  ];
+  if (r.params) L.push([L3('Parametrlar (bo‘y, yosh…)', 'Параметры (рост, возраст…)', 'Parameters'), String(d.params || '').trim().length >= 3]);
+  return L;
+}
+function regStd(d, p) {
+  const L = regChecks(d, p), ok = L.filter(x => x[1]).length;
+  return '<div class="reg-std" id="regStd"><div class="reg-bar"><i style="width:' + Math.round(ok / L.length * 100) + '%"></i></div><b>' + esc(L3('Standart', 'Стандарт', 'Standard')) + ' ' + ok + '/' + L.length + '</b>' +
+    '<div class="reg-ck">' + L.map(x => '<span class="' + (x[1] ? 'ok' : '') + '">' + (x[1] ? '✓' : '○') + ' ' + esc(x[0]) + '</span>').join('') + '</div></div>';
+}
+function regRefresh() { const b = $('regStd'); if (b && S.draft && S.me) b.outerHTML = regStd(S.draft, S.me.profile); }
+
 function profileForm() {
   const d = S.draft, p = S.me.profile;
-  const kinds = [['specialist', 'k_spec'], ['face', 'k_face'], ['artist', 'k_artist']];
-  const hasWorks = S.me.works.length > 0;
+  if (!d.reg) d.reg = p ? regOf(p) : '';
+  if (!p && !d.reg) return regPicker();
+  const r = RG(d.reg), hasWorks = S.me.works.length > 0;
   const f = (key, label, ph, max, ta) => '<label class="f">' + esc(label) + '</label>' +
     (ta ? '<textarea data-f="' + key + '" maxlength="' + max + '" placeholder="' + esc(ph) + '">' + esc(d[key]) + '</textarea>'
       : '<input data-f="' + key + '" type="text" maxlength="' + max + '" placeholder="' + esc(ph) + '" value="' + esc(d[key]) + '">');
+  const sec = (n, title) => '<div class="reg-sec"><span>' + n + '</span>' + esc(title) + '</div>';
   return `<div class="card">
-    <div class="title" style="margin-bottom:6px">${esc(p ? t('edit_profile') : t('create_profile'))}</div>
-    <div class="hint">${esc(t('profile_hint'))}${S.me.username ? '' : ' <b style="color:var(--red)">' + esc(t('need_username')) + '</b>'}</div>
-    <label class="f">${esc(t('who'))}</label>
-    <div class="seg three">${kinds.map(([k, n]) => '<button type="button" class="key ' + (d.kind === k ? 'on' : '') + '" data-act="kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('')}</div>
-    ${hasWorks ? '<div class="hint">' + esc(t('kind_lock')) + '</div>' : ''}
-    <div class="avb-pick"><label class="file gold-file"><input type="file" accept="image/*" data-file="avatar">📷 ${esc(L3('Haqiqiy rasmingizni qo‘ying', 'Добавьте настоящее фото', 'Add your real photo'))}</label></div><div class="hint">${esc(L3('Haqiqiy yuzli profillarga 3 barobar ko‘p yozishadi.', 'Профилям с реальным фото пишут втрое чаще.', 'Profiles with a real face get 3× more messages.'))} <button type="button" class="lnk inl" data-act="avb-open">${esc(L3('Rasm yo‘qmi? Avatar yarating', 'Нет фото? Создайте аватар', 'No photo? Make an avatar'))}</button></div>
+    <div class="reg-head"><span class="reg-ic">${r.ic}</span><div><div class="title" style="margin:0">${esc(r.n[LI])}</div><small>${esc(p ? t('edit_profile') : L3('Anketa', 'Анкета', 'Profile form'))}</small></div>${!hasWorks ? '<button type="button" class="key btn sm" data-act="reg-change">' + esc(L3('O‘zgartirish', 'Изменить', 'Change')) + '</button>' : ''}</div>
+    ${S.me.username ? '' : '<div class="hint"><b style="color:var(--red)">' + esc(t('need_username')) + '</b></div>'}
+    ${regStd(d, p)}
+    ${sec(1, L3('Asosiy', 'Основное', 'Basics'))}
+    <div class="avb-pick"><label class="file gold-file"><input type="file" accept="image/*" data-file="avatar">📷 ${esc(L3('Haqiqiy rasmingizni qo‘ying', 'Добавьте настоящее фото', 'Add your real photo'))}</label></div>
+    <div class="hint">${esc(L3('Haqiqiy yuzli profillarga 3 barobar ko‘p yozishadi.', 'Профилям с реальным фото пишут втрое чаще.', 'Profiles with a real face get 3× more messages.'))} <button type="button" class="lnk inl" data-act="avb-open">${esc(L3('Rasm yo‘qmi? Avatar yarating', 'Нет фото? Создайте аватар', 'No photo? Make an avatar'))}</button></div>
     <div id="avWrap">${avFlip(d.prev, d.avatar_cfg, true)}</div>
     ${f('name', t('f_name'), t('f_name_ph'), 60)}
-    <label class="f">${esc(d.kind === 'artist' ? t('f_style') : t('f_dir'))} ${esc(t('f_specs'))}</label>
-    <div id="specBox">${specChips()}</div>
-        ${f('bio', t('f_bio'), t('f_bio_ph'), 800, true)}
     ${f('city', t('f_city2'), 'Toshkent', 40)}
-    ${f('experience', t('f_exp'), t('f_exp_ph'), 60)}
-    ${f('price_from', d.kind === 'artist' ? t('f_from_art') : t('f_from'), t('f_from_ph'), 60)}
-    ${d.kind === 'face' ? f('params', t('f_params'), t('f_params_ph'), 120) : ''}
-    ${socForm()}
-    ${f('links', t('f_links'), t('f_links_ph'), 300)}
-    ${premForm()}
-    <label class="chk"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>${esc(t('hide_p'))}</span></label>
+    ${sec(2, L3('Yo‘nalish (4 tagacha)', 'Направление (до 4)', 'Specialty (up to 4)'))}
+    <div id="specBox">${specChips()}</div>
+    ${sec(3, L3('Siz haqingizda', 'О вас', 'About you'))}
+    ${f('bio', t('f_bio'), r.bioPh[LI], 800, true)}
+    ${f('experience', r.exp[LI], r.expPh, 60)}
+    ${f('price_from', r.price[LI], r.pricePh, 60)}
+    ${r.params ? f('params', t('f_params'), t('f_params_ph'), 120) : ''}
+    ${sec(4, L3('Ijtimoiy tarmoqlar', 'Соцсети', 'Socials'))}
+    ${socForm(r.soc)}
+    ${r.blocks.length ? sec(5, L3('Portfolio', 'Портфолио', 'Portfolio')) : ''}
+    ${r.blocks.includes('vd') ? vdForm() : ''}
+    ${r.blocks.includes('pk') ? pkForm() : ''}
+    ${r.blocks.includes('mk') ? mkForm() : ''}
+    ${d.reg === 'art' ? '<div class="hint">🎨 ' + esc(L3('Saqlagach «Ishlarim» bo‘limida asarlaringizni narxi bilan joylang.', 'После сохранения добавьте работы в «Мои работы».', 'After saving, add artworks in “My works”.')) + '</div>' : ''}
+    <details class="reg-more"><summary>${esc(L3('Qo‘shimcha sozlamalar', 'Дополнительно', 'More settings'))}</summary>
+      ${f('links', r.linksN ? r.linksN[LI] : t('f_links'), t('f_links_ph'), 300)}
+      ${busyForm()}
+      ${premForm()}
+      <label class="chk"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>${esc(t('hide_p'))}</span></label>
+    </details>
     ${p ? '' : '<label class="chk"><input type="checkbox" data-f="agree"><span>' + esc(t('agree')) + '</span></label>'}
-    ${busyForm()}
-    ${d.kind !== 'artist' ? pkForm() : ''}
-    ${vdForm()}
-    ${d.kind !== 'artist' ? mkForm() : ''}
     <button type="button" class="key gold btn block" data-act="save-profile">${esc(p ? t('save') : t('create_p'))}</button>
     ${p ? '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(p.user_id) + '">' + esc(t('view_mine')) + '</button><button type="button" class="key danger btn block" data-act="del-profile">' + esc(t('del_profile')) + '</button>' : ''}
   </div>`;
@@ -2737,19 +2813,26 @@ const A = {
   verify: async el => { if (await run(() => api(P + '&act=verify', 'POST', { userId: Number(el.dataset.id), on: el.dataset.on === '1' }), t('done'))) openProfile(Number(el.dataset.id)); },
   'admin-del-profile': async el => { if (await ask(t('confirm_delp')) && await run(() => api(P + '&act=delprofile', 'POST', { userId: Number(el.dataset.id) }), t('deleted'))) { closeSheet(); S.home = null; loadPeople(); } },
   'me-tab': el => { S.meTab = el.dataset.v; renderMe(); },
+  'reg-pick': el => {
+    const v = el.dataset.v; haptic();
+    if (v === 'brand') { S.role = 'brand'; try { localStorage.setItem('syn_role', 'brand'); } catch (e) {} S.pf = { cat: '', role: 'Brend', x: {}, fresh: false }; openTab('post'); toast(L3('Brendga profil shart emas — e’lon joylang, kreatorlar o‘zi yozadi', 'Бренду профиль не нужен — разместите объявление', 'Brands just post a job — creators reach out')); return; }
+    if (!S.draft) resetDraft(); const r = REG[v]; if (!r) return;
+    if (S.draft.kind !== r.kind || regOf({ kind: r.kind, specialties: S.draft.specs }) !== v) S.draft.specs = [];
+    S.draft.reg = v; S.draft.kind = r.kind; $('meBody').innerHTML = profileForm(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+  'reg-change': () => { if (!S.draft) return; S.draft.reg = ''; if (!S.me.profile) { $('meBody').innerHTML = profileForm(); return; } $('meBody').innerHTML = regPicker(); },
   kind: el => { if (!S.draft) resetDraft(); S.draft.kind = el.dataset.v; S.draft.specs = []; $('meBody').innerHTML = profileForm(); },
   spec: el => {
     const d = S.draft, v = el.dataset.v, i = d.specs.indexOf(v);
     if (i >= 0) d.specs.splice(i, 1);
     else if (d.specs.length >= 4) return toast(t('err_max4'));
     else d.specs.push(v);
-    el.classList.toggle('on', d.specs.includes(v));
+    el.classList.toggle('on', d.specs.includes(v)); regRefresh();
   },
   'save-profile': async () => {
     const d = S.draft;
-    if (d.name.trim().length < 2) return toast(t('err_name'));
-    if (!d.specs.length) return toast(t('err_spec'));
-    if (d.bio.trim().length < 10) return toast(t('err_bio'));
+    const miss = regChecks(d, S.me && S.me.profile).filter(x => !x[1]);
+    if (miss.length) { regRefresh(); const b = $('regStd'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast(L3('To‘ldiring: ', 'Заполните: ', 'Please fill: ') + miss.map(x => x[0]).join(', ')); }
     const body = { kind: d.kind, name: d.name, city: d.city, bio: d.bio, specialties: d.specs, experience: d.experience, price_from: d.price_from, params: d.params, links: d.links, socials: d.socials || {}, hidden: d.hidden, agree: d.agree };
     body.pstatus = d.pstatus || '';
     if (d.avatar) body.avatar = d.avatar;
@@ -2849,6 +2932,7 @@ document.addEventListener('input', e => {
   else if (/^post(Title|Desc|Price|City|Deadline)$/.test(x.id)) { saveDraft(); if (x.id === 'postDesc') cnt(); }
   if (x.dataset.f && S.draft) S.draft[x.dataset.f] = x.type === 'checkbox' ? x.checked : x.value;
   if (x.dataset.soc && S.draft) (S.draft.socials = S.draft.socials || {})[x.dataset.soc] = x.value;
+  if ((x.dataset.f || x.dataset.soc) && S.draft && $('regStd')) regRefresh();
   if (x.dataset.w) S.wdraft[x.dataset.w] = x.value;
 });
 document.addEventListener('change', async e => {
@@ -3817,7 +3901,8 @@ async function loadTop() {
   if (S.tab === 'feed' && !document.body.classList.contains('sheet-on')) renderHome();
 }
 const topBlock = () => (S.top && S.top.length >= 5) ? '<div class="sec-title">🏆 ' + esc(L3('Haftaning eng yaxshilari', 'Лучшие недели', 'Top creators')) + '</div><div class="hs">' + S.top.map((p, i) => '<button type="button" class="mp top-p" data-act="open-profile" data-id="' + Number(p.id) + '"><span class="tp-n">' + (i + 1) + '</span>' + avatar(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="s">' + (p.rating ? '★ ' + Number(p.rating).toFixed(1) + ' · ' : '') + '✓ ' + Number(p.done) + '</div></button>').join('') + '</div>' : '';
-const matchCta = () => '<button type="button" class="how-l" data-act="how">❓ ' + esc(L3('SYNAPSE qanday ishlaydi? — 30 soniyada', 'Как работает SYNAPSE? — за 30 секунд', 'How SYNAPSE works — 30 seconds')) + '</button><button type="button" class="mt-cta" data-act="match"><span>✨</span><div><b>' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</b><small>' + esc(L3('Nima kerakligini yozing — mos ijrochini topamiz', 'Опишите задачу — подберём исполнителя', 'Describe the job — we’ll find the creator')) + '</small></div><i>→</i></button>';
+const matchCta = () => '<button type="button" class="how-l" data-act="how">❓ ' + esc(L3('SYNAPSE qanday ishlaydi? — 30 soniyada', 'Как работает SYNAPSE? — за 30 секунд', 'How SYNAPSE works — 30 seconds')) + '</button>';
+const matchBtn = () => '<button type="button" class="mt-cta" data-act="match"><span>✨</span><div><b>' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</b><small>' + esc(L3('Nima kerakligini yozing — mos ijrochini topamiz', 'Опишите задачу — подберём исполнителя', 'Describe the job — we’ll find the creator')) + '</small></div><i>→</i></button>';
 
 // --- Admin paneli ---
 async function adminSheet(tab) {
@@ -3888,9 +3973,10 @@ function termsSheet() {
 
 // --- Kabinet asboblari ---
 function meTools() {
+  if (S.me && !S.me.profile) return ''; // yangi foydalanuvchi: avval faqat ro'yxatdan o'tish
   const tile = (act, ic, n, s, extra) => '<button type="button" class="me-t" data-act="' + act + '"' + (extra || '') + '><span>' + ic + '</span><b>' + esc(n) + '</b><small>' + esc(s) + '</small></button>';
   return '<div id="meStats">' + statsCard() + '</div><div class="me-tools">' + tile('tab', '🚀', t('n_pay'), L3('e’lonni tepaga', 'поднять объявление', 'boost a post'), ' data-v="pay"') + tile('refer', '🎁', L3('Taklif qilish', 'Пригласить', 'Invite'), L3('+3 kun tepada', '+3 дня в топе', '+3 days boost')) +
-    tile('alerts', '🔔', L3('Ish qidiruvlari', 'Поиск заказов', 'Job alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs')) + tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) + tile('notifs', '🔕', L3('Bot sozlamalari', 'Настройки бота', 'Bot settings'), L3('nimani yuborsin', 'что присылать', 'what to send')) + tile('role', '👤', L3('Men: ', 'Я: ', 'I am: ') + ({ brand: L3('brend', 'бренд', 'brand'), creator: L3('ijrochi', 'исполнитель', 'creator') }[S.role] || L3('ikkalasi', 'оба', 'both')), L3('almashtirish', 'сменить', 'switch')) + tile('kit', '📣', L3('Bloger to‘plami', 'Набор блогера', 'Creator kit'), L3('reklama matnlari', 'тексты для рекламы', 'promo texts')) + tile('favp', '♡', L3('Saqlanganlar', 'Избранное', 'Saved'), L3('ijrochilar', 'исполнители', 'creators')) + tile('how', '❓', L3('Qanday ishlaydi', 'Как работает', 'How it works'), L3('30 soniyada', 'за 30 секунд', 'in 30 s')) + tile('help', '💬', t('help_btn'), L3('savol va taklif', 'вопросы', 'questions')) +
+    tile('alerts', '🔔', L3('Ish qidiruvlari', 'Поиск заказов', 'Job alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs')) + tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) + tile('notifs', '🔕', L3('Bot sozlamalari', 'Настройки бота', 'Bot settings'), L3('nimani yuborsin', 'что присылать', 'what to send')) + tile('role-pick', '👤', L3('Men: ', 'Я: ', 'I am: ') + ({ brand: L3('brend', 'бренд', 'brand'), creator: L3('ijrochi', 'исполнитель', 'creator') }[S.role] || L3('ikkalasi', 'оба', 'both')), L3('almashtirish', 'сменить', 'switch')) + tile('kit', '📣', L3('Bloger to‘plami', 'Набор блогера', 'Creator kit'), L3('reklama matnlari', 'тексты для рекламы', 'promo texts')) + tile('favp', '♡', L3('Saqlanganlar', 'Избранное', 'Saved'), L3('ijrochilar', 'исполнители', 'creators')) + tile('how', '❓', L3('Qanday ishlaydi', 'Как работает', 'How it works'), L3('30 soniyada', 'за 30 секунд', 'in 30 s')) + tile('help', '💬', t('help_btn'), L3('savol va taklif', 'вопросы', 'questions')) +
     (S.isAdmin ? tile('admin', '🛠', 'Admin', L3('to‘lov, nizo, statistika', 'оплаты, споры', 'payments, disputes')) : '') + '</div>';
 }
 
@@ -4028,7 +4114,7 @@ Object.assign(A, {
     renderFeedTypes(); renderFeed(); applyRole(); renderHome(); if (S.tab === 'me') renderMe();
     if (v === 'creator') loadMyStats();
   },
-  role: () => onboard(true),
+  'role-pick': () => onboard(true),
   'feed-jobs': () => { S.feed.type = 'need'; const my = (S.me && S.me.profile && S.me.profile.specialties) || []; if (my.length === 1) S.feed.cat = my[0]; renderFeedTypes(); renderFeed(); const f = $('feedSearch'); if (f) f.scrollIntoView({ behavior: 'smooth' }); },
   'share-me': () => { const u = S.mystats && S.mystats.link; if (!u) return; openUrl('https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(L3('Mening SYNAPSE profilim — portfolio, narxlar va sharhlar', 'Мой профиль в SYNAPSE', 'My SYNAPSE profile'))); },
   'share-profile': el => { const u = appUrlFE() + '/?u=' + Number(el.dataset.id); try { navigator.clipboard.writeText(u).then(() => toast(L3('Havola nusxalandi', 'Ссылка скопирована', 'Link copied'))); } catch (e) { toast(u); } },
@@ -4086,10 +4172,10 @@ function socBlock(p) {
   if (!ks.length) return '';
   return '<div class="soc-row">' + ks.map(k => '<button type="button" class="soc-b ' + k + '" data-act="soc" data-k="' + k + '" data-v="' + esc(s[k]) + '"><span class="soc-i">' + SOC_IC[k] + '</span><span class="soc-t"><b>' + esc(SOC[k].n) + (k === 'ig' && p.ig_handle && String(p.ig_handle).toLowerCase() === String(s.ig).toLowerCase() ? ' <span class="ver sm">✔</span>' : '') + '</b><small>@' + esc(s[k]) + '</small></span><span class="soc-go">↗</span></button>').join('') + '</div>';
 }
-function socForm() {
-  const s = (S.draft && S.draft.socials) || {};
+function socForm(keys) {
+  const s = (S.draft && S.draft.socials) || {}; keys = keys || ['ig', 'tt', 'yt', 'tg'];
   return '<label class="f">🌐 ' + esc(L3('Ijtimoiy tarmoqlar — brendlar bir bosishda ko‘radi', 'Соцсети — бренды откроют в один клик', 'Socials — brands open them in one tap')) + '</label><div class="soc-form">' +
-    ['ig', 'tt', 'yt', 'tg'].map(k => '<label class="soc-in ' + k + '"><span class="soc-i">' + SOC_IC[k] + '</span><span class="at">@</span><input data-soc="' + k + '" maxlength="60" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="' + esc(k === 'tg' ? L3('kanal', 'канал', 'channel') : 'username') + '" aria-label="' + esc(SOC[k].n) + '" value="' + esc(s[k] || '') + '"></label>').join('') +
+    keys.map(k => '<label class="soc-in ' + k + '"><span class="soc-i">' + SOC_IC[k] + '</span><span class="at">@</span><input data-soc="' + k + '" maxlength="60" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="' + esc(k === 'tg' ? L3('kanal', 'канал', 'channel') : 'username') + '" aria-label="' + esc(SOC[k].n) + '" value="' + esc(s[k] || '') + '"></label>').join('') +
     '</div><div class="hint">' + esc(L3('Faqat username yozing (masalan: synapse.uz) yoki havolani qo‘ying — o‘zimiz to‘g‘rilaymiz. Instagram’ni «Instagram tasdiqlash» orqali tasdiqlasangiz ✔ chiqadi.', 'Пишите username (напр. synapse.uz) или вставьте ссылку. Подтвердите Instagram — появится ✔.', 'Type a username or paste a link. Verify Instagram to get ✔.')) + '</div>';
 }
 function premForm() {
