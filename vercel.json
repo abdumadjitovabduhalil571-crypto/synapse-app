@@ -1,9 +1,13 @@
 {
   "functions": {
-    "api/posts.js": { "maxDuration": 60 }
+    "api/posts.js": {
+      "maxDuration": 60
+    }
   },
   "crons": [
-    { "path": "/api/posts?cron=digest", "schedule": "0 5 * * 1" },
-    { "path": "/api/posts?cron=backup", "schedule": "0 21 * * 6" }
+    {
+      "path": "/api/posts?cron=daily",
+      "schedule": "0 5 * * *"
+    }
   ]
 }

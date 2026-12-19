@@ -213,7 +213,7 @@ module.exports = function makeDeals(ctx) {
       return send(200, {
         chat: { id: c.id, with: c[o], name: c[o + '_name'], blocked: !!c.blocked_by, blockedByMe: String(c.blocked_by) === String(uid) },
         who: p ? { id: p.user_id, avatar: p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null, verified: !!p.verified, rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, reviews: p.rating_n || 0, done: p.deals_done || 0, spec: (p.specialties || [])[0] || '', seen: p.last_seen || null, resp: p.resp_n >= 2 ? p.resp_avg : null, premium: !!p.tg_premium, pstatus: p.tg_premium ? p.pstatus || null : null, ig: (p.socials && p.socials.ig) || p.ig_handle || null } : null,
-        messages: msgs.reverse().map(m => { const md = (m.kind === 'video' || m.kind === 'voice') && /^media:[0-9a-z/._-]+\|\d{0,5}$/i.test(m.text || '') ? m.text.slice(6).split('|') : null; if (md) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: m.kind, text: m.kind === 'video' ? '🎬' : '🎤', media: '/api/posts?cmedia=' + encodeURIComponent(md[0]) + '&s=' + mediaSig(md[0]), dur: Number(md[1]) || 0, deal: null, at: m.created_at }; const im = m.kind === 'image' && /^img:\d+$/.test(m.text || '') ? m.text.slice(4) : null; return { id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || (m.kind !== 'text' && m.kind !== 'image'), text: im ? '📷' : m.text, kind: m.kind, img: im ? '/api/posts?cimg=' + im + '&s=' + imgSig(im) : null, deal: m.deal_id, at: m.created_at }; }),
+        messages: msgs.reverse().map(m => { if ((m.kind === 'video' || m.kind === 'voice') && /^media:expired\|/.test(m.text || '')) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: m.kind, text: m.kind === 'video' ? '🎬' : '🎤', media: null, gone: true, dur: Number(m.text.split('|')[1]) || 0, deal: null, at: m.created_at }; const md = (m.kind === 'video' || m.kind === 'voice') && /^media:[0-9a-z/._-]+\|\d{0,5}(\|\d{0,8})?$/i.test(m.text || '') ? m.text.slice(6).split('|') : null; if (md) return { id: m.id, me: String(m.sender) === String(uid), sys: false, kind: m.kind, text: m.kind === 'video' ? '🎬' : '🎤', media: '/api/posts?cmedia=' + encodeURIComponent(md[0]) + '&s=' + mediaSig(md[0]), dur: Number(md[1]) || 0, deal: null, at: m.created_at }; const im = m.kind === 'image' && /^img:\d+$/.test(m.text || '') ? m.text.slice(4) : null; return { id: m.id, me: String(m.sender) === String(uid), sys: m.sender == null || (m.kind !== 'text' && m.kind !== 'image'), text: im ? '📷' : m.text, kind: m.kind, img: im ? '/api/posts?cimg=' + im + '&s=' + imgSig(im) : null, deal: m.deal_id, at: m.created_at }; }),
         deals: ds, rated, fee: fee(), click: !!clickCfg(), escrow: escrowOn(), card: process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null
       });
     }
@@ -495,12 +495,13 @@ module.exports = function makeDeals(ctx) {
       if (!need()) return;
       const c = await getChat(b.chat, uid); if (!c) return send(404, { error: 'Chat topilmadi' });
       if (c.blocked_by) return send(403, { error: 'Bu chat bloklangan' });
-      const kind = b.kind === 'voice' ? 'voice' : b.kind === 'video' ? 'video' : null;
+      if (b.kind === 'video') return send(400, { error: 'Video yuborish o‘chirilgan. Videoni Telegram’da yuboring yoki havola tashlang' });
+      const kind = b.kind === 'voice' ? 'voice' : null;
       const mime = String(b.mime || '').toLowerCase().split(';')[0].trim(), size = Number(b.size) || 0;
       const EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'video/x-m4v': 'm4v' };
       if (!kind || !EXT[mime] || (kind === 'video') !== mime.startsWith('video/') && !(kind === 'voice' && mime === 'video/webm')) return send(400, { error: 'Bu fayl turi qo‘llab-quvvatlanmaydi' });
-      const MAX = kind === 'video' ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
-      if (!(size > 0 && size <= MAX)) return send(400, { error: kind === 'video' ? 'Video 50 MB dan oshmasin (taxminan 1–2 daqiqa)' : 'Ovozli xabar juda uzun' });
+      const MAX = 5 * 1024 * 1024;
+      if (!(size > 0 && size <= MAX)) return send(400, { error: 'Ovozli xabar juda uzun (5 daqiqagacha)' });
       if (limited('v' + uid, 3000, 10) || await dbLimited('v:' + uid, 3600, 40)) return send(429, { error: 'Juda ko‘p fayl. Biroz kuting' });
       const path = c.id + '/' + uid + '-' + Date.now() + '-' + require('crypto').randomBytes(4).toString('hex') + '.' + EXT[mime];
       try {
@@ -513,13 +514,13 @@ module.exports = function makeDeals(ctx) {
     if (M === 'POST' && q.mediadone != null) {
       if (!need()) return;
       const c = await getChat(b.chat, uid); if (!c) return send(404, { error: 'Chat topilmadi' });
-      const path = String(b.path || ''), kind = b.kind === 'voice' ? 'voice' : 'video', dur = Math.max(0, Math.min(36000, Math.round(Number(b.dur) || 0)));
+      const path = String(b.path || ''), kind = 'voice', size = Math.max(0, Math.min(5242880, Math.round(Number(b.size) || 0))), dur = Math.max(0, Math.min(36000, Math.round(Number(b.dur) || 0)));
       if (!new RegExp('^' + c.id + '/' + uid + '-\\d+-[0-9a-f]{8}\\.(mp4|mov|webm|m4a|aac|mp3|ogg|wav|m4v)$').test(path)) return send(400, { error: 'Fayl topilmadi' });
       const exists = await fetch(stoBase() + '/storage/v1/object/authenticated/' + BUCKET + '/' + path, { method: 'HEAD', headers: stoHeaders() }).then(r => r.ok).catch(() => false);
       if (!exists) return send(400, { error: 'Fayl yuklanmadi. Qayta urinib ko‘ring' });
-      const [dup] = await db('messages?select=id&chat_id=eq.' + c.id + '&text=eq.' + encodeURIComponent('media:' + path + '|' + dur)).catch(() => []);
+      const [dup] = await db('messages?select=id&chat_id=eq.' + c.id + '&text=like.' + encodeURIComponent('media:' + path + '|*')).catch(() => []);
       if (dup) return send(200, { ok: true });
-      await addMsg(c, uid, 'media:' + path + '|' + dur, kind);
+      await addMsg(c, uid, 'media:' + path + '|' + dur + '|' + size, kind);
       await db('chats?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_text: kind === 'video' ? '🎬 Video' : '🎤 Ovozli xabar' }) }).catch(() => {});
       await ping(c, other(c, uid), (kind === 'video' ? '🎬 ' : '🎤 ') + c[side(c, uid) + '_name'] + (kind === 'video' ? ' video yubordi' : ' ovozli xabar yubordi'));
       return send(200, { ok: true });
@@ -745,6 +746,24 @@ module.exports = function makeDeals(ctx) {
       if (msg && !limited('ce' + (uid || 'anon'), 5000, 5)) await reportError('📱 Ilova xatosi', msg + (where ? '\n' + where : '') + (uid ? '\nFoydalanuvchi: ' + uid : ''));
       return send(200, { ok: true });
     }
+
+    // ===== Kunlik xizmat (Vercel cron): Supabase uxlab qolmasin + ombor to'lsa tozalash + dushanba dayjest + yakshanba zaxira =====
+    if (M === 'GET' && q.cron === 'daily') {
+      const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
+      if (!ok && !isAdmin) return send(401, { error: 'Ruxsat yo‘q' });
+      const out = {};
+      try { out.alive = await keepAlive(); } catch (e) { out.alive = 'xato: ' + e.message; }
+      try { out.clean = await cleanup(); } catch (e) { out.clean = 'xato: ' + e.message; await reportError('🧹 Tozalashda xato', e.message).catch(() => {}); }
+      const wd = new Date(Date.now() + 5 * 36e5).getUTCDay();
+      if (wd === 1) { try { out.digest = await digest(); } catch (e) { out.digest = 'xato: ' + e.message; } }
+      if (wd === 0) { try { out.backup = await backup(); } catch (e) { out.backup = 'xato: ' + e.message; } }
+      return send(200, out);
+    }
+    if (M === 'GET' && q.cron === 'clean') {
+      const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
+      if (!ok && !isAdmin) return send(401, { error: 'Ruxsat yo‘q' });
+      return send(200, { result: await cleanup(true) });
+    }
     // ===== Zaxira (Vercel cron, yakshanba 02:00) =====
     if (M === 'GET' && q.cron === 'backup') {
       const ok = process.env.CRON_SECRET ? req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
@@ -882,9 +901,66 @@ module.exports = function makeDeals(ctx) {
   let bucketOk = false;
   async function ensureBucket() {
     if (bucketOk) return;
-    try { await sto('bucket', { method: 'POST', body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, file_size_limit: 52428800 }) }); }
+    try { await sto('bucket', { method: 'POST', body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, file_size_limit: 5242880 }) }); }
     catch (e) { if (!/already exists|Duplicate|409/i.test(e.message + JSON.stringify(e.body || {}))) throw e; }
     bucketOk = true;
+  }
+
+
+  // ===== Supabase uyg'oq tursin: kuniga bir marta haqiqiy so'rov (o'qish + yozish) =====
+  async function keepAlive() {
+    const t = new Date().toISOString();
+    await db('profiles?select=user_id&limit=1');
+    await db('rate_limits?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: 'keepalive', n: 1, win_start: t }) }).catch(() => {});
+    await fetch(stoBase() + '/storage/v1/bucket/' + BUCKET, { headers: stoHeaders() }).catch(() => {});
+    return t;
+  }
+  // ===== Ombor to'lsa eng eski fayllarni o'chirish. Chat tarixi (matnlar) qoladi =====
+  const MB = 1024 * 1024;
+  const CLEAN = { stoHigh: 700 * MB, stoLow: 450 * MB, imgHigh: 150 * MB, imgLow: 90 * MB };
+  const rpc = (fn, body) => db('rpc/' + fn, { method: 'POST', body: JSON.stringify(body || {}) });
+  async function cleanup(force) {
+    const res = { audio: 0, images: 0 };
+    // 1) Ovoz/video fayllari (Supabase Storage, bepulda ~1 GB)
+    let used = null;
+    try { const r = await rpc('syn_media_bytes'); used = Number(Array.isArray(r) ? r[0] : r) || 0; } catch (e) {}
+    if (used == null) { // SQL funksiyasi yo'q bo'lsa — xabarlardagi hajmdan taxmin
+      const rows = await db('messages?select=text,kind&kind=in.(voice,video)&text=like.media:*').catch(() => []);
+      used = rows.reduce((a, m) => { const p = String(m.text).split('|'); if (p[0] === 'media:expired') return a; return a + (Number(p[2]) || (m.kind === 'video' ? 25 * MB : 2 * MB)); }, 0);
+    }
+    res.audioUsedMB = Math.round(used / MB);
+    if (used > CLEAN.stoHigh || (force && used > CLEAN.stoLow)) {
+      let guard = 0;
+      while (used > CLEAN.stoLow && guard++ < 40) {
+        const old = await db('messages?select=id,text,kind&kind=in.(voice,video)&text=like.media:*&order=id.asc&limit=50').catch(() => []);
+        const live = old.filter(m => !/^media:expired\|/.test(m.text));
+        if (!live.length) break;
+        const paths = live.map(m => String(m.text).slice(6).split('|')[0]);
+        await fetch(stoBase() + '/storage/v1/object/' + BUCKET, { method: 'DELETE', headers: { ...stoHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: paths }) }).catch(() => {});
+        for (const m of live) {
+          const p = String(m.text).split('|');
+          used -= Number(p[2]) || (m.kind === 'video' ? 25 * MB : 2 * MB);
+          await db('messages?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ text: 'media:expired|' + (Number(p[1]) || 0) }) }).catch(() => {});
+          res.audio++;
+        }
+      }
+    }
+    // 2) Chatdagi rasmlar (Postgres bazasida, bepulda 500 MB)
+    let ib = null;
+    try { const r = await rpc('syn_chatimg_bytes'); ib = Number(Array.isArray(r) ? r[0] : r) || 0; } catch (e) {}
+    if (ib == null) { const n = await ctx.dbCount('chat_images?select=id').catch(() => 0); ib = n * 120 * 1024; }
+    res.imagesUsedMB = Math.round(ib / MB);
+    if (ib > CLEAN.imgHigh || (force && ib > CLEAN.imgLow)) {
+      let guard = 0;
+      while (ib > CLEAN.imgLow && guard++ < 40) {
+        const old = await db('chat_images?select=id,img_full,img_thumb&order=id.asc&limit=40').catch(() => []);
+        if (!old.length) break;
+        await db('chat_images?id=in.(' + old.map(x => N(x.id)).join(',') + ')', { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+        old.forEach(x => { ib -= String(x.img_full || '').length + String(x.img_thumb || '').length; res.images++; });
+      }
+    }
+    if (res.audio || res.images) await reportError('🧹 Ombor tozalandi', 'Ovozli xabar: ' + res.audio + ' ta, rasm: ' + res.images + ' ta eski fayl o‘chirildi. Chat matnlari joyida.\nOvoz ombori: ~' + Math.round(Math.max(0, used) / MB) + ' MB, rasmlar: ~' + Math.round(Math.max(0, ib) / MB) + ' MB').catch(() => {});
+    return res;
   }
 
   // ===== CLICK SHOP-API =====
