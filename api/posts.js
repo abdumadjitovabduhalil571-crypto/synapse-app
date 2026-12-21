@@ -512,6 +512,7 @@ const PRODUCTS = {
   pro: { name: 'Cho‘qqi (30 kun)', stars: 99, uzs: 25000 },
   scen: { name: 'Professional senariylar to‘plami', stars: 225, uzs: 55000 }
 };
+let AI = null; // Xalilboy (birinchi so'rovda yuklanadi)
 const SCN = require('./_scenarios'); // 1000 ta senariy faqat serverda
 // Senariylar sotuvi: false — bo'lim faqat admin (siz) uchun ochiq. Sotuvni yoqish uchun true qiling.
 const SCEN_SALE = true;
@@ -987,6 +988,8 @@ module.exports = async (req, res) => {
   const send = (code, data) => res.status(code).json(data);
 
   try {
+    // Xalilboy — sun'iy intellekt yordamchisi (api/_ai.js)
+    if (req.query.ai != null) { AI = AI || require('./_ai')({ db }); return await AI(req, user, isAdmin, send); }
     // Chat, kelishuv, baho, shikoyat — api/_deals.js
     if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm', 'mystats', 'notif', 'igverify', 'aktlink', 'akt', 'cron', 'clicklink', 'ping', 'clienterr', 'chatimg', 'cimg', 'propose', 'props', 'myprops', 'propacc', 'propdec', 'kit', 'mediaup', 'mediadone', 'cmedia', 'ctg'].some(k => req.query[k] != null)) {
       const r = await DEALS().route(req, user, isAdmin, send, res);
