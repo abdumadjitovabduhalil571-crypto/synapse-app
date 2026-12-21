@@ -1509,10 +1509,12 @@ function shell() {
 
   <div id="tab-feed" class="tab">
     <div class="hero"><div class="hero-tag">${esc(t('hero_tag'))}</div><div class="hero-h">${esc(t('hero_h'))}</div><div class="stats" id="homeStats"></div></div>
+    <div id="xaiHome"></div>
     ${matchCta()}
     <div class="tiles" id="homeRoles"></div>
     <div class="soon" id="homeSoon"></div>
     <div id="homeRows"></div>
+    <div id="dailyBox"></div>
     <div class="sec-title">${esc(t('all_posts'))}</div>
     <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
     <div class="chips" id="feedTypes"></div>
@@ -3019,7 +3021,7 @@ const moodBg = m => { const c = Array.isArray(m) && m.length >= 3 && m.every(v =
 const scenOfDay = items => items && items.length ? items[Math.floor((Date.now() + 5 * 36e5) / 864e5) % items.length] : null;
 function renderScen() {
   const box = $('scenBox'); if (!box) return;
-  box.innerHTML = '<div class="scn-head"><div class="hero-tag">🎬 ' + esc(L3('SENARIYLAR · BEPUL', 'СЦЕНАРИИ · БЕСПЛАТНО', 'SCRIPTS · FREE')) + '</div><div class="scn-h">' + esc(L3('Bugun nima suratga olasan?', 'Что снимешь сегодня?', 'What will you shoot today?')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('10 ta kinematik senariy: g‘oya, kadrlar, kamera, yorug‘lik va musiqa. Oling — suratga oling — ilhom bering.', '10 кинематографичных сценариев: идея, кадры, камера, свет, музыка.', '10 cinematic scripts: idea, shots, camera, light and music.')) + '</div></div>' +
+  box.innerHTML = '<div class="scn-head"><div class="hero-tag">🎬 ' + esc(L3('SENARIYLAR · HOZIRCHA BEPUL', 'СЦЕНАРИИ · ПОКА БЕСПЛАТНО', 'SCRIPTS · FREE FOR NOW')) + '</div><div class="scn-rush">⏳ ' + esc(L3('Hozircha bepul — ulgurib qoling!', 'Пока бесплатно — успейте!', 'Free for now — grab them!')) + '</div><div class="scn-h">' + esc(L3('Bugun nima suratga olasan?', 'Что снимешь сегодня?', 'What will you shoot today?')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('10 ta kinematik senariy: g‘oya, kadrlar, kamera, yorug‘lik va musiqa. Oling — suratga oling — ilhom bering.', '10 кинематографичных сценариев: идея, кадры, камера, свет, музыка.', '10 cinematic scripts: idea, shots, camera, light and music.')) + '</div></div>' +
     '<div id="scenFeat"></div><input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div class="desc" style="margin:0 2px 8px" id="scenCount"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
@@ -4007,6 +4009,8 @@ function meTools() {
       tile('notifs', '🔕', L3('Bot sozlamalari', 'Уведомления', 'Notifications'), L3('xabarlar', 'сообщения', 'messages')) +
       tile('role-pick', '👤', L3('Men kimman', 'Моя роль', 'My role'), S.role === 'brand' ? L3('brend', 'бренд', 'brand') : S.role === 'creator' ? L3('kreator', 'креатор', 'creator') : L3('ikkalasi', 'оба', 'both'))) +
     grp(L3('Yordam', 'Помощь', 'Help'),
+      tile('guide', '▶️', L3('Video qo‘llanma', 'Видео-инструкции', 'Video guide'), L3('qanday foydalanish', 'как пользоваться', 'how to use')) +
+      tile('xai', '✨', 'Xalilboy', L3('AI yordamchi', 'AI-помощник', 'AI assistant')) +
       tile('how', '❓', L3('Qanday ishlaydi', 'Как это работает', 'How it works'), L3('4 qadam', '4 шага', '4 steps')) +
       tile('help', '💬', t('help_btn'), L3('adminga yozish', 'написать админу', 'contact admin')) +
       tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) +
@@ -4442,5 +4446,389 @@ Object.assign(A, {
   setInterval(() => { const ae = document.activeElement; if (!document.hidden && S.tab === 'feed' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) && !$('sheet').classList.contains('open')) loadFeed(); }, 45000);
 })();
 </script>
+<!-- ============ XALILBOY (AI) + SUV TOMCHI EFFEKTLARI + VIDEO QO'LLANMA ============ -->
+<style>
+/* --- suv tomchi: bosilgan joyda halqa va tomchilar --- */
+.wd{position:fixed;z-index:9999;pointer-events:none;width:0;height:0}
+.wd i{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%)}
+.wd .r1,.wd .r2{width:16px;height:16px;border:2px solid rgba(243,217,155,.75);animation:wdRing .62s cubic-bezier(.2,.8,.2,1) forwards}
+.wd .r2{border-color:rgba(160,220,255,.45);animation-delay:.08s;animation-duration:.75s}
+.wd .dp{width:6px;height:6px;background:radial-gradient(circle at 35% 35%,#fff,#f3d99b 55%,#b8893d);animation:wdDrop .62s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes wdRing{0%{width:8px;height:8px;opacity:1}100%{width:120px;height:120px;opacity:0;border-width:1px}}
+@keyframes wdDrop{0%{transform:translate(-50%,-50%) scale(1);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.3);opacity:0}}
+/* --- bo'lim almashganda suyuq kirish --- */
+.tab.active{animation:wdTab .6s var(--ios,cubic-bezier(.32,.72,0,1)) both}
+@keyframes wdTab{0%{opacity:0;transform:translateY(18px) scale(.985);filter:blur(8px)}60%{filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+/* --- Xalilboy suzuvchi tomchi tugmasi --- */
+#xb{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:101;width:62px;height:62px;border:0;background:none;padding:0;cursor:pointer;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+#xb:active{transform:scale(.9)}
+body.sheet-on #xb,body.xai-on #xb,body.xb-hide #xb{transform:scale(0);opacity:0;pointer-events:none}
+.xo{position:absolute;inset:0;border-radius:42% 58% 63% 37%/45% 40% 60% 55%;background:radial-gradient(circle at 30% 28%,#fff8e2 0,#f3d99b 18%,#d9ad5c 48%,#7a5523 85%);box-shadow:0 10px 30px -6px rgba(233,207,150,.55),inset -6px -8px 16px rgba(80,50,15,.55),inset 5px 6px 12px rgba(255,255,255,.45);animation:xoMorph 7s ease-in-out infinite}
+.xo::after{content:"";position:absolute;left:22%;top:16%;width:26%;height:18%;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(2px);transform:rotate(-25deg)}
+.xo-ring{position:absolute;inset:-2px;border-radius:50%;border:1.5px solid rgba(243,217,155,.5);animation:xoRing 2.8s ease-out infinite}
+.xo-ring.b{animation-delay:1.4s}
+.xo-ai{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 15px/1 var(--disp,sans-serif);color:#3a2708;letter-spacing:.5px;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+@keyframes xoMorph{0%,100%{border-radius:42% 58% 63% 37%/45% 40% 60% 55%;transform:rotate(0)}33%{border-radius:61% 39% 45% 55%/58% 52% 48% 42%;transform:rotate(8deg)}66%{border-radius:48% 52% 38% 62%/40% 61% 39% 60%;transform:rotate(-6deg)}}
+@keyframes xoRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+/* --- Xalilboy oynasi --- */
+#xai{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#060709;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);opacity:0;transform:scale(1.04);pointer-events:none;transition:opacity .35s,transform .5s var(--ios,ease)}
+#xai.open{opacity:1;transform:none;pointer-events:auto}
+.xa-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 4px}
+.xa-top b{font:800 15px var(--disp,sans-serif);letter-spacing:4px;background:var(--champ,linear-gradient(135deg,#f7e7bd,#b8893d));-webkit-background-clip:text;background-clip:text;color:transparent}
+.xa-top button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#ddd;border-radius:14px;padding:8px 12px;font:700 13px var(--sans,sans-serif)}
+.xa-hero{display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;transition:all .5s var(--ios,ease)}
+.xa-orb{position:relative;width:132px;height:132px;transition:width .5s var(--ios,ease),height .5s var(--ios,ease)}
+#xai.chat .xa-orb{width:64px;height:64px}
+#xai.chat .xa-hello{display:none}
+.xa-orb .xo{animation-duration:6s}
+.xa-st{margin-top:8px;font:700 12px var(--sans,sans-serif);letter-spacing:2px;color:#b9a679;text-transform:uppercase;min-height:16px}
+.xa-hello{font:800 22px/1.25 var(--disp,sans-serif);color:#f4f1ea;text-align:center;padding:10px 26px 0}
+.xa-hello small{display:block;font:600 14px/1.45 var(--sans,sans-serif);color:#9a9fab;margin-top:8px}
+#xai.think .xo{animation:xoMorph 1.1s ease-in-out infinite;filter:hue-rotate(-12deg) saturate(1.25)}
+#xai.listen .xo{animation:xoMorph 1.6s ease-in-out infinite,xoBeat .7s ease-in-out infinite;background:radial-gradient(circle at 30% 28%,#fff,#ffd2b0 20%,#e07a5f 55%,#6b2a1c 90%)}
+#xai.speak .xo{animation:xoMorph 2s ease-in-out infinite,xoBeat .45s ease-in-out infinite}
+@keyframes xoBeat{0%,100%{scale:1}50%{scale:1.07}}
+.xa-msgs{flex:1;overflow-y:auto;padding:10px 14px 8px;-webkit-overflow-scrolling:touch}
+.xm{max-width:86%;margin:8px 0;padding:11px 14px;border-radius:20px;font:600 15px/1.45 var(--sans,sans-serif);color:#f4f1ea;animation:xmIn .45s cubic-bezier(.34,1.56,.64,1) both;word-wrap:break-word}
+.xm.u{margin-left:auto;background:var(--champ,linear-gradient(135deg,#f7e7bd,#b8893d));color:#1a1206;border-bottom-right-radius:6px}
+.xm.a{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:6px}
+.xm.a b{color:#f3d99b}
+.xm.err{border-color:rgba(255,107,107,.35);color:#ffb4b4}
+@keyframes xmIn{0%{opacity:0;transform:translateY(12px) scale(.9)}100%{opacity:1;transform:none}}
+.xm .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#f3d99b;animation:xDot 1s infinite}
+.xm .dots i:nth-child(2){animation-delay:.15s}.xm .dots i:nth-child(3){animation-delay:.3s}
+@keyframes xDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.xp{display:flex;gap:10px;align-items:center;width:100%;margin:6px 0 0;padding:10px;border-radius:16px;border:1px solid rgba(243,217,155,.2);background:rgba(243,217,155,.06);color:#f4f1ea;text-align:left;font:700 14px var(--sans,sans-serif)}
+.xp .av{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--champ,#c9a050);color:#1a1206;font:800 15px var(--disp,sans-serif)}
+.xp small{display:block;color:#9a9fab;font-weight:600;font-size:12px}
+.xa-go{margin-top:8px;border:0;border-radius:14px;padding:9px 14px;background:var(--champ,#c9a050);color:#1a1206;font:800 13px var(--sans,sans-serif)}
+.xa-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 8px;scrollbar-width:none}
+.xa-chips::-webkit-scrollbar{display:none}
+.xa-chips button{flex:none;border:1px solid rgba(243,217,155,.25);background:rgba(243,217,155,.07);color:#f3d99b;border-radius:18px;padding:9px 13px;font:700 13px var(--sans,sans-serif)}
+.xa-bar{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.06)}
+.xa-bar textarea{flex:1;min-width:0;resize:none;max-height:120px;min-height:46px;border-radius:22px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#f4f1ea;padding:12px 16px;font:600 15px/1.35 var(--sans,sans-serif);outline:none}
+.xa-bar textarea:focus{border-color:rgba(243,217,155,.45)}
+.xa-ib{flex:none;width:46px;height:46px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;font-size:19px;background:rgba(255,255,255,.08);color:#f4f1ea}
+.xa-ib.send{background:var(--champ,#c9a050);color:#1a1206}
+.xa-ib.rec{background:#e05a4a;color:#fff;animation:xoBeat .8s infinite}
+.xa-tm{font:700 12px var(--sans,sans-serif);color:#ff9d8f;align-self:center;min-width:34px}
+/* --- bosh sahifadagi kartalar --- */
+.xh{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin:12px 0 4px}
+.xh button{position:relative;overflow:hidden;text-align:left;border-radius:22px;padding:14px;min-height:104px;border:1px solid rgba(243,217,155,.22);background:linear-gradient(150deg,rgba(243,217,155,.14),rgba(255,255,255,.02) 60%);color:#f4f1ea}
+.xh b{display:block;font:800 15px/1.2 var(--disp,sans-serif);margin-top:8px}
+.xh small{display:block;font:600 12px/1.35 var(--sans,sans-serif);color:#9a9fab;margin-top:4px}
+.xh .mini{position:relative;width:38px;height:38px}
+.xh .gi{font-size:26px}
+/* --- video qo'llanma --- */
+.gd{display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.gd .n{width:42px;height:42px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--champ,#c9a050);color:#1a1206;font:800 16px var(--disp,sans-serif)}
+.gd b{display:block;font:800 15px var(--sans,sans-serif)}
+.gd small{color:#9a9fab;font:600 12px var(--sans,sans-serif)}
+.gd em{margin-left:auto;font-style:normal;font:700 11px var(--sans,sans-serif);color:#f3d99b;border:1px solid rgba(243,217,155,.35);border-radius:10px;padding:4px 8px;white-space:nowrap}
+.gd video{width:100%;border-radius:14px;margin-top:10px;background:#000}
+.scn-rush{margin:10px 0 2px;padding:10px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(243,217,155,.18),rgba(224,122,95,.12));border:1px solid rgba(243,217,155,.3);font:800 13px var(--sans,sans-serif);color:#f3d99b}
+.xm.a p{margin:0 0 8px}.xm.a p:last-of-type{margin-bottom:0}
+.xm.a ul,.xm.a ol{margin:4px 0 8px 20px}.xm.a li{margin:3px 0}
+.xm.a .xh1,.xm.a .xh2{font:800 18px/1.3 var(--disp,sans-serif);color:#f3d99b;margin:10px 0 6px}.xm.a .xh3,.xm.a .xh4{font:800 15px/1.3 var(--sans,sans-serif);color:#f3d99b;margin:10px 0 4px}
+.xm.a code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:13px}
+.xm.a a{color:#9fd3ff;text-decoration:underline;cursor:pointer}
+.xm.a hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:10px 0}
+.xm.a blockquote{border-left:3px solid #c9a050;padding:2px 10px;margin:6px 0;color:#d8d2c4}
+.xcode{margin:8px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#0b0c10}
+.xcode-h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(255,255,255,.05);font:700 11px var(--sans,sans-serif);color:#9a9fab}
+.xcode-h button{border:0;background:rgba(243,217,155,.15);color:#f3d99b;border-radius:8px;padding:4px 8px;font:700 11px var(--sans,sans-serif)}
+.xcode pre{margin:0;padding:10px 12px;overflow-x:auto;font:500 12.5px/1.5 ui-monospace,Menlo,monospace;color:#e8e6df;white-space:pre}
+.xtbl{overflow-x:auto;margin:8px 0}.xtbl table{border-collapse:collapse;font-size:13px;min-width:100%}.xtbl th,.xtbl td{border:1px solid rgba(255,255,255,.1);padding:6px 8px;text-align:left}.xtbl th{background:rgba(243,217,155,.1);color:#f3d99b}
+.xsrc{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}.xsrc a{font:700 12px var(--sans,sans-serif);color:#9fd3ff!important;text-decoration:none!important}
+.xact{display:flex;gap:6px;margin-top:8px}.xact button{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:10px;padding:4px 9px;font-size:13px}
+.xcur{display:inline-block;width:8px;height:15px;margin-left:2px;vertical-align:-2px;border-radius:2px;background:#f3d99b;animation:xDot .9s infinite}
+.xthumb{display:block;max-width:160px;border-radius:12px;margin-bottom:6px}
+.xa-att{display:flex;align-items:center;gap:10px;margin:0 12px 6px;padding:8px;border-radius:14px;background:rgba(243,217,155,.08);border:1px solid rgba(243,217,155,.2);font:600 12px var(--sans,sans-serif);color:#d8d2c4}
+.xa-att img{width:44px;height:44px;object-fit:cover;border-radius:10px}.xa-att button{margin-left:auto;border:0;background:none;color:#ddd;font-size:16px}
+#xaDeep.on{background:rgba(184,172,255,.25);border-color:rgba(184,172,255,.6)}
+.xa-ib.stop{background:#2a2d36;color:#f3d99b}
+.xa-bar .xa-ib{width:42px;height:42px;font-size:17px}
+/* lenta: kun bloklari */
+#dailyBox{margin:6px 0 2px}
+.dl-tip{position:relative;overflow:hidden;margin:12px 0;padding:16px;border-radius:24px;border:1px solid rgba(243,217,155,.28);background:radial-gradient(120% 140% at 100% 0,rgba(243,217,155,.22),rgba(255,255,255,.02) 55%)}
+.dl-tip::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 45%,transparent 60%);transform:translateX(-100%);animation:dlShine 5s ease-in-out infinite}
+@keyframes dlShine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.dl-k{display:flex;align-items:center;gap:8px;font:800 11px var(--sans,sans-serif);letter-spacing:1.5px;text-transform:uppercase;color:#f3d99b}
+.dl-orb{position:relative;width:26px;height:26px;display:inline-block}
+.dl-tip b{display:block;font:800 19px/1.25 var(--disp,sans-serif);margin:10px 0 6px;color:#f4f1ea}
+.dl-tip p{font:600 14px/1.5 var(--sans,sans-serif);color:#c9ccd4}
+.dl-tip button{position:relative;z-index:1;margin-top:12px;border:0;border-radius:14px;padding:10px 14px;background:var(--champ,#c9a050);color:#1a1206;font:800 13px var(--sans,sans-serif)}
+.dl-ideas{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}.dl-ideas::-webkit-scrollbar{display:none}
+.dl-idea{flex:none;width:210px;scroll-snap-align:start;text-align:left;border-radius:22px;padding:14px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));color:#f4f1ea;display:flex;flex-direction:column;gap:6px;animation:xmIn .6s cubic-bezier(.34,1.56,.64,1) both}
+.dl-idea:nth-child(2){animation-delay:.06s}.dl-idea:nth-child(3){animation-delay:.12s}.dl-idea:nth-child(4){animation-delay:.18s}.dl-idea:nth-child(n+5){animation-delay:.24s}
+.dl-idea .e{font-size:30px}.dl-idea b{font:800 15px/1.25 var(--disp,sans-serif)}.dl-idea small{font:600 13px/1.4 var(--sans,sans-serif);color:#d8d2c4}
+.dl-idea em{font-style:normal;font:700 11px var(--sans,sans-serif);color:#9a9fab}.dl-idea i{font-style:normal;margin-top:auto;font:800 12px var(--sans,sans-serif);color:#f3d99b}
+.dl-scen{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin:10px 0;padding:16px;border-radius:24px;border:1px solid rgba(184,172,255,.3);background:radial-gradient(130% 130% at 0 0,rgba(184,172,255,.2),rgba(255,255,255,.02) 60%);color:#f4f1ea}
+.dl-scen b{font:800 18px/1.25 var(--disp,sans-serif)}.dl-scen small{font:600 13px/1.45 var(--sans,sans-serif);color:#c9ccd4}.dl-scen em{font-style:normal;font:800 12px var(--sans,sans-serif);color:#b8acff}
+.dl-q{margin:10px 0 4px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.03);border:1px dashed rgba(243,217,155,.25);font:700 15px/1.45 var(--sans,sans-serif);color:#f4f1ea;font-style:italic}.dl-q small{display:block;margin-top:6px;font-style:normal;color:#f3d99b;font-size:12px}
+@media (prefers-reduced-motion: reduce){.xo,.xo-ring,.wd,.tab.active{animation:none!important}}
+</style>
+<script>
+(function () {
+  const L = (u, r, e) => (typeof L3 === 'function' ? L3(u, r, e) : u);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- SUV TOMCHI EFFEKTI ----------
+  document.addEventListener('pointerdown', e => {
+    if (reduce || !e.target.closest('button,.key,[data-act],a,.xp')) return;
+    const w = document.createElement('span'); w.className = 'wd';
+    w.style.left = e.clientX + 'px'; w.style.top = e.clientY + 'px';
+    let h = '<i class="r1"></i><i class="r2"></i>';
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + Math.random() * .6, d = 22 + Math.random() * 18; h += '<i class="dp" style="--x:' + (Math.cos(a) * d).toFixed(1) + 'px;--y:' + (Math.sin(a) * d + 10).toFixed(1) + 'px"></i>'; }
+    w.innerHTML = h; document.body.appendChild(w); setTimeout(() => w.remove(), 800);
+  }, { passive: true });
+
+  // ---------- VIDEO QO'LLANMA ----------
+  // Videolarni img/guide/ papkasiga qo'ying va src ni yozing. src bo'sh bo'lsa — "Tez orada".
+  const GUIDES = [
+    { t: L('SYNAPSE nima?', 'Что такое SYNAPSE?', 'What is SYNAPSE?'), d: L('1 daqiqada butun ilova', 'Всё приложение за минуту', 'The app in 1 minute'), src: '' },
+    { t: L('Profil qanday ochiladi', 'Как создать профиль', 'Create a profile'), d: L('rasm, portfolio, Instagram', 'фото, портфолио, Instagram', 'photo, portfolio, Instagram'), src: '' },
+    { t: L('E’lon joylash', 'Разместить объявление', 'Post an ad'), d: L('brend yoki kreator sifatida', 'как бренд или креатор', 'as a brand or creator'), src: '' },
+    { t: L('Chat va kelishuv', 'Чат и сделка', 'Chat & deals'), d: L('muddat, tuzatishlar, ovozli xabar', 'сроки, правки, голосовые', 'deadline, revisions, voice'), src: '' },
+    { t: L('Senariylardan foydalanish', 'Как пользоваться сценариями', 'Using scripts'), d: L('hozircha bepul', 'пока бесплатно', 'free for now'), src: '' },
+    { t: L('Xalilboy bilan ishlash', 'Работа с Халилбоем', 'Working with Xalilboy'), d: L('AI yordamchi', 'AI-помощник', 'AI assistant'), src: '' }
+  ];
+  window.openGuide = function () {
+    openSheet('<div class="title" style="font-size:21px;margin:2px 2px 4px">▶️ ' + esc(L('Video qo‘llanma', 'Видео-инструкции', 'Video guide')) + '</div><div class="desc" style="margin:0 2px 10px">' + esc(L('SYNAPSE’dan qanday foydalanish — qisqa videolarda', 'Как пользоваться SYNAPSE — в коротких видео', 'How to use SYNAPSE in short videos')) + '</div>' +
+      GUIDES.map((g, i) => '<div class="gd" style="flex-wrap:wrap"><div class="n">' + (i + 1) + '</div><div style="flex:1;min-width:0"><b>' + esc(g.t) + '</b><small>' + esc(g.d) + '</small></div>' +
+        (g.src ? '<video src="' + esc(g.src) + '" controls playsinline preload="metadata"></video>' : '<em>' + esc(L('Tez orada', 'Скоро', 'Soon')) + '</em>') + '</div>').join('') +
+      '<button type="button" class="key gold btn block" data-act="xai" style="margin-top:12px">✨ ' + esc(L('Savol bo‘lsa — Xalilboydan so‘rang', 'Вопрос? Спросите Халилбоя', 'Questions? Ask Xalilboy')) + '</button>');
+  };
+
+  // ---------- XALILBOY ----------
+  const XA = { msgs: [], busy: false, rec: null, ctl: null, img: null, deep: false };
+  try { XA.msgs = JSON.parse(localStorage.getItem('xai2') || '[]').slice(-40); XA.deep = localStorage.getItem('xai_deep') === '1'; } catch (e) {}
+  const save = () => { try { localStorage.setItem('xai2', JSON.stringify(XA.msgs.slice(-40))); } catch (e) {} };
+  const orb = cls => '<div class="' + cls + '"><i class="xo-ring"></i><i class="xo-ring b"></i><div class="xo"></div></div>';
+  const uname = () => (S.user && (S.user.first_name || S.user.username)) || '';
+
+  // --- Markdown: sarlavha, ro'yxat, jadval, kod, havola ---
+  function inl(x) {
+    return x.replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[\s(])\*(?!\s)([^*]+?)\*(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>')
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a data-url="$2">$1</a>');
+  }
+  function md(src) {
+    const out = []; const L = String(src || '').replace(/\r/g, '').split('\n'); let i = 0;
+    while (i < L.length) {
+      let l = L[i];
+      if (/^```/.test(l)) { const lang = l.slice(3).trim(); const buf = []; i++; while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]); i++; out.push('<div class="xcode"><div class="xcode-h"><span>' + esc(lang || 'kod') + '</span><button type="button" data-copy>' + esc(LL('Nusxa', 'Копировать', 'Copy')) + '</button></div><pre>' + esc(buf.join('\n')) + '</pre></div>'); continue; }
+      if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+        const row = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inl(esc(c.trim())));
+        const head = row(l); i += 2; const rows = [];
+        while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rows.push(row(L[i++]));
+        out.push('<div class="xtbl"><table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>'); continue;
+      }
+      let m;
+      if ((m = l.match(/^(#{1,4})\s+(.*)/))) { out.push('<div class="xh' + m[1].length + '">' + inl(esc(m[2])) + '</div>'); i++; continue; }
+      if (/^\s*[-•*]\s+/.test(l)) { const it = []; while (i < L.length && /^\s*[-•*]\s+/.test(L[i])) it.push(inl(esc(L[i++].replace(/^\s*[-•*]\s+/, '')))); out.push('<ul>' + it.map(x => '<li>' + x + '</li>').join('') + '</ul>'); continue; }
+      if (/^\s*\d+[.)]\s+/.test(l)) { const it = []; while (i < L.length && /^\s*\d+[.)]\s+/.test(L[i])) it.push(inl(esc(L[i++].replace(/^\s*\d+[.)]\s+/, '')))); out.push('<ol>' + it.map(x => '<li>' + x + '</li>').join('') + '</ol>'); continue; }
+      if (/^\s*(---|\*\*\*)\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+      if (/^>\s?/.test(l)) { out.push('<blockquote>' + inl(esc(l.replace(/^>\s?/, ''))) + '</blockquote>'); i++; continue; }
+      if (!l.trim()) { i++; continue; }
+      const p = []; while (i < L.length && L[i].trim() && !/^(```|#{1,4}\s|\s*[-•*]\s|\s*\d+[.)]\s|>|\s*\|)/.test(L[i])) p.push(inl(esc(L[i++])));
+      if (p.length) out.push('<p>' + p.join('<br>') + '</p>'); else { out.push('<p>' + inl(esc(L[i])) + '</p>'); i++; }
+    }
+    return out.join('');
+  }
+  function LL(u, r, e) { return L(u, r, e); }
+
+  const btn = document.createElement('button');
+  btn.id = 'xb'; btn.type = 'button'; btn.setAttribute('data-act', 'xai'); btn.setAttribute('aria-label', 'Xalilboy');
+  btn.innerHTML = '<i class="xo-ring"></i><i class="xo-ring b"></i><div class="xo"></div><span class="xo-ai">AI</span>';
+  document.body.appendChild(btn);
+
+  function state(s, label) { const o = $('xai'); if (!o) return; o.classList.remove('think', 'listen', 'speak'); if (s) o.classList.add(s); $('xaSt').textContent = label || (s === 'think' ? L('o‘ylayapman…', 'думаю…', 'thinking…') : s === 'listen' ? L('eshityapman…', 'слушаю…', 'listening…') : s === 'speak' ? L('yozyapman…', 'пишу…', 'writing…') : (XA.deep ? L('chuqur rejim', 'глубокий режим', 'deep mode') : L('onlayn', 'онлайн', 'online'))); }
+  function chips() {
+    return [L('🎬 Kafe uchun Reels senariy yoz', '🎬 Сценарий Reels для кафе', '🎬 Reels script for a cafe'), L('🔎 Toshkentda mobilograf top', '🔎 Найди мобилографа в Ташкенте', '🔎 Find a mobilographer'), L('📰 Bugun SMM’da nima yangilik?', '📰 Что нового в SMM сегодня?', '📰 What’s new in SMM today?'), L('🪪 Profilimni qanday kuchaytiray?', '🪪 Как усилить профиль?', '🪪 Improve my profile'), L('💰 Reels narxini qanday belgilay?', '💰 Как назначить цену за Reels?', '💰 How to price a Reels?'), L('✍️ Instagram uchun caption yoz', '✍️ Напиши подпись для Instagram', '✍️ Write an Instagram caption'), L('💡 SYNAPSE qanday ishlaydi?', '💡 Как работает SYNAPSE?', '💡 How does SYNAPSE work?')]
+      .map(c => '<button type="button" data-xq="' + esc(c.replace(/^\S+\s/, '')) + '">' + esc(c) + '</button>').join('');
+  }
+  function build() {
+    if ($('xai')) return;
+    const o = document.createElement('div'); o.id = 'xai';
+    o.innerHTML = '<div class="xa-top"><button type="button" id="xaNew">＋ ' + esc(L('Yangi', 'Новый', 'New')) + '</button><b>XALILBOY</b><div style="display:flex;gap:6px"><button type="button" id="xaDeep" title="deep">🧠</button><button type="button" id="xaX">✕</button></div></div>' +
+      '<div class="xa-hero">' + orb('xa-orb') + '<div class="xa-st" id="xaSt"></div><div class="xa-hello" id="xaHi"></div></div>' +
+      '<div class="xa-msgs" id="xaM"></div><div class="xa-chips" id="xaC">' + chips() + '</div>' +
+      '<div class="xa-att" id="xaAtt" style="display:none"></div>' +
+      '<div class="xa-bar"><button type="button" class="xa-ib" id="xaPic" aria-label="image">📎</button><button type="button" class="xa-ib" id="xaMic" aria-label="mic">🎤</button><span class="xa-tm" id="xaTm" style="display:none"></span><textarea id="xaT" rows="1" placeholder="' + esc(L('Xalilboyga yozing…', 'Напишите Халилбою…', 'Message Xalilboy…')) + '"></textarea><button type="button" class="xa-ib send" id="xaS" aria-label="send">➤</button></div>' +
+      '<input type="file" id="xaF" accept="image/*" style="display:none">';
+    document.body.appendChild(o);
+    $('xaX').onclick = close;
+    $('xaNew').onclick = () => { if (XA.ctl) XA.ctl.abort(); XA.msgs = []; save(); paint(); };
+    $('xaDeep').onclick = () => { XA.deep = !XA.deep; try { localStorage.setItem('xai_deep', XA.deep ? '1' : '0'); } catch (e) {} $('xaDeep').classList.toggle('on', XA.deep); state(''); toast(XA.deep ? L('🧠 Chuqur o‘ylash yoqildi: javoblar sekinroq, lekin aqlliroq', '🧠 Глубокое мышление включено', '🧠 Deep thinking on') : L('⚡ Tez rejim', '⚡ Быстрый режим', '⚡ Fast mode')); };
+    $('xaDeep').classList.toggle('on', XA.deep);
+    $('xaS').onclick = () => { if (XA.busy) { if (XA.ctl) XA.ctl.abort(); return; } const v = $('xaT').value.trim(); if (v || XA.img) { $('xaT').value = ''; grow(); ask(v); } };
+    $('xaT').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { e.preventDefault(); $('xaS').click(); } });
+    $('xaT').addEventListener('input', grow);
+    $('xaC').addEventListener('click', e => { const b = e.target.closest('[data-xq]'); if (b) ask(b.dataset.xq); });
+    $('xaPic').onclick = () => $('xaF').click();
+    $('xaF').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; try { XA.img = await shrink(f); attPaint(); } catch (er) { toast(L('Rasmni ochib bo‘lmadi', 'Не удалось открыть фото', 'Could not open image')); } };
+    $('xaAtt').addEventListener('click', e => { if (e.target.closest('[data-rm]')) { XA.img = null; attPaint(); } });
+    $('xaM').addEventListener('click', e => {
+      const p = e.target.closest('[data-pid]'); if (p) { close(); openProfile(Number(p.dataset.pid)); return; }
+      const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+      const u = e.target.closest('[data-url]'); if (u) { openUrl(u.dataset.url); return; }
+      const c = e.target.closest('[data-copy]'); if (c) { copy(c.closest('.xcode').querySelector('pre').textContent); return; }
+      const cm = e.target.closest('[data-cm]'); if (cm) { const m = XA.msgs[Number(cm.dataset.cm)]; if (m) copy(m.text); return; }
+      if (e.target.closest('[data-re]')) regen();
+    });
+    $('xaMic').onclick = toggleRec;
+  }
+  function copy(text) {
+    const ok = () => { toast(L('Nusxa olindi ✓', 'Скопировано ✓', 'Copied ✓')); try { haptic(); } catch (e) {} };
+    try { navigator.clipboard.writeText(text).then(ok, fb); } catch (e) { fb(); }
+    function fb() { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} ta.remove(); }
+  }
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; });
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const data = c.toDataURL('image/jpeg', 0.82); return { b64: data.split(',')[1], thumb: (() => { const t = document.createElement('canvas'), q = 120 / Math.max(c.width, c.height); t.width = c.width * q; t.height = c.height * q; t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.7); })() };
+  }
+  function attPaint() { const a = $('xaAtt'); if (!XA.img) { a.style.display = 'none'; a.innerHTML = ''; return; } a.style.display = ''; a.innerHTML = '<img src="' + XA.img.thumb + '" alt=""><span>' + esc(L('Rasm qo‘shildi — savol yozing yoki ➤ bosing', 'Фото добавлено', 'Image attached')) + '</span><button type="button" data-rm>✕</button>'; }
+  function grow() { const t = $('xaT'); t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
+  const SEC = { feed: L('Lenta', 'Лента', 'Feed'), people: L('Ijrochilar', 'Исполнители', 'Creators'), art: L('Rassomlar', 'Художники', 'Artists'), post: L('Joylash', 'Разместить', 'Post'), chat: 'Chat', me: L('Profil', 'Профиль', 'Profile'), scen: L('Senariylar', 'Сценарии', 'Scripts'), guide: L('Video qo‘llanma', 'Видео-инструкции', 'Video guide') };
+  function go(sec) { close(); setTimeout(() => { if (sec === 'guide') openGuide(); else openTab(sec); }, 220); }
+  function extras(m, idx) {
+    let h = '';
+    if (m.people && m.people.length) h += m.people.map(p => '<button type="button" class="xp" data-pid="' + Number(p.id) + '"><span class="av">' + esc((p.name || '?').slice(0, 1)) + '</span><span><b>' + esc(p.name) + (p.verified ? ' ✔' : '') + (p.founder ? ' ★' : '') + '</b><small>' + esc([p.spec, p.city].filter(Boolean).join(' · ')) + '</small></span></button>').join('');
+    if (m.people && !m.people.length) h += '<button type="button" class="xa-go" data-go="post">＋ ' + esc(L('E’lon joylash', 'Разместить объявление', 'Post an ad')) + '</button> ';
+    if (m.src && m.src.length) h += '<div class="xsrc">' + m.src.map((s, k) => '<a data-url="' + esc(s.url) + '">' + (k + 1) + '. ' + esc(s.title) + '</a>').join('') + '</div>';
+    if (m.open) h += '<button type="button" class="xa-go" data-go="' + esc(m.open) + '">→ ' + esc(SEC[m.open] || m.open) + '</button>';
+    if (idx != null && !m.err) h += '<div class="xact"><button type="button" data-cm="' + idx + '">📋</button>' + (idx === XA.msgs.length - 1 ? '<button type="button" data-re>🔁</button>' : '') + '</div>';
+    return h;
+  }
+  function bubble(m, idx) {
+    if (m.role === 'u') return '<div class="xm u">' + (m.thumb ? '<img class="xthumb" src="' + m.thumb + '" alt="">' : '') + esc(m.text) + '</div>';
+    return '<div class="xm a' + (m.err ? ' err' : '') + '">' + (m.err ? esc(m.text) : md(m.text)) + extras(m, idx) + '</div>';
+  }
+  function paint() {
+    const o = $('xai'); o.classList.toggle('chat', XA.msgs.length > 0);
+    $('xaHi').innerHTML = esc(L('Salom', 'Привет', 'Hi') + (uname() ? ', ' + uname() : '') + '! ' + L('Men Xalilboyman.', 'Я Халилбой.', 'I’m Xalilboy.')) + '<small>' + esc(L('SYNAPSE’ning sun’iy intellekti. Istalgan savol bering, rasm yuboring yoki 🎤 bosib gapiring — senariy yozaman, internetdan topaman, kreator qidiraman, kerakli bo‘limni ochaman.', 'ИИ SYNAPSE. Спросите что угодно, пришлите фото или скажите 🎤 — напишу сценарий, найду в интернете, подберу креатора.', 'SYNAPSE’s AI. Ask anything, send a photo or tap 🎤 — I write scripts, search the web, find creators.')) + '</small>';
+    $('xaM').innerHTML = XA.msgs.map(bubble).join('');
+    $('xaM').scrollTop = 1e6;
+  }
+  function open(q) { build(); paint(); state(''); document.body.classList.add('xai-on'); requestAnimationFrame(() => $('xai').classList.add('open')); try { haptic(); } catch (e) {} try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {} if (q) setTimeout(() => ask(q), 350); }
+  function close() { const o = $('xai'); if (!o) return; if (XA.rec) stopRec(true); o.classList.remove('open'); document.body.classList.remove('xai-on'); }
+  window.openXai = open; window.closeXai = close;
+  try { if (tgApp && tgApp.BackButton) tgApp.BackButton.onClick(() => { if (document.body.classList.contains('xai-on')) close(); }); } catch (e) {}
+
+  function regen() { if (XA.busy) return; let k = XA.msgs.length - 1; while (k >= 0 && XA.msgs[k].role !== 'u') k--; if (k < 0) return; const u = XA.msgs[k]; if (u.audio || u.thumb) { toast(L('Bu xabarni qayta yuboring', 'Отправьте заново', 'Please resend')); return; } XA.msgs = XA.msgs.slice(0, k); ask(u.text); }
+
+  async function ask(text, opt) {
+    opt = opt || {};
+    if (XA.busy) return;
+    if (!S.initData) { toast(L('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')); return; }
+    XA.busy = true; $('xaS').textContent = '■'; $('xaS').classList.add('stop');
+    const img = XA.img; XA.img = null; attPaint();
+    const history = XA.msgs.filter(m => !m.err).map(m => ({ role: m.role === 'u' ? 'user' : 'ai', text: m.text }));
+    XA.msgs.push({ role: 'u', text: opt.audio ? '🎤 ' + L('Ovozli xabar', 'Голосовое', 'Voice message') : (text || (img ? L('Shu rasmni tahlil qil', 'Проанализируй фото', 'Analyze this image') : '')), thumb: img ? img.thumb : null, audio: !!opt.audio });
+    paint();
+    const el = document.createElement('div'); el.className = 'xm a'; el.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; $('xaM').appendChild(el); $('xaM').scrollTop = 1e6;
+    state('think');
+    const m = { role: 'a', text: '', people: null, src: null, open: null };
+    let err = '', raf = 0;
+    const draw = () => { raf = 0; el.innerHTML = (m.text ? md(m.text) : '<span class="dots"><i></i><i></i><i></i></span>') + extras(m) + '<span class="xcur"></span>'; const box = $('xaM'); if (box.scrollHeight - box.scrollTop - box.clientHeight < 160) box.scrollTop = 1e6; };
+    const onEv = e => {
+      if (e.t === 'd') { if (!m.text) state('speak'); m.text += e.v; if (!raf) raf = requestAnimationFrame(draw); }
+      else if (e.t === 's') state('think', e.v);
+      else if (e.t === 'people') { m.people = e.v; draw(); }
+      else if (e.t === 'src') { m.src = e.v; draw(); }
+      else if (e.t === 'open') m.open = e.v;
+      else if (e.t === 'err') err = e.v;
+    };
+    XA.ctl = new AbortController(); const tm = setTimeout(() => XA.ctl && XA.ctl.abort(), 90000);
+    try {
+      const r = await fetch('/api/posts?ai=1', { method: 'POST', signal: XA.ctl.signal, headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData }, body: JSON.stringify({ text: text || '', image: img ? { b64: img.b64 } : null, audio: opt.audio || null, messages: history, name: uname(), tab: S.tab, deep: XA.deep }) });
+      if (!/event-stream/.test(r.headers.get('content-type') || '')) { const d = await r.json().catch(() => ({})); err = d.error || 'Xato ' + r.status; }
+      else {
+        const parse = chunk => { buf += chunk; let i; while ((i = buf.indexOf('\n\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2); if (line.startsWith('data:')) { try { onEv(JSON.parse(line.slice(5))); } catch (x) {} } } };
+        let buf = '';
+        if (r.body && r.body.getReader) { const rd = r.body.getReader(), dec = new TextDecoder(); for (;;) { const { done, value } = await rd.read(); if (done) break; parse(dec.decode(value, { stream: true })); } }
+        else parse(await r.text());
+      }
+    } catch (e) { if (e.name === 'AbortError') { if (!m.text) err = L('To‘xtatildi', 'Остановлено', 'Stopped'); } else err = L('Internet bilan bog‘lanib bo‘lmadi', 'Нет соединения', 'Connection failed'); }
+    clearTimeout(tm); XA.ctl = null; if (raf) cancelAnimationFrame(raf);
+    if (err && !m.text) XA.msgs.push({ role: 'a', text: err, err: true });
+    else { if (!m.text) m.text = m.open ? L('Mana, ochyapman.', 'Открываю.', 'Opening.') : '…'; XA.msgs.push(m); }
+    save(); XA.busy = false; $('xaS').textContent = '➤'; $('xaS').classList.remove('stop'); state(''); paint();
+    try { haptic(); } catch (e) {}
+    if (m.open && !err) setTimeout(() => { if (document.body.classList.contains('xai-on')) go(m.open); }, 1500);
+  }
+  // ---------- OVOZ: yozib olish → 16 kHz WAV ----------
+  async function toggleRec() { if (XA.rec) stopRec(false); else startRec(); }
+  async function startRec() {
+    if (XA.busy) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast(L('Bu qurilmada mikrofon ishlamaydi — yozib yuboring', 'Микрофон недоступен — напишите текстом', 'Mic not available — please type')); return; }
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast(L('Mikrofonga ruxsat bering', 'Разрешите доступ к микрофону', 'Allow microphone access')); return; }
+    const rec = new MediaRecorder(stream), chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    XA.rec = { rec, stream, chunks, t0: Date.now(), cancel: false };
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const r = XA.rec; XA.rec = null; $('xaMic').classList.remove('rec'); $('xaMic').textContent = '🎤'; $('xaTm').style.display = 'none'; clearInterval(r.tick); state('');
+      if (r.cancel || Date.now() - r.t0 < 700) return;
+      try { const b64 = await toWav(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); ask('', { audio: { b64 } }); }
+      catch (e) { toast(L('Ovozni o‘qib bo‘lmadi — yozib yuboring', 'Не удалось обработать голос', 'Could not process voice')); }
+    };
+    rec.start();
+    $('xaMic').classList.add('rec'); $('xaMic').textContent = '■'; $('xaTm').style.display = ''; state('listen');
+    XA.rec.tick = setInterval(() => { const s = Math.floor((Date.now() - XA.rec.t0) / 1000); $('xaTm').textContent = '0:' + String(s).padStart(2, '0'); if (s >= 30) stopRec(false); }, 250);
+  }
+  function stopRec(cancel) { if (!XA.rec) return; XA.rec.cancel = cancel; try { XA.rec.rec.stop(); } catch (e) {} }
+  async function toWav(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+    const buf = await new Promise((ok, no) => blob.arrayBuffer().then(ab => ac.decodeAudioData(ab, ok, no)));
+    const sr = 16000, len = Math.ceil(buf.duration * sr);
+    const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, len, sr);
+    const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+    const out = (await off.startRendering()).getChannelData(0); try { ac.close(); } catch (e) {}
+    const dv = new DataView(new ArrayBuffer(44 + out.length * 2)), ws = (o, s) => { for (let k = 0; k < s.length; k++) dv.setUint8(o + k, s.charCodeAt(k)); };
+    ws(0, 'RIFF'); dv.setUint32(4, 36 + out.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, out.length * 2, true);
+    for (let k = 0; k < out.length; k++) dv.setInt16(44 + k * 2, Math.max(-1, Math.min(1, out[k])) * 0x7fff, true);
+    const bytes = new Uint8Array(dv.buffer); let bin = ''; for (let k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
+    return btoa(bin);
+  }
+
+  // ---------- bosh sahifa kartalari, tugmalar, bo'lim almashishi ----------
+  function homeCards() {
+    const h = $('xaiHome'); if (!h || h.dataset.on) return; h.dataset.on = 1;
+    h.innerHTML = '<div class="xh"><button type="button" data-act="xai"><div class="mini">' + orb('xa-orb" style="width:38px;height:38px') + '</div><b>Xalilboy</b><small>' + esc(L('AI yordamchi: so‘rang, topadi, ochadi', 'AI-помощник: спросите — найдёт', 'AI assistant: ask anything')) + '</small></button>' +
+      '<button type="button" data-act="guide"><span class="gi">▶️</span><b>' + esc(L('Qo‘llanma', 'Инструкции', 'Guide')) + '</b><small>' + esc(L('videolarda', 'в видео', 'in videos')) + '</small></button></div>';
+  }
+  // ---------- LENTA: kun maslahati, trend g'oyalar, kun senariysi ----------
+  let DAY = null, dayLoading = false;
+  async function loadDaily() {
+    if (DAY || dayLoading) return paintDaily(); dayLoading = true;
+    try { const r = await fetch('/api/posts?aidaily=1'); DAY = await r.json(); } catch (e) { DAY = null; }
+    dayLoading = false; paintDaily();
+  }
+  function paintDaily() {
+    const box = $('dailyBox'); if (!box) return; const d = DAY;
+    if (!d) { box.innerHTML = ''; return; }
+    let h = '';
+    if (d.tip && d.tip.title) h += '<div class="dl-tip"><div class="dl-k"><span class="dl-orb">' + orb('xa-orb" style="width:26px;height:26px') + '</span>' + esc(L('Xalilboy · kun maslahati', 'Халилбой · совет дня', 'Xalilboy · tip of the day')) + '</div><b>' + esc(d.tip.title) + '</b><p>' + esc(d.tip.text || '') + '</p><button type="button" data-xa="' + esc(L('Kun maslahati haqida batafsil gapirib ber: ', 'Расскажи подробнее о совете дня: ', 'Tell me more about today’s tip: ') + d.tip.title) + '">' + esc(L('Batafsil so‘rash →', 'Спросить подробнее →', 'Ask more →')) + '</button></div>';
+    if (d.ideas && d.ideas.length) h += '<div class="sec-title">🔥 ' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy olish ✨', 'Получить сценарий ✨', 'Get script ✨')) + '</i></button>').join('') + '</div>';
+    if (d.scen) h += '<button type="button" class="dl-scen" data-act="scen-open" data-id="' + Number(d.scen.id) + '"><span class="hero-tag">🎬 ' + esc(L('Kun senariysi · bepul', 'Сценарий дня · бесплатно', 'Script of the day · free')) + '</span><b>' + esc(d.scen.title) + '</b><small>' + esc(d.scen.idea || '') + '</small><em>⏱ ' + Number(d.scen.dur || 0) + ' s · ' + esc(L('Ochish', 'Открыть', 'Open')) + ' →</em></button>';
+    if (d.quote) h += '<div class="dl-q">“' + esc(d.quote) + '”<small>— Xalilboy</small></div>';
+    box.innerHTML = h;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-xa]'); if (b) open(b.dataset.xa); });
+
+  Object.assign(A, { xai: () => { if (document.body.classList.contains('sheet-on')) closeSheet(); open(); }, guide: () => openGuide() });
+  const _show = showTab;
+  showTab = function (tab, keep) { const r = _show.apply(this, arguments); document.body.classList.toggle('xb-hide', tab === 'chat'); if (tab === 'feed') { homeCards(); loadDaily(); } return r; };
+  homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
+})();
+</script>
+
 </body>
 </html>
