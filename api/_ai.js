@@ -86,7 +86,10 @@ Qanday javob berasan:
 - Ijrochi, kreator, mobilograf, model va h.k. qidirsa — DARHOL find_people chaqir (aniqlashtiruvchi savol berma, avval qidir). Buyurtma, ish, vakansiya, "kim nima qidiryapti" desa — find_posts. Topilganlarni ism, kasb, shahar, reyting bilan qisqa ro'yxat qil; kartochkalar ekranda o'zi chiqadi. Profil, ism, raqam yoki statistikani HECH QACHON o'ylab topma; natija bo'sh bo'lsa — rostini ayt (bazada nechta profil borligini ham ayt) va e'lon joylashni taklif qil.
 - Rasm yuborilsa — diqqat bilan tahlil qil (kadr, yorug'lik, kompozitsiya, rang, matn) va aniq maslahat ber.
 - To'lov, pul o'tkazish, komissiya haqida va'da berma. Soxta profil, aldov, noqonuniy ishlarga yordam berma — muloyim rad et va halol yo'lni taklif qil.
-Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bugun: ${today()} (Toshkent).`;
+- E’lon kerak bo‘lsa («e’lon yozib ber», «menga mobilograf kerak, e’lon qil») — draft_post. Profil matni so‘ralsa yoki profili bo‘sh bo‘lsa — write_bio taklif qil.
+- Foydalanuvchini tanigandek gapir: uning kasbi, shahri va holatiga mos maslahat ber. Profili yo‘q bo‘lsa — profil ochishga yordam berishni taklif qil.
+- Javob ovoz chiqarib o‘qilishi mumkin: birinchi gap mazmunli va qisqa bo‘lsin.
+Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bugun: ${today()} (Toshkent).${ctx.me ? '\nFoydalanuvchi haqida (ilovadan): ' + ctx.me : ''}`;
 
   const TOOLS = [{ function_declarations: [
     { name: 'open_section', description: 'Ilovaning bo‘limini ochadi (foydalanuvchini o‘sha joyga olib boradi).',
@@ -95,6 +98,10 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       parameters: { type: 'object', properties: { query: { type: 'string', description: 'kasb yoki kalit so‘z: mobilograf, SMM, model…' }, city: { type: 'string' } }, required: ['query'] } },
     { name: 'find_posts', description: 'SYNAPSE lentasidagi haqiqiy e’lonlardan qidiradi: brendlarning buyurtmalari va ijrochilarning xizmatlari (narx, shahar, aloqa).',
       parameters: { type: 'object', properties: { query: { type: 'string', description: 'kalit so‘z: kafe, reels, montaj, model…' }, city: { type: 'string' } }, required: ['query'] } },
+    { name: 'draft_post', description: 'Foydalanuvchi uchun SYNAPSE e’lonini tayyorlaydi (u bir bosishda formaga qo‘yadi). Brend ijrochi qidirsa yoki ijrochi xizmat taklif qilsa ishlat.',
+      parameters: { type: 'object', properties: { role: { type: 'string', enum: ['Brend', 'Ijrochi'], description: 'Brend = ijrochi kerak; Ijrochi = xizmat taklifi' }, cat: { type: 'string', description: 'yo‘nalish: Mobilograf, SMM-menejer, Model, Grafik dizayner…' }, title: { type: 'string' }, desc: { type: 'string', description: 'vazifa, muddat, talablar, joy — 2–5 gap' }, price: { type: 'string' }, city: { type: 'string' } }, required: ['role', 'title', 'desc'] } },
+    { name: 'write_bio', description: 'Foydalanuvchi profili uchun «O‘zim haqimda» matnini yozadi (u bir bosishda profiliga qo‘yadi). 2–4 gap, aniq natija va raqamlar bilan, 800 belgigacha.',
+      parameters: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } },
     { name: 'web_search', description: 'Internetdan (Google) yangi ma’lumot qidiradi: yangiliklar, narxlar, kurslar, trendlar, faktlar.',
       parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } }
   ] }];
@@ -213,6 +220,11 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     const o = String(process.env.OPENROUTER_API_KEY || '').trim();
     if (o) out.push({ id: 'openrouter:free', url: 'https://openrouter.ai/api/v1/chat/completions', key: o, model: 'openrouter/free', vision: true,
       extra: { 'HTTP-Referer': 'https://synapse-app-fp1y.vercel.app', 'X-Title': 'SYNAPSE Xalilboy' } });
+    // Oxirgi zaxira: Pollinations (kalitsiz ham ishlaydi, lekin sekin va cheklangan; kalit bilan tezroq)
+    const po = String(process.env.POLLINATIONS_API_KEY || '').trim();
+    if (process.env.POLLINATIONS_OFF !== '1') out.push(po
+      ? { id: 'pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', key: po, model: 'openai', vision: true }
+      : { id: 'pollinations', url: 'https://text.pollinations.ai/openai', key: 'anon', model: 'openai', vision: true, extra: { Referer: 'https://synapse-app-fp1y.vercel.app' } });
     return [...new Map(out.map(p => [p.id, p])).values()];
   };
   const hasFallback = () => PROV().length > 0;
@@ -371,7 +383,9 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     if (!last.parts.length) return send(400, { error: 'Bo‘sh xabar' });
     const contents = [...hist, last];
     while (contents.length && contents[0].role !== 'user') contents.shift();
-    const ctx = { name: String(b.name || user.first_name || '').slice(0, 40), tab: String(b.tab || '').slice(0, 20) };
+    const me = b.me && typeof b.me === 'object' ? b.me : {};
+    const meTxt = [me.role ? 'roli: ' + String(me.role).slice(0, 10) : '', me.has_profile === false ? 'profili hali yo‘q' : '', me.kind ? 'profil turi: ' + String(me.kind).slice(0, 12) : '', Array.isArray(me.specs) && me.specs.length ? 'kasblari: ' + me.specs.slice(0, 4).map(x => String(x).slice(0, 30)).join(', ') : '', me.city ? 'shahri: ' + String(me.city).slice(0, 30) : '', me.has_profile && Number(me.bio_len) < 60 ? 'profil matni juda qisqa' : '', me.has_profile && !Number(me.works) ? 'portfoliosi bo‘sh' : ''].filter(Boolean).join('; ');
+    const ctx = { name: String(b.name || user.first_name || '').slice(0, 40), tab: String(b.tab || '').slice(0, 20), me: meTxt };
     const body = () => ({ system_instruction: { parts: [{ text: SYSTEM(ctx) }] }, contents, tools: TOOLS,
       generationConfig: { maxOutputTokens: b.deep ? 12000 : 4000, thinkingConfig: { thinkingLevel: b.deep ? 'high' : 'low' } } });
 
@@ -388,6 +402,8 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       const a = c.args || {};
       if (c.name === 'open_section' && SECTIONS[a.section]) { ev({ t: 'open', v: a.section }); return { ok: true }; }
       if (c.name === 'find_people') { ev({ t: 's', v: 'bazadan odamlar qidirilmoqda…' }); const r = await findPeople(a); if (r.people.length) ev({ t: 'people', v: r.people }); return r; }
+      if (c.name === 'draft_post') { const d = { role: a.role === 'Ijrochi' ? 'Ijrochi' : 'Brend', cat: String(a.cat || '').slice(0, 40), title: String(a.title || '').slice(0, 120), desc: String(a.desc || '').slice(0, 1000), price: String(a.price || '').slice(0, 60), city: String(a.city || '').slice(0, 60) }; ev({ t: 'post', v: d }); return { ok: true, note: 'Foydalanuvchiga e’lon tayyorligini va «E’lonni formaga qo‘yish» tugmasini bosishini ayt. E’lon matnini javobda qisqa ko‘rsat.' }; }
+      if (c.name === 'write_bio') { const t = String(a.text || '').slice(0, 800); ev({ t: 'bio', v: t }); return { ok: true, note: 'Matnni javobda ko‘rsat va «Profilimga qo‘yish» tugmasini eslat.' }; }
       if (c.name === 'find_posts') { ev({ t: 's', v: 'e’lonlar qidirilmoqda…' }); return await findPosts(a); }
       if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a); if (w.sources.length) ev({ t: 'src', v: w.sources }); return w; }
       return { error: 'unknown' };
