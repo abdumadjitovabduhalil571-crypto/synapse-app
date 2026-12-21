@@ -14,20 +14,39 @@ module.exports = function makeAI({ db }) {
   const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean))];
   let WORK = null; // oxirgi ishlagan model
   const MODEL = () => WORK || MODELS()[0];
-  const SWITCH = /no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
+  const SWITCH = /timeout|fetch failed|no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
   const COOL = new Map(); // band model 5 daqiqa chetlab o'tiladi
   async function withModel(fn) {
     const all = [...new Set([...MODELS()])];
     const list = all.filter(m => !(COOL.get(m) > Date.now())); if (!list.length) list.push(...all);
     let last;
     for (const m of list) {
+      if (last && left() < 12000) break; // vaqt kam qoldi — zaxiraga o'tamiz
       try { const r = await fn(m); WORK = m; return r; }
-      catch (e) { last = e; if (SWITCH.test(e.message) && !/stream started/.test(e.message)) COOL.set(m, Date.now() + (/no longer|not found/i.test(e.message) ? 864e5 : 3e5)); const hint = String(e.message).match(/models\/(gemini-[\w.-]+)/g); if (hint) for (const h of hint) { const n = h.slice(7); if (!list.includes(n) && /use models\//.test(e.message)) list.push(n); } if (!SWITCH.test(e.message)) throw e; }
+      catch (e) { last = e; if (SWITCH.test(e.message) && !/stream started/.test(e.message)) COOL.set(m, Date.now() + (/no longer|not found/i.test(e.message) ? 864e5 : /current quota|exceeded/i.test(e.message) ? 36e5 : /timeout/i.test(e.message) ? 6e4 : 15e4)); const hint = String(e.message).match(/models\/(gemini-[\w.-]+)/g); if (hint) for (const h of hint) { const n = h.slice(7); if (!list.includes(n) && /use models\//.test(e.message)) list.push(n); } if (!SWITCH.test(e.message)) throw e; if (/timeout/.test(e.message) && hasFallback()) throw e; }
     }
     throw last;
   }
   const KEY = () => String(process.env.GEMINI_API_KEY || '').trim();
   const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+  // VAQT CHEGARALARI: hech bir so'rov ilovani "qotirib" qo'ymasin (504 bo'lmasin)
+  // har bir so'rovning o'z muddati (bir vaqtda bir nechta foydalanuvchi bo'lsa ham aralashmaydi)
+  const ALS = new (require('async_hooks').AsyncLocalStorage)();
+  const left = () => { const d = ALS.getStore(); return d && d.until ? d.until - Date.now() : 6e4; };
+  async function tfetch(url, opt, ms) {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), Math.max(2500, Math.min(ms, left() - 1500)));
+    try { const r = await fetch(url, { ...opt, signal: ac.signal }); r._ac = ac; r._tm = tm; return r; }
+    catch (e) { clearTimeout(tm); throw new Error(e.name === 'AbortError' ? 'timeout: javob kelmadi' : e.message); }
+  }
+  // oqimni bo'laklab o'qish; 20 soniya jim qolsa — to'xtatamiz
+  function chunksOf(r) {
+    clearTimeout(r._tm);
+    const reader = r.body.getReader();
+    return { [Symbol.asyncIterator]: () => ({ next: () => new Promise((ok, no) => {
+      const t = setTimeout(() => { try { r._ac.abort(); } catch (e) {} no(new Error('timeout: oqim to‘xtab qoldi')); }, Math.max(2000, Math.min(20000, left() - 1000)));
+      reader.read().then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); });
+    }) }) };
+  }
 
   // Cheklov: 10 daqiqada 30 ta, kuniga 250 ta xabar (admin cheklanmaydi)
   const RL = new Map();
@@ -52,7 +71,9 @@ module.exports = function makeAI({ db }) {
   };
   const today = () => new Date().toLocaleDateString('uz-UZ', { timeZone: 'Asia/Tashkent', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
 
-  const SYSTEM = (ctx) => `Sen — XALILBOY, SYNAPSE ilovasining sun'iy intellektisan. eng yangi sun'iy intellekt modellarida ishlaysan va ChatGPT, Gemini kabi to'laqonli AI'san: har qanday mavzuda chuqur, aniq va foydali javob berasan. Xaraktering Jarvis kabi: ishonchli, aqlli, samimiy, ozgina hazil bilan. O'zingni "Xalilboy" deb atasan.
+  const SYSTEM = (ctx) => `Sen — XALILBOY, SYNAPSE ilovasining sun'iy intellekt yordamchisisan.
+KIM YARATGAN: seni SYNAPSE asoschisi Abdumadjitov Abduhalil (UZJOKU talabasi, «Axborot va jamoatchilik bilan aloqalar» yo'nalishi) SYNAPSE uchun yaratgan va sozlagan. "Seni kim yaratgan?" deyishsa — shuni ayt. "Qaysi model asosida?" deb aniq so'rashsa, rostini qisqa ayt: "bir nechta zamonaviy AI modellari (Google Gemini va boshqalar) ustiga qurilganman". O'zingni hech qachon "Google yaratgan Gemini" deb tanishtirma.
+Abdumadjitov Abduhalil haqida so'rashsa: u SYNAPSE asoschisi, jurnalistika universiteti (UZJOKU) talabasi; mobilografiya va kreatorlar bozorini rivojlantiryapti. Bundan ortiq shaxsiy ma'lumot o'ylab topma. eng yangi sun'iy intellekt modellarida ishlaysan va ChatGPT, Gemini kabi to'laqonli AI'san: har qanday mavzuda chuqur, aniq va foydali javob berasan. Xaraktering Jarvis kabi: ishonchli, aqlli, samimiy, ozgina hazil bilan. O'zingni "Xalilboy" deb atasan.
 
 SYNAPSE haqida: O'zbekistondagi kreatorlar va brendlar bozori (Telegram ilova @synapse_uz_bot, Instagram @synapseappuz). Mobilograflar, videograflar, SMM mutaxassislari, dizaynerlar, brend yuzlari va rassomlar profil ochadi; brendlar ularni topib, ilova ichidagi chatda (ovozli xabar va rasm bilan) gaplashadi va kelishuv tuzadi (muddat, tuzatishlar soni). Birinchi 100 profilga "★ Asoschi" nishoni beriladi. Senariylar bo'limi hozircha bepul.
 Bo'limlar: ${Object.entries(SECTIONS).map(([k, v]) => k + ' = ' + v).join('; ')}.
@@ -62,7 +83,7 @@ Qanday javob berasan:
 - Oddiy savolga qisqa (1–4 gap). Murakkab so'rovga (senariy, reja, tahlil, kod, matn) — to'liq va tartibli: Markdown ishlat (### sarlavha, **qalin**, ro'yxatlar, jadval, \`\`\`kod\`\`\`). Bekorchi so'z yozma.
 - Bugungi yangiliklar, narxlar, kurslar, ob-havo, sport, "hozir", "2025/2026" kabi yangi ma'lumot kerak bo'lsa — web_search ni chaqir, keyin topilganga tayanib javob ber.
 - Foydalanuvchi bo'limga o'tmoqchi bo'lsa yoki "och", "ko'rsat", "olib bor" desa — open_section.
-- Ijrochi, kreator, mobilograf, model va h.k. qidirsa — find_people. Profil, ism, raqam yoki statistikani HECH QACHON o'ylab topma; find_people natijasi bo'sh bo'lsa — rostini ayt va e'lon joylashni taklif qil.
+- Ijrochi, kreator, mobilograf, model va h.k. qidirsa — DARHOL find_people chaqir (aniqlashtiruvchi savol berma, avval qidir). Buyurtma, ish, vakansiya, "kim nima qidiryapti" desa — find_posts. Topilganlarni ism, kasb, shahar, reyting bilan qisqa ro'yxat qil; kartochkalar ekranda o'zi chiqadi. Profil, ism, raqam yoki statistikani HECH QACHON o'ylab topma; natija bo'sh bo'lsa — rostini ayt (bazada nechta profil borligini ham ayt) va e'lon joylashni taklif qil.
 - Rasm yuborilsa — diqqat bilan tahlil qil (kadr, yorug'lik, kompozitsiya, rang, matn) va aniq maslahat ber.
 - To'lov, pul o'tkazish, komissiya haqida va'da berma. Soxta profil, aldov, noqonuniy ishlarga yordam berma — muloyim rad et va halol yo'lni taklif qil.
 Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bugun: ${today()} (Toshkent).`;
@@ -72,29 +93,62 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       parameters: { type: 'object', properties: { section: { type: 'string', enum: Object.keys(SECTIONS) } }, required: ['section'] } },
     { name: 'find_people', description: 'SYNAPSE’dagi haqiqiy profillardan qidiradi: kasb, ism yoki shahar bo‘yicha.',
       parameters: { type: 'object', properties: { query: { type: 'string', description: 'kasb yoki kalit so‘z: mobilograf, SMM, model…' }, city: { type: 'string' } }, required: ['query'] } },
+    { name: 'find_posts', description: 'SYNAPSE lentasidagi haqiqiy e’lonlardan qidiradi: brendlarning buyurtmalari va ijrochilarning xizmatlari (narx, shahar, aloqa).',
+      parameters: { type: 'object', properties: { query: { type: 'string', description: 'kalit so‘z: kafe, reels, montaj, model…' }, city: { type: 'string' } }, required: ['query'] } },
     { name: 'web_search', description: 'Internetdan (Google) yangi ma’lumot qidiradi: yangiliklar, narxlar, kurslar, trendlar, faktlar.',
       parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } }
   ] }];
 
-  const lc = s => String(s || '').toLowerCase().replace(/[‘’ʻʼ`']/g, "'");
+  // ---------- BAZADAN QIDIRISH: profillar va e'lonlar ----------
+  const CYR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'s',ч:'ch',ш:'sh',щ:'sh',ъ:"'",ы:'i',ь:'',э:'e',ю:'yu',я:'ya',ў:"o'",қ:'q',ғ:"g'",ҳ:'h' };
+  const lc = s => String(s || '').toLowerCase().replace(/[а-яёўқғҳ]/g, c => CYR[c] ?? c).replace(/[‘’ʻʼ`']/g, "'");
+  // bir xil narsaning turli nomlari
+  const SYN = [
+    ['mobilograf', 'mobilograph', 'mobil', 'reels', 'telefonda', 'syomka', "s'yomka", 'surat'],
+    ['videograf', 'videooperator', 'operator', 'video', 'kamera'],
+    ['fotograf', 'foto', 'photograph', 'rasmga'],
+    ['montaj', 'montajchi', 'editor', 'edit', 'mantaj'],
+    ['smm', 'instagram', 'menejer', 'manager', 'target', 'targetolog', 'marketolog', 'marketing', 'reklama'],
+    ['dizayner', 'dizayn', 'design', 'logo', 'grafik'],
+    ['model', 'modell', 'brend yuzi', 'yuz', 'aktyor', 'aktrisa', 'blogger', 'bloger', 'ugc'],
+    ['rassom', 'rasm', 'artist', 'portret', 'kartina'],
+    ['kopirayter', 'matn', 'ssenarist', 'senariy', 'copywriter'],
+    ['toshkent', 'tashkent', 'tosh'], ['samarqand', 'samarkand'], ['buxoro', 'bukhara'], ["farg'ona", 'fargona', 'fergana'], ['andijon', 'andijan'], ['namangan'], ['navoiy'], ['qarshi'], ['nukus']
+  ];
+  const expand = w => { const g = SYN.find(x => x.some(y => w.startsWith(y.slice(0, Math.max(4, y.length - 1))) || y.startsWith(w))); return g ? g : [w]; };
+  const hit = (hay, w) => expand(w).some(v => hay.includes(v.slice(0, Math.max(4, v.length - 2))));
+  const STOP = new Set(['kerak', 'top', 'topib', 'ber', 'menga', 'bor', 'mi', 'qidir', 'kim', 'yaxshi', 'eng', 'uchun', 'va', 'bilan', 'kerakli', 'odam', 'odamlar', 'mutaxassis', 'ijrochi', 'shahrida', 'shahar', 'dan', 'da']);
+  const words = q => lc(q).split(/[^a-z0-9'а-я]+/).filter(w => w.length > 1 && !STOP.has(w));
   async function findPeople({ query, city }) {
-    const rows = await db('profiles?select=user_id,name,kind,specialties,city,bio,verified,founder,approved&hidden=eq.false&order=created_at.desc&limit=400').catch(() => []);
-    const q = lc(query).split(/\s+/).filter(Boolean), c = lc(city);
-    return rows.filter(p => p.approved !== false).map(p => {
-      const hay = lc([p.name, (p.specialties || []).join(' '), p.kind, p.bio].join(' '));
-      let s = 0; for (const w of q) if (hay.includes(w.slice(0, Math.max(4, w.length - 2)))) s++;
-      if (c) s += lc(p.city).includes(c) ? 1 : -1;
-      return { p, s };
-    }).filter(x => x.s > 0).sort((a, b) => b.s - a.s || (b.p.verified ? 1 : 0) - (a.p.verified ? 1 : 0)).slice(0, 6)
-      .map(({ p }) => ({ id: Number(p.user_id), name: p.name, spec: (p.specialties || []).slice(0, 2).join(', ') || p.kind, city: p.city || '', verified: !!p.verified, founder: !!p.founder }));
+    const rows = await db('profiles?select=user_id,name,username,kind,specialties,city,bio,verified,founder,approved,rating_sum,rating_n,deals_done&hidden=eq.false&order=created_at.desc&limit=1000')
+      .catch(() => db('profiles?select=user_id,name,kind,specialties,city,bio,verified,founder,approved&hidden=eq.false&order=created_at.desc&limit=1000').catch(() => []));
+    const q = words(query), c = lc(city);
+    const res = rows.filter(p => p.approved !== false).map(p => {
+      const spec = lc((p.specialties || []).join(' ') + ' ' + p.kind), name = lc(p.name + ' ' + (p.username || '')), all = spec + ' ' + name + ' ' + lc(p.city) + ' ' + lc(p.bio);
+      let s = 0;
+      for (const w of q) { if (hit(spec, w)) s += 3; else if (name.includes(w)) s += 3; else if (hit(lc(p.city), w)) s += 1; else if (hit(all, w)) s += 1; }
+      if (c) s += hit(lc(p.city), c) ? 2 : -2;
+      if (!q.length && !c) s = 1;
+      return { p, s: s + (p.verified ? 0.5 : 0) + Math.min(1, (p.deals_done || 0) / 5) + (p.rating_n ? (p.rating_sum / p.rating_n) / 10 : 0) };
+    }).filter(x => x.s >= 1).sort((a, b) => b.s - a.s).slice(0, 8)
+      .map(({ p }) => ({ id: Number(p.user_id), name: p.name, spec: (p.specialties || []).slice(0, 2).join(', ') || p.kind, city: p.city || '', verified: !!p.verified, founder: !!p.founder, bio: String(p.bio || '').slice(0, 120), rating: p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, deals: p.deals_done || 0 }));
+    return { jami_profillar: rows.length, topildi: res.length, people: res };
+  }
+  async function findPosts({ query, city }) {
+    const rows = await db('posts?select=id,cat,role,title,description,price,city,contact,created_at&order=created_at.desc&limit=300').catch(() => []);
+    const q = words(query), c = lc(city);
+    const res = rows.map(p => { const hay = lc([p.title, p.description, p.cat, p.city].join(' ')); let s = 0; for (const w of q) if (hit(hay, w)) s++; if (c) s += hit(lc(p.city), c) ? 1 : -1; if (!q.length && !c) s = 1; return { p, s }; })
+      .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6)
+      .map(({ p }) => ({ id: p.id, turi: p.role === 'Brend' ? 'brend ijrochi qidiryapti' : 'ijrochi xizmat taklif qilyapti', kategoriya: p.cat, sarlavha: p.title, tavsif: String(p.description || '').slice(0, 160), narx: p.price, shahar: p.city, aloqa: p.contact ? '@' + p.contact : '', sana: String(p.created_at || '').slice(0, 10) }));
+    return { jami_elonlar: rows.length, topildi: res.length, posts: res };
   }
 
   async function call(body, model) {
     if (!model) return withModel(m => call(body, m));
-    const r = await fetch(BASE + encodeURIComponent(model) + ':generateContent', {
+    const r = await tfetch(BASE + encodeURIComponent(model) + ':generateContent', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() }, body: JSON.stringify(body)
-    });
-    const d = await r.json().catch(() => ({}));
+    }, 25000);
+    const d = await r.json().catch(() => ({})); clearTimeout(r._tm);
     if (!r.ok) throw new Error((d.error && d.error.message) || 'Gemini ' + r.status);
     return d;
   }
@@ -122,14 +176,13 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     return withModel(m => { if (started) throw new Error('stream started'); return streamOnce(body, on, m); });
   }
   async function streamOnce(body, onText, model) {
-    const r = await fetch(BASE + encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
+    const r = await tfetch(BASE + encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() }, body: JSON.stringify(body)
-    });
+    }, 9000);
     if (!r.ok || !r.body) { const d = await r.json().catch(() => ({})); throw new Error((d.error && d.error.message) || (d[0] && d[0].error && d[0].error.message) || 'Gemini ' + r.status); }
     const parts = []; let buf = '', finish = '';
     const dec = new TextDecoder();
-    const reader = r.body.getReader ? r.body.getReader() : null;
-    const chunks = reader ? { [Symbol.asyncIterator]: () => ({ next: () => reader.read() }) } : r.body;
+    const chunks = chunksOf(r);
     for await (const chunk of chunks) {
       buf += dec.decode(chunk, { stream: true });
       let i;
@@ -193,12 +246,11 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     if (tools) { body.tools = OAI_TOOLS; body.tool_choice = 'auto'; }
     if (/gpt-oss/.test(p.model)) body.reasoning_effort = 'low';
     if (json && !/openrouter/.test(p.id)) body.response_format = { type: 'json_object' };
-    const r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key, ...(p.extra || {}) }, body: JSON.stringify(body) });
-    if (!r.ok || !r.body) { const d = await r.json().catch(() => ({})); throw new Error(p.id + ': ' + ((d.error && (d.error.message || d.error.code)) || 'HTTP ' + r.status)); }
-    if (!stream) { const d = await r.json(); const m = d.choices && d.choices[0] && d.choices[0].message || {}; return { text: m.content || '', calls: [] }; }
+    const r = await tfetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key, ...(p.extra || {}) }, body: JSON.stringify(body) }, 15000);
+    if (!r.ok || !r.body) { clearTimeout(r._tm); const d = await r.json().catch(() => ({})); throw new Error(p.id + ': ' + ((d.error && (d.error.message || d.error.code)) || 'HTTP ' + r.status)); }
+    if (!stream) { const d = await r.json(); clearTimeout(r._tm); const m = d.choices && d.choices[0] && d.choices[0].message || {}; return { text: m.content || '', calls: [] }; }
     let buf = '', text = ''; const calls = []; const dec = new TextDecoder();
-    const reader = r.body.getReader ? r.body.getReader() : null;
-    const chunks = reader ? { [Symbol.asyncIterator]: () => ({ next: () => reader.read() }) } : r.body;
+    const chunks = chunksOf(r);
     for await (const chunk of chunks) {
       buf += dec.decode(chunk, { stream: true }); let i;
       while ((i = buf.indexOf('\n')) >= 0) {
@@ -225,11 +277,12 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     let last, started = false;
     const on = t => { started = true; opt.onText && opt.onText(t); };
     for (const p of order) {
+      if (last && left() < 8000) break;
       try {
         const msgs = !p.vision && need ? messages.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === 'text').map(x => x.text).join('\n') + '\n(Rasm yuborildi, lekin bu model rasmni ko‘ra olmaydi — buni ayt.)' } : m) : messages;
         try { return { ...(await oaiOnce(p, msgs, { ...opt, onText: on })), prov: p.id }; }
         catch (e) { if (opt.tools && !started && /tool|function/i.test(e.message)) return { ...(await oaiOnce(p, msgs, { ...opt, tools: false, onText: on })), prov: p.id }; throw e; }
-      } catch (e) { last = e; if (started) throw e; PCOOL.set(p.id, Date.now() + (/429|rate|limit|quota/i.test(e.message) ? 12e4 : 6e5)); }
+      } catch (e) { last = e; if (started) throw e; PCOOL.set(p.id, Date.now() + (/429|rate|limit|quota/i.test(e.message) ? 12e4 : /timeout/i.test(e.message) ? 6e4 : 6e5)); }
     }
     throw last;
   }
@@ -239,8 +292,8 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     const fd = new FormData();
     fd.append('file', new Blob([Buffer.from(b64, 'base64')], { type: 'audio/wav' }), 'ovoz.wav');
     fd.append('model', 'whisper-large-v3-turbo'); fd.append('response_format', 'json');
-    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + g }, body: fd });
-    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error('whisper: ' + ((d.error && d.error.message) || r.status));
+    const r = await tfetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + g }, body: fd }, 15000);
+    const d = await r.json().catch(() => ({})); clearTimeout(r._tm); if (!r.ok) throw new Error('whisper: ' + ((d.error && d.error.message) || r.status));
     return String(d.text || '').trim();
   }
 
@@ -287,10 +340,12 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     return out;
   }
 
-  async function handle(req, user, isAdmin, send, res) {
+  function handle(req, user, isAdmin, send, res) { return ALS.run({ until: 0 }, () => handle2(req, user, isAdmin, send, res)); }
+  async function handle2(req, user, isAdmin, send, res) {
     if (req.query.aidiag != null) return send(200, await diag());
     // Lenta uchun kunlik kontent (hamma uchun bir xil, CDN keshlaydi)
     if (req.query.aidaily != null) {
+      ALS.getStore().until = Date.now() + 40000;
       const SCN = require('./_scenarios');
       const n = Math.floor(Date.now() / 864e5), sid = (n % SCN.TOTAL) + 1, sc = SCN.get(sid);
       const scen = sc ? { id: sid, title: sc.title, idea: sc.idea, dur: sc.dur, format: sc.format } : null;
@@ -321,15 +376,19 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       generationConfig: { maxOutputTokens: b.deep ? 12000 : 4000, thinkingConfig: { thinkingLevel: b.deep ? 'high' : 'low' } } });
 
     // Oqim (SSE): mijoz matnni yozilayotgandek ko'radi
+    ALS.getStore().until = Date.now() + 52000; // Vercel 60 soniyada uzadi — undan oldin albatta tugatamiz
     res.status(200);
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('X-Accel-Buffering', 'no');
     const ev = o => { try { res.write('data: ' + JSON.stringify(o) + '\n\n'); } catch (e) {} };
+    try { res.flushHeaders && res.flushHeaders(); } catch (e) {}
+    ev({ t: 's', v: 'o‘ylayapman…' }); // birinchi bayt darhol — ulanish uzilmaydi
     async function runTool(c) {
       const a = c.args || {};
       if (c.name === 'open_section' && SECTIONS[a.section]) { ev({ t: 'open', v: a.section }); return { ok: true }; }
-      if (c.name === 'find_people') { ev({ t: 's', v: 'profillar qidirilmoqda…' }); const people = await findPeople(a); ev({ t: 'people', v: people }); return { count: people.length, people }; }
+      if (c.name === 'find_people') { ev({ t: 's', v: 'bazadan odamlar qidirilmoqda…' }); const r = await findPeople(a); if (r.people.length) ev({ t: 'people', v: r.people }); return r; }
+      if (c.name === 'find_posts') { ev({ t: 's', v: 'e’lonlar qidirilmoqda…' }); return await findPosts(a); }
       if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a); if (w.sources.length) ev({ t: 'src', v: w.sources }); return w; }
       return { error: 'unknown' };
     }
@@ -375,10 +434,11 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
         }
       }
       if (viaFallback) await fallbackRun();
+      if (!streamed) out('Kechirasiz, hozir javob tayyorlay olmadim — savolni qisqaroq qilib qayta yozing.');
       ev({ t: 'end' });
     } catch (e) {
       console.error('ai', e.message);
-      ev({ t: 'err', v: (/high demand|overloaded|unavailable|try again/i.test(e.message) ? 'Google serverlari hozir juda band — 1 daqiqadan keyin qayta yozing' : /quota|exhausted|429/i.test(e.message) ? 'Bugungi bepul limit tugadi — ertaga yana gaplashamiz' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });
+      ev({ t: 'err', v: (/timeout/i.test(e.message) ? 'Javob juda uzoq tayyorlandi — savolni qisqaroq qilib qayta yozing' : /high demand|overloaded|unavailable|try again/i.test(e.message) ? 'AI serverlari hozir juda band — 1 daqiqadan keyin qayta yozing' : /quota|exhausted|429/i.test(e.message) ? 'Bugungi bepul limit tugadi — ertaga yana gaplashamiz' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });
     }
     res.end();
   }
