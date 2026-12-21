@@ -5034,20 +5034,46 @@ html{scroll-behavior:smooth}
   function go(sec) { close(); setTimeout(() => { if (sec === 'guide') openGuide(); else openTab(sec); }, 220); }
   // ---------- OVOZ: Xalilboy javobni o'qib beradi (qurilmaning o'z ovozi, bepul) ----------
   const plain = t => String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|]/g, '').replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim();
-  function pickVoice(txt) {
-    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    const want = /[а-яё]/i.test(txt) ? ['ru'] : ['uz', 'tr', 'kk', 'ru'];
-    for (const w of want) { const v = vs.filter(x => x.lang && x.lang.toLowerCase().startsWith(w)); if (v.length) return v.find(x => /male|erkak|Yuri|Maxim|Dmitri|Cem/i.test(x.name)) || v[0]; }
-    return null;
+  // O'zbek lotin → kirill (rus ovozi o'qishi uchun moslashtirilgan)
+  function uz2ru(t) {
+    t = String(t).replace(/[‘’ʻʼ`´]/g, "'");
+    const W = w => {
+      let s = w, out = '', i = 0; const low = s.toLowerCase(), up = s !== low && s[0] === s[0].toUpperCase();
+      const V = 'aeiouAEIOU';
+      while (i < low.length) {
+        const c = low[i], n = low[i + 1] || '', p = i ? low[i - 1] : '';
+        const two = c + n;
+        if (two === "o'") { out += 'о'; i += 2; continue; }
+        if (two === "g'") { out += 'г'; i += 2; continue; }
+        if (two === 'sh') { out += 'ш'; i += 2; continue; }
+        if (two === 'ch') { out += 'ч'; i += 2; continue; }
+        if (two === 'ng' && !V.includes(low[i + 2] || 'x')) { out += 'нг'; i += 2; continue; }
+        if (two === 'yo') { out += 'ё'; i += 2; continue; }
+        if (two === 'yu') { out += 'ю'; i += 2; continue; }
+        if (two === 'ya') { out += 'я'; i += 2; continue; }
+        if (two === 'ye') { out += 'е'; i += 2; continue; }
+        const m = { a: 'а', b: 'б', d: 'д', e: (i === 0 || V.includes(p)) ? 'э' : 'е', f: 'ф', g: 'г', h: 'х', i: 'и', j: 'дж', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', q: 'к', r: 'р', s: 'с', t: 'т', u: 'у', v: 'в', x: 'х', y: 'й', z: 'з', c: 'с', w: 'в', "'": '' };
+        out += c in m ? m[c] : c; i++;
+      }
+      return up ? out[0].toUpperCase() + out.slice(1) : out;
+    };
+    return t.replace(/[A-Za-z'][A-Za-z']*/g, w => /^[A-Z]{2,}$/.test(w) ? w : W(w));
+  }
+  const voiceOf = l => { const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; const v = vs.filter(x => x.lang && x.lang.toLowerCase().replace('_', '-').startsWith(l)); return v.find(x => /Yuri|Maxim|Dmitri|Pavel|Milena|Google/i.test(x.name)) || v[0] || null; };
+  // O'zbek ovozi bo'lsa — o'zi o'qiydi; bo'lmasa matn kirillga o'giriladi va rus ovozi o'qiydi (tushunarli talaffuz)
+  function voicePlan(txt) {
+    if (/[а-яё]/i.test(txt) && !/[ўқғҳ]/i.test(txt)) return { v: voiceOf('ru'), lang: 'ru-RU', text: txt };
+    const uz = voiceOf('uz'); if (uz) return { v: uz, lang: uz.lang, text: txt };
+    return { v: voiceOf('ru'), lang: 'ru-RU', text: uz2ru(txt).replace(/[ўЎ]/g, 'о').replace(/[қҚ]/g, 'к').replace(/[ғҒ]/g, 'г').replace(/[ҳҲ]/g, 'х') };
   }
   function speak(i) {
     if (!window.speechSynthesis) { toast(L('Bu qurilmada ovozli o‘qish yo‘q', 'Озвучка недоступна', 'Speech not available')); return; }
     const m = XA.msgs[i]; if (!m) return;
     if (speechSynthesis.speaking && XA.say === i) { speechSynthesis.cancel(); XA.say = null; state(''); paint(); return; }
     speechSynthesis.cancel();
-    const txt = plain(m.text).slice(0, 1200), u = new SpeechSynthesisUtterance(txt), v = pickVoice(txt);
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = /[а-яё]/i.test(txt) ? 'ru-RU' : 'tr-TR';
-    u.rate = 1.02; u.pitch = .95;
+    const pl = voicePlan(plain(m.text).slice(0, 1200)), u = new SpeechSynthesisUtterance(pl.text);
+    u.lang = pl.lang; if (pl.v) u.voice = pl.v;
+    u.rate = 1; u.pitch = .95;
     u.onstart = () => { XA.say = i; state('speak', L('gapiryapman…', 'говорю…', 'speaking…')); paint(); };
     u.onend = u.onerror = () => { XA.say = null; state(''); paint(); };
     speechSynthesis.speak(u);
