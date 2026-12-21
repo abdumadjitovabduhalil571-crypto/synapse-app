@@ -4558,14 +4558,49 @@ body.sheet-on #xb,body.xai-on #xb,body.xb-hide #xb{transform:scale(0);opacity:0;
 .dl-tip b{display:block;font:800 19px/1.25 var(--disp,sans-serif);margin:10px 0 6px;color:#f4f1ea}
 .dl-tip p{font:600 14px/1.5 var(--sans,sans-serif);color:#c9ccd4}
 .dl-tip button{position:relative;z-index:1;margin-top:12px;border:0;border-radius:14px;padding:10px 14px;background:var(--champ,#c9a050);color:#1a1206;font:800 13px var(--sans,sans-serif)}
-.dl-ideas{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}.dl-ideas::-webkit-scrollbar{display:none}
-.dl-idea{flex:none;width:210px;scroll-snap-align:start;text-align:left;border-radius:22px;padding:14px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));color:#f4f1ea;display:flex;flex-direction:column;gap:6px;animation:xmIn .6s cubic-bezier(.34,1.56,.64,1) both}
+.dl-ideas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.dl-idea{min-width:0;text-align:left;border-radius:22px;padding:14px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));color:#f4f1ea;display:flex;flex-direction:column;gap:6px;animation:xmIn .6s cubic-bezier(.34,1.56,.64,1) both}
 .dl-idea:nth-child(2){animation-delay:.06s}.dl-idea:nth-child(3){animation-delay:.12s}.dl-idea:nth-child(4){animation-delay:.18s}.dl-idea:nth-child(n+5){animation-delay:.24s}
-.dl-idea .e{font-size:30px}.dl-idea b{font:800 15px/1.25 var(--disp,sans-serif)}.dl-idea small{font:600 13px/1.4 var(--sans,sans-serif);color:#d8d2c4}
+.dl-idea .e{font-size:28px;line-height:1}.dl-idea b{font:800 15px/1.25 var(--disp,sans-serif)}.dl-idea small{font:600 13px/1.4 var(--sans,sans-serif);color:#d8d2c4}
 .dl-idea em{font-style:normal;font:700 11px var(--sans,sans-serif);color:#9a9fab}.dl-idea i{font-style:normal;margin-top:auto;font:800 12px var(--sans,sans-serif);color:#f3d99b}
 .dl-scen{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin:10px 0;padding:16px;border-radius:24px;border:1px solid rgba(184,172,255,.3);background:radial-gradient(130% 130% at 0 0,rgba(184,172,255,.2),rgba(255,255,255,.02) 60%);color:#f4f1ea}
 .dl-scen b{font:800 18px/1.25 var(--disp,sans-serif)}.dl-scen small{font:600 13px/1.45 var(--sans,sans-serif);color:#c9ccd4}.dl-scen em{font-style:normal;font:800 12px var(--sans,sans-serif);color:#b8acff}
 .dl-q{margin:10px 0 4px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.03);border:1px dashed rgba(243,217,155,.25);font:700 15px/1.45 var(--sans,sans-serif);color:#f4f1ea;font-style:italic}.dl-q small{display:block;margin-top:6px;font-style:normal;color:#f3d99b;font-size:12px}
+
+/* === lenta to'ldirish, harakat va dizayn yangilanishi === */
+.ai4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.ai4 button{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:14px;border-radius:20px;border:1px solid rgba(243,217,155,.22);background:linear-gradient(145deg,rgba(243,217,155,.12),rgba(255,255,255,.02) 70%);color:#f4f1ea;text-align:left}
+.ai4 button span{font-size:22px}.ai4 button b{font:800 14px/1.2 var(--sans,sans-serif)}
+.ai4 button::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,rgba(243,217,155,.9) 80%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:aiSpin 4s linear infinite;pointer-events:none}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes aiSpin{to{--a:360deg}}
+.ai4 i.dl-sk.s{height:56px;margin:0;border-radius:20px}
+.dl-sk{height:150px;border-radius:24px;margin:12px 0;background:linear-gradient(100deg,rgba(255,255,255,.04) 20%,rgba(255,255,255,.09) 40%,rgba(255,255,255,.04) 60%);background-size:200% 100%;animation:dlSk 1.2s linear infinite}
+@keyframes dlSk{to{background-position:-200% 0}}
+.dl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.dl-two .dl-q{margin:0}
+.dl-ask{display:flex;flex-direction:column;gap:8px;text-align:left;padding:14px;border-radius:20px;border:1px solid rgba(143,240,208,.25);background:radial-gradient(130% 120% at 0 0,rgba(143,240,208,.14),rgba(255,255,255,.02) 60%);color:#f4f1ea}
+.dl-ask b{font:800 14px/1.35 var(--sans,sans-serif)}.dl-ask i{font-style:normal;margin-top:auto;font:800 12px var(--sans,sans-serif);color:#8ff0d0}.dl-ask .dl-k{color:#8ff0d0}
+.dl-tags{margin:6px 0 14px;padding:14px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.dl-tags button{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;border:0;background:none;padding:0;text-align:left}
+.dl-tags span{padding:6px 10px;border-radius:12px;background:rgba(159,211,255,.1);color:#9fd3ff;font:700 12px var(--sans,sans-serif)}
+.dl-tip{background:radial-gradient(120% 140% at 100% 0,rgba(243,217,155,.22),rgba(255,255,255,.02) 55%),radial-gradient(80% 80% at 0 100%,rgba(159,211,255,.08),transparent 60%)}
+/* silliq paydo bo'lish */
+.rv{opacity:0;transform:translateY(18px) scale(.975);filter:blur(5px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.34,1.4,.5,1),filter .6s ease}
+.rv.in{opacity:1;transform:none;filter:none}
+/* bosilganda suv yuzasidek egilish */
+.dl-tip,.dl-idea,.dl-scen,.dl-ask,.ai4 button,.xh button,.xp,.mp,#feedList .card{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,opacity .7s,filter .6s}
+.dl-tip:active,.dl-idea:active,.dl-scen:active,.dl-ask:active,.ai4 button:active,.xh button:active,.xp:active,.mp:active,#feedList .card:active{transform:scale(.965);transition-duration:.12s}
+/* nav tomchisi: bo'lim almashganda jele kabi silkinadi */
+.nav-pill.jelly{animation:jelly .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes jelly{0%{scale:1 1}30%{scale:1.25 .8}55%{scale:.9 1.1}75%{scale:1.05 .96}100%{scale:1 1}}
+/* AI tomchi tugmasi yengil suzadi */
+#xb{animation:xbFloat 4s ease-in-out infinite}
+@keyframes xbFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+body.sheet-on #xb,body.xai-on #xb,body.xb-hide #xb{animation:none}
+/* sahifa silliq aylanadi */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){.rv{opacity:1!important;transform:none!important;filter:none!important}.ai4 button::before,#xb,.dl-sk{animation:none!important}}
 @media (prefers-reduced-motion: reduce){.xo,.xo-ring,.wd,.tab.active{animation:none!important}}
 </style>
 <script>
@@ -4806,26 +4841,66 @@ body.sheet-on #xb,body.xai-on #xb,body.xb-hide #xb{transform:scale(0);opacity:0;
   }
   // ---------- LENTA: kun maslahati, trend g'oyalar, kun senariysi ----------
   let DAY = null, dayLoading = false;
+  // Server javob bermasa ham lenta bo'sh qolmasin — zaxira kontent
+  const FB = {
+    tip: { title: L('Birinchi 2 soniya — hammasi', 'Первые 2 секунды решают всё', 'The first 2 seconds decide'), text: L('Videoni logotip bilan emas, harakat bilan boshlang: qo‘l, yuz yoki kutilmagan tovush. Tomoshabin qolsa — algoritm ham qoladi.', 'Начинайте видео не с логотипа, а с действия: руки, лицо или неожиданный звук.', 'Start with action, not a logo: hands, a face or an unexpected sound.') },
+    ideas: [
+      { emoji: '☕', title: L('Kofe ASMR', 'Кофе ASMR', 'Coffee ASMR'), hook: L('Bu tovushni eshitdingizmi?', 'Слышали этот звук?', 'Did you hear that sound?'), for: L('kafe', 'кафе', 'cafe') },
+      { emoji: '👗', title: L('1 ko‘ylak — 3 obraz', '1 платье — 3 образа', '1 dress — 3 looks'), hook: L('Bitta ko‘ylak, uch xil kun', 'Одно платье, три дня', 'One dress, three days'), for: L('kiyim do‘koni', 'магазин одежды', 'clothing store') },
+      { emoji: '📱', title: L('Telefon vs kamera', 'Телефон vs камера', 'Phone vs camera'), hook: L('Qaysi biri telefonda olingan?', 'Что снято на телефон?', 'Which one is the phone?'), for: L('mobilograf', 'мобилограф', 'mobilographer') },
+      { emoji: '🍰', title: L('Oldin / keyin', 'До / после', 'Before / after'), hook: L('5 daqiqa oldin bu shunchaki un edi', '5 минут назад это была мука', '5 minutes ago this was flour'), for: L('qandolatxona', 'кондитерская', 'bakery') },
+      { emoji: '💼', title: L('Bir kun ofisda', 'День в офисе', 'A day at work'), hook: L('Biz qanday ishlaymiz — 15 soniyada', 'Как мы работаем — за 15 секунд', 'How we work in 15 s'), for: L('brend', 'бренд', 'brand') },
+      { emoji: '❄️', title: L('Qishki kadr', 'Зимний кадр', 'Winter shot'), hook: L('Toshkentning eng chiroyli qishi', 'Самая красивая зима Ташкента', 'Tashkent’s prettiest winter'), for: L('kreator', 'креатор', 'creator') }
+    ],
+    quote: L('Ko‘rinmagan talant — hali ochilmagan eshik.', 'Невидимый талант — неоткрытая дверь.', 'Unseen talent is an unopened door.'),
+    tags: ['#synapse', '#mobilograf', '#reels', '#smm', '#kreator', '#toshkent', '#uzbekistan', '#kontent'],
+    question: L('Agar bugun faqat bitta video olsangiz, u nima haqida bo‘lardi?', 'Если бы сегодня вы сняли одно видео, о чём оно было бы?', 'If you could shoot one video today, what would it be?')
+  };
   async function loadDaily() {
-    if (DAY || dayLoading) return paintDaily(); dayLoading = true;
-    try { const r = await fetch('/api/posts?aidaily=1'); DAY = await r.json(); } catch (e) { DAY = null; }
+    if (DAY || dayLoading) return paintDaily(); dayLoading = true; paintDaily();
+    try { const r = await fetch('/api/posts?aidaily=1'); DAY = await r.json(); } catch (e) { DAY = {}; }
     dayLoading = false; paintDaily();
   }
+  const AI4 = () => [
+    ['✍️', L('Caption yoz', 'Подпись', 'Caption'), L('Instagram post uchun 3 xil caption yoz (qisqa, hikoya, sotuvchi) va heshteglar qo‘sh. Mavzu: ', 'Напиши 3 подписи для Instagram. Тема: ', 'Write 3 Instagram captions. Topic: ')],
+    ['🎬', L('Senariy yoz', 'Сценарий', 'Script'), L('30 soniyalik Reels senariy yoz: hook, kadrlar, matn, musiqa g‘oyasi. Mavzu: ', 'Сценарий Reels на 30 сек. Тема: ', '30s Reels script. Topic: ')],
+    ['💰', L('Narx hisobla', 'Посчитать цену', 'Price it'), L('Mobilograf sifatida 1 ta Reels uchun Toshkentda qancha narx so‘rashim kerak? Tajribam: ', 'Сколько брать за Reels в Ташкенте? Опыт: ', 'How much to charge for a Reels? Experience: ')],
+    ['🔎', L('Kreator top', 'Найти креатора', 'Find creator'), L('Toshkentda mobilograf top', 'Найди мобилографа в Ташкенте', 'Find a mobilographer in Tashkent')]
+  ];
   function paintDaily() {
-    const box = $('dailyBox'); if (!box) return; const d = DAY;
-    if (!d) { box.innerHTML = ''; return; }
-    let h = '';
-    if (d.tip && d.tip.title) h += '<div class="dl-tip"><div class="dl-k"><span class="dl-orb">' + orb('xa-orb" style="width:26px;height:26px') + '</span>' + esc(L('Xalilboy · kun maslahati', 'Халилбой · совет дня', 'Xalilboy · tip of the day')) + '</div><b>' + esc(d.tip.title) + '</b><p>' + esc(d.tip.text || '') + '</p><button type="button" data-xa="' + esc(L('Kun maslahati haqida batafsil gapirib ber: ', 'Расскажи подробнее о совете дня: ', 'Tell me more about today’s tip: ') + d.tip.title) + '">' + esc(L('Batafsil so‘rash →', 'Спросить подробнее →', 'Ask more →')) + '</button></div>';
-    if (d.ideas && d.ideas.length) h += '<div class="sec-title">🔥 ' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy olish ✨', 'Получить сценарий ✨', 'Get script ✨')) + '</i></button>').join('') + '</div>';
-    if (d.scen) h += '<button type="button" class="dl-scen" data-act="scen-open" data-id="' + Number(d.scen.id) + '"><span class="hero-tag">🎬 ' + esc(L('Kun senariysi · bepul', 'Сценарий дня · бесплатно', 'Script of the day · free')) + '</span><b>' + esc(d.scen.title) + '</b><small>' + esc(d.scen.idea || '') + '</small><em>⏱ ' + Number(d.scen.dur || 0) + ' s · ' + esc(L('Ochish', 'Открыть', 'Open')) + ' →</em></button>';
-    if (d.quote) h += '<div class="dl-q">“' + esc(d.quote) + '”<small>— Xalilboy</small></div>';
-    box.innerHTML = h;
+    const box = $('dailyBox'); if (!box) return;
+    if (dayLoading && !DAY) { box.innerHTML = '<div class="dl-sk"></div><div class="ai4"><i class="dl-sk s"></i><i class="dl-sk s"></i><i class="dl-sk s"></i><i class="dl-sk s"></i></div>'; return; }
+    const d0 = DAY || {}, d = { tip: d0.tip && d0.tip.title ? d0.tip : FB.tip, ideas: (d0.ideas && d0.ideas.length >= 4 ? d0.ideas : FB.ideas).slice(0, 6), quote: d0.quote || FB.quote, tags: d0.tags && d0.tags.length ? d0.tags : FB.tags, question: d0.question || FB.question, scen: d0.scen || null };
+    let h = '<div class="dl-tip rv"><div class="dl-k"><span class="dl-orb">' + orb('xa-orb" style="width:26px;height:26px') + '</span>' + esc(L('Xalilboy · kun maslahati', 'Халилбой · совет дня', 'Xalilboy · tip of the day')) + '</div><b>' + esc(d.tip.title) + '</b><p>' + esc(d.tip.text || '') + '</p><button type="button" data-xa="' + esc(L('Kun maslahati haqida batafsil gapirib ber, misollar bilan: ', 'Расскажи подробнее о совете дня: ', 'Tell me more about today’s tip: ') + d.tip.title) + '">' + esc(L('Batafsil so‘rash →', 'Спросить подробнее →', 'Ask more →')) + '</button></div>';
+    h += '<div class="sec-title rv">✨ ' + esc(L('Xalilboy bilan bir bosishda', 'Халилбой в одно касание', 'Xalilboy in one tap')) + '</div><div class="ai4">' + AI4().map(x => '<button type="button" class="rv" data-xp="' + esc(x[2]) + '"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></button>').join('') + '</div>';
+    h += '<div class="sec-title rv">🔥 ' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea rv" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy ✨', 'Сценарий ✨', 'Script ✨')) + '</i></button>').join('') + '</div>';
+    if (d.scen) h += '<button type="button" class="dl-scen rv" data-act="scen-open" data-id="' + Number(d.scen.id) + '"><span class="hero-tag">🎬 ' + esc(L('Kun senariysi · hozircha bepul', 'Сценарий дня · пока бесплатно', 'Script of the day · free for now')) + '</span><b>' + esc(d.scen.title) + '</b><small>' + esc(d.scen.idea || '') + '</small><em>⏱ ' + Number(d.scen.dur || 0) + ' s · ' + esc(L('Ochish', 'Открыть', 'Open')) + ' →</em></button>';
+    h += '<div class="dl-two"><button type="button" class="dl-ask rv" data-xa="' + esc(d.question) + '"><span class="dl-k">💭 ' + esc(L('Kun savoli', 'Вопрос дня', 'Question of the day')) + '</span><b>' + esc(d.question) + '</b><i>' + esc(L('Xalilboy bilan muhokama →', 'Обсудить с Халилбоем →', 'Discuss →')) + '</i></button>' +
+      '<div class="dl-q rv">“' + esc(d.quote) + '”<small>— Xalilboy</small></div></div>';
+    h += '<div class="dl-tags rv"><div class="dl-k">#️⃣ ' + esc(L('Bugungi heshteglar — bosib nusxa oling', 'Хештеги дня — нажмите, чтобы скопировать', 'Today’s hashtags — tap to copy')) + '</div><button type="button" data-tags="' + esc(d.tags.join(' ')) + '">' + d.tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</button></div>';
+    box.innerHTML = h; reveal(box);
   }
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-xp]'); if (p) { open(); setTimeout(() => { const t = $('xaT'); if (t) { t.value = p.dataset.xp; grow(); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} } }, 380); return; }
+    const tg = e.target.closest('[data-tags]'); if (tg) copy(tg.dataset.tags);
+  });
+
+  // ---------- SILLIQ PAYDO BO'LISH (scroll reveal) ----------
+  const IO = !reduce && 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); IO.unobserve(x.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.06 }) : null;
+  function reveal(root) {
+    if (!IO) { root.querySelectorAll('.rv').forEach(el => el.classList.add('in')); return; }
+    let k = 0; root.querySelectorAll('.rv:not(.in)').forEach(el => { el.style.transitionDelay = Math.min(k++ * 45, 270) + 'ms'; IO.observe(el); });
+  }
+  if (IO && window.MutationObserver) {
+    const watch = id => { const el = document.getElementById(id); if (!el || el.dataset.mo) return; el.dataset.mo = 1; new MutationObserver(() => { el.querySelectorAll(':scope > .card, :scope > div > .card, :scope > .mp, .hs > .mp').forEach(c => { if (!c.classList.contains('rv')) c.classList.add('rv'); }); reveal(el); }).observe(el, { childList: true }); };
+    setInterval(() => ['feedList', 'homeRows', 'peopleList', 'feedSamples'].forEach(watch), 1500);
+  }
+
   document.addEventListener('click', e => { const b = e.target.closest('[data-xa]'); if (b) open(b.dataset.xa); });
 
   Object.assign(A, { xai: () => { if (document.body.classList.contains('sheet-on')) closeSheet(); open(); }, guide: () => openGuide() });
   const _show = showTab;
-  showTab = function (tab, keep) { const r = _show.apply(this, arguments); document.body.classList.toggle('xb-hide', tab === 'chat'); if (tab === 'feed') { homeCards(); loadDaily(); } return r; };
+  showTab = function (tab, keep) { const r = _show.apply(this, arguments); document.body.classList.toggle('xb-hide', tab === 'chat'); if (tab === 'feed') { homeCards(); loadDaily(); } const np = $('navPill'); if (np && !reduce) { np.classList.remove('jelly'); void np.offsetWidth; np.classList.add('jelly'); } return r; };
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>

@@ -10,12 +10,15 @@ module.exports = function makeAI({ db }) {
   const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter(Boolean))];
   let WORK = null; // oxirgi ishlagan model
   const MODEL = () => WORK || MODELS()[0];
-  const SWITCH = /no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0/i;
+  const SWITCH = /no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
+  const COOL = new Map(); // band model 5 daqiqa chetlab o'tiladi
   async function withModel(fn) {
-    const list = [...new Set([MODEL(), ...MODELS()])]; let last;
+    const all = [...new Set([...MODELS()])];
+    const list = all.filter(m => !(COOL.get(m) > Date.now())); if (!list.length) list.push(...all);
+    let last;
     for (const m of list) {
       try { const r = await fn(m); WORK = m; return r; }
-      catch (e) { last = e; const hint = String(e.message).match(/models\/(gemini-[\w.-]+)/g); if (hint) for (const h of hint) { const n = h.slice(7); if (!list.includes(n) && /use models\//.test(e.message)) list.push(n); } if (!SWITCH.test(e.message)) throw e; }
+      catch (e) { last = e; if (SWITCH.test(e.message) && !/stream started/.test(e.message)) COOL.set(m, Date.now() + (/no longer|not found/i.test(e.message) ? 864e5 : 3e5)); const hint = String(e.message).match(/models\/(gemini-[\w.-]+)/g); if (hint) for (const h of hint) { const n = h.slice(7); if (!list.includes(n) && /use models\//.test(e.message)) list.push(n); } if (!SWITCH.test(e.message)) throw e; }
     }
     throw last;
   }
@@ -92,7 +95,13 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     return d;
   }
   // Google Search bilan alohida so'rov (funksiyalar bilan bir so'rovda birlashtirib bo'lmaydi)
-  async function webSearch({ query }) {
+  let SEARCH_OFF = 0;
+  async function webSearch(a) {
+    if (SEARCH_OFF > Date.now()) return { summary: 'Internet qidiruvi hozir mavjud emas. O‘z bilimingdan javob ber va ma’lumot eskirgan bo‘lishi mumkinligini bir gap bilan ayt.', sources: [] };
+    try { return await webSearchRaw(a); }
+    catch (e) { if (/quota|billing|exhausted|limit|permission|not supported/i.test(e.message)) SEARCH_OFF = Date.now() + 36e5; return { summary: 'Internet qidiruvi ishlamadi. O‘z bilimingdan javob ber va ma’lumot eskirgan bo‘lishi mumkinligini bir gap bilan ayt.', sources: [] }; }
+  }
+  async function webSearchRaw({ query }) {
     const d = await call({ contents: [{ role: 'user', parts: [{ text: 'Internetdan qidirib, aniq faktlar bilan qisqa xulosa ber (sanalar, raqamlar, manbalar). Savol: ' + String(query).slice(0, 300) }] }],
       tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: 'low' } } });
     const c = d.candidates && d.candidates[0];
@@ -145,11 +154,13 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     const prompt = `Bugun ${today()}. O'zbekistondagi mobilograflar, SMM mutaxassislari va kichik brendlar uchun JSON tayyorla (faqat JSON, o'zbek lotin):
 {"tip":{"title":"kun maslahati sarlavhasi (5 so'zgacha)","text":"2-3 gaplik amaliy maslahat"},
  "ideas":[{"emoji":"bitta emoji","title":"Reels g'oyasi nomi (4 so'zgacha)","hook":"birinchi 2 soniyadagi gap","for":"kimga: kafe/kiyim do'koni/kreator va h.k."}] (aynan 6 ta, mavsumga va bugungi kunga mos, har xil nishalar),
- "quote":"kreatorlar uchun qisqa motivatsion gap (o'zingniki, mashhur odamlarnikini emas)"}`;
+ "quote":"kreatorlar uchun qisqa motivatsion gap (o'zingniki, mashhur odamlarnikini emas)",
+ "tags":["bugungi kun uchun 8 ta mos heshteg, # bilan"],
+ "question":"kreatorlar o'ylab ko'rishi uchun bitta qiziq savol (Xalilboyga beriladigan)"}`;
     const d = await call({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2000, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } } });
     const txt = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).map(p => p.text || '').join('');
     const j = JSON.parse(txt);
-    const data = { day, tip: j.tip || null, ideas: (j.ideas || []).slice(0, 6), quote: String(j.quote || '').slice(0, 200) };
+    const data = { day, tip: j.tip || null, ideas: (j.ideas || []).slice(0, 6), quote: String(j.quote || '').slice(0, 200), tags: (Array.isArray(j.tags) ? j.tags : []).map(String).filter(t => /^#/.test(t)).slice(0, 10), question: String(j.question || '').slice(0, 200) };
     DAILY = { day, data }; return data;
   }
 
@@ -162,7 +173,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       catch (e) { out[m] = 'XATO: ' + String(e.message).slice(0, 200); }
     }
     try { await streamTurn({ system_instruction: { parts: [{ text: 'test' }] }, contents: [{ role: 'user', parts: [{ text: 'salom' }] }], tools: TOOLS, generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }, () => {}); out.xalilboy = 'ISHLAYAPTI (' + MODEL() + ')'; } catch (e) { out.xalilboy = 'XATO: ' + String(e.message).slice(0, 200); }
-    try { const w = await webSearch({ query: 'Toshkent ob-havo bugun' }); out.internet = w.summary ? 'ISHLAYAPTI' : 'bo‘sh'; } catch (e) { out.internet = 'XATO: ' + String(e.message).slice(0, 200); }
+    try { const w = await webSearchRaw({ query: 'Toshkent ob-havo bugun' }); out.internet = w.summary ? 'ISHLAYAPTI' : 'bo‘sh'; } catch (e) { out.internet = 'bepul tarifda yopiq — Xalilboy o‘z bilimidan javob beradi (' + String(e.message).slice(0, 80) + ')'; }
     return out;
   }
 
@@ -216,7 +227,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
           let out; const a = c.args || {};
           if (c.name === 'open_section' && SECTIONS[a.section]) { ev({ t: 'open', v: a.section }); out = { ok: true }; }
           else if (c.name === 'find_people') { ev({ t: 's', v: 'profillar qidirilmoqda…' }); const people = await findPeople(a); ev({ t: 'people', v: people }); out = { count: people.length, people }; }
-          else if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a).catch(e => ({ summary: 'Qidiruv ishlamadi: ' + e.message, sources: [] })); ev({ t: 'src', v: w.sources }); out = w; }
+          else if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a); if (w.sources.length) ev({ t: 'src', v: w.sources }); out = w; }
           else out = { error: 'unknown' };
           resp.push({ functionResponse: c.id ? { id: c.id, name: c.name, response: out } : { name: c.name, response: out } });
         }
@@ -225,7 +236,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       ev({ t: 'end' });
     } catch (e) {
       console.error('ai', e.message);
-      ev({ t: 'err', v: (/quota|exhausted|429/i.test(e.message) ? 'Bugungi bepul limit tugadi — ertaga yana gaplashamiz' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });
+      ev({ t: 'err', v: (/high demand|overloaded|unavailable|try again/i.test(e.message) ? 'Google serverlari hozir juda band — 1 daqiqadan keyin qayta yozing' : /quota|exhausted|429/i.test(e.message) ? 'Bugungi bepul limit tugadi — ertaga yana gaplashamiz' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });
     }
     res.end();
   }
