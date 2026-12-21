@@ -27,6 +27,8 @@ module.exports = function makeAI({ db }) {
     }
     throw last;
   }
+  const TTS_MODELS = () => [...new Set([String(process.env.TTS_MODEL || '').trim(), 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'].filter(Boolean))];
+  const TTS_C = new Map(), TTS_COOL = new Map();
   const KEY = () => String(process.env.GEMINI_API_KEY || '').trim();
   const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   // VAQT CHEGARALARI: hech bir so'rov ilovani "qotirib" qo'ymasin (504 bo'lmasin)
@@ -349,6 +351,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     }
     try { await streamTurn({ system_instruction: { parts: [{ text: 'test' }] }, contents: [{ role: 'user', parts: [{ text: 'salom' }] }], tools: TOOLS, generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }, () => {}); out.xalilboy = 'ISHLAYAPTI (' + MODEL() + ')'; } catch (e) { out.xalilboy = 'XATO: ' + String(e.message).slice(0, 200); }
     try { const w = await webSearchRaw({ query: 'Toshkent ob-havo bugun' }); out.internet = w.summary ? 'ISHLAYAPTI' : 'bo‘sh'; } catch (e) { out.internet = 'bepul tarifda yopiq — Xalilboy o‘z bilimidan javob beradi (' + String(e.message).slice(0, 80) + ')'; }
+    for (const m of TTS_MODELS()) { try { const r = await tfetch(BASE + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() }, body: JSON.stringify({ contents: [{ parts: [{ text: 'Say: Salom' }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Charon' } } } } }) }, 20000); const d = await r.json().catch(() => ({})); clearTimeout(r._tm); out['ovoz ' + m] = r.ok ? 'ISHLAYAPTI' : 'XATO: ' + String(d.error && d.error.message || r.status).slice(0, 120); } catch (e) { out['ovoz ' + m] = 'XATO: ' + String(e.message).slice(0, 80); } }
     return out;
   }
 
@@ -356,6 +359,37 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   async function handle2(req, user, isAdmin, send, res) {
     if (req.query.aidiag != null) return send(200, await diag());
     // Lenta uchun kunlik kontent (hamma uchun bir xil, CDN keshlaydi)
+    // OVOZ: Gemini TTS (bepul tarif) — Jarvisdek xotirjam erkak ovozi, o'zbekcha ham. WAV qaytaradi.
+    if (req.query.aitts != null) {
+      if (req.method !== 'POST') return send(405, { error: 'POST' });
+      if (!user) return send(401, { error: 'Telegram' });
+      if (!KEY()) return send(503, { error: 'tts yo‘q' });
+      if (!isAdmin && limited('tts' + user.id)) return send(429, { error: 'ko‘p' });
+      const text = String((req.body || {}).text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+      if (!text) return send(400, { error: 'bo‘sh' });
+      const hit = TTS_C.get(text); if (hit) { res.setHeader('Content-Type', 'audio/wav'); res.setHeader('Cache-Control', 'private, max-age=86400'); res.status(200); return res.end(hit); }
+      ALS.getStore().until = Date.now() + 40000;
+      const lang = /[а-яё]/i.test(text) ? 'rus' : 'o‘zbek';
+      const prompt = 'Read this aloud in ' + (lang === 'rus' ? 'Russian' : 'Uzbek') + ' like J.A.R.V.I.S. from Iron Man: calm, confident, warm, slightly witty, clear diction, natural pace. Text: ' + text;
+      let pcm = null, last;
+      for (const m of TTS_MODELS()) {
+        if (TTS_COOL.get(m) > Date.now()) continue;
+        try {
+          const r = await tfetch(BASE + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: process.env.TTS_VOICE || 'Charon' } } } } }) }, 25000);
+          const d = await r.json().catch(() => ({})); clearTimeout(r._tm);
+          if (!r.ok) throw new Error((d.error && d.error.message) || 'TTS ' + r.status);
+          const part = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).find(x => x.inlineData || x.inline_data);
+          const b64 = part && (part.inlineData || part.inline_data).data; if (!b64) throw new Error('audio yo‘q');
+          pcm = Buffer.from(b64, 'base64'); break;
+        } catch (e) { last = e; TTS_COOL.set(m, Date.now() + (/quota|exceeded|429/i.test(e.message) ? 36e5 : /not found|no longer/i.test(e.message) ? 864e5 : 6e4)); }
+      }
+      if (!pcm) return send(503, { error: 'tts: ' + String(last && last.message || '').slice(0, 120) });
+      const h = Buffer.alloc(44), sr = 24000; // 16-bit mono PCM → WAV sarlavha
+      h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(sr, 24); h.writeUInt32LE(sr * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+      const wav = Buffer.concat([h, pcm]); if (TTS_C.size > 60) TTS_C.clear(); TTS_C.set(text, wav);
+      res.setHeader('Content-Type', 'audio/wav'); res.setHeader('Cache-Control', 'private, max-age=86400'); res.status(200); return res.end(wav);
+    }
     if (req.query.aidaily != null) {
       ALS.getStore().until = Date.now() + 40000;
       const SCN = require('./_scenarios');

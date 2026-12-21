@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>SYNAPSE — Creator & Brand Network</title>
@@ -4900,6 +4900,7 @@ html{scroll-behavior:smooth}
 #xai.speak .xo{animation:xoTalk .5s ease-in-out infinite alternate}@keyframes xoTalk{from{transform:scale(1)}to{transform:scale(1.06)}}
 .xm.a{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}.xm.u{box-shadow:0 10px 30px -16px rgba(201,160,80,.5)}
 .xact button{display:inline-grid;place-items:center;width:34px;height:30px;padding:0!important;color:var(--muted)}.xact button .sv{width:16px;height:16px}
+#xaVoice{display:inline-grid;place-items:center}#xaVoice .sv{width:18px;height:18px}#xaVoice.on{background:rgba(243,220,160,.2);border-color:rgba(243,220,160,.6);color:#f3dca0;box-shadow:0 0 18px rgba(243,220,160,.35)}
 </style>
 <script>
 (function () {
@@ -4934,7 +4935,8 @@ html{scroll-behavior:smooth}
   };
 
   // ---------- XALILBOY ----------
-  const XA = { msgs: [], busy: false, rec: null, ctl: null, img: null, deep: false };
+  const XA = { msgs: [], busy: false, rec: null, ctl: null, img: null, deep: false, voice: false };
+  try { XA.voice = localStorage.getItem('xai_voice') === '1'; } catch (e) {}
   try { XA.msgs = JSON.parse(localStorage.getItem('xai2') || '[]').slice(-40); XA.deep = localStorage.getItem('xai_deep') === '1'; } catch (e) {}
   const save = () => { try { localStorage.setItem('xai2', JSON.stringify(XA.msgs.slice(-40))); } catch (e) {} };
   const orb = cls => '<div class="' + cls + '"><i class="xo-ring"></i><i class="xo-ring b"></i><div class="xo"></div></div>';
@@ -4985,7 +4987,7 @@ html{scroll-behavior:smooth}
   function build() {
     if ($('xai')) return;
     const o = document.createElement('div'); o.id = 'xai';
-    o.innerHTML = '<div class="xa-top"><button type="button" id="xaNew">＋ ' + esc(L('Yangi', 'Новый', 'New')) + '</button><b>XALILBOY</b><div style="display:flex;gap:6px"><button type="button" id="xaDeep" title="deep">🧠</button><button type="button" id="xaX">✕</button></div></div>' +
+    o.innerHTML = '<div class="xa-top"><button type="button" id="xaNew">＋ ' + esc(L('Yangi', 'Новый', 'New')) + '</button><b>XALILBOY</b><div style="display:flex;gap:6px"><button type="button" id="xaVoice" title="Jarvis" class="' + (XA.voice ? 'on' : '') + '">' + icon('speaker') + '</button><button type="button" id="xaDeep" title="deep">🧠</button><button type="button" id="xaX">✕</button></div></div>' +
       '<div class="xa-hero">' + orb('xa-orb') + '<div class="xa-st" id="xaSt"></div><div class="xa-hello" id="xaHi"></div></div>' +
       '<div class="xa-msgs" id="xaM"></div><div class="xa-chips" id="xaC">' + chips() + '</div>' +
       '<div class="xa-att" id="xaAtt" style="display:none"></div>' +
@@ -4994,6 +4996,7 @@ html{scroll-behavior:smooth}
     document.body.appendChild(o);
     $('xaX').onclick = close;
     $('xaNew').onclick = () => { if (XA.ctl) XA.ctl.abort(); XA.msgs = []; save(); paint(); };
+    $('xaVoice').onclick = () => { XA.voice = !XA.voice; try { localStorage.setItem('xai_voice', XA.voice ? '1' : '0'); } catch (e) {} $('xaVoice').classList.toggle('on', XA.voice); if (!XA.voice) { stopVoice(); state(''); } toast(XA.voice ? L('🔊 Jarvis rejimi: har bir javobni ovoz bilan aytaman', '🔊 Режим Джарвиса: озвучиваю каждый ответ', '🔊 Jarvis mode on') : L('Ovozli rejim o‘chdi', 'Озвучка выключена', 'Voice off')); };
     $('xaDeep').onclick = () => { XA.deep = !XA.deep; try { localStorage.setItem('xai_deep', XA.deep ? '1' : '0'); } catch (e) {} $('xaDeep').classList.toggle('on', XA.deep); state(''); toast(XA.deep ? L('🧠 Chuqur o‘ylash yoqildi: javoblar sekinroq, lekin aqlliroq', '🧠 Глубокое мышление включено', '🧠 Deep thinking on') : L('⚡ Tez rejim', '⚡ Быстрый режим', '⚡ Fast mode')); };
     $('xaDeep').classList.toggle('on', XA.deep);
     $('xaS').onclick = () => { if (XA.busy) { if (XA.ctl) XA.ctl.abort(); return; } const v = $('xaT').value.trim(); if (v || XA.img) { $('xaT').value = ''; grow(); ask(v); } };
@@ -5066,10 +5069,36 @@ html{scroll-behavior:smooth}
     const uz = voiceOf('uz'); if (uz) return { v: uz, lang: uz.lang, text: txt };
     return { v: voiceOf('ru'), lang: 'ru-RU', text: uz2ru(txt).replace(/[ўЎ]/g, 'о').replace(/[қҚ]/g, 'к').replace(/[ғҒ]/g, 'г').replace(/[ҳҲ]/g, 'х') };
   }
-  function speak(i) {
-    if (!window.speechSynthesis) { toast(L('Bu qurilmada ovozli o‘qish yo‘q', 'Озвучка недоступна', 'Speech not available')); return; }
+  // Jarvis ovozi: avval Gemini neyron ovozi (server), bo'lmasa — qurilma ovozi
+  XA.au = null; XA.cache = {};
+  // iPhone/Telegram: ovozni faqat bosishdan keyin ruxsat beradi — bitta audio elementni birinchi bosishda "ochib" qo'yamiz
+  const SIL = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+  XA.el = new Audio(); XA.el.preload = 'auto';
+  document.addEventListener('click', e => { if (XA.unlocked || !e.target.closest('#xai')) return; XA.unlocked = true; try { XA.el.src = SIL; XA.el.play().catch(() => {}); } catch (x) {} }, true);
+  function stopVoice() { try { if (XA.au) { XA.au.onended = XA.au.onerror = null; XA.au.pause(); XA.au = null; } } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} XA.say = null; }
+  async function speak(i) {
     const m = XA.msgs[i]; if (!m) return;
-    if (speechSynthesis.speaking && XA.say === i) { speechSynthesis.cancel(); XA.say = null; state(''); paint(); return; }
+    if (XA.say === i) { stopVoice(); state(''); paint(); return; }
+    stopVoice(); XA.say = i; state('think', L('ovoz tayyorlanmoqda…', 'готовлю голос…', 'preparing voice…')); paint();
+    const txt = plain(m.text).slice(0, 600);
+    try {
+      let url = XA.cache[txt];
+      if (!url) {
+        const r = await fetch('/api/posts?aitts=1', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData || '' }, body: JSON.stringify({ text: txt }) });
+        if (!r.ok || !/audio/.test(r.headers.get('content-type') || '')) throw new Error('tts');
+        url = XA.cache[txt] = URL.createObjectURL(await r.blob());
+      }
+      if (XA.say !== i) return;
+      const a = XA.el; a.onplay = a.onended = a.onerror = null; a.src = url; XA.au = a;
+      a.onplay = () => { state('speak', L('gapiryapman…', 'говорю…', 'speaking…')); paint(); };
+      a.onended = a.onerror = () => { if (XA.au === a) { XA.au = null; XA.say = null; state(''); paint(); } };
+      await a.play(); return;
+    } catch (e) { if (XA.say !== i) return; }
+    deviceSpeak(i);
+  }
+  function deviceSpeak(i) {
+    if (!window.speechSynthesis) { XA.say = null; state(''); paint(); toast(L('Bu qurilmada ovozli o‘qish yo‘q', 'Озвучка недоступна', 'Speech not available')); return; }
+    const m = XA.msgs[i]; if (!m) return;
     speechSynthesis.cancel();
     const pl = voicePlan(plain(m.text).slice(0, 1200)), u = new SpeechSynthesisUtterance(pl.text);
     u.lang = pl.lang; if (pl.v) u.voice = pl.v;
@@ -5121,7 +5150,7 @@ html{scroll-behavior:smooth}
     $('xaM').scrollTop = 1e6;
   }
   function open(q) { build(); paint(); state(''); document.body.classList.add('xai-on'); requestAnimationFrame(() => $('xai').classList.add('open')); try { haptic(); } catch (e) {} try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {} if (q) setTimeout(() => ask(q), 350); }
-  function close() { const o = $('xai'); if (!o) return; if (XA.rec) stopRec(true); o.classList.remove('open'); document.body.classList.remove('xai-on'); }
+  function close() { const o = $('xai'); if (!o) return; if (XA.rec) stopRec(true); stopVoice(); o.classList.remove('open'); document.body.classList.remove('xai-on'); }
   window.openXai = open; window.closeXai = close;
   try { if (tgApp && tgApp.BackButton) tgApp.BackButton.onClick(() => { if (document.body.classList.contains('xai-on')) close(); }); } catch (e) {}
 
@@ -5139,7 +5168,7 @@ html{scroll-behavior:smooth}
     const el = document.createElement('div'); el.className = 'xm a'; el.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; $('xaM').appendChild(el); $('xaM').scrollTop = 1e6;
     state('think');
     const m = { role: 'a', text: '', people: null, src: null, open: null };
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (x) {}
+    stopVoice();
     let err = '', raf = 0;
     const draw = () => { raf = 0; el.innerHTML = (m.text ? md(m.text) : '<span class="dots"><i></i><i></i><i></i></span>') + extras(m) + '<span class="xcur"></span>'; const box = $('xaM'); if (box.scrollHeight - box.scrollTop - box.clientHeight < 160) box.scrollTop = 1e6; };
     const onEv = e => {
@@ -5169,7 +5198,7 @@ html{scroll-behavior:smooth}
     save(); XA.busy = false; $('xaS').textContent = '➤'; $('xaS').classList.remove('stop'); state(''); paint();
     try { haptic(); } catch (e) {}
     if (m.open && !err) setTimeout(() => { if (document.body.classList.contains('xai-on')) go(m.open); }, 1500);
-    else if (opt.audio && !err && m.text) speak(XA.msgs.length - 1); // ovoz bilan so'raldi — ovoz bilan javob
+    else if ((opt.audio || XA.voice) && !err && m.text) speak(XA.msgs.length - 1); // ovoz bilan so'raldi yoki Jarvis rejimi — ovoz bilan javob
   }
   // ---------- OVOZ: yozib olish → 16 kHz WAV ----------
   async function toggleRec() { if (XA.rec) stopRec(false); else startRec(); }
