@@ -120,11 +120,11 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   const STOP = new Set(['kerak', 'top', 'topib', 'ber', 'menga', 'bor', 'mi', 'qidir', 'kim', 'yaxshi', 'eng', 'uchun', 'va', 'bilan', 'kerakli', 'odam', 'odamlar', 'mutaxassis', 'ijrochi', 'shahrida', 'shahar', 'dan', 'da']);
   const words = q => lc(q).split(/[^a-z0-9'а-я]+/).filter(w => w.length > 1 && !STOP.has(w));
   async function findPeople({ query, city }) {
-    const rows = await db('profiles?select=user_id,name,username,kind,specialties,city,bio,verified,founder,approved,rating_sum,rating_n,deals_done&hidden=eq.false&order=created_at.desc&limit=1000')
+    const rows = await db('profiles?select=user_id,name,username,kind,specialties,city,bio,details,verified,founder,approved,rating_sum,rating_n,deals_done&hidden=eq.false&order=created_at.desc&limit=1000')
       .catch(() => db('profiles?select=user_id,name,kind,specialties,city,bio,verified,founder,approved&hidden=eq.false&order=created_at.desc&limit=1000').catch(() => []));
     const q = words(query), c = lc(city);
     const res = rows.filter(p => p.approved !== false).map(p => {
-      const spec = lc((p.specialties || []).join(' ') + ' ' + p.kind), name = lc(p.name + ' ' + (p.username || '')), all = spec + ' ' + name + ' ' + lc(p.city) + ' ' + lc(p.bio);
+      const spec = lc((p.specialties || []).join(' ') + ' ' + p.kind), name = lc(p.name + ' ' + (p.username || '')), all = spec + ' ' + name + ' ' + lc(p.city) + ' ' + lc(p.bio) + ' ' + lc(p.details ? JSON.stringify(p.details) : '');
       let s = 0;
       for (const w of q) { if (hit(spec, w)) s += 3; else if (name.includes(w)) s += 3; else if (hit(lc(p.city), w)) s += 1; else if (hit(all, w)) s += 1; }
       if (c) s += hit(lc(p.city), c) ? 2 : -2;

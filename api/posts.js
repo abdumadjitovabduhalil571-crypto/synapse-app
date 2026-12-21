@@ -16,7 +16,7 @@ const GROUPS = {
     items: ['Grafik dizayner', 'Motion-dizayner', 'UI/UX dizayner', 'Logo va brend-dizayner', '3D-dizayner', 'Illyustrator']
   },
   face: {
-    title: 'Brend yuzi', kind: 'face',
+    title: 'Model va bloger', kind: 'face',
     items: ['Model', 'Blogger', 'UGC-kreator', 'Aktyor', 'Diktor', 'Boshlovchi (MC)', 'Brend elchisi']
   },
   art: {
@@ -272,7 +272,7 @@ return async (req, res) => {
         return send(200, { items: items.slice(0, 80) });
       }
 
-      // Profillar ro'yxati (Ijrochilar / Brend yuzi)
+      // Profillar ro'yxati (Ijrochilar / Model va bloger)
       const kind = KINDS.includes(q.kind) ? q.kind : 'specialist';
       if (q.fresh) { cache.delete('rows:' + kind); cache.delete('plans'); }
       else res.setHeader('Cache-Control', 'public, s-maxage=6, stale-while-revalidate=30');
@@ -379,6 +379,16 @@ return async (req, res) => {
           .filter(x => { try { const u = new URL(x.u); return u.protocol === 'https:' && /(^|\.)(instagram\.com|tiktok\.com|youtube\.com|youtu\.be|t\.me|vimeo\.com|drive\.google\.com|behance\.net|dribbble\.com|pinterest\.com)$/.test(u.hostname); } catch (e) { return false; } });
       }
       if (['free', 'busy', 'away'].includes(b.busy)) extra.busy = b.busy;
+      // Yo'nalishga xos tafsilotlar (har bir kasbning o'z anketasi): kichik, tekshirilgan JSON
+      if (b.details && typeof b.details === 'object' && !Array.isArray(b.details)) {
+        const dt = {};
+        for (const [k, v] of Object.entries(b.details).slice(0, 12)) {
+          if (!/^[a-z]{2,12}$/.test(k)) continue;
+          if (Array.isArray(v)) { const arr = [...new Set(v.map(x => clean(x, 40).slice(0, 40)).filter(Boolean))].slice(0, 8); if (arr.length) dt[k] = arr; }
+          else { const t = clean(v, 120).slice(0, 120); if (t) dt[k] = t; }
+        }
+        extra.details = dt;
+      }
       // Ijtimoiy tarmoqlar: brend bir bosishda ko'radi (faqat username, havola emas)
       if (b.socials && typeof b.socials === 'object') {
         const h = (v, re) => { let s = String(v || '').trim().replace(/^https?:\/\/(www\.|m\.)?(instagram\.com|tiktok\.com|youtube\.com|t\.me|telegram\.me)\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, ''); return re.test(s) ? s : ''; };
@@ -392,7 +402,7 @@ return async (req, res) => {
       if (PST.includes(b.pstatus) || b.pstatus === '') extra.pstatus = b.pstatus || null; // maxsus belgi hammaga ochiq
       if (Object.keys(extra).length) Object.assign(data, extra);
       // SQL hali ishga tushmagan bo'lsa (ustun yo'q), profil baribir saqlanadi
-      const noCol = e => /avatar_cfg|mediakit|packages|videos|busy|founder|approved|socials|pstatus|tg_premium|column/i.test(String(e && e.message));
+      const noCol = e => /details|avatar_cfg|mediakit|packages|videos|busy|founder|approved|socials|pstatus|tg_premium|column/i.test(String(e && e.message));
       const dropExtra = () => { Object.keys(extra).forEach(k => delete data[k]); delete data.founder; delete data.approved; delete data.tg_premium; };
       if (old) {
         await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username })).catch(async e => {
@@ -798,24 +808,24 @@ async function cannotBuy(userId, product, postId) {
 const appUrl = () => String(process.env.APP_URL || 'https://synapse-app-fp1y.vercel.app').trim().replace(/\/+$/, '');
 const BOT = {
   uz: {
-    open: '🚀 SYNAPSE ni ochish', share: '📣 Do‘stlarga ulashish', shareText: 'SYNAPSE: brend, mutaxassis, brend yuzi va rassomlar bozori',
-    start: 'Salom{name}! 👋\nSYNAPSE: brend, mutaxassis, brend yuzi va rassomlarni birlashtiruvchi onlayn bozor.\n\n⭐ Brend yuzi · 📈 SMM · 🎬 Mobilograf · 🖌 Dizayn · 🎨 Rassomlar\n\nBoshlash uchun pastdagi tugmani bosing 👇',
+    open: '🚀 SYNAPSE ni ochish', share: '📣 Do‘stlarga ulashish', shareText: 'SYNAPSE: brend, mutaxassis, model va bloger va rassomlar bozori',
+    start: 'Salom{name}! 👋\nSYNAPSE: brend, mutaxassis, model va bloger va rassomlarni birlashtiruvchi onlayn bozor.\n\n⭐ Model va bloger · 📈 SMM · 🎬 Mobilograf · 🖌 Dizayn · 🎨 Rassomlar\n\nBoshlash uchun pastdagi tugmani bosing 👇',
     help: 'Yordam ℹ️\n\n1) E’lon berish: ilovada «E’lon» → yo‘nalish tanlang → shablonni to‘ldiring.\n2) Profil: «Kabinet» → profil yarating va portfolio qo‘shing.\n3) Rasmlar avtomatik kichraytiriladi, tiniqligi saqlanadi.\n4) Uchqun (VIP), Parvoz va Cho‘qqi: «Tariflar» bo‘limi.\n5) Telegram sozlamalarida @username o‘rnatilgan bo‘lishi kerak.\n\nMuammo bo‘lsa: /paysupport muammo matni\nShartlar: /terms',
     terms: 'Shartlar: VIP e’lonni lentada yuqoriga chiqaradi. Parvoz va Cho‘qqi 30 kun amal qiladi, avtomatik uzaytirilmaydi. Xizmat yoqilmasa, pul qaytariladi. SYNAPSE e’lon egalari o‘rtasidagi bitimga kafil emas. Yordam: /paysupport',
     supportAsk: 'Muammoni shunday yozing:\n/paysupport muammo matni', supportSent: 'So‘rovingiz adminga yuborildi ✅',
     unknown: 'Buyruqlar: /help — yordam, /terms — shartlar. Ilovani pastdagi tugma orqali oching 👇'
   },
   ru: {
-    open: '🚀 Открыть SYNAPSE', share: '📣 Поделиться с друзьями', shareText: 'SYNAPSE: площадка брендов, специалистов, лиц бренда и художников',
-    start: 'Привет{name}! 👋\nSYNAPSE — онлайн-площадка для брендов, специалистов, лиц бренда и художников.\n\n⭐ Лицо бренда · 📈 SMM · 🎬 Мобилограф · 🖌 Дизайн · 🎨 Художники\n\nНажмите кнопку ниже, чтобы начать 👇',
+    open: '🚀 Открыть SYNAPSE', share: '📣 Поделиться с друзьями', shareText: 'SYNAPSE: площадка брендов, специалистов, моделей и блогеров и художников',
+    start: 'Привет{name}! 👋\nSYNAPSE — онлайн-площадка для брендов, специалистов, моделей и блогеров и художников.\n\n⭐ Модель и блогер · 📈 SMM · 🎬 Мобилограф · 🖌 Дизайн · 🎨 Художники\n\nНажмите кнопку ниже, чтобы начать 👇',
     help: 'Помощь ℹ️\n\n1) Объявление: в приложении «Объявл.» → выберите направление → заполните шаблон.\n2) Профиль: «Кабинет» → создайте профиль и добавьте портфолио.\n3) Фото сжимаются автоматически, чёткость сохраняется.\n4) Uchqun (VIP), Parvoz и Cho‘qqi: раздел «Тарифы».\n5) В настройках Telegram должен быть задан @username.\n\nЕсли проблема: /paysupport текст проблемы\nУсловия: /terms',
     terms: 'Условия: VIP поднимает объявление в ленте. Parvoz и Cho‘qqi действуют 30 дней и не продлеваются автоматически. Если услугу не удалось включить, деньги возвращаются. SYNAPSE не гарантирует сделки между пользователями. Помощь: /paysupport',
     supportAsk: 'Опишите проблему так:\n/paysupport текст проблемы', supportSent: 'Ваш запрос отправлен администратору ✅',
     unknown: 'Команды: /help — помощь, /terms — условия. Откройте приложение кнопкой ниже 👇'
   },
   en: {
-    open: '🚀 Open SYNAPSE', share: '📣 Share with friends', shareText: 'SYNAPSE: a marketplace for brands, specialists, brand faces and artists',
-    start: 'Hi{name}! 👋\nSYNAPSE is an online marketplace that connects brands, specialists, brand faces and artists.\n\n⭐ Brand face · 📈 SMM · 🎬 Mobile video · 🖌 Design · 🎨 Artists\n\nTap the button below to start 👇',
+    open: '🚀 Open SYNAPSE', share: '📣 Share with friends', shareText: 'SYNAPSE: a marketplace for brands, specialists, models & bloggers and artists',
+    start: 'Hi{name}! 👋\nSYNAPSE is an online marketplace that connects brands, specialists, models & bloggers and artists.\n\n⭐ Model & blogger · 📈 SMM · 🎬 Mobile video · 🖌 Design · 🎨 Artists\n\nTap the button below to start 👇',
     help: 'Help ℹ️\n\n1) Post: in the app open “Post” → pick a category → fill in the template.\n2) Profile: “Account” → create a profile and add a portfolio.\n3) Images are resized automatically and stay sharp.\n4) Uchqun (VIP), Parvoz and Cho‘qqi: the “Plans” section.\n5) A Telegram @username must be set in your Telegram settings.\n\nProblem? /paysupport your message\nTerms: /terms',
     terms: 'Terms: VIP moves a post to the top of the feed. Parvoz and Cho‘qqi last 30 days and do not renew automatically. If a service cannot be activated, you are refunded. SYNAPSE does not guarantee deals between users. Help: /paysupport',
     supportAsk: 'Describe the problem like this:\n/paysupport your message', supportSent: 'Your request was sent to the admin ✅',
