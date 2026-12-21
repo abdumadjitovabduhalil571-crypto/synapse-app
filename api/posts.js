@@ -188,7 +188,7 @@ return async (req, res) => {
     if (req.method === 'GET') {
       if (q.meta) {
         res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
-        const ig = String(process.env.INSTAGRAM || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+        const ig = String(process.env.INSTAGRAM || 'synapseappuz').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
         return send(200, { groups: meta.GROUPS, feedCats: meta.FEED_CATS, worksLimit: meta.WORKS_LIMIT, instagram: /^[A-Za-z0-9._]{2,30}$/.test(ig) ? ig : '' });
       }
 
