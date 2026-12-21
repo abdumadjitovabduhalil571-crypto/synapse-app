@@ -1800,7 +1800,7 @@ function coffeeIntro() {
 // konfetti: 1 soniya, 60 ta zarracha, keyin o'zi o'chadi
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = document.createElement('canvas'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), w = innerWidth, h = innerHeight, dp = Math.min(3, devicePixelRatio || 1); c.width = w * dp; c.height = h * dp; x.scale(dp, dp);
   c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:300'; document.body.appendChild(c);
   const cols = ['#e8c987', '#ffffff', '#7ee2b8', '#ff8a8a', '#8ab4ff'];
   const P = [...Array(60)].map(() => ({ x: w / 2, y: h * 0.6, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 14 - 6, r: Math.random() * 6 + 3, c: cols[Math.random() * 5 | 0], a: Math.random() * 6 }));
@@ -3052,7 +3052,7 @@ const PREV = {
   raf: 0, playing: false, t0: 0, off: 0, x: null,
   start(x) {
     this.stop(); this.x = x; this.off = 0; const cv = $('prevCv'); if (!cv) return;
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1), w = cv.clientWidth || 300; cv.width = w * dpr; cv.height = w * 16 / 9 * dpr;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth || 300; cv.width = w * dpr; cv.height = w * 16 / 9 * dpr;
     this.ctx = cv.getContext('2d'); this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.w = w; this.h = w * 16 / 9;
     this.shots = x.shots.map(s => { const [a, b] = s.t.split('–').map(v => { const [m, q] = v.split(':'); return +m * 60 + +q; }); return { ...s, a, b }; });
     this.play();
@@ -4586,7 +4586,7 @@ body.sheet-on #xb,body.xai-on #xb,body.xb-hide #xb{transform:scale(0);opacity:0;
 .dl-tags span{padding:6px 10px;border-radius:12px;background:rgba(159,211,255,.1);color:#9fd3ff;font:700 12px var(--sans,sans-serif)}
 .dl-tip{background:radial-gradient(120% 140% at 100% 0,rgba(243,217,155,.22),rgba(255,255,255,.02) 55%),radial-gradient(80% 80% at 0 100%,rgba(159,211,255,.08),transparent 60%)}
 /* silliq paydo bo'lish */
-.rv{opacity:0;transform:translateY(18px) scale(.975);filter:blur(5px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.34,1.4,.5,1),filter .6s ease}
+.rv{opacity:0;transform:translateY(14px) scale(.985);transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.34,1.4,.5,1)}
 .rv.in{opacity:1;transform:none;filter:none}
 /* bosilganda suv yuzasidek egilish */
 .dl-tip,.dl-idea,.dl-scen,.dl-ask,.ai4 button,.xh button,.xp,.mp,#feedList .card{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,opacity .7s,filter .6s}
@@ -4782,7 +4782,7 @@ html{scroll-behavior:smooth}
     XA.ctl = new AbortController(); const tm = setTimeout(() => XA.ctl && XA.ctl.abort(), 90000);
     try {
       const r = await fetch('/api/posts?ai=1', { method: 'POST', signal: XA.ctl.signal, headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData }, body: JSON.stringify({ text: text || '', image: img ? { b64: img.b64 } : null, audio: opt.audio || null, messages: history, name: uname(), tab: S.tab, deep: XA.deep }) });
-      if (!/event-stream/.test(r.headers.get('content-type') || '')) { const d = await r.json().catch(() => ({})); err = d.error || 'Xato ' + r.status; }
+      if (!/event-stream/.test(r.headers.get('content-type') || '')) { const d = await r.json().catch(() => ({})); err = d.error || (r.status === 504 || r.status === 502 ? 'Xalilboy javobi kechikdi — yana bir bor yozing' : 'Xato ' + r.status); }
       else {
         const parse = chunk => { buf += chunk; let i; while ((i = buf.indexOf('\n\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2); if (line.startsWith('data:')) { try { onEv(JSON.parse(line.slice(5))); } catch (x) {} } } };
         let buf = '';
@@ -4890,6 +4890,8 @@ html{scroll-behavior:smooth}
   function reveal(root) {
     if (!IO) { root.querySelectorAll('.rv').forEach(el => el.classList.add('in')); return; }
     let k = 0; root.querySelectorAll('.rv:not(.in)').forEach(el => { el.style.transitionDelay = Math.min(k++ * 45, 270) + 'ms'; IO.observe(el); });
+    // kafolat: biror sabab bilan animatsiya ishga tushmasa ham, 2 soniyadan keyin hammasi ko'rinadi
+    setTimeout(() => root.querySelectorAll('.rv:not(.in)').forEach(el => { el.style.transitionDelay = '0ms'; el.classList.add('in'); }), 2000);
   }
   if (IO && window.MutationObserver) {
     const watch = id => { const el = document.getElementById(id); if (!el || el.dataset.mo) return; el.dataset.mo = 1; new MutationObserver(() => { el.querySelectorAll(':scope > .card, :scope > div > .card, :scope > .mp, .hs > .mp').forEach(c => { if (!c.classList.contains('rv')) c.classList.add('rv'); }); reveal(el); }).observe(el, { childList: true }); };
