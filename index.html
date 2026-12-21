@@ -1915,6 +1915,7 @@ function renderHome() {
   } else {
     h += '<div class="card"><div class="title">' + esc(t('first')) + '</div><div class="desc">' + esc(t('first_d')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="me">' + esc(t('create_profile')) + '</button></div>';
   }
+  { const ib = $('igBan'); if (ib && !ib.innerHTML) ib.innerHTML = igBanner(); }
   $('homeRows').innerHTML = creatorBlock() + topBlock() + h + newsBlock();
   applyRole();
 }
