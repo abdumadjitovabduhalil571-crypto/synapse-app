@@ -2272,7 +2272,8 @@ async function openProfile(id) {
         <div class="pills" style="margin-bottom:12px">${p.specialties.map(x => '<span class="tag cat">' + esc(cat(x)) + '</span>').join('')}</div>
         ${line(t('f_city2'), p.city)}${line(t('f_exp'), p.experience)}${line(isArt ? t('f_from_art') : t('f_from'), p.price_from)}${line(t('f_params'), p.params)}${socBlock(p)}${line(t('f_links'), p.links)}
         <div class="desc" style="margin-top:10px;white-space:pre-wrap">${esc(p.bio)}</div>
-        ${d.mine ? '<div class="hint">' + esc(t('mine_hint')) + '</div>' : '<button type="button" class="key gold btn block" data-act="chat-user" data-id="' + Number(p.user_id) + '">' + ic('chat', 'sv xs') + ' ' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button><div class="pv-sec"><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(p.username) + '">' + ic('tg', 'sv xs') + ' Telegram</button><button type="button" class="key btn sm" data-act="share-profile" data-id="' + Number(p.user_id) + '">' + ic('link', 'sv xs') + ' ' + esc(L3('Havola', 'Ссылка', 'Link')) + '</button><button type="button" class="key btn sm fav-b ' + (favPGet().some(x => x.id === Number(p.user_id)) ? 'on' : '') + '" data-act="fav-p" data-id="' + Number(p.user_id) + '" data-n="' + esc(p.name) + '" data-s="' + esc((p.specialties || [])[0] || '') + '">' + (favPGet().some(x => x.id === Number(p.user_id)) ? '♥ ' : '♡ ') + esc(L3('Saqlash', 'Сохранить', 'Save')) + '</button></div>'}
+        ${!d.mine && Array.isArray(p.packages) && p.packages.length ? '<button type="button" class="key gold btn block hire-b" data-act="hire">' + ic('kit', 'sv xs') + ' ' + esc(L3('Ishga olish', 'Нанять', 'Hire')) + ' — ' + esc(somX(Math.min(...p.packages.map(x => x.p)))) + esc(L3(' dan', ' от', '+')) + '</button>' : ''}
+        ${d.mine ? '<div class="hint">' + esc(t('mine_hint')) + '</div>' : '<button type="button" class="key ' + (Array.isArray(p.packages) && p.packages.length ? '' : 'gold ') + 'btn block" data-act="chat-user" data-id="' + Number(p.user_id) + '">' + ic('chat', 'sv xs') + ' ' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button><div class="pv-sec"><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(p.username) + '">' + ic('tg', 'sv xs') + ' Telegram</button><button type="button" class="key btn sm" data-act="share-profile" data-id="' + Number(p.user_id) + '">' + ic('link', 'sv xs') + ' ' + esc(L3('Havola', 'Ссылка', 'Link')) + '</button><button type="button" class="key btn sm fav-b ' + (favPGet().some(x => x.id === Number(p.user_id)) ? 'on' : '') + '" data-act="fav-p" data-id="' + Number(p.user_id) + '" data-n="' + esc(p.name) + '" data-s="' + esc((p.specialties || [])[0] || '') + '">' + (favPGet().some(x => x.id === Number(p.user_id)) ? '♥ ' : '♡ ') + esc(L3('Saqlash', 'Сохранить', 'Save')) + '</button></div>'}
       </div>
       ${pkView(p, d.mine)}
       ${vdView(p)}
@@ -3058,6 +3059,7 @@ const A = {
     el.classList.toggle('on', i < 0); haptic(); regRefresh();
   },
   lesson: el => lessonSheet(Number(el.dataset.v)),
+  hire: () => { const r = document.querySelector('#sheet .pk-row'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse'); } },
   'fav-i': (el, ev) => { if (ev) ev.stopPropagation(); const id = Number(el.dataset.id); if (FAV.has(id)) FAV.delete(id); else FAV.add(id); saveFav(); el.classList.toggle('on', FAV.has(id)); haptic(); if (FAV.has(id)) toast('♥ ' + L3('Saqlandi', 'Сохранено', 'Saved')); },
   'feed-filt': () => { const f = $('feedFilt'); if (f) f.hidden = !f.hidden; },
   'reg-change': () => { if (!S.draft) return; S.draft.reg = ''; if (!S.me.profile) { $('meBody').innerHTML = profileForm(); return; } $('meBody').innerHTML = regPicker(); },
@@ -4225,6 +4227,15 @@ function navSettings() {
     r('coffee', 'coffee', 'Vision Coffee') + r('refresh', 'refresh', L3('Yangilash', 'Обновить', 'Refresh')) +
     '<div class="ns-lang">' + LANGS.map((l, i) => '<button type="button" class="' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('') + '</div></div>';
 }
+// --- Profil tayyorligi: 100% bo'lsa brendlar ko'proq yozadi ---
+function readyCard() {
+  const p = S.me && S.me.profile; if (!p) return '';
+  const keep = S.draft; resetDraft(); const d = S.draft; d.reg = regOf(p); S.draft = keep;
+  const L = regChecks(d, p), ok = L.filter(x => x[1]).length, pct = Math.round(ok / L.length * 100), miss = L.filter(x => !x[1]);
+  if (pct >= 100) return '<div class="rd-c done"><span>' + icon('ai') + '</span><div><b>' + esc(L3('Profil 100% tayyor', 'Профиль готов на 100%', 'Profile 100% ready')) + '</b><small>' + esc(L3('Brendlar sizni qidiruvda birinchi ko‘radi', 'Бренды видят вас первыми', 'Brands see you first')) + '</small></div></div>';
+  return '<div class="rd-c"><div class="rd-t"><b>' + esc(L3('Profil tayyorligi', 'Готовность профиля', 'Profile readiness')) + ' · ' + pct + '%</b><button type="button" class="key gold btn sm" data-act="me-tab" data-v="profile">' + esc(L3('To‘ldirish', 'Заполнить', 'Complete')) + '</button></div>' +
+    '<div class="reg-bar"><i style="width:' + pct + '%"></i></div><small>' + esc(L3('Qolgani: ', 'Осталось: ', 'Missing: ') + miss.slice(0, 4).map(x => x[0]).join(', ') + (miss.length > 4 ? '…' : '')) + '</small></div>';
+}
 // --- Kabinet asboblari ---
 function meTools() {
   if (S.me && !S.me.profile) return ''; // yangi foydalanuvchi: avval faqat ro'yxatdan o'tish
@@ -4232,7 +4243,7 @@ function meTools() {
   const grp = (title, tiles) => '<div class="me-g"><div class="me-gh">' + esc(title) + '</div><div class="me-tools">' + tiles + '</div></div>';
   const pr = S.me && S.me.profile;
   const wait = pr && pr.approved === false ? '<div class="me-wait">⏳ <div><b>' + esc(L3('Profilingiz tekshiruvda', 'Профиль на проверке', 'Profile under review')) + '</b><small>' + esc(L3('Odatda 1 soatgacha. Tasdiqlangach botga xabar keladi — shu vaqtgacha boshqalar sizni ro‘yxatda ko‘rmaydi.', 'Обычно до 1 часа. После проверки придёт сообщение в боте.', 'Usually under an hour. The bot will notify you.')) + '</small></div></div>' : '';
-  return wait + '<div id="meStats">' + statsCard() + '</div>' +
+  return wait + readyCard() + '<div id="meStats">' + statsCard() + '</div>' +
     grp(L3('Ishim', 'Работа', 'Work'),
       tile('favp', 'heart', L3('Saqlanganlar', 'Сохранённые', 'Saved'), L3('yoqqan kreatorlar', 'понравившиеся', 'liked creators')) +
       tile('alerts', 'bell', L3('Ish qidiruvlari', 'Поиск заказов', 'Job alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs'))) +
@@ -4646,7 +4657,7 @@ Object.assign(A, {
 (async function init() {
   const intro = runIntro();
   if (tgApp) {
-    try { tgApp.ready(); tgApp.expand(); tgApp.setHeaderColor && tgApp.setHeaderColor('#000000'); tgApp.setBackgroundColor && tgApp.setBackgroundColor('#000000'); } catch (e) {}
+    try { tgApp.ready(); tgApp.expand(); try { tgApp.disableVerticalSwipes && tgApp.disableVerticalSwipes(); } catch (x) {} tgApp.setHeaderColor && tgApp.setHeaderColor('#000000'); tgApp.setBackgroundColor && tgApp.setBackgroundColor('#000000'); } catch (e) {}
     S.initData = tgApp.initData || '';
     const u = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
     if (u) S.user = u;
@@ -4945,6 +4956,18 @@ textarea{background:#0c0c0c!important;color:#f7f1df!important;border:1px solid r
 @media (min-width:900px){.nav,.nav[class]{background:#000!important;border-right:1px solid rgba(212,175,55,.15)!important;border-top:0!important}.nav .key.key.on{background:rgba(212,175,55,.12)!important;color:#f7e7bd!important}.ns-lang button{border-radius:6px!important}}
 .st-r,.st.ig .st-r,.st-r.new{background:rgba(212,175,55,.25)!important}
 .dl-tip,.dl-idea,.dl-scen,.ai4 button{background:#0c0c0c!important;border:1px solid rgba(212,175,55,.16)!important;border-radius:4px!important}
+/* Xalilboy: to'liq ekran va silliq ishlash */
+#xai{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:100%;height:var(--tg-viewport-height,100dvh);top:0;bottom:auto!important;overscroll-behavior:contain;contain:layout paint}
+#xai.open{transform:none!important}
+body.xai-on{overflow:hidden!important}
+body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:hidden!important}
+#xaM{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.rd-c{display:flex;flex-direction:column;gap:8px;padding:14px;margin:0 0 12px;border:1px solid rgba(212,175,55,.3);border-radius:4px;background:linear-gradient(135deg,rgba(212,175,55,.1),rgba(0,0,0,0))}
+.rd-c.done{flex-direction:row;align-items:center;gap:12px}.rd-c.done>span{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:linear-gradient(135deg,#d4af37,#f7e7bd)}.rd-c.done>span .sv{stroke:#000;width:22px;height:22px}
+.rd-t{display:flex;align-items:center;justify-content:space-between;gap:10px}.rd-c small{color:var(--muted);font-size:12.5px}.rd-c b{font-size:15px}
+.hire-b{font-weight:800}.pk-row.pulse{animation:pkP 1.2s ease}@keyframes pkP{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 2px #d4af37,0 0 30px rgba(212,175,55,.4)}}
+.thumbs{grid-template-columns:repeat(3,1fr)!important;gap:4px!important;margin:10px 0!important}.thumbs img{aspect-ratio:1;object-fit:cover;width:100%;border-radius:3px}
+.st-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.st-line span{font-size:11.5px;padding:2px 8px;border-radius:4px;background:rgba(212,175,55,.1);color:#e9d48f}
 </style>
 <script>
 (function () {
@@ -5193,7 +5216,7 @@ textarea{background:#0c0c0c!important;color:#f7f1df!important;border:1px solid r
     $('xaM').innerHTML = XA.msgs.map(bubble).join('');
     $('xaM').scrollTop = 1e6;
   }
-  function open(q) { build(); paint(); state(''); document.body.classList.add('xai-on'); requestAnimationFrame(() => $('xai').classList.add('open')); try { haptic(); } catch (e) {} try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {} if (q) setTimeout(() => ask(q), 350); }
+  function open(q) { try { tgApp && tgApp.expand && tgApp.expand(); tgApp && tgApp.disableVerticalSwipes && tgApp.disableVerticalSwipes(); } catch (e) {} build(); paint(); state(''); document.body.classList.add('xai-on'); requestAnimationFrame(() => $('xai').classList.add('open')); try { haptic(); } catch (e) {} try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {} if (q) setTimeout(() => ask(q), 350); }
   function close() { const o = $('xai'); if (!o) return; if (XA.rec) stopRec(true); stopVoice(); o.classList.remove('open'); document.body.classList.remove('xai-on'); }
   window.openXai = open; window.closeXai = close;
   try { if (tgApp && tgApp.BackButton) tgApp.BackButton.onClick(() => { if (document.body.classList.contains('xai-on')) close(); }); } catch (e) {}
@@ -5216,7 +5239,7 @@ textarea{background:#0c0c0c!important;color:#f7f1df!important;border:1px solid r
     let err = '', raf = 0;
     const draw = () => { raf = 0; el.innerHTML = (m.text ? md(m.text) : '<span class="dots"><i></i><i></i><i></i></span>') + extras(m) + '<span class="xcur"></span>'; const box = $('xaM'); if (box.scrollHeight - box.scrollTop - box.clientHeight < 160) box.scrollTop = 1e6; };
     const onEv = e => {
-      if (e.t === 'd') { if (!m.text) state('speak'); m.text += e.v; if (!raf) raf = requestAnimationFrame(draw); }
+      if (e.t === 'd') { if (!m.text) state('speak'); m.text += e.v; if (!raf) raf = setTimeout(() => requestAnimationFrame(draw), 90); }
       else if (e.t === 's') state('think', e.v);
       else if (e.t === 'people') { m.people = e.v; draw(); }
       else if (e.t === 'src') { m.src = e.v; draw(); }
@@ -5236,7 +5259,7 @@ textarea{background:#0c0c0c!important;color:#f7f1df!important;border:1px solid r
         else parse(await r.text());
       }
     } catch (e) { if (e.name === 'AbortError') { if (!m.text) err = L('To‘xtatildi', 'Остановлено', 'Stopped'); } else err = L('Internet bilan bog‘lanib bo‘lmadi', 'Нет соединения', 'Connection failed'); }
-    clearTimeout(tm); XA.ctl = null; if (raf) cancelAnimationFrame(raf);
+    clearTimeout(tm); XA.ctl = null; if (raf) clearTimeout(raf);
     if (err && !m.text) XA.msgs.push({ role: 'a', text: err, err: true });
     else { if (!m.text) m.text = m.open ? L('Mana, ochyapman.', 'Открываю.', 'Opening.') : '…'; XA.msgs.push(m); }
     save(); XA.busy = false; $('xaS').textContent = '➤'; $('xaS').classList.remove('stop'); state(''); paint();

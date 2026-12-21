@@ -780,7 +780,7 @@ async function onAdminButton(q) {
 }
 
 let DEALS_M = null;
-const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl, dbCount }));
+const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl, dbCount, groups: meta.GROUPS }));
 const hookSecret = () => crypto.createHmac('sha256', process.env.BOT_TOKEN.trim()).update('webhook').digest('hex');
 
 async function activeSub(userId) {

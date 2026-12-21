@@ -836,8 +836,11 @@ module.exports = function makeDeals(ctx) {
       });
       if (p.role === 'Brend') {
         const pros = await db('profiles?select=user_id,specialties,city,busy,alert_at&hidden=eq.false&limit=1000').catch(() => []);
-        pros.filter(x => (x.specialties || []).includes(p.cat) && x.busy !== 'away' && String(x.user_id) !== String(p.user_id) && (!p.city || !x.city || String(x.city).toLowerCase().slice(0, 5) === String(p.city).toLowerCase().slice(0, 5)))
-          .forEach(x => { if (!to.has(String(x.user_id)) && (!x.alert_at || Date.now() - new Date(x.alert_at).getTime() > 3 * 36e5)) to.set(String(x.user_id), '💼 Sizga mos yangi ish'); });
+        // Aynan shu kasb + o'sha guruhdagi yaqin kasblar (masalan Mobilograf e'loni → Videograf, Montajchi ham ko'radi)
+        const grp = Object.values(ctx.groups || {}).find(g => (g.items || []).includes(p.cat)), near = new Set(grp ? grp.items : [p.cat]);
+        pros.filter(x => (x.specialties || []).some(sp => near.has(sp)) && x.busy !== 'away' && String(x.user_id) !== String(p.user_id) && (!p.city || !x.city || String(x.city).toLowerCase().slice(0, 5) === String(p.city).toLowerCase().slice(0, 5)))
+          .sort((a, b) => ((b.specialties || []).includes(p.cat) ? 1 : 0) - ((a.specialties || []).includes(p.cat) ? 1 : 0))
+          .forEach(x => { if (!to.has(String(x.user_id)) && (!x.alert_at || Date.now() - new Date(x.alert_at).getTime() > 3 * 36e5)) to.set(String(x.user_id), (x.specialties || []).includes(p.cat) ? '💼 Sizga mos yangi ish' : '💼 Sohangizga yaqin yangi ish'); });
       }
       const off = new Set((await db('notif_prefs?select=user_id&jobs=eq.false&limit=5000').catch(() => [])).map(r => String(r.user_id)));
       let n = 0;
