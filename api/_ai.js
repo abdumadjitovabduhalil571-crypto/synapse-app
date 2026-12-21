@@ -1,12 +1,24 @@
 // XALILBOY — SYNAPSE ichidagi sun'iy intellekt (Google Gemini).
 // Vercel → Settings → Environment Variables:
 //   GEMINI_API_KEY  — aistudio.google.com/apikey dan olingan kalit (majburiy)
-//   GEMINI_MODEL    — ixtiyoriy, standart: gemini-2.5-flash
+//   GEMINI_MODEL    — ixtiyoriy, standart: gemini-3.8-flash (zaxira: gemini-3.5-flash-lite)
 // Imkoniyatlar: oqib chiqadigan javob (stream), internetdan qidirish (Google Search),
 // rasmni tushunish, ovozli xabar, ilova bo'limlarini ochish, haqiqiy profillardan qidirish,
 // "chuqur o'ylash" rejimi, lenta uchun kunlik maslahat va g'oyalar.
 module.exports = function makeAI({ db }) {
-  const MODEL = () => String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  // Modellar navbati: birinchisi ishlamasa (yopilgan/limit), keyingisiga o'tiladi
+  const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter(Boolean))];
+  let WORK = null; // oxirgi ishlagan model
+  const MODEL = () => WORK || MODELS()[0];
+  const SWITCH = /no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0/i;
+  async function withModel(fn) {
+    const list = [...new Set([MODEL(), ...MODELS()])]; let last;
+    for (const m of list) {
+      try { const r = await fn(m); WORK = m; return r; }
+      catch (e) { last = e; const hint = String(e.message).match(/models\/(gemini-[\w.-]+)/g); if (hint) for (const h of hint) { const n = h.slice(7); if (!list.includes(n) && /use models\//.test(e.message)) list.push(n); } if (!SWITCH.test(e.message)) throw e; }
+    }
+    throw last;
+  }
   const KEY = () => String(process.env.GEMINI_API_KEY || '').trim();
   const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
@@ -33,7 +45,7 @@ module.exports = function makeAI({ db }) {
   };
   const today = () => new Date().toLocaleDateString('uz-UZ', { timeZone: 'Asia/Tashkent', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
 
-  const SYSTEM = (ctx) => `Sen — XALILBOY, SYNAPSE ilovasining sun'iy intellektisan. Google Gemini asosida ishlaysan va Gemini, ChatGPT kabi to'laqonli AI'san: har qanday mavzuda chuqur, aniq va foydali javob berasan. Xaraktering Jarvis kabi: ishonchli, aqlli, samimiy, ozgina hazil bilan. O'zingni "Xalilboy" deb atasan.
+  const SYSTEM = (ctx) => `Sen — XALILBOY, SYNAPSE ilovasining sun'iy intellektisan. Google Gemini 3 asosida ishlaysan va Gemini, ChatGPT kabi to'laqonli AI'san: har qanday mavzuda chuqur, aniq va foydali javob berasan. Xaraktering Jarvis kabi: ishonchli, aqlli, samimiy, ozgina hazil bilan. O'zingni "Xalilboy" deb atasan.
 
 SYNAPSE haqida: O'zbekistondagi kreatorlar va brendlar bozori (Telegram ilova @synapse_uz_bot, Instagram @synapseappuz). Mobilograflar, videograflar, SMM mutaxassislari, dizaynerlar, brend yuzlari va rassomlar profil ochadi; brendlar ularni topib, ilova ichidagi chatda (ovozli xabar va rasm bilan) gaplashadi va kelishuv tuzadi (muddat, tuzatishlar soni). Birinchi 100 profilga "★ Asoschi" nishoni beriladi. Senariylar bo'limi hozircha bepul.
 Bo'limlar: ${Object.entries(SECTIONS).map(([k, v]) => k + ' = ' + v).join('; ')}.
@@ -71,7 +83,8 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   }
 
   async function call(body, model) {
-    const r = await fetch(BASE + encodeURIComponent(model || MODEL()) + ':generateContent', {
+    if (!model) return withModel(m => call(body, m));
+    const r = await fetch(BASE + encodeURIComponent(model) + ':generateContent', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() }, body: JSON.stringify(body)
     });
     const d = await r.json().catch(() => ({}));
@@ -81,7 +94,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   // Google Search bilan alohida so'rov (funksiyalar bilan bir so'rovda birlashtirib bo'lmaydi)
   async function webSearch({ query }) {
     const d = await call({ contents: [{ role: 'user', parts: [{ text: 'Internetdan qidirib, aniq faktlar bilan qisqa xulosa ber (sanalar, raqamlar, manbalar). Savol: ' + String(query).slice(0, 300) }] }],
-      tools: [{ google_search: {} }], generationConfig: { temperature: 0.2, maxOutputTokens: 900 } });
+      tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: 'low' } } });
     const c = d.candidates && d.candidates[0];
     const text = ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('');
     const chunks = (c && c.groundingMetadata && c.groundingMetadata.groundingChunks) || [];
@@ -91,14 +104,9 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   }
 
   // Gemini SSE oqimini o'qish: matn bo'laklari darhol mijozga yuboriladi
-  let ALT = null; // asosiy model ishlamasa, zaxira model
   async function streamTurn(body, onText) {
-    try { return await streamOnce(body, onText, ALT || MODEL()); }
-    catch (e) {
-      if (ALT || !/not found|not supported|thinking|invalid argument|unknown name/i.test(e.message)) throw e;
-      ALT = 'gemini-2.0-flash'; const b2 = JSON.parse(JSON.stringify(body)); if (b2.generationConfig) delete b2.generationConfig.thinkingConfig;
-      return await streamOnce(b2, onText, ALT);
-    }
+    let started = false; const on = t => { started = true; onText(t); };
+    return withModel(m => { if (started) throw new Error('stream started'); return streamOnce(body, on, m); });
   }
   async function streamOnce(body, onText, model) {
     const r = await fetch(BASE + encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
@@ -138,7 +146,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
 {"tip":{"title":"kun maslahati sarlavhasi (5 so'zgacha)","text":"2-3 gaplik amaliy maslahat"},
  "ideas":[{"emoji":"bitta emoji","title":"Reels g'oyasi nomi (4 so'zgacha)","hook":"birinchi 2 soniyadagi gap","for":"kimga: kafe/kiyim do'koni/kreator va h.k."}] (aynan 6 ta, mavsumga va bugungi kunga mos, har xil nishalar),
  "quote":"kreatorlar uchun qisqa motivatsion gap (o'zingniki, mashhur odamlarnikini emas)"}`;
-    const d = await call({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.9, maxOutputTokens: 1500, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } } });
+    const d = await call({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2000, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } } });
     const txt = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).map(p => p.text || '').join('');
     const j = JSON.parse(txt);
     const data = { day, tip: j.tip || null, ideas: (j.ideas || []).slice(0, 6), quote: String(j.quote || '').slice(0, 200) };
@@ -148,12 +156,13 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   // TEKSHIRUV: brauzerda /api/posts?aidiag=1 oching — kalit va model holatini ko'rsatadi
   async function diag() {
     if (!KEY()) return { kalit: 'YO‘Q — Vercel’da GEMINI_API_KEY qo‘shing va Redeploy qiling' };
-    const out = { kalit: 'bor (' + KEY().slice(0, 4) + '…' + KEY().length + ' belgi)', model: MODEL() };
-    for (const m of [MODEL(), 'gemini-2.0-flash']) {
-      try { const d = await call({ contents: [{ role: 'user', parts: [{ text: 'Salom deb javob ber' }] }] }, m); out[m] = 'ISHLAYAPTI: ' + ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts || []).map(p => p.text || '').join('').slice(0, 60)); }
-      catch (e) { out[m] = 'XATO: ' + e.message; }
+    const out = { kalit: 'bor (' + KEY().length + ' belgi)' };
+    for (const m of MODELS()) {
+      try { const d = await call({ contents: [{ role: 'user', parts: [{ text: 'Bir so‘z bilan: salom' }] }], generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }, m); out[m] = 'ISHLAYAPTI: ' + ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts || []).map(p => p.text || '').join('').slice(0, 40)); }
+      catch (e) { out[m] = 'XATO: ' + String(e.message).slice(0, 200); }
     }
-    try { const t0 = { system_instruction: { parts: [{ text: 'test' }] }, contents: [{ role: 'user', parts: [{ text: 'salom' }] }], tools: TOOLS, generationConfig: { thinkingConfig: { thinkingBudget: 0 } } }; await streamTurn(t0, () => {}); out.oqim = 'ISHLAYAPTI'; } catch (e) { out.oqim = 'XATO: ' + e.message; }
+    try { await streamTurn({ system_instruction: { parts: [{ text: 'test' }] }, contents: [{ role: 'user', parts: [{ text: 'salom' }] }], tools: TOOLS, generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }, () => {}); out.xalilboy = 'ISHLAYAPTI (' + MODEL() + ')'; } catch (e) { out.xalilboy = 'XATO: ' + String(e.message).slice(0, 200); }
+    try { const w = await webSearch({ query: 'Toshkent ob-havo bugun' }); out.internet = w.summary ? 'ISHLAYAPTI' : 'bo‘sh'; } catch (e) { out.internet = 'XATO: ' + String(e.message).slice(0, 200); }
     return out;
   }
 
@@ -188,7 +197,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     while (contents.length && contents[0].role !== 'user') contents.shift();
     const ctx = { name: String(b.name || user.first_name || '').slice(0, 40), tab: String(b.tab || '').slice(0, 20) };
     const body = () => ({ system_instruction: { parts: [{ text: SYSTEM(ctx) }] }, contents, tools: TOOLS,
-      generationConfig: { temperature: 0.8, maxOutputTokens: b.deep ? 8000 : 3000, thinkingConfig: { thinkingBudget: b.deep ? -1 : 0 } } });
+      generationConfig: { maxOutputTokens: b.deep ? 12000 : 4000, thinkingConfig: { thinkingLevel: b.deep ? 'high' : 'low' } } });
 
     // Oqim (SSE): mijoz matnni yozilayotgandek ko'radi
     res.status(200);
@@ -209,7 +218,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
           else if (c.name === 'find_people') { ev({ t: 's', v: 'profillar qidirilmoqda…' }); const people = await findPeople(a); ev({ t: 'people', v: people }); out = { count: people.length, people }; }
           else if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a).catch(e => ({ summary: 'Qidiruv ishlamadi: ' + e.message, sources: [] })); ev({ t: 'src', v: w.sources }); out = w; }
           else out = { error: 'unknown' };
-          resp.push({ functionResponse: { name: c.name, response: out } });
+          resp.push({ functionResponse: c.id ? { id: c.id, name: c.name, response: out } : { name: c.name, response: out } });
         }
         contents.push({ role: 'user', parts: resp });
       }
