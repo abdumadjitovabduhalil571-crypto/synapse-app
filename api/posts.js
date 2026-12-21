@@ -379,6 +379,16 @@ return async (req, res) => {
           .filter(x => { try { const u = new URL(x.u); return u.protocol === 'https:' && /(^|\.)(instagram\.com|tiktok\.com|youtube\.com|youtu\.be|t\.me|vimeo\.com|drive\.google\.com|behance\.net|dribbble\.com|pinterest\.com)$/.test(u.hostname); } catch (e) { return false; } });
       }
       if (['free', 'busy', 'away'].includes(b.busy)) extra.busy = b.busy;
+      // Yo'nalishga xos tafsilotlar (har bir kasbning o'z anketasi): kichik, tekshirilgan JSON
+      if (b.details && typeof b.details === 'object' && !Array.isArray(b.details)) {
+        const dt = {};
+        for (const [k, v] of Object.entries(b.details).slice(0, 12)) {
+          if (!/^[a-z]{2,12}$/.test(k)) continue;
+          if (Array.isArray(v)) { const arr = [...new Set(v.map(x => clean(x, 40).slice(0, 40)).filter(Boolean))].slice(0, 8); if (arr.length) dt[k] = arr; }
+          else { const t = clean(v, 120).slice(0, 120); if (t) dt[k] = t; }
+        }
+        extra.details = dt;
+      }
       // Ijtimoiy tarmoqlar: brend bir bosishda ko'radi (faqat username, havola emas)
       if (b.socials && typeof b.socials === 'object') {
         const h = (v, re) => { let s = String(v || '').trim().replace(/^https?:\/\/(www\.|m\.)?(instagram\.com|tiktok\.com|youtube\.com|t\.me|telegram\.me)\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, ''); return re.test(s) ? s : ''; };
@@ -392,7 +402,7 @@ return async (req, res) => {
       if (PST.includes(b.pstatus) || b.pstatus === '') extra.pstatus = b.pstatus || null; // maxsus belgi hammaga ochiq
       if (Object.keys(extra).length) Object.assign(data, extra);
       // SQL hali ishga tushmagan bo'lsa (ustun yo'q), profil baribir saqlanadi
-      const noCol = e => /avatar_cfg|mediakit|packages|videos|busy|founder|approved|socials|pstatus|tg_premium|column/i.test(String(e && e.message));
+      const noCol = e => /details|avatar_cfg|mediakit|packages|videos|busy|founder|approved|socials|pstatus|tg_premium|column/i.test(String(e && e.message));
       const dropExtra = () => { Object.keys(extra).forEach(k => delete data[k]); delete data.founder; delete data.approved; delete data.tg_premium; };
       if (old) {
         await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username })).catch(async e => {
