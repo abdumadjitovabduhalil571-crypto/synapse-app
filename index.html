@@ -1040,6 +1040,17 @@ html{overflow-x:hidden}
 .reg-more{margin:16px 0 6px;border-radius:14px;background:rgba(255,255,255,.03);padding:10px 12px}.reg-more summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--muted)}
 .ig-ban{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:16px;border:1px solid rgba(214,36,159,.35);background:linear-gradient(135deg,rgba(253,89,73,.10),rgba(214,36,159,.10),rgba(40,90,235,.10));color:var(--text);text-align:left;cursor:pointer}
 .ig-ban .soc-i{background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 40%,#d6249f 62%,#285aeb 100%)}.ig-ban b{display:block;font-size:14px}.ig-ban small{display:block;color:var(--muted);font-size:12px}.ig-ban i{margin-left:auto;font-style:normal;color:var(--muted)}
+.me-g{margin:14px 0 4px}.me-gh{font:800 11px/1 inherit;letter-spacing:.16em;text-transform:uppercase;color:#bcae8c;margin:0 4px 8px}
+.me-g .me-tools{margin:0}
+.me-wait{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;margin-bottom:12px;background:rgba(232,201,135,.08);border:1px solid rgba(232,201,135,.3);font-size:22px}
+.me-wait b{display:block;font-size:14px}.me-wait small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.empty-cta{margin:4px 0 14px;padding:20px 16px;border-radius:22px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(232,201,135,.14),rgba(255,255,255,.02) 70%);border:1px solid rgba(232,201,135,.22)}
+.empty-cta .ec-i{font-size:34px;margin-bottom:6px}.empty-cta b{display:block;font-size:16px}.empty-cta small{display:block;color:var(--muted);font-size:13px;margin:4px auto 12px;max-width:300px;line-height:1.4}
+.ec-b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.scen-ban{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:16px;border:1px solid rgba(232,201,135,.28);background:linear-gradient(135deg,rgba(232,201,135,.12),rgba(255,255,255,.02));color:var(--text);text-align:left;cursor:pointer}
+.scen-ban span{flex:0 0 36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(232,201,135,.16);font-size:18px}.scen-ban b{display:block;font-size:14px}.scen-ban small{display:block;color:var(--muted);font-size:12px}.scen-ban i{margin-left:auto;font-style:normal;color:var(--muted)}
+.scen-ban:active,.ig-ban:active,.me-t:active,.reg-o:active{transform:scale(.98)}
+#peopleCta .mt-cta{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -1318,8 +1329,9 @@ const ICON = {
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>'
 };
 const TABS = ['feed', 'people', 'art', 'post', 'chat', 'scen', 'pay', 'me'];
-const NAV = ['feed', 'people', 'post', 'chat', 'scen', 'me']; // San'at — Ijrochilar ichida, Tariflar — Kabinet ichida
-const NAV_OF = { art: 'people', pay: 'me' };
+const NAV = ['feed', 'people', 'post', 'chat', 'me']; // San'at — Ijrochilar ichida, Senariy — Lenta ichida
+const NAV_OF = { art: 'people', pay: 'me', scen: 'feed' };
+const BOOST_ON = false; // «Ko'tarish» 200+ foydalanuvchidan keyin yoqiladi
 
 // ============ VAQT VA KO'RISHLAR ============
 const agoT = d => { if (!d) return ''; const m = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? t('ago_now') : m < 60 ? t('ago_m', { n: m }) : m < 1440 ? t('ago_h', { n: Math.floor(m / 60) }) : t('ago_d', { n: Math.floor(m / 1440) }); };
@@ -1956,7 +1968,7 @@ function postCard(p, sample) {
     ${loc ? '<div class="sub">📍 ' + esc(loc) + '</div>' : ''}
     ${sample ? '' : metaLine(p)}
     ${sample ? '' : `<div class="foot"><div class="sub">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b></div>
-      <div class="acts">${p.mine ? (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-list" data-id="' + Number(p.id) + '">📨 ' + esc(L3('Takliflar', 'Отклики', 'Proposals')) + '</button>' : '') : (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-new" data-id="' + Number(p.id) + '">📨 ' + esc(L3('Taklif yuborish', 'Откликнуться', 'Send proposal')) + '</button><button type="button" class="key btn sm" data-act="chat-post" data-id="' + Number(p.id) + '">💬</button>' : '<button type="button" class="key btn sm gold" data-act="chat-post" data-id="' + Number(p.id) + '">💬 ' + esc(L3('Yozish', 'Написать', 'Message')) + '</button>')}${p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
+      <div class="acts">${p.mine ? (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-list" data-id="' + Number(p.id) + '">📨 ' + esc(L3('Takliflar', 'Отклики', 'Proposals')) + '</button>' : '') : (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-new" data-id="' + Number(p.id) + '">📨 ' + esc(L3('Taklif yuborish', 'Откликнуться', 'Send proposal')) + '</button><button type="button" class="key btn sm" data-act="chat-post" data-id="' + Number(p.id) + '">💬</button>' : '<button type="button" class="key btn sm gold" data-act="chat-post" data-id="' + Number(p.id) + '">💬 ' + esc(L3('Yozish', 'Написать', 'Message')) + '</button>')}${BOOST_ON && p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
   </div>`;
 }
 
@@ -1979,7 +1991,7 @@ function renderFeed() {
   const filtered = !!(q || city || f.cat || f.type);
   const fk = [f.type, f.cat, q, city].join('|'); if (f._k !== fk) { f._k = fk; f.shown = 20; }
   const vis = list.slice(0, f.shown || 20);
-  box.innerHTML = list.length ? vis.map(p => postCard(p)).join('') + (list.length > vis.length ? '<button type="button" class="key btn block" id="feedMore" data-act="more-feed">' + esc(t('more')) + ' (' + (list.length - vis.length) + ')</button>' : '') : (filtered ? '<div class="empty">' + esc(t('no_found')) + '</div>' : '<div class="empty">' + esc(t('no_posts')) + '</div>');
+  box.innerHTML = list.length ? vis.map(p => postCard(p)).join('') + (list.length > vis.length ? '<button type="button" class="key btn block" id="feedMore" data-act="more-feed">' + esc(t('more')) + ' (' + (list.length - vis.length) + ')</button>' : '') : (filtered ? '<div class="empty">' + esc(t('no_found')) + '</div>' : '<div class="empty">' + esc(t('no_posts')) + '</div><div class="empty-cta"><div class="ec-i">📣</div><b>' + esc(L3('Birinchi e’lonni siz bering', 'Разместите первое объявление', 'Post the first job')) + '</b><small>' + esc(L3('Brend bo‘lsangiz — ish e’lon qiling, kreatorlar o‘zi taklif yuboradi.', 'Бренд? Разместите задачу — креаторы сами откликнутся.', 'Brand? Post a job — creators will reach out.')) + '</small><div class="ec-b"><button type="button" class="key gold btn sm" data-act="tab" data-v="post">' + esc(L3('E’lon joylash', 'Разместить', 'Post')) + '</button></div></div>');
   { const fm = $('feedMore'); if (fm && FEED_IO) FEED_IO.observe(fm); }
   const tk = f.cat ? tplFor(f.cat) : '';
   if (f.cat && !list.length && tk && !f.type && !q && !city) {
@@ -2074,7 +2086,7 @@ function renderPeople() {
   if (!p.loaded && !p.items.length) { const c = !p.group && !p.spec && !p.q && !p.city && cget('people_' + p.kind); if (c) { p.items = c; p.loaded = true; } }
   if (p.error) { box.innerHTML = '<div class="card"><div class="title">' + esc(p.error) + '</div><button type="button" class="key btn block" data-act="retry-people">' + esc(t('retry')) + '</button></div>'; return; }
   if (!p.loaded) { box.innerHTML = skeleton(3); return; }
-  box.innerHTML = p.items.length ? p.items.map(x => pcard(x)).join('') : '<div class="empty">' + esc(t('no_people')) + '</div>';
+  box.innerHTML = p.items.length ? p.items.map(x => pcard(x)).join('') : '<div class="empty">' + esc(t('no_people')) + '</div>' + '<div class="empty-cta"><div class="ec-i">🌱</div><b>' + esc(L3('Birinchilardan bo‘ling', 'Будьте среди первых', 'Be among the first')) + '</b><small>' + esc(L3('Birinchi 100 ta profil abadiy «Asoschi» belgisini oladi.', 'Первые 100 профилей получают значок «Основатель» навсегда.', 'The first 100 profiles get a permanent Founder badge.')) + '</small><div class="ec-b"><button type="button" class="key gold btn sm" data-act="tab" data-v="me">' + esc(L3('Profil yaratish', 'Создать профиль', 'Create profile')) + '</button><button type="button" class="key btn sm" data-act="refer">🎁 ' + esc(L3('Do‘stni chaqirish', 'Пригласить друга', 'Invite a friend')) + '</button></div></div>';
   const filtered = !!(p.q || p.city || p.spec || p.group);
   const sm = p.kind === 'face'
     ? [{ name: 'Madina', specialties: ['Model'], city: 'Toshkent', experience: '2', bio: t('s_bio3'), price_from: '500 000' }, { name: 'Jasur', specialties: ['Blogger'], city: 'Samarqand', experience: '3', bio: t('s_bio4'), price_from: '' }]
@@ -2114,7 +2126,7 @@ function renderArt() {
   if (!a.loaded && !a.items.length && !a.q && !a.style) { const c = cget('art'); if (c) { a.items = c; a.loaded = true; } }
   if (a.error) { box.innerHTML = '<div class="card"><div class="title">' + esc(a.error) + '</div><button type="button" class="key btn block" data-act="retry-art">' + esc(t('retry')) + '</button></div>'; return; }
   if (!a.loaded) { box.innerHTML = skeleton(2); return; }
-  box.innerHTML = a.items.length ? '<div class="grid2">' + a.items.map(w => artItem(w)).join('') + '</div>' : '<div class="empty">' + esc(t('no_art')) + '</div>';
+  box.innerHTML = a.items.length ? '<div class="grid2">' + a.items.map(w => artItem(w)).join('') + '</div>' : '<div class="empty">' + esc(t('no_art')) + '</div>' + '<div class="empty-cta"><div class="ec-i">🌱</div><b>' + esc(L3('Birinchilardan bo‘ling', 'Будьте среди первых', 'Be among the first')) + '</b><small>' + esc(L3('Birinchi 100 ta profil abadiy «Asoschi» belgisini oladi.', 'Первые 100 профилей получают значок «Основатель» навсегда.', 'The first 100 profiles get a permanent Founder badge.')) + '</small><div class="ec-b"><button type="button" class="key gold btn sm" data-act="tab" data-v="me">' + esc(L3('Profil yaratish', 'Создать профиль', 'Create profile')) + '</button><button type="button" class="key btn sm" data-act="refer">🎁 ' + esc(L3('Do‘stni chaqirish', 'Пригласить друга', 'Invite a friend')) + '</button></div></div>';
   const filtered = !!(a.q || a.style);
   $('artSamples').innerHTML = (!filtered && a.items.length < 2) ? sampleHead() + '<div class="grid2">' + [
     { title: t('s_art1'), artist: { name: 'Zarina' }, price: '1 800 000', src: sv('#ff9a3c', '#6a1b9a', '🌆') },
@@ -3905,7 +3917,7 @@ async function loadTop() {
 }
 const topBlock = () => (S.top && S.top.length >= 5) ? '<div class="sec-title">🏆 ' + esc(L3('Haftaning eng yaxshilari', 'Лучшие недели', 'Top creators')) + '</div><div class="hs">' + S.top.map((p, i) => '<button type="button" class="mp top-p" data-act="open-profile" data-id="' + Number(p.id) + '"><span class="tp-n">' + (i + 1) + '</span>' + avatar(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="s">' + (p.rating ? '★ ' + Number(p.rating).toFixed(1) + ' · ' : '') + '✓ ' + Number(p.done) + '</div></button>').join('') + '</div>' : '';
 const igBanner = () => S.meta && S.meta.instagram ? '<button type="button" class="ig-ban" data-act="soc" data-k="ig" data-v="' + esc(S.meta.instagram) + '"><span class="soc-i">' + SOC_IC.ig + '</span><div><b>' + esc(L3('Instagram’da kuzating', 'Мы в Instagram', 'Follow us on Instagram')) + '</b><small>@' + esc(S.meta.instagram) + ' · ' + esc(L3('har kuni yangi video', 'новое видео каждый день', 'a new video daily')) + '</small></div><i>↗</i></button>' : '';
-const matchCta = () => '<div id="igBan"></div><button type="button" class="how-l" data-act="how">❓ ' + esc(L3('SYNAPSE qanday ishlaydi? — 30 soniyada', 'Как работает SYNAPSE? — за 30 секунд', 'How SYNAPSE works — 30 seconds')) + '</button>';
+const matchCta = () => '<div id="igBan"></div><button type="button" class="scen-ban" data-act="tab" data-v="scen"><span>🎬</span><div><b>' + esc(L3('10 ta sinematik senariy — bepul', '10 кинематографичных сценариев — бесплатно', '10 cinematic scripts — free')) + '</b><small>' + esc(L3('telefonda kinodek kadr oling', 'снимайте как в кино на телефон', 'shoot cinematic on your phone')) + '</small></div><i>→</i></button><button type="button" class="how-l" data-act="how">❓ ' + esc(L3('SYNAPSE qanday ishlaydi? — 30 soniyada', 'Как работает SYNAPSE? — за 30 секунд', 'How SYNAPSE works — 30 seconds')) + '</button>';
 const matchBtn = () => '<button type="button" class="mt-cta" data-act="match"><span>✨</span><div><b>' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</b><small>' + esc(L3('Nima kerakligini yozing — mos ijrochini topamiz', 'Опишите задачу — подберём исполнителя', 'Describe the job — we’ll find the creator')) + '</small></div><i>→</i></button>';
 
 // --- Admin paneli ---
@@ -3979,9 +3991,26 @@ function termsSheet() {
 function meTools() {
   if (S.me && !S.me.profile) return ''; // yangi foydalanuvchi: avval faqat ro'yxatdan o'tish
   const tile = (act, ic, n, s, extra) => '<button type="button" class="me-t" data-act="' + act + '"' + (extra || '') + '><span>' + ic + '</span><b>' + esc(n) + '</b><small>' + esc(s) + '</small></button>';
-  return '<div id="meStats">' + statsCard() + '</div><div class="me-tools">' + tile('tab', '🚀', t('n_pay'), L3('e’lonni tepaga', 'поднять объявление', 'boost a post'), ' data-v="pay"') + tile('refer', '🎁', L3('Taklif qilish', 'Пригласить', 'Invite'), L3('+3 kun tepada', '+3 дня в топе', '+3 days boost')) +
-    tile('alerts', '🔔', L3('Ish qidiruvlari', 'Поиск заказов', 'Job alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs')) + tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) + tile('notifs', '🔕', L3('Bot sozlamalari', 'Настройки бота', 'Bot settings'), L3('nimani yuborsin', 'что присылать', 'what to send')) + tile('role-pick', '👤', L3('Men: ', 'Я: ', 'I am: ') + ({ brand: L3('brend', 'бренд', 'brand'), creator: L3('ijrochi', 'исполнитель', 'creator') }[S.role] || L3('ikkalasi', 'оба', 'both')), L3('almashtirish', 'сменить', 'switch')) + tile('kit', '📣', L3('Bloger to‘plami', 'Набор блогера', 'Creator kit'), L3('reklama matnlari', 'тексты для рекламы', 'promo texts')) + tile('favp', '♡', L3('Saqlanganlar', 'Избранное', 'Saved'), L3('ijrochilar', 'исполнители', 'creators')) + tile('how', '❓', L3('Qanday ishlaydi', 'Как работает', 'How it works'), L3('30 soniyada', 'за 30 секунд', 'in 30 s')) + tile('help', '💬', t('help_btn'), L3('savol va taklif', 'вопросы', 'questions')) +
-    (S.isAdmin ? tile('admin', '🛠', 'Admin', L3('to‘lov, nizo, statistika', 'оплаты, споры', 'payments, disputes')) : '') + '</div>';
+  const grp = (title, tiles) => '<div class="me-g"><div class="me-gh">' + esc(title) + '</div><div class="me-tools">' + tiles + '</div></div>';
+  const pr = S.me && S.me.profile;
+  const wait = pr && pr.approved === false ? '<div class="me-wait">⏳ <div><b>' + esc(L3('Profilingiz tekshiruvda', 'Профиль на проверке', 'Profile under review')) + '</b><small>' + esc(L3('Odatda 1 soatgacha. Tasdiqlangach botga xabar keladi — shu vaqtgacha boshqalar sizni ro‘yxatda ko‘rmaydi.', 'Обычно до 1 часа. После проверки придёт сообщение в боте.', 'Usually under an hour. The bot will notify you.')) + '</small></div></div>' : '';
+  return wait + '<div id="meStats">' + statsCard() + '</div>' +
+    grp(L3('Ishim', 'Работа', 'Work'),
+      tile('favp', '♡', L3('Saqlanganlar', 'Сохранённые', 'Saved'), L3('yoqqan kreatorlar', 'понравившиеся', 'liked creators')) +
+      tile('alerts', '🔔', L3('Ish qidiruvlari', 'Поиск заказов', 'Job alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs'))) +
+    grp(L3('O‘sish', 'Рост', 'Growth'),
+      tile('kit', '📣', L3('Bloger to‘plami', 'Набор блогера', 'Creator kit'), L3('tayyor matnlar', 'готовые тексты', 'ready texts')) +
+      tile('refer', '🎁', L3('Taklif qilish', 'Пригласить', 'Invite'), L3('do‘stlarni chaqiring', 'пригласите друзей', 'invite friends')) +
+      tile('tab', '🎬', t('n_scen'), L3('10 ta bepul g‘oya', '10 бесплатных идей', '10 free ideas'), ' data-v="scen"') +
+      (BOOST_ON ? tile('tab', '🚀', t('n_pay'), L3('e’lonni tepaga', 'поднять объявление', 'boost a post'), ' data-v="pay"') : '')) +
+    grp(L3('Sozlamalar', 'Настройки', 'Settings'),
+      tile('notifs', '🔕', L3('Bot sozlamalari', 'Уведомления', 'Notifications'), L3('xabarlar', 'сообщения', 'messages')) +
+      tile('role-pick', '👤', L3('Men kimman', 'Моя роль', 'My role'), S.role === 'brand' ? L3('brend', 'бренд', 'brand') : S.role === 'creator' ? L3('kreator', 'креатор', 'creator') : L3('ikkalasi', 'оба', 'both'))) +
+    grp(L3('Yordam', 'Помощь', 'Help'),
+      tile('how', '❓', L3('Qanday ishlaydi', 'Как это работает', 'How it works'), L3('4 qadam', '4 шага', '4 steps')) +
+      tile('help', '💬', t('help_btn'), L3('adminga yozish', 'написать админу', 'contact admin')) +
+      tile('terms', '📜', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) +
+      (S.isAdmin ? tile('admin', '🛠', 'Admin', L3('tasdiqlash, nizo, statistika', 'модерация, споры', 'moderation, disputes')) : ''));
 }
 
 Object.assign(A, {
