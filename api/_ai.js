@@ -91,14 +91,25 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   }
 
   // Gemini SSE oqimini o'qish: matn bo'laklari darhol mijozga yuboriladi
+  let ALT = null; // asosiy model ishlamasa, zaxira model
   async function streamTurn(body, onText) {
-    const r = await fetch(BASE + encodeURIComponent(MODEL()) + ':streamGenerateContent?alt=sse', {
+    try { return await streamOnce(body, onText, ALT || MODEL()); }
+    catch (e) {
+      if (ALT || !/not found|not supported|thinking|invalid argument|unknown name/i.test(e.message)) throw e;
+      ALT = 'gemini-2.0-flash'; const b2 = JSON.parse(JSON.stringify(body)); if (b2.generationConfig) delete b2.generationConfig.thinkingConfig;
+      return await streamOnce(b2, onText, ALT);
+    }
+  }
+  async function streamOnce(body, onText, model) {
+    const r = await fetch(BASE + encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() }, body: JSON.stringify(body)
     });
     if (!r.ok || !r.body) { const d = await r.json().catch(() => ({})); throw new Error((d.error && d.error.message) || (d[0] && d[0].error && d[0].error.message) || 'Gemini ' + r.status); }
     const parts = []; let buf = '', finish = '';
     const dec = new TextDecoder();
-    for await (const chunk of r.body) {
+    const reader = r.body.getReader ? r.body.getReader() : null;
+    const chunks = reader ? { [Symbol.asyncIterator]: () => ({ next: () => reader.read() }) } : r.body;
+    for await (const chunk of chunks) {
       buf += dec.decode(chunk, { stream: true });
       let i;
       while ((i = buf.indexOf('\n')) >= 0) {
@@ -134,7 +145,20 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     DAILY = { day, data }; return data;
   }
 
+  // TEKSHIRUV: brauzerda /api/posts?aidiag=1 oching — kalit va model holatini ko'rsatadi
+  async function diag() {
+    if (!KEY()) return { kalit: 'YO‘Q — Vercel’da GEMINI_API_KEY qo‘shing va Redeploy qiling' };
+    const out = { kalit: 'bor (' + KEY().slice(0, 4) + '…' + KEY().length + ' belgi)', model: MODEL() };
+    for (const m of [MODEL(), 'gemini-2.0-flash']) {
+      try { const d = await call({ contents: [{ role: 'user', parts: [{ text: 'Salom deb javob ber' }] }] }, m); out[m] = 'ISHLAYAPTI: ' + ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts || []).map(p => p.text || '').join('').slice(0, 60)); }
+      catch (e) { out[m] = 'XATO: ' + e.message; }
+    }
+    try { const t0 = { system_instruction: { parts: [{ text: 'test' }] }, contents: [{ role: 'user', parts: [{ text: 'salom' }] }], tools: TOOLS, generationConfig: { thinkingConfig: { thinkingBudget: 0 } } }; await streamTurn(t0, () => {}); out.oqim = 'ISHLAYAPTI'; } catch (e) { out.oqim = 'XATO: ' + e.message; }
+    return out;
+  }
+
   async function handle(req, user, isAdmin, send, res) {
+    if (req.query.aidiag != null) return send(200, await diag());
     // Lenta uchun kunlik kontent (hamma uchun bir xil, CDN keshlaydi)
     if (req.query.aidaily != null) {
       const SCN = require('./_scenarios');
@@ -192,7 +216,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       ev({ t: 'end' });
     } catch (e) {
       console.error('ai', e.message);
-      ev({ t: 'err', v: /quota|exhausted|429/i.test(e.message) ? 'Bugungi bepul limit tugadi — ertaga yana gaplashamiz' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring' });
+      ev({ t: 'err', v: (/quota|exhausted|429/i.test(e.message) ? 'Bugungi bepul limit tugadi — ertaga yana gaplashamiz' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });
     }
     res.end();
   }

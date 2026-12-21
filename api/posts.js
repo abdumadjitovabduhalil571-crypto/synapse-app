@@ -989,7 +989,7 @@ module.exports = async (req, res) => {
 
   try {
     // Xalilboy — sun'iy intellekt yordamchisi (api/_ai.js)
-    if (req.query.ai != null || req.query.aidaily != null) { AI = AI || require('./_ai')({ db }); return await AI(req, user, isAdmin, send, res); }
+    if (req.query.ai != null || req.query.aidaily != null || req.query.aidiag != null) { AI = AI || require('./_ai')({ db }); return await AI(req, user, isAdmin, send, res); }
     // Chat, kelishuv, baho, shikoyat — api/_deals.js
     if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm', 'mystats', 'notif', 'igverify', 'aktlink', 'akt', 'cron', 'clicklink', 'ping', 'clienterr', 'chatimg', 'cimg', 'propose', 'props', 'myprops', 'propacc', 'propdec', 'kit', 'mediaup', 'mediadone', 'cmedia', 'ctg'].some(k => req.query[k] != null)) {
       const r = await DEALS().route(req, user, isAdmin, send, res);
