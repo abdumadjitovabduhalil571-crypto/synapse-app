@@ -11,7 +11,7 @@
 // "chuqur o'ylash" rejimi, lenta uchun kunlik maslahat va g'oyalar.
 module.exports = function makeAI({ db }) {
   // Modellar navbati: birinchisi ishlamasa (yopilgan/limit), keyingisiga o'tiladi
-  const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean))];
+  const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'].filter(Boolean))];
   let WORK = null; // oxirgi ishlagan model
   const MODEL = () => WORK || MODELS()[0];
   const SWITCH = /timeout|fetch failed|no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
