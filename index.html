@@ -4746,7 +4746,7 @@ body.sheet-on #xb,body.xai-on #xb,body.xb-hide #xb{transform:scale(0);opacity:0;
 .gd b{display:block;font:800 15px var(--sans,sans-serif)}
 .gd small{color:#9a9fab;font:600 12px var(--sans,sans-serif)}
 .gd em{margin-left:auto;font-style:normal;font:700 11px var(--sans,sans-serif);color:#f3d99b;border:1px solid rgba(243,217,155,.35);border-radius:10px;padding:4px 8px;white-space:nowrap}
-.gd video{width:100%;border-radius:14px;margin-top:10px;background:#000}
+.gd video{display:block;width:min(240px,100%);max-height:430px;margin:10px auto 0;border-radius:16px;background:#000;border:1px solid rgba(243,220,160,.25)}
 .scn-rush{margin:10px 0 2px;padding:10px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(243,217,155,.18),rgba(224,122,95,.12));border:1px solid rgba(243,217,155,.3);font:800 13px var(--sans,sans-serif);color:#f3d99b}
 .xm.a p{margin:0 0 8px}.xm.a p:last-of-type{margin-bottom:0}
 .xm.a ul,.xm.a ol{margin:4px 0 8px 20px}.xm.a li{margin:3px 0}
@@ -4898,12 +4898,12 @@ html{scroll-behavior:smooth}
   // ---------- VIDEO QO'LLANMA ----------
   // Videolarni img/guide/ papkasiga qo'ying va src ni yozing. src bo'sh bo'lsa — "Tez orada".
   const GUIDES = [
-    { t: L('SYNAPSE nima?', 'Что такое SYNAPSE?', 'What is SYNAPSE?'), d: L('1 daqiqada butun ilova', 'Всё приложение за минуту', 'The app in 1 minute'), src: '' },
-    { t: L('Profil qanday ochiladi', 'Как создать профиль', 'Create a profile'), d: L('rasm, portfolio, Instagram', 'фото, портфолио, Instagram', 'photo, portfolio, Instagram'), src: '' },
-    { t: L('E’lon joylash', 'Разместить объявление', 'Post an ad'), d: L('brend yoki kreator sifatida', 'как бренд или креатор', 'as a brand or creator'), src: '' },
-    { t: L('Chat va kelishuv', 'Чат и сделка', 'Chat & deals'), d: L('muddat, tuzatishlar, ovozli xabar', 'сроки, правки, голосовые', 'deadline, revisions, voice'), src: '' },
-    { t: L('Senariylardan foydalanish', 'Как пользоваться сценариями', 'Using scripts'), d: L('hozircha bepul', 'пока бесплатно', 'free for now'), src: '' },
-    { t: L('Xalilboy bilan ishlash', 'Работа с Халилбоем', 'Working with Xalilboy'), d: L('AI yordamchi', 'AI-помощник', 'AI assistant'), src: '' }
+    { t: L('SYNAPSE nima?', 'Что такое SYNAPSE?', 'What is SYNAPSE?'), d: L('1 daqiqada butun ilova', 'Всё приложение за минуту', 'The app in 1 minute'), src: 'img/guide/1.mp4' },
+    { t: L('Profil qanday ochiladi', 'Как создать профиль', 'Create a profile'), d: L('rasm, portfolio, Instagram', 'фото, портфолио, Instagram', 'photo, portfolio, Instagram'), src: 'img/guide/2.mp4' },
+    { t: L('E’lon joylash', 'Разместить объявление', 'Post an ad'), d: L('brend yoki kreator sifatida', 'как бренд или креатор', 'as a brand or creator'), src: 'img/guide/3.mp4' },
+    { t: L('Chat va kelishuv', 'Чат и сделка', 'Chat & deals'), d: L('muddat, tuzatishlar, ovozli xabar', 'сроки, правки, голосовые', 'deadline, revisions, voice'), src: 'img/guide/4.mp4' },
+    { t: L('Senariylardan foydalanish', 'Как пользоваться сценариями', 'Using scripts'), d: L('hozircha bepul', 'пока бесплатно', 'free for now'), src: 'img/guide/5.mp4' },
+    { t: L('Xalilboy bilan ishlash', 'Работа с Халилбоем', 'Working with Xalilboy'), d: L('AI yordamchi', 'AI-помощник', 'AI assistant'), src: 'img/guide/6.mp4' }
   ];
   window.openGuide = function () {
     openSheet('<div class="title" style="font-size:21px;margin:2px 2px 4px">▶️ ' + esc(L('Video qo‘llanma', 'Видео-инструкции', 'Video guide')) + '</div><div class="desc" style="margin:0 2px 10px">' + esc(L('SYNAPSE’dan qanday foydalanish — qisqa videolarda', 'Как пользоваться SYNAPSE — в коротких видео', 'How to use SYNAPSE in short videos')) + '</div>' +
