@@ -1023,7 +1023,22 @@ html{overflow-x:hidden}
   .topbar{margin-bottom:22px}
 }
 @media (min-width:1300px){
-  .app{max-width:1180px}
+  .app{max-width:none}
+}
+/* Kompyuterda: Lenta butun kenglikda, chap panel pastida sozlamalar */
+.nav-set{display:none}
+@media (min-width:900px){
+  .app{max-width:none;width:auto;margin:0 0 0 230px;padding:26px clamp(24px,3vw,56px) 40px}
+  .nav,.nav[class]{overflow-y:auto}
+  .nav-set{display:block;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+  .ns-h{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:2px 14px 8px}
+  .ns-r{display:flex;align-items:center;gap:12px;width:100%;height:38px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+  .ns-r span{width:22px;text-align:center;font-size:15px}
+  .ns-r:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .ns-lang{display:flex;gap:6px;padding:10px 14px 4px}
+  .ns-lang button{flex:1;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:none;color:var(--muted);font:inherit;font-weight:700;font-size:12px;cursor:pointer}
+  .ns-lang button.on{background:rgba(232,201,135,.14);border-color:rgba(232,201,135,.35);color:#f3dca0}
+  .topbar .langs{display:none}
 }
 .cv-m.gone{font-size:13px;color:var(--muted);font-style:italic;background:rgba(255,255,255,.04)}.cv-m.me.gone{background:rgba(232,201,135,.12)}.img-gone{display:block;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--muted);font-size:13px}
 .soc-ico{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:6px;vertical-align:-4px;color:#fff;cursor:pointer;background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 40%,#d6249f 62%,#285aeb 100%)}.soc-ico svg{width:13px;height:13px}
@@ -1136,7 +1151,7 @@ const D = {
   pl_posts: ['E’lon / 24 soat', 'Объявл. / 24 ч', 'Posts / 24h'], pl_works: ['Portfolio ishlari', 'Работ в портфолио', 'Portfolio works'], pl_badge: ['Belgi', 'Метка', 'Badge'], pl_place: ['Ro‘yxatda o‘rin', 'Место в списке', 'List position'],
   pl_free: ['Bepul', 'Бесплатно', 'Free'], pl_up: ['yuqori', 'выше', 'higher'], pl_top: ['eng yuqori', 'самый верх', 'top'], pl_norm: ['oddiy', 'обычное', 'normal'],
   n_feed: ['Lenta', 'Лента', 'Feed'], n_people: ['Ijrochilar', 'Талант', 'Talent'], n_art: ['San’at', 'Арт', 'Art'],
-  n_post: ['E’lon', 'Подать', 'Post'], n_pay: ['Ko‘tarish', 'Продвижение', 'Boost'], n_chat: ['Chat', 'Чат', 'Chat'], n_me: ['Kabinet', 'Кабинет', 'Me'],
+  n_post: ['E’lon', 'Подать', 'Post'], n_pay: ['Ko‘tarish', 'Продвижение', 'Boost'], n_chat: ['Chat', 'Чат', 'Chat'], n_me: ['Profil', 'Профиль', 'Profile'],
   hero_tag: ['JONLI BOZOR · PROFILLAR OCHIQ', 'ЖИВОЙ РЫНОК · ПРОФИЛИ ОТКРЫТЫ', 'LIVE MARKET · OPEN PROFILES'],
   hero_h: ['Brend, mutaxassis, brend yuzi va rassom bir joyda', 'Бренды, специалисты, лица брендов и художники в одном месте', 'Brands, specialists, brand faces and artists in one place'],
   st_profiles: ['Profil', 'Профили', 'Profiles'], st_works: ['Ish', 'Работы', 'Works'], st_artists: ['Rassom', 'Художн.', 'Artists'], st_posts: ['E’lon', 'Объявл.', 'Posts'],
@@ -1146,7 +1161,7 @@ const D = {
   art_sale: ['Sotuvdagi rasmlar', 'Картины в продаже', 'Artworks for sale'], all: ['Hammasi →', 'Все →', 'All →'],
   all_posts: ['Barcha e’lonlar', 'Все объявления', 'All listings'],
   first: ['Birinchi bo‘ling', 'Будьте первым', 'Be the first'],
-  first_d: ['Hali profil yo‘q. Kabinet → Profil orqali o‘zingizni qo‘shing: brendlar sizni shu yerdan topadi.', 'Профилей пока нет. Создайте свой в Кабинет → Профиль: бренды найдут вас здесь.', 'No profiles yet. Create yours in Me → Profile so brands can find you.'],
+  first_d: ['Hali profil yo‘q. Profil bo‘limi orqali o‘zingizni qo‘shing: brendlar sizni shu yerdan topadi.', 'Профилей пока нет. Создайте свой в Профиль: бренды найдут вас здесь.', 'No profiles yet. Create yours in Me → Profile so brands can find you.'],
   create_profile: ['Profil yaratish', 'Создать профиль', 'Create profile'],
   search_feed: ['Qidirish: kafe, montaj, @username...', 'Поиск: кафе, монтаж, @username...', 'Search: cafe, editing, @username...'],
   by_city: ['Shahar bo‘yicha', 'По городу', 'By city'], all_dirs: ['Barcha yo‘nalishlar', 'Все направления', 'All categories'],
@@ -1168,7 +1183,7 @@ const D = {
   view_profile: ['Profilni ko‘rish', 'Открыть профиль', 'View profile'], price_ask: ['Narx kelishiladi', 'Цена договорная', 'Price negotiable'],
   // san'at
   search_art: ['Rasm yoki rassom nomi', 'Картина или имя художника', 'Artwork or artist name'],
-  no_art: ['Hozircha rasm yo‘q. Rassomlar Kabinet orqali profil ochib, rasmlarini joylaydi.', 'Картин пока нет. Художники добавляют работы через Кабинет.', 'No artworks yet. Artists add them via Me.'],
+  no_art: ['Hozircha rasm yo‘q. Rassomlar Profil orqali profil ochib, rasmlarini joylaydi.', 'Картин пока нет. Художники добавляют работы через Профиль.', 'No artworks yet. Artists add them via Me.'],
   sold: ['Sotildi', 'Продано', 'Sold'], on_sale: ['Sotuvda', 'В продаже', 'On sale'], buy_write: ['Sotib olish uchun yozish', 'Написать для покупки', 'Message to buy'], artwork: ['Rasm', 'Картина', 'Artwork'],
   art_note: ['To‘lov va yetkazib berish kelishuvi rassom bilan o‘rtasida. Oldindan pul yuborishdan oldin ishonchni tekshiring.', 'Оплата и доставка согласуются напрямую с художником. Проверьте надёжность перед предоплатой.', 'Payment and delivery are agreed directly with the artist. Verify trust before prepaying.'],
   artist_view: ['Rassom profilini ko‘rish →', 'Профиль художника →', 'View artist profile →'], portfolio: ['Portfolio', 'Портфолио', 'Portfolio'], photos: ['Suratlar', 'Фото', 'Photos'], arts: ['Rasmlar', 'Картины', 'Artworks'],
@@ -1203,7 +1218,7 @@ const D = {
   hide_p: ['Profilni vaqtincha yashirish', 'Временно скрыть профиль', 'Temporarily hide profile'],
   agree: ['18 yoshdan kattaman. Joylagan rasm va ishlarim o‘zimga tegishli, qoidalarga roziman.', 'Мне есть 18 лет. Загружаемые работы принадлежат мне, с правилами согласен(на).', 'I am 18+. The works I upload are mine and I accept the rules.'],
   save: ['Saqlash', 'Сохранить', 'Save'], create_p: ['Profilni yaratish', 'Создать профиль', 'Create profile'], view_mine: ['Profilim qanday ko‘rinadi', 'Как выглядит мой профиль', 'Preview my profile'], del_profile: ['Profilni butunlay o‘chirish', 'Удалить профиль полностью', 'Delete profile permanently'],
-  mine_hint: ['Bu sizning profilingiz. Tahrirlash: Kabinet → Profil.', 'Это ваш профиль. Редактирование: Кабинет → Профиль.', 'This is your profile. Edit it in Me → Profile.'],
+  mine_hint: ['Bu sizning profilingiz. Tahrirlash: Profil.', 'Это ваш профиль. Редактирование: Профиль.', 'This is your profile. Edit it in Me → Profile.'],
   err_name: ['Ismingizni yozing', 'Введите имя', 'Enter your name'], err_spec: ['Yo‘nalishni tanlang', 'Выберите направление', 'Pick a category'], err_bio: ['O‘zingiz haqingizda kamida 10 belgi yozing', 'О себе: минимум 10 символов', 'About you: at least 10 characters'], err_max4: ['4 tadan ko‘p tanlab bo‘lmaydi', 'Нельзя выбрать больше 4', 'You can pick at most 4'],
   saved_p: ['Profil saqlandi ✅', 'Профиль сохранён ✅', 'Profile saved ✅'], deleted: ['O‘chirildi', 'Удалено', 'Deleted'], done: ['Bajarildi', 'Готово', 'Done'],
   first_profile: ['Avval profil yarating', 'Сначала создайте профиль', 'Create a profile first'], first_profile_d: ['Ish qo‘shish uchun profil kerak.', 'Для добавления работ нужен профиль.', 'You need a profile to add works.'],
@@ -1277,7 +1292,7 @@ const INTRO = [
 ];
 const HELP = [
   [['E’lonni qanday beraman?', 'Как подать объявление?', 'How do I post?'], ['Pastdagi «E’lon» tugmasi → yo‘nalishni tanlang → shablonni to‘ldiring → «Joylash».', 'Кнопка «Объявл.» внизу → выберите направление → заполните шаблон → «Опубликовать».', 'Tap “Post” below → choose a category → fill in the template → Publish.']],
-  [['Profil va portfolio?', 'Профиль и портфолио?', 'Profile and portfolio?'], ['«Kabinet» → profil yarating. So‘ng «Ishlarim» bo‘limida rasmlarni qo‘shing.', '«Кабинет» → создайте профиль. Затем добавьте фото в разделе «Мои работы».', '“Account” → create a profile, then add images under “My works”.']],
+  [['Profil va portfolio?', 'Профиль и портфолио?', 'Profile and portfolio?'], ['«Profil» bo‘limida profil yarating. So‘ng «Ishlarim» bo‘limida rasmlarni qo‘shing.', '«Профиль» → создайте профиль. Затем добавьте фото в разделе «Мои работы».', '“Account” → create a profile, then add images under “My works”.']],
   [['E’lon bera olmayapman', 'Не могу опубликовать', 'I cannot post'], ['Telegram sozlamalarida @username o‘rnating va 24 soatlik limitni «Tariflar»da tekshiring.', 'Задайте @username в настройках Telegram и проверьте суточный лимит в «Тарифах».', 'Set a @username in Telegram settings and check your 24-hour limit under Plans.']],
   [['VIP va tariflar', 'VIP и тарифы', 'VIP and plans'], ['VIP e’lonni lentada yuqoriga chiqaradi. Parvoz va Cho‘qqi limitni oshiradi.', 'VIP поднимает объявление в ленте. Parvoz и Cho‘qqi увеличивают лимиты.', 'VIP moves a post to the top. Parvoz and Cho‘qqi raise your limits.']],
   [['Xavfsizlik', 'Безопасность', 'Safety'], ['Oldindan to‘lov so‘ramang. Shubhali e’longa «Shikoyat» tugmasini bosing.', 'Не платите заранее. На подозрительное объявление нажмите «Пожаловаться».', 'Never pay upfront. Report anything suspicious with the Report button.']]
@@ -1549,7 +1564,7 @@ function shell() {
   <div id="tab-pay" class="tab"><button type="button" class="key btn sm back-me" data-act="tab" data-v="me">← ${esc(t('n_me'))}</button><div id="payBox"></div></div>
   <div id="tab-me" class="tab"><div id="meTools"></div><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
-  $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span>' + (k === 'chat' ? '<i class="nb" id="chatBadge" style="display:none"></i>' : '') + '</button>').join('');
+  $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span>' + (k === 'chat' ? '<i class="nb" id="chatBadge" style="display:none"></i>' : '') + '</button>').join('') + navSettings();
   document.documentElement.lang = LANGS[LI];
   bindInputs();
   buildFeedCats();
@@ -1897,7 +1912,7 @@ function adsHtml() {
       : '<div class="card"><div class="desc">' + esc(['Sizda hali kampaniya yo‘q. Yuqoridagi tugma orqali joylang.', 'У вас пока нет кампаний.', 'You have no campaigns yet.'][LI]) + '</div></div>') + '</div>';
   }
   return head + (A.items.length ? A.items.map(adsCard).join('') : '<div class="card"><div class="desc">' + esc(['Hozircha ochiq kampaniya yo‘q. Birinchi bo‘lib joylang!', 'Открытых кампаний пока нет. Разместите первую!', 'No open campaigns yet. Be the first!'][LI]) + '</div></div>') +
-    '<div class="card"><div class="title" style="font-size:16px">💡 ' + esc(['Ko‘proq taklif olish uchun', 'Чтобы получать больше предложений', 'To get more offers'][LI]) + '</div><div class="desc">' + esc(['Kabinet → Profil bo‘limida media-kitni to‘ldiring: platformalar, obunachilar va narxlar. Brendlar arizangizda shuni ko‘radi.', 'Заполните медиа-кит в Кабинете: платформы, подписчики и цены. Бренды увидят это в отклике.', 'Fill in your media kit in Cabinet → Profile: platforms, followers and prices. Brands see it with your application.'][LI]) + '</div></div></div>';
+    '<div class="card"><div class="title" style="font-size:16px">💡 ' + esc(['Ko‘proq taklif olish uchun', 'Чтобы получать больше предложений', 'To get more offers'][LI]) + '</div><div class="desc">' + esc(['Profil bo‘limida media-kitni to‘ldiring: platformalar, obunachilar va narxlar. Brendlar arizangizda shuni ko‘radi.', 'Заполните медиа-кит в Профиле: платформы, подписчики и цены. Бренды увидят это в отклике.', 'Fill in your media kit in Cabinet → Profile: platforms, followers and prices. Brands see it with your application.'][LI]) + '</div></div></div>';
 }
 function adsRender() { if (!$('adsRoot')) return; const sh = $('sheet'), y = sh ? sh.scrollTop : 0; setSheet(adsHtml()); if (sh) sh.scrollTop = y; }
 async function adsLoad(fresh) {
@@ -3981,7 +3996,7 @@ function termsSheet() {
     ['5. Tuzatish, bekor qilish, qaytarish', 'Tuzatishlar soni kelishuvda yoziladi. To‘lovdan oldin istalgan tomon kelishuvni bekor qilishi mumkin. To‘lovdan keyin muammo bo‘lsa — «⚖️ Nizo». Admin ikkala tomon yozishmasi va topshirilgan ishni ko‘rib, pulni ijrochiga o‘tkazish yoki mijozga qaytarish haqida qaror qiladi.'],
     ['6. Platformadan tashqari to‘lov', 'Chatda karta raqami almashish bloklanadi. Platformadan tashqari to‘langan pul himoyalanmaydi va bunday holatda platforma javobgar emas. Tashqariga to‘lashga undash — profilni yashirishga sabab.'],
     ['7. Taqiqlangan kontent', 'Firibgarlik, haqorat, spam, kattalar uchun kontent, qonunga zid xizmatlar, boshqalarning shaxsiy ma’lumotlarini tarqatish taqiqlanadi. 🚩 Shikoyat tugmasi orqali xabar bering.'],
-    ['8. Maxfiylik', 'Biz faqat Telegram bergan ma’lumot (ID, ism, username), profilingizdagi ma’lumot, chat xabarlari va kelishuv tarixini saqlaymiz. Chatni faqat ikki tomon va nizo bo‘lganda admin ko‘radi. Ma’lumot uchinchi shaxslarga sotilmaydi. Profilni o‘chirish uchun Kabinet → Profil → O‘chirish yoki /support.'],
+    ['8. Maxfiylik', 'Biz faqat Telegram bergan ma’lumot (ID, ism, username), profilingizdagi ma’lumot, chat xabarlari va kelishuv tarixini saqlaymiz. Chatni faqat ikki tomon va nizo bo‘lganda admin ko‘radi. Ma’lumot uchinchi shaxslarga sotilmaydi. Profilni o‘chirish uchun Profil → O‘chirish yoki /support.'],
     ['9. Javobgarlik', 'Platforma ishning sifati uchun bevosita javob bermaydi, lekin nizoni adolatli hal qilishga va qoidabuzarlarni chetlatishga majbur. Shartlar o‘zgarsa, bot orqali e’lon qilinadi.'],
     ['10. Aloqa', 'Savol va shikoyatlar: botda /support yoki /paysupport.']
   ];
@@ -3989,6 +4004,17 @@ function termsSheet() {
     U.map(([h, b]) => '<div class="card terms"><b>' + esc(h) + '</b><div class="desc">' + esc(b) + '</div></div>').join(''));
 }
 
+// --- Kompyuter: chap paneldagi sozlamalar (Profil ostida) ---
+function navSettings() {
+  const r = (act, ic, n, v) => '<button type="button" class="ns-r" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + '><span>' + ic + '</span>' + esc(n) + '</button>';
+  return '<div class="nav-set"><div class="ns-h">' + esc(L3('Sozlamalar', 'Настройки', 'Settings')) + '</div>' +
+    r('xai', '✨', 'Xalilboy') + r('guide', '▶️', L3('Video qo‘llanma', 'Видео-инструкции', 'Video guide')) +
+    r('tab', '🎬', t('n_scen'), 'scen') + r('favp', '♡', L3('Saqlanganlar', 'Сохранённые', 'Saved')) +
+    r('notifs', '🔔', L3('Bildirishnomalar', 'Уведомления', 'Notifications')) + r('role-pick', '👤', L3('Men kimman', 'Моя роль', 'My role')) +
+    r('refer', '🎁', L3('Do‘stni taklif qilish', 'Пригласить друга', 'Invite a friend')) + r('help', '💬', t('help_btn')) +
+    r('coffee', '☕', 'Vision Coffee') + r('refresh', '↻', L3('Yangilash', 'Обновить', 'Refresh')) +
+    '<div class="ns-lang">' + LANGS.map((l, i) => '<button type="button" class="' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('') + '</div></div>';
+}
 // --- Kabinet asboblari ---
 function meTools() {
   if (S.me && !S.me.profile) return ''; // yangi foydalanuvchi: avval faqat ro'yxatdan o'tish
@@ -4304,7 +4330,7 @@ function vPlay(el) {
 Object.assign(A, {
   soc: el => { const k = el.dataset.k, h = el.dataset.v; if (!SOC[k] || !SOC[k].re.test(h || '')) return; haptic(); openUrl(SOC[k].u(h)); },
   pst: el => { if (!S.draft) return; S.draft.pstatus = el.dataset.v || ''; document.querySelectorAll('.pst-o').forEach(b => b.classList.toggle('on', b === el)); haptic(); },
-  'prem-info': el => toast(/Telegram/.test(el.title) ? '⭐ ' + L3('Telegram Premium foydalanuvchisi', 'Пользователь Telegram Premium', 'Telegram Premium user') : '✨ ' + L3('Premium belgi — Kabinet → Profil’da tanlanadi', 'Премиум-значок выбирается в профиле', 'Pick a badge in your profile')),
+  'prem-info': el => toast(/Telegram/.test(el.title) ? '⭐ ' + L3('Telegram Premium foydalanuvchisi', 'Пользователь Telegram Premium', 'Telegram Premium user') : '✨ ' + L3('Premium belgi — Profil’da tanlanadi', 'Премиум-значок выбирается в профиле', 'Pick a badge in your profile')),
   'rec-start': () => recStart(),
   'rec-cancel': () => recStop(true),
   'rec-send': () => recStop(false),
