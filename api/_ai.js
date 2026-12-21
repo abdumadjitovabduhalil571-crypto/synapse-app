@@ -1,13 +1,17 @@
 // XALILBOY — SYNAPSE ichidagi sun'iy intellekt (Google Gemini).
 // Vercel → Settings → Environment Variables:
 //   GEMINI_API_KEY  — aistudio.google.com/apikey dan olingan kalit (majburiy)
-//   GEMINI_MODEL    — ixtiyoriy, standart: gemini-3.8-flash (zaxira: gemini-3.5-flash-lite)
+//   GEMINI_MODEL    — ixtiyoriy, standart: gemini-3.8-flash (zaxira: 3.6-flash, 3.5/3.1-flash-lite)
+//   GROQ_API_KEY       — ixtiyoriy, BEPUL zaxira (console.groq.com/keys): Gemini band bo'lsa ishlaydi,
+//                        ovozli xabarni ham Whisper bilan matnga aylantiradi
+//   OPENROUTER_API_KEY — ixtiyoriy, BEPUL zaxira (openrouter.ai/keys): faqat bepul modellar (openrouter/free)
+// Zanjir: Gemini (4 model) → Groq (gpt-oss-120b, qwen) → OpenRouter (bepul). Hech biri pul talab qilmaydi.
 // Imkoniyatlar: oqib chiqadigan javob (stream), internetdan qidirish (Google Search),
 // rasmni tushunish, ovozli xabar, ilova bo'limlarini ochish, haqiqiy profillardan qidirish,
 // "chuqur o'ylash" rejimi, lenta uchun kunlik maslahat va g'oyalar.
 module.exports = function makeAI({ db }) {
   // Modellar navbati: birinchisi ishlamasa (yopilgan/limit), keyingisiga o'tiladi
-  const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter(Boolean))];
+  const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean))];
   let WORK = null; // oxirgi ishlagan model
   const MODEL = () => WORK || MODELS()[0];
   const SWITCH = /no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
@@ -48,7 +52,7 @@ module.exports = function makeAI({ db }) {
   };
   const today = () => new Date().toLocaleDateString('uz-UZ', { timeZone: 'Asia/Tashkent', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
 
-  const SYSTEM = (ctx) => `Sen — XALILBOY, SYNAPSE ilovasining sun'iy intellektisan. Google Gemini 3 asosida ishlaysan va Gemini, ChatGPT kabi to'laqonli AI'san: har qanday mavzuda chuqur, aniq va foydali javob berasan. Xaraktering Jarvis kabi: ishonchli, aqlli, samimiy, ozgina hazil bilan. O'zingni "Xalilboy" deb atasan.
+  const SYSTEM = (ctx) => `Sen — XALILBOY, SYNAPSE ilovasining sun'iy intellektisan. eng yangi sun'iy intellekt modellarida ishlaysan va ChatGPT, Gemini kabi to'laqonli AI'san: har qanday mavzuda chuqur, aniq va foydali javob berasan. Xaraktering Jarvis kabi: ishonchli, aqlli, samimiy, ozgina hazil bilan. O'zingni "Xalilboy" deb atasan.
 
 SYNAPSE haqida: O'zbekistondagi kreatorlar va brendlar bozori (Telegram ilova @synapse_uz_bot, Instagram @synapseappuz). Mobilograflar, videograflar, SMM mutaxassislari, dizaynerlar, brend yuzlari va rassomlar profil ochadi; brendlar ularni topib, ilova ichidagi chatda (ovozli xabar va rasm bilan) gaplashadi va kelishuv tuzadi (muddat, tuzatishlar soni). Birinchi 100 profilga "★ Asoschi" nishoni beriladi. Senariylar bo'limi hozircha bepul.
 Bo'limlar: ${Object.entries(SECTIONS).map(([k, v]) => k + ' = ' + v).join('; ')}.
@@ -146,6 +150,100 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     return { parts, finish };
   }
 
+
+  // ---------- BEPUL ZAXIRA: Groq va OpenRouter (OpenAI formatidagi API) ----------
+  const PROV = () => {
+    const out = [];
+    const g = String(process.env.GROQ_API_KEY || '').trim();
+    if (g) for (const m of [String(process.env.GROQ_MODEL || '').trim(), 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'].filter(Boolean))
+      out.push({ id: 'groq:' + m, url: 'https://api.groq.com/openai/v1/chat/completions', key: g, model: m, vision: false });
+    const o = String(process.env.OPENROUTER_API_KEY || '').trim();
+    if (o) out.push({ id: 'openrouter:free', url: 'https://openrouter.ai/api/v1/chat/completions', key: o, model: 'openrouter/free', vision: true,
+      extra: { 'HTTP-Referer': 'https://synapse-app-fp1y.vercel.app', 'X-Title': 'SYNAPSE Xalilboy' } });
+    return [...new Map(out.map(p => [p.id, p])).values()];
+  };
+  const hasFallback = () => PROV().length > 0;
+  const OAI_TOOLS = TOOLS[0].function_declarations.map(f => ({ type: 'function', function: { name: f.name, description: f.description, parameters: f.parameters } }));
+
+  // Gemini formatidagi suhbatni OpenAI formatiga o'giradi
+  function toOAI(sys, contents, vision) {
+    const msgs = [{ role: 'system', content: sys }];
+    for (const c of contents) {
+      const role = c.role === 'model' ? 'assistant' : 'user';
+      const txt = [], imgs = [];
+      for (const p of c.parts || []) {
+        if (typeof p.text === 'string' && p.text) txt.push(p.text);
+        else if (p.functionCall) txt.push('[' + p.functionCall.name + ' chaqirildi: ' + JSON.stringify(p.functionCall.args || {}) + ']');
+        else if (p.functionResponse) txt.push('Asbob natijasi (' + p.functionResponse.name + '): ' + JSON.stringify(p.functionResponse.response).slice(0, 6000));
+        else if (p.inline_data && /^image/.test(p.inline_data.mime_type)) imgs.push(p.inline_data);
+      }
+      if (imgs.length && !vision) txt.push('(Foydalanuvchi rasm yubordi, lekin hozirgi zaxira model rasmni ko‘ra olmaydi — buni muloyim ayt va rasmni so‘z bilan tasvirlashni so‘ra.)');
+      if (imgs.length && vision) msgs.push({ role, content: [...imgs.map(i => ({ type: 'image_url', image_url: { url: 'data:' + i.mime_type + ';base64,' + i.data } })), { type: 'text', text: txt.join('\n') || 'Shu rasmni tahlil qil' }] });
+      else if (txt.length) msgs.push({ role, content: txt.join('\n') });
+    }
+    // ketma-ket bir xil rollarni birlashtirish (ba'zi modellar talab qiladi)
+    const out = [];
+    for (const m of msgs) { const l = out[out.length - 1]; if (l && l.role === m.role && typeof l.content === 'string' && typeof m.content === 'string') l.content += '\n\n' + m.content; else out.push(m); }
+    return out;
+  }
+
+  const PCOOL = new Map();
+  async function oaiOnce(p, messages, { stream, tools, maxTokens, onText, json }) {
+    const body = { model: p.model, messages, max_tokens: maxTokens || 4000, temperature: 0.7, stream: !!stream };
+    if (tools) { body.tools = OAI_TOOLS; body.tool_choice = 'auto'; }
+    if (/gpt-oss/.test(p.model)) body.reasoning_effort = 'low';
+    if (json && !/openrouter/.test(p.id)) body.response_format = { type: 'json_object' };
+    const r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key, ...(p.extra || {}) }, body: JSON.stringify(body) });
+    if (!r.ok || !r.body) { const d = await r.json().catch(() => ({})); throw new Error(p.id + ': ' + ((d.error && (d.error.message || d.error.code)) || 'HTTP ' + r.status)); }
+    if (!stream) { const d = await r.json(); const m = d.choices && d.choices[0] && d.choices[0].message || {}; return { text: m.content || '', calls: [] }; }
+    let buf = '', text = ''; const calls = []; const dec = new TextDecoder();
+    const reader = r.body.getReader ? r.body.getReader() : null;
+    const chunks = reader ? { [Symbol.asyncIterator]: () => ({ next: () => reader.read() }) } : r.body;
+    for await (const chunk of chunks) {
+      buf += dec.decode(chunk, { stream: true }); let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue; const raw = line.slice(5).trim(); if (raw === '[DONE]') continue;
+        let j; try { j = JSON.parse(raw); } catch (e) { continue; }
+        if (j.error) throw new Error(p.id + ': ' + (j.error.message || 'xato'));
+        const d = j.choices && j.choices[0] && j.choices[0].delta; if (!d) continue;
+        if (typeof d.content === 'string' && d.content) { text += d.content; onText(d.content); }
+        for (const tc of d.tool_calls || []) {
+          const k = tc.index || 0; const c = calls[k] || (calls[k] = { id: tc.id || 'call_' + k, name: '', args: '' });
+          if (tc.id) c.id = tc.id; if (tc.function && tc.function.name) c.name += tc.function.name; if (tc.function && tc.function.arguments) c.args += tc.function.arguments;
+        }
+      }
+    }
+    return { text, calls: calls.filter(Boolean) };
+  }
+  // Provayderlar bo'ylab: biri ishlamasa — keyingisi (matn oqib boshlangan bo'lsa to'xtaydi)
+  async function oai(messages, opt) {
+    const all = PROV(); if (!all.length) throw new Error('zaxira AI kaliti yo‘q');
+    const list = all.filter(p => !(PCOOL.get(p.id) > Date.now())); if (!list.length) list.push(...all);
+    const need = messages.some(m => Array.isArray(m.content));
+    const order = need ? [...list.filter(p => p.vision), ...list.filter(p => !p.vision)] : list;
+    let last, started = false;
+    const on = t => { started = true; opt.onText && opt.onText(t); };
+    for (const p of order) {
+      try {
+        const msgs = !p.vision && need ? messages.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === 'text').map(x => x.text).join('\n') + '\n(Rasm yuborildi, lekin bu model rasmni ko‘ra olmaydi — buni ayt.)' } : m) : messages;
+        try { return { ...(await oaiOnce(p, msgs, { ...opt, onText: on })), prov: p.id }; }
+        catch (e) { if (opt.tools && !started && /tool|function/i.test(e.message)) return { ...(await oaiOnce(p, msgs, { ...opt, tools: false, onText: on })), prov: p.id }; throw e; }
+      } catch (e) { last = e; if (started) throw e; PCOOL.set(p.id, Date.now() + (/429|rate|limit|quota/i.test(e.message) ? 12e4 : 6e5)); }
+    }
+    throw last;
+  }
+  // Ovozli xabar → matn (Groq Whisper, bepul)
+  async function transcribe(b64) {
+    const g = String(process.env.GROQ_API_KEY || '').trim(); if (!g) return '';
+    const fd = new FormData();
+    fd.append('file', new Blob([Buffer.from(b64, 'base64')], { type: 'audio/wav' }), 'ovoz.wav');
+    fd.append('model', 'whisper-large-v3-turbo'); fd.append('response_format', 'json');
+    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + g }, body: fd });
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error('whisper: ' + ((d.error && d.error.message) || r.status));
+    return String(d.text || '').trim();
+  }
+
   // ---------- Lenta: kunlik maslahat va trend g'oyalar ----------
   let DAILY = null;
   async function daily() {
@@ -157,17 +255,29 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
  "quote":"kreatorlar uchun qisqa motivatsion gap (o'zingniki, mashhur odamlarnikini emas)",
  "tags":["bugungi kun uchun 8 ta mos heshteg, # bilan"],
  "question":"kreatorlar o'ylab ko'rishi uchun bitta qiziq savol (Xalilboyga beriladigan)"}`;
-    const d = await call({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2000, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } } });
-    const txt = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).map(p => p.text || '').join('');
-    const j = JSON.parse(txt);
+    let txt = '';
+    try {
+      if (!KEY()) throw new Error('no gemini');
+      const d = await call({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2000, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } } });
+      txt = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).map(p => p.text || '').join('');
+    } catch (e) {
+      if (!hasFallback()) throw e;
+      txt = (await oai([{ role: 'user', content: prompt }], { stream: false, maxTokens: 2000, json: true })).text;
+    }
+    const j = JSON.parse((String(txt).match(/\{[\s\S]*\}/) || [''])[0]);
     const data = { day, tip: j.tip || null, ideas: (j.ideas || []).slice(0, 6), quote: String(j.quote || '').slice(0, 200), tags: (Array.isArray(j.tags) ? j.tags : []).map(String).filter(t => /^#/.test(t)).slice(0, 10), question: String(j.question || '').slice(0, 200) };
     DAILY = { day, data }; return data;
   }
 
   // TEKSHIRUV: brauzerda /api/posts?aidiag=1 oching — kalit va model holatini ko'rsatadi
   async function diag() {
-    if (!KEY()) return { kalit: 'YO‘Q — Vercel’da GEMINI_API_KEY qo‘shing va Redeploy qiling' };
-    const out = { kalit: 'bor (' + KEY().length + ' belgi)' };
+    const out = { kalit: KEY() ? 'bor (' + KEY().length + ' belgi)' : 'YO‘Q — Vercel’da GEMINI_API_KEY qo‘shing va Redeploy qiling' };
+    for (const p of PROV()) {
+      try { const r = await oaiOnce(p, [{ role: 'user', content: 'Bir so‘z bilan javob ber: salom' }], { stream: false, maxTokens: 300 }); out[p.id] = 'ISHLAYAPTI: ' + String(r.text).slice(0, 40); }
+      catch (e) { out[p.id] = 'XATO: ' + String(e.message).slice(0, 200); }
+    }
+    if (!PROV().length) out.zaxira = 'yo‘q — GROQ_API_KEY yoki OPENROUTER_API_KEY qo‘shsangiz, Gemini band bo‘lganda ham Xalilboy javob beradi';
+    if (!KEY()) return out;
     for (const m of MODELS()) {
       try { const d = await call({ contents: [{ role: 'user', parts: [{ text: 'Bir so‘z bilan: salom' }] }], generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }, m); out[m] = 'ISHLAYAPTI: ' + ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts || []).map(p => p.text || '').join('').slice(0, 40)); }
       catch (e) { out[m] = 'XATO: ' + String(e.message).slice(0, 200); }
@@ -184,13 +294,13 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       const SCN = require('./_scenarios');
       const n = Math.floor(Date.now() / 864e5), sid = (n % SCN.TOTAL) + 1, sc = SCN.get(sid);
       const scen = sc ? { id: sid, title: sc.title, idea: sc.idea, dur: sc.dur, format: sc.format } : null;
-      if (!KEY()) return send(200, { scen, tip: null, ideas: [], quote: '' });
+      if (!KEY() && !hasFallback()) return send(200, { scen, tip: null, ideas: [], quote: '' });
       try { const d = await daily(); res.setHeader('Cache-Control', 'public, s-maxage=10800, stale-while-revalidate=86400'); return send(200, { ...d, scen }); }
       catch (e) { console.error('aidaily', e.message); return send(200, { scen, tip: null, ideas: [], quote: '' }); }
     }
     if (req.method !== 'POST') return send(405, { error: 'POST' });
     if (!user) return send(401, { error: 'Xalilboy bilan gaplashish uchun ilovani Telegram ichidan oching' });
-    if (!KEY()) return send(503, { error: 'Xalilboy hali ulanmagan (Vercel’da GEMINI_API_KEY yo‘q)' });
+    if (!KEY() && !hasFallback()) return send(503, { error: 'Xalilboy hali ulanmagan (Vercel’da GEMINI_API_KEY yoki GROQ_API_KEY yo‘q)' });
     if (!isAdmin && limited(String(user.id))) return send(429, { error: 'Xalilboy biroz dam olyapti — bir necha daqiqadan keyin yozing' });
     const b = req.body || {};
     const hist = (Array.isArray(b.messages) ? b.messages : []).slice(-20)
@@ -216,23 +326,55 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('X-Accel-Buffering', 'no');
     const ev = o => { try { res.write('data: ' + JSON.stringify(o) + '\n\n'); } catch (e) {} };
-    try {
-      for (let step = 0; step < 5; step++) {
-        const { parts } = await streamTurn(body(), t => ev({ t: 'd', v: t }));
-        const calls = parts.filter(p => p.functionCall).map(p => p.functionCall);
-        if (!calls.length) break;
-        contents.push({ role: 'model', parts });
-        const resp = [];
-        for (const c of calls) {
-          let out; const a = c.args || {};
-          if (c.name === 'open_section' && SECTIONS[a.section]) { ev({ t: 'open', v: a.section }); out = { ok: true }; }
-          else if (c.name === 'find_people') { ev({ t: 's', v: 'profillar qidirilmoqda…' }); const people = await findPeople(a); ev({ t: 'people', v: people }); out = { count: people.length, people }; }
-          else if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a); if (w.sources.length) ev({ t: 'src', v: w.sources }); out = w; }
-          else out = { error: 'unknown' };
-          resp.push({ functionResponse: c.id ? { id: c.id, name: c.name, response: out } : { name: c.name, response: out } });
-        }
-        contents.push({ role: 'user', parts: resp });
+    async function runTool(c) {
+      const a = c.args || {};
+      if (c.name === 'open_section' && SECTIONS[a.section]) { ev({ t: 'open', v: a.section }); return { ok: true }; }
+      if (c.name === 'find_people') { ev({ t: 's', v: 'profillar qidirilmoqda…' }); const people = await findPeople(a); ev({ t: 'people', v: people }); return { count: people.length, people }; }
+      if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a); if (w.sources.length) ev({ t: 'src', v: w.sources }); return w; }
+      return { error: 'unknown' };
+    }
+    let streamed = false; const out = t => { streamed = true; ev({ t: 'd', v: t }); };
+    // Zaxira yo'l: Groq / OpenRouter (Gemini band, limit tugagan yoki kalit yo'q bo'lsa)
+    async function fallbackRun() {
+      // ovozli xabar: Whisper bilan matnga aylantiramiz
+      for (const p of last.parts) if (p.inline_data && /^audio/.test(p.inline_data.mime_type)) {
+        ev({ t: 's', v: 'ovoz tinglanmoqda…' });
+        const heard = await transcribe(p.inline_data.data).catch(() => '');
+        p.text = heard ? 'Foydalanuvchi ovozli xabarda shunday dedi: «' + heard + '». Javob boshida 🎤 «' + heard + '» deb yoz, keyin javob ber.' : '(Ovozli xabar yuborildi, lekin uni eshitib bo‘lmadi — matn bilan yozishni so‘ra.)';
+        delete p.inline_data;
       }
+      const msgs = toOAI(SYSTEM(ctx), contents.map(c => ({ ...c, parts: (c.parts || []).filter(p => !(p.text && /^Bu foydalanuvchining ovozli xabari/.test(p.text))) })), true);
+      for (let step = 0; step < 4; step++) {
+        const r = await oai(msgs, { stream: true, tools: step < 3, maxTokens: b.deep ? 8000 : 3000, onText: out });
+        if (!r.calls.length) return;
+        msgs.push({ role: 'assistant', content: r.text || null, tool_calls: r.calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.args || '{}' } })) });
+        for (const c of r.calls) {
+          let args = {}; try { args = JSON.parse(c.args || '{}'); } catch (e) {}
+          const res2 = await runTool({ name: c.name, args });
+          msgs.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(res2).slice(0, 6000) });
+        }
+      }
+    }
+    try {
+      // barcha Gemini modellari band bo'lsa, vaqt yo'qotmay to'g'ri zaxiraga o'tamiz
+      let viaFallback = !KEY() || (hasFallback() && MODELS().every(m => COOL.get(m) > Date.now()));
+      if (!viaFallback) {
+        try {
+          for (let step = 0; step < 5; step++) {
+            const { parts } = await streamTurn(body(), out);
+            const calls = parts.filter(p => p.functionCall).map(p => p.functionCall);
+            if (!calls.length) break;
+            contents.push({ role: 'model', parts });
+            const resp = [];
+            for (const c of calls) { const r = await runTool(c); resp.push({ functionResponse: c.id ? { id: c.id, name: c.name, response: r } : { name: c.name, response: r } }); }
+            contents.push({ role: 'user', parts: resp });
+          }
+        } catch (e) {
+          if (streamed || !hasFallback()) throw e;
+          console.error('gemini → zaxira', e.message); viaFallback = true;
+        }
+      }
+      if (viaFallback) await fallbackRun();
       ev({ t: 'end' });
     } catch (e) {
       console.error('ai', e.message);
