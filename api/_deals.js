@@ -818,10 +818,10 @@ module.exports = function makeDeals(ctx) {
         to.set(String(s.user_id), '🔔 Saqlangan qidiruvingizga mos e’lon');
       });
       if (p.role === 'Brend') {
-        const pros = await db('profiles?select=user_id,specialties,city,busy,alert_at&hidden=eq.false&limit=1000').catch(() => []);
+        const pros = await db('profiles?select=user_id,specialties,city,busy,alert_at&hidden=eq.false&approved=not.is.false&limit=1000').catch(() => []);
         // Aynan shu kasb + o'sha guruhdagi yaqin kasblar (masalan Mobilograf e'loni → Videograf, Montajchi ham ko'radi)
-        const grp = Object.values(ctx.groups || {}).find(g => (g.items || []).includes(p.cat)), near = new Set(grp ? grp.items : [p.cat]);
-        pros.filter(x => (x.specialties || []).some(sp => near.has(sp)) && x.busy !== 'away' && String(x.user_id) !== String(p.user_id) && (!p.city || !x.city || String(x.city).toLowerCase().slice(0, 5) === String(p.city).toLowerCase().slice(0, 5)))
+        const art = p.cat === 'Rassom (buyurtma)', G = ctx.groups || {}, grp = art ? G.art : Object.values(G).find(g => (g.items || []).includes(p.cat)), near = new Set(grp ? grp.items : [p.cat]);
+        pros.filter(x => (x.specialties || []).some(sp => near.has(sp)) && x.busy !== 'away' && String(x.user_id) !== String(p.user_id) && (art || !p.city || !x.city || String(x.city).toLowerCase().slice(0, 5) === String(p.city).toLowerCase().slice(0, 5)))
           .sort((a, b) => ((b.specialties || []).includes(p.cat) ? 1 : 0) - ((a.specialties || []).includes(p.cat) ? 1 : 0))
           .forEach(x => { if (!to.has(String(x.user_id)) && (!x.alert_at || Date.now() - new Date(x.alert_at).getTime() > 3 * 36e5)) to.set(String(x.user_id), (x.specialties || []).includes(p.cat) ? '💼 Sizga mos yangi ish' : '💼 Sohangizga yaqin yangi ish'); });
       }

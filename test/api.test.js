@@ -162,6 +162,12 @@ test('xalilboy: narx — ma’lumot kam bo‘lsa to‘qimaydi; syomka rejasi va 
   ai.fn = (url, o) => { back = JSON.parse(o.body); step++; return step === 1 ? sse({ functionCall: { name: 'market_price', args: { query: 'mobilograf' } } }, { functionCall: { name: 'shot_plan', args: { title: 'Kafe', shots: [{ sec: '0–2 s', see: 'Bug‘ chiqayotgan kofe', text: 'Eshitdingmi?' }, null, {}] } } }, { functionCall: { name: 'art_card', args: { title: 'Kuz', style: 'Akvarel', description: 'Sariq barglar' } } }) : sse({ text: 'Tayyor.' }); };
   const e = evs(await call(u, 'ai=1', 'POST', { text: 'narx qancha' })); A.equal(e.find(x => x.t === 'shots').v.shots.length, 1); A.equal(e.find(x => x.t === 'artcard').v.style, 'Akvarel'); A.match(JSON.stringify(back.contents), /bozor narxi deb aytib bo‘lmaydi/);
 });
+test('rasm buyurtmasi: barcha rassomlarga xabar boradi, boshqalarga bormaydi', async () => {
+  const r1 = id(), r2 = id(), off = id(), mob = id(), c = id(), P = (u, kind, x) => T.profiles.push({ user_id: u, kind, name: 'R' + u, bio: GOOD, specialties: ['Portret'], city: 'Samarqand', hidden: false, approved: true, created_at: new Date().toISOString(), ...x });
+  P(r1, 'artist'); P(r2, 'artist', { city: 'Toshkent' }); P(off, 'artist', { approved: false }); P(mob, 'specialist', { specialties: ['Mobilograf'] });
+  const r = await call(c, '', 'POST', { cat: 'Rassom (buyurtma)', role: 'Brend', title: 'Portret 50x70', desc: 'Onamning 60 yoshiga portret kerak', price: '800 000', city: 'Toshkent' }); A.ok(r.code < 300, JSON.stringify(r));
+  await new Promise(r => setTimeout(r, 50)); const to = JSON.stringify(log); for (const u of [r1, r2]) A.ok(to.includes(String(u)), 'xabar bormadi ' + u); for (const u of [off, mob]) A.ok(!to.includes(String(u)), 'ortiqcha xabar ' + u);
+});
 test('yuklama: 300 ta parallel o‘qish', async () => {
   for (let i = 0; i < 300; i++) T.profiles.push({ user_id: 7e5 + i, kind: i % 3 ? 'specialist' : 'artist', name: 'P' + i, username: 'p' + i, bio: GOOD, specialties: ['Mobilograf'], hidden: false, approved: true, created_at: new Date().toISOString() });
   const t = Date.now(), r = await Promise.all(Array.from({ length: 300 }, (_, i) => call(i % 2 ? 0 : id(), ['r=people&kind=specialist', 'r=people&art=1', 'r=people&home=1', 'meta=1', ''][i % 5]))); A.ok(r.every(x => x.code === 200), JSON.stringify(r.find(x => x.code !== 200))); A.ok(Date.now() - t < 8000, Date.now() - t + 'ms');

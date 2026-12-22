@@ -1318,8 +1318,8 @@ const INTRO = [
 const HELP = [
   [['E’lonni qanday beraman?', 'Как подать объявление?', 'How do I post?'], ['Pastdagi «E’lon» tugmasi → yo‘nalishni tanlang → shablonni to‘ldiring → «Joylash».', 'Кнопка «Объявл.» внизу → выберите направление → заполните шаблон → «Опубликовать».', 'Tap “Post” below → choose a category → fill in the template → Publish.']],
   [['Profil va portfolio?', 'Профиль и портфолио?', 'Profile and portfolio?'], ['«Profil» bo‘limida profil yarating. So‘ng «Ishlarim» bo‘limida rasmlarni qo‘shing.', '«Профиль» → создайте профиль. Затем добавьте фото в разделе «Мои работы».', '“Account” → create a profile, then add images under “My works”.']],
-  [['E’lon bera olmayapman', 'Не могу опубликовать', 'I cannot post'], ['Telegram sozlamalarida @username o‘rnating va 24 soatlik limitni «Tariflar»da tekshiring.', 'Задайте @username в настройках Telegram и проверьте суточный лимит в «Тарифах».', 'Set a @username in Telegram settings and check your 24-hour limit under Plans.']],
-  [['VIP va tariflar', 'VIP и тарифы', 'VIP and plans'], ['VIP e’lonni lentada yuqoriga chiqaradi. Parvoz va Cho‘qqi limitni oshiradi.', 'VIP поднимает объявление в ленте. Parvoz и Cho‘qqi увеличивают лимиты.', 'VIP moves a post to the top. Parvoz and Cho‘qqi raise your limits.']],
+  [['E’lon bera olmayapman', 'Не могу опубликовать', 'I cannot post'], ['Telegram sozlamalarida @username o‘rnating va keyin qayta urinib ko‘ring.', 'Задайте @username в настройках Telegram и проверьте суточный лимит в «Тарифах».', 'Set a @username in Telegram settings and check your 24-hour limit under Plans.']],
+  [['Bu pullikmi?', 'Это платно?', 'Is it paid?'], ['Yo‘q. SYNAPSE 1.0 to‘liq bepul: e’lon, profil, galereya, senariylar va Xalilboy. Komissiya ham yo‘q.', 'Нет. SYNAPSE 1.0 полностью бесплатен, без комиссии.', 'No. SYNAPSE 1.0 is free.']],
   [['Xavfsizlik', 'Безопасность', 'Safety'], ['Oldindan to‘lov so‘ramang. Shubhali e’longa «Shikoyat» tugmasini bosing.', 'Не платите заранее. На подозрительное объявление нажмите «Пожаловаться».', 'Never pay upfront. Report anything suspicious with the Report button.']]
 ];
 const CAT = {
@@ -1332,7 +1332,7 @@ const CAT = {
   'SMM va marketing': ['SMM и маркетинг', 'SMM & marketing'], 'Foto va video': ['Фото и видео', 'Photo & video'], 'Dizayn': ['Дизайн', 'Design'], 'Model va bloger': ['Модель и блогер', 'Model & blogger'], 'Rassomlar': ['Художники', 'Artists']
 };
 let LI = 0;
-try { const s = localStorage.getItem('syn_lang'); if (s && LANGS.includes(s)) LI = LANGS.indexOf(s); else { const c = ((tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.language_code) || navigator.language || '').slice(0, 2); LI = c === 'ru' ? 1 : c === 'en' ? 2 : 0; } } catch (e) {}
+try { const s = localStorage.getItem('syn_lang'); if (s && LANGS.includes(s)) LI = LANGS.indexOf(s); else { const c = ((tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.language_code) || navigator.language || '').slice(0, 2); LI = c === 'ru' ? 1 : 0; } } catch (e) {}
 const t = (k, v) => { let s = (D[k] || [k, k, k])[LI] || D[k][0]; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const cat = name => (LI && CAT[name] ? CAT[name][LI - 1] : name);
 const errMsg = m => {
@@ -1544,22 +1544,11 @@ function shell() {
   $('root').innerHTML = `
   <div class="topbar">
     <div class="brand"><div class="brand-mark">S</div><div style="min-width:0"><div class="brand-name">SYNAPSE</div><div class="brand-sub">${esc(t('tagline'))}</div></div></div>
-    <div class="langs"><button type="button" class="cf-orb" data-act="coffee" aria-label="Vision Coffee"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="st" d="M12 9c-1.5-2 1.5-3 0-5"/><path class="st s2" d="M16.5 9c-1.5-2 1.5-3 0-5"/><path class="st s3" d="M21 9c-1.5-2 1.5-3 0-5"/><path class="cup" d="M7 12h18v5a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z"/><path class="hd" d="M25 14h1.5a3 3 0 0 1 0 6H24"/><path class="sau" d="M6 28h20"/></svg></button><button type="button" class="key" data-act="refresh" aria-label="refresh">↻</button>${LANGS.map((l, i) => '<button type="button" class="key ' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('')}</div><div class="tb-r"><button type="button" class="tb-l" data-act="lang" data-v="${LANGS[LI ? 0 : 1]}">${LANGS[LI ? 0 : 1].toUpperCase()}</button><button type="button" class="tb-av" data-act="tab" data-v="me" aria-label="Profil">${S.user && S.user.photo_url ? '<img src="' + esc(S.user.photo_url) + '" alt="">' : '<span>' + esc(String((S.user && S.user.first_name) || '?').slice(0, 1).toUpperCase()) + '</span>'}</button></div>
+    <div class="langs"><button type="button" class="key" data-act="refresh" aria-label="refresh">↻</button>${LANGS.map((l, i) => '<button type="button" class="key ' + (i === LI ? 'on' : '') + '" data-act="lang" data-v="' + l + '">' + l.toUpperCase() + '</button>').join('')}</div><div class="tb-r"><button type="button" class="tb-l" data-act="lang" data-v="${LANGS[LI ? 0 : 1]}">${LANGS[LI ? 0 : 1].toUpperCase()}</button><button type="button" class="tb-av" data-act="tab" data-v="me" aria-label="Profil">${S.user && S.user.photo_url ? '<img src="' + esc(S.user.photo_url) + '" alt="">' : '<span>' + esc(String((S.user && S.user.first_name) || '?').slice(0, 1).toUpperCase()) + '</span>'}</button></div>
   </div>
 
   <div id="tab-feed" class="tab">
-    <div class="hero"><div class="hero-tag">${esc(t('hero_tag'))}</div><div class="hero-h">${esc(t('hero_h'))}</div><div class="stats" id="homeStats"></div></div>
-    <div class="qa3">
-      <button type="button" data-act="tab" data-v="people"><span>🔎</span><b>${esc(L3('Ijrochi topish', 'Найти исполнителя', 'Find a creator'))}</b><small>${esc(L3('mobilograf, SMM, model…', 'мобилограф, SMM, модель…', 'creators'))}</small></button>
-      <button type="button" data-act="tab" data-v="post"><span>📣</span><b>${esc(L3('E’lon berish', 'Дать объявление', 'Post a job'))}</b><small>${esc(L3('1 daqiqada', 'за 1 минуту', 'in 1 minute'))}</small></button>
-      <button type="button" data-act="tab" data-v="me"><span>🪪</span><b>${esc(L3('Profil ochish', 'Создать профиль', 'Create profile'))}</b><small>${esc(L3('ish olish uchun', 'чтобы получать заказы', 'get hired'))}</small></button>
-    </div>
-    <div id="xaiHome"></div>
-    ${matchCta()}
-    <div class="tiles" id="homeRoles"></div>
-    <div class="soon" id="homeSoon"></div>
-    <div id="homeRows"></div>
-    <div id="dailyBox"></div>
+    ${homeHtml()}
     <div class="sec-title">${esc(t('all_posts'))}</div>
     <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
     <div class="chips" id="feedTypes"></div>
@@ -1567,9 +1556,12 @@ function shell() {
     <div class="row2"><input id="feedCity" type="search" placeholder="${esc(t('by_city'))}" value="${esc(S.feed.city)}"><select id="feedCat"></select></div>
     <div id="feedList"></div>
     <div id="feedSamples"></div>
+    <div id="dailyBox"></div>
+    <div id="homeNews"></div>
   </div>
 
   <div id="tab-people" class="tab">
+    <div class="voice">${esc(L3('Gap emas, ish ko‘rsatadiganlar.', 'Те, кто показывает дела, а не слова.', 'Gap emas, ish ko‘rsatadiganlar.'))}</div>
     <div class="seg" id="peopleSeg"></div>
     <div class="cta" id="peopleCta"></div>
     <div class="row2"><input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}"><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"></div>
@@ -1581,18 +1573,14 @@ function shell() {
   </div>
 
   <div id="tab-art" class="tab">
-    <div class="cta" id="artCta"></div>
-    <input id="artSearch" type="search" placeholder="${esc(t('search_art'))}" value="${esc(S.art.q)}">
-    <div class="chips" id="artStyles"></div>
-    <div id="artList"></div>
-    <div id="artSamples"></div>
+    <div id="artBox"></div>
   </div>
 
-  <div id="tab-post" class="tab"><div id="postBox"></div></div>
+  <div id="tab-post" class="tab"><div class="voice">${esc(L3('Nima kerakligini ayting. Qolganini bozor qiladi.', 'Скажите, что нужно. Остальное сделает рынок.', 'Nima kerakligini ayting. Qolganini bozor qiladi.'))}</div><div id="postBox"></div></div>
   <div id="tab-chat" class="tab"><div id="chatBox"></div></div>
   <div id="tab-scen" class="tab"><div id="scenBox"></div></div>
   <div id="tab-pay" class="tab"><button type="button" class="key btn sm back-me" data-act="tab" data-v="me">← ${esc(t('n_me'))}</button><div id="payBox"></div></div>
-  <div id="tab-me" class="tab"><div id="meTools"></div><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
+  <div id="tab-me" class="tab"><div class="voice">${esc(L3('Ismingizni bozor eslab qolsin.', 'Пусть рынок запомнит ваше имя.', 'Ismingizni bozor eslab qolsin.'))}</div><div id="meTools"></div><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
   $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span>' + (k === 'chat' ? '<i class="nb" id="chatBadge" style="display:none"></i>' : '') + '</button>').join('') + '<button type="button" class="key ai-n" data-act="xai" aria-label="Xalilboy"><svg viewBox="0 0 24 24">' + SV.ai + '</svg><span>Xalilboy</span></button>' + navSettings();
   document.documentElement.lang = LANGS[LI];
@@ -1613,7 +1601,6 @@ function bindInputs() {
   $('feedCat').addEventListener('change', e => { S.feed.cat = e.target.value; renderFeed(); });
   $('pq').addEventListener('input', deb(() => { S.people.q = $('pq').value.trim(); loadPeople(); }));
   $('pcity').addEventListener('input', deb(() => { S.people.city = $('pcity').value.trim(); loadPeople(); }));
-  $('artSearch').addEventListener('input', deb(() => { S.art.q = $('artSearch').value.trim(); loadArt(); }));
 }
 
 // ============ TABLAR ============
@@ -1629,6 +1616,7 @@ document.addEventListener('visibilitychange', () => {
   else if (S.tab === 'scen') document.querySelectorAll('.demo-vid').forEach(v => v.play().catch(() => {}));
 });
 function showTab(tab, keep) {
+  if (!BOOST_ON && tab === 'pay') tab = 'feed'; // 1.0: pullik bo'lim yo'q
   const from = TABS.indexOf(S.tab), to = TABS.indexOf(tab);
   document.documentElement.style.setProperty('--dir', to < from ? -1 : 1);
   S.tab = tab;
@@ -1659,6 +1647,7 @@ const ROLES = [
   ['t_need', '📣', () => { S.feed.type = 'need'; renderFeedTypes(); renderFeed(); const f = $('feedSearch'); if (f) f.scrollIntoView({ behavior: 'smooth' }); }]
 ];
 function renderHomeTiles() {
+  if (!$('homeRoles')) return;
   $('homeRoles').innerHTML = ROLES.map((r, i) => '<button type="button" class="key" data-act="role" data-i="' + i + '"><span class="ic">' + r[1] + '</span>' + esc(t(r[0])) + '</button>').join('');
   $('homeSoon').innerHTML = SOON.map(x => '<button type="button" class="key" data-act="soon" data-v="' + x.k + '"><span class="ic">' + x.ic + '</span><b>' + esc(x.n[LI]) + '</b><em>' + esc(t('soon_badge')) + '</em></button>').join('');
 
@@ -1960,24 +1949,7 @@ async function loadNews() {
   try { const d = await api('/api/posts?news=1'); S.news = Array.isArray(d.items) ? d.items : []; } catch (e) { S.news = S.news || []; }
   if (S.tab === 'feed') renderHome();
 }
-function renderHome() {
-  const d = S.home;
-  const keys = ['profiles', 'works', 'artists', 'posts'];
-  if (!d) { $('homeStats').style.display = 'none'; $('homeStats').innerHTML = keys.map(k => '<div><b class="shim">0</b><span>' + esc(t('st_' + k)) + '</span></div>').join(''); return; }
-  if (!$('homeStats').querySelector('b[data-k]')) $('homeStats').innerHTML = keys.map(k => '<div><b data-k="' + k + '" data-v="0">0</b><span>' + esc(t('st_' + k)) + '</span></div>').join('');
-  keys.forEach(k => { const b = $('homeStats').querySelector('b[data-k="' + k + '"]'); if (b) countUp(b, Number(d.stats[k]) || 0); });
-  $('homeStats').style.display = (Number(d.stats.profiles) || 0) >= 1000 ? '' : 'none';
-  let h = '';
-  if (d.profiles.length) {
-    h += '<div class="sec-title">' + esc(t('new_profiles')) + '</div><div class="hs">' + d.profiles.map(p =>
-      '<button type="button" class="mp" data-act="open-profile" data-id="' + Number(p.id) + '">' + avatar(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="s">' + esc(cat(p.spec)) + '</div></button>').join('') + '</div>';
-  } else {
-    h += '<div class="card"><div class="title">' + esc(t('first')) + '</div><div class="desc">' + esc(t('first_d')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="me">' + esc(t('create_profile')) + '</button></div>';
-  }
-  { const ib = $('igBan'); if (ib && !ib.innerHTML) ib.innerHTML = igBanner(); }
-  $('homeRows').innerHTML = creatorBlock() + topBlock() + h + newsBlock();
-  applyRole();
-}
+let renderHome = () => {};
 
 // ============ LENTA ============
 function buildFeedCats() {
@@ -1988,7 +1960,7 @@ function buildFeedCats() {
   $('feedCat').value = S.feed.cat;
 }
 function renderFeedTypes() {
-  const ty = [['', 'f_all'], ['need', 'f_need'], ['offer', 'f_offer'], ['vip', 'f_vip'], ['fav', 'f_fav']];
+  const ty = [['', 'f_all'], ['need', 'f_need'], ['offer', 'f_offer'], ['fav', 'f_fav']];
   $('feedTypes').innerHTML = ty.map(([v, k]) => '<button type="button" class="key ' + (S.feed.type === v ? 'on' : '') + '" data-act="feed-type" data-v="' + v + '">' + esc(t(k)) + '</button>').join('') + '<button type="button" class="key" data-act="ads">' + ic('need', 'sv xs') + ' ' + esc(L3('Bloger reklamasi', 'Реклама', 'Influencer ads')) + '</button>';
 }
 async function loadFeed() {
@@ -2187,44 +2159,8 @@ function renderPeople() {
   $('peopleSamples').innerHTML = (!filtered && p.items.length < 2) ? sampleHead() + sm.map(x => pcard(x, true)).join('') : '';
 }
 
-// ============ SAN'AT ============
-function renderArtFilters() {
-  const chip = (v, n, on) => '<button type="button" class="key ' + (on ? 'on' : '') + '" data-act="art-style" data-v="' + esc(v) + '">' + esc(n) + '</button>';
-  $('artStyles').innerHTML = chip('', t('f_all'), !S.art.style) + S.meta.groups.art.items.map(i => chip(i, cat(i), S.art.style === i)).join('');
-}
-async function loadArt() {
-  const a = S.art, seq = ++a.seq;
-  const qs = new URLSearchParams({ art: '1' });
-  if (a.style) qs.set('style', a.style);
-  if (a.q) qs.set('q', a.q);
-  if (fr()) qs.set('fresh', '1');
-  try {
-    const d = await api(P + '&' + qs.toString());
-    if (seq !== a.seq) return;
-    a.items = d.items; a.error = '';
-    if (!a.q && !a.style) cset('art', d.items.slice(0, 30));
-  } catch (e) { if (seq !== a.seq) return; a.error = errMsg(e.message); }
-  a.loaded = true;
-  if (S.tab === 'art') renderArt();
-}
-function artItem(w, sample) {
-  return `<button type="button" class="key art" ${sample ? 'data-act="sample"' : 'data-act="open-art" data-id="' + Number(w.id) + '"'} style="border-radius:16px;font-weight:400">
-    ${w.status === 'sold' ? '<span class="ribbon">' + esc(t('sold')) + '</span>' : ''}${sample ? '<span class="ribbon" style="background:#555">' + esc(t('sample')) + '</span>' : ''}
-    ${IMG(sample ? w.src : img(w.image_id, 't'), 'w', w.title)}
-    <div class="t">${esc(w.title)}</div><div class="m">${esc(w.artist.name)}${w.artist.verified ? ' <span class="ver">✔</span>' : ''}</div><div class="pr">${w.price ? esc(w.price) : esc(t('price_ask'))}</div></button>`;
-}
-function renderArt() {
-  const a = S.art, box = $('artList');
-  if (!box) return;
-  if (!a.loaded && !a.items.length && !a.q && !a.style) { const c = cget('art'); if (c) { a.items = c; a.loaded = true; } }
-  if (a.error) { box.innerHTML = '<div class="card"><div class="title">' + esc(a.error) + '</div><button type="button" class="key btn block" data-act="retry-art">' + esc(t('retry')) + '</button></div>'; return; }
-  if (!a.loaded) { box.innerHTML = skeleton(2); return; }
-  box.innerHTML = a.items.length ? '<div class="grid2">' + a.items.map(w => artItem(w)).join('') + '</div>' : '<div class="empty">' + esc(t('no_art')) + '</div>' + '<div class="empty-cta"><div class="ec-i">🌱</div><b>' + esc(L3('Birinchilardan bo‘ling', 'Будьте среди первых', 'Be among the first')) + '</b><small>' + esc(L3('Birinchi 100 ta profil abadiy «Asoschi» belgisini oladi.', 'Первые 100 профилей получают значок «Основатель» навсегда.', 'The first 100 profiles get a permanent Founder badge.')) + '</small><div class="ec-b"><button type="button" class="key gold btn sm" data-act="tab" data-v="me">' + esc(L3('Profil yaratish', 'Создать профиль', 'Create profile')) + '</button><button type="button" class="key btn sm" data-act="refer">🎁 ' + esc(L3('Do‘stni chaqirish', 'Пригласить друга', 'Invite a friend')) + '</button></div></div>';
-  const filtered = !!(a.q || a.style);
-  $('artSamples').innerHTML = (!filtered && a.items.length < 2) ? sampleHead() + '<div class="grid2">' + [
-    { title: t('s_art1'), artist: { name: 'Zarina' }, price: '1 800 000', src: sv('#ff9a3c', '#6a1b9a', '🌆') },
-    { title: t('s_art2'), artist: { name: 'Bekzod' }, price: '900 000', src: sv('#3ec1d3', '#1b2a49', '◐') }].map(w => artItem(w, true)).join('') + '</div>' : '';
-}
+// Galereya va bosh sahifa: app/art.js, app/home.js
+let renderArtFilters = () => {}, loadArt = async () => {}, renderArt = () => {}, openArt = () => {};
 
 // ============ OYNA (sheet) va rasm ko'rgich ============
 function openSheet(html) {
@@ -2289,24 +2225,6 @@ async function openProfile(id) {
   } catch (e) {
     setSheet('<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>');
   }
-}
-  function openArt(id) {
-  const w = S.art.items.find(x => x.id === id);
-  if (!w) return;
-  const ap = { name: w.artist.name, avatar: w.artist.avatar };
-  openSheet(`
-    ${IMG(img(w.image_id), 'preview', w.title).replace('<img', '<img data-act="view" data-img="' + Number(w.image_id) + '" data-cap="' + esc(w.title) + '"')}
-    <div class="card">
-      <div class="pills" style="margin-bottom:8px"><span class="tag cat">${esc(w.style ? cat(w.style) : t('artwork'))}</span>${w.status === 'sold' ? '<span class="tag">' + esc(t('sold')) + '</span>' : ''}</div>
-      <div class="title" style="font-size:18px">${esc(w.title)}</div>
-      <div class="price" style="text-align:left;font-size:17px;margin:4px 0 8px">${w.price ? esc(w.price) : esc(t('price_ask'))}</div>
-      ${w.description ? '<div class="desc">' + esc(w.description) + '</div>' : ''}
-      <button type="button" class="p-head tap" style="width:100%;text-align:left;margin-top:6px" data-act="open-profile" data-id="${Number(w.artist.id)}">${avatar(ap)}
-        <div style="min-width:0"><div class="p-name">${esc(w.artist.name)} ${w.artist.verified ? '<span class="ver">✔</span>' : ''}</div><div class="sub">${w.artist.city ? '📍 ' + esc(w.artist.city) + ' · ' : ''}${esc(t('artist_view'))}</div></div></button>
-      ${w.status === 'sold' ? '' : '<button type="button" class="key gold btn block" data-act="tg" data-v="' + esc(w.artist.username) + '">' + esc(t('buy_write')) + '</button>'}
-      <div class="hint" style="margin-top:10px">${esc(t('art_note'))}</div>
-    </div>
-    <button type="button" class="key btn block" data-act="report" data-type="work" data-id="${Number(w.id)}">${esc(t('report_long'))}</button>`);
 }
 
 // ============ SARALANGANLAR (faqat shu telefonda) ============
@@ -2402,7 +2320,7 @@ function renderCtas() {
   if ($('feedCta')) $('feedCta').innerHTML = k('post-for', t('btn_need'), 'data-role="Brend" data-cat="' + esc(S.feed.cat) + '"', 'gold') + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(S.feed.cat) + '"') + k('post-for', t('btn_mobi'), 'data-role="Brend" data-cat="Mobilograf"', 'mobi full');
   const p = S.people, showMobi = p.group === 'media' || MOBI_CATS.includes(p.spec);
   $('peopleCta').innerHTML = matchBtn() + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(p.spec) + '"', 'gold') + k('goto-portfolio', t('btn_portfolio')) + (showMobi ? k('post-for', t('btn_mobi'), 'data-role="Ijrochi" data-cat="Mobilograf"', 'mobi full') : '');
-  $('artCta').innerHTML = k('goto-sell', t('btn_sell'), '', 'gold') + k('post-for', t('btn_order'), 'data-role="Brend" data-cat="Rassom (buyurtma)"');
+
 }
 function openPostFor(cat, role) {
   S.pf = { cat: cat || '', role: role || 'Brend', x: {}, fresh: true };
@@ -2802,11 +2720,12 @@ function profileForm() {
 function worksTab() {
   const m = S.me, p = m.profile;
   if (!p) return '<div class="card"><div class="title">' + esc(t('first_profile')) + '</div><div class="desc">' + esc(t('first_profile_d')) + '</div><button type="button" class="key gold btn block" data-act="me-tab" data-v="profile">' + esc(t('create_profile')) + '</button></div>';
-  const w = S.wdraft, isArt = p.kind === 'artist';
+  const w = S.wdraft, isArt = p.kind === 'artist', art = isArt && window.useArt;
   const list = m.works.map(x => `<div class="work-row">${IMG(img(x.image_id, 't'), '', x.title)}
     <div class="grow"><div class="p-name" style="font-size:13px">${esc(x.title)}</div><div class="sub">${esc(x.price || '')}${x.status === 'sold' ? ' · ' + esc(t('sold')) : ''}</div></div>
     <div class="acts" style="flex-direction:column">${isArt ? '<button type="button" class="key btn sm" data-act="sold" data-id="' + Number(x.id) + '" data-v="' + (x.status === 'sold' ? 'active' : 'sold') + '">' + esc(x.status === 'sold' ? t('back_sale') : t('mark_sold')) + '</button>' : ''}
     <button type="button" class="key btn sm danger" data-act="del-work" data-id="${Number(x.id)}">${esc(t('del'))}</button></div></div>`).join('');
+  if (art) return '<div class="g-inv"><b>' + esc(L3('Galereyada ' + m.works.length + ' ta asaringiz bor.', 'В галерее ваших работ: ' + m.works.length, '')) + '</b><p>' + esc(L3('O‘lchami yozilgan asar tezroq sotiladi: odam uni o‘z devorida ko‘radi.', 'Работы с размером видно на стене покупателя.', '')) + '</p><button type="button" class="key gold btn block" data-act="art-add">' + esc(L3('Asar qo‘shish', 'Добавить работу', '')) + '</button></div>' + (list ? '<div class="card">' + list + '</div>' : '');
   return `<div class="card">
     <div class="title" style="margin-bottom:4px">${esc(isArt ? t('add_art') : p.kind === 'face' ? t('add_photo') : t('add_new'))}</div>
     <div class="hint">${esc(t('count_lim', { n: m.works.length, m: m.limit, p: PN(m.plan) }))}</div>
@@ -3102,7 +3021,10 @@ const A = {
     const vds = (d.videos || []).filter(x => x.u);
     if (vds.some(x => !/^https:\/\/([a-z0-9-]+\.)*(instagram\.com|tiktok\.com|youtube\.com|youtu\.be|t\.me|vimeo\.com|drive\.google\.com|behance\.net|dribbble\.com|pinterest\.com)\//i.test(x.u))) return toast(L3('Video havola Instagram, TikTok, YouTube, Telegram, Vimeo, Drive, Behance yoki Dribbble’dan bo‘lsin (https://)', 'Ссылка должна быть с Instagram, TikTok, YouTube, Telegram, Vimeo, Drive, Behance', 'Use an Instagram, TikTok, YouTube, Telegram, Vimeo, Drive or Behance link'));
     body.packages = pks; body.videos = vds; body.busy = d.busy || 'free';
-    if (await run(() => api(P + '&act=profile', 'POST', body), t('saved_p'))) { S.draft = null; S.home = null; await loadMe(); }
+    let r; if (await run(async () => { r = await api(P + '&act=profile', 'POST', body); }, '')) {
+      S.draft = null; S.home = null; window._fresh = Date.now() + 60000; await loadMe();
+      toast(r.review ? L3('Saqlandi, lekin profil yashirildi: ' + r.why.join(', ') + '. Matnni tuzating yoki admin javobini kuting', 'Сохранено, но профиль скрыт: ' + r.why.join(', '), '') : r.unverified ? L3('Saqlandi. Ism yoki Instagram o‘zgardi — ✔ ni qayta tasdiqlang', 'Сохранено. Имя или Instagram изменились — подтвердите ✔ заново', '') : r.tips && r.tips.length ? L3('Saqlandi. Kuchaytirish uchun: ' + r.tips.join(', '), 'Сохранено. Чтобы усилить: добавьте фото и описание', '') : t('saved_p'));
+    }
   },
   'del-profile': async () => { if (await ask(t('confirm_delp')) && await run(() => api(P + '&act=delprofile', 'POST', {}), t('deleted'))) { S.draft = null; S.home = null; await loadMe(); } },
   'add-work': async () => {
@@ -3264,7 +3186,7 @@ const moodBg = m => { const c = Array.isArray(m) && m.length >= 3 && m.every(v =
 const scenOfDay = items => items && items.length ? items[Math.floor((Date.now() + 5 * 36e5) / 864e5) % items.length] : null;
 function renderScen() {
   const box = $('scenBox'); if (!box) return;
-  box.innerHTML = '<div class="scn-head"><div class="hero-tag">🎬 ' + esc(L3('SENARIYLAR · HOZIRCHA BEPUL', 'СЦЕНАРИИ · ПОКА БЕСПЛАТНО', 'SCRIPTS · FREE FOR NOW')) + '</div><div class="scn-rush">⏳ ' + esc(L3('Hozircha bepul — ulgurib qoling!', 'Пока бесплатно — успейте!', 'Free for now — grab them!')) + '</div><div class="scn-h">' + esc(L3('Bugun nima suratga olasan?', 'Что снимешь сегодня?', 'What will you shoot today?')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('10 ta kinematik senariy: g‘oya, kadrlar, kamera, yorug‘lik va musiqa. Oling — suratga oling — ilhom bering.', '10 кинематографичных сценариев: идея, кадры, камера, свет, музыка.', '10 cinematic scripts: idea, shots, camera, light and music.')) + '</div></div>' +
+  box.innerHTML = '<div class="scn-head"><div class="hero-tag">🎬 ' + esc(L3('SENARIYLAR · BEPUL', 'СЦЕНАРИИ · БЕСПЛАТНО', 'SCRIPTS · FREE FOR NOW')) + '</div><div class="scn-h">' + esc(L3('Kamera tayyor. Bahona yo‘q.', 'Камера готова. Отговорок нет.', '')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('10 ta kinematik senariy: g‘oya, kadrlar, kamera, yorug‘lik va musiqa. Oling — suratga oling — ilhom bering.', '10 кинематографичных сценариев: идея, кадры, камера, свет, музыка.', '10 cinematic scripts: idea, shots, camera, light and music.')) + '</div></div>' +
     '<div id="scenFeat"></div><input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div class="desc" style="margin:0 2px 8px" id="scenCount"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
@@ -3773,13 +3695,10 @@ const CH = { list: null, err: '', cur: 0, d: null, lastId: 0, timer: 0, unread: 
 const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const dshort = iso => { const d = new Date(iso), n = new Date(); if (isNaN(d)) return ''; return d.toDateString() === n.toDateString() ? hhmm(iso) : d.getDate() + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
 const somX = n => Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ' + L3('so‘m', 'сум', 'UZS');
-const DSTF = () => ({
-  paying_direct: ['⏳', L3('To‘lov tasdiqlanmoqda', 'Подтверждение оплаты', 'Confirming payment')], paying2: ['⏳', L3('Qolgan to‘lov tasdiqlanmoqda', 'Подтверждение доплаты', 'Confirming final payment')],
-  offer: ['🟡', L3('Taklif', 'Предложение', 'Offer')], accepted: ['🤝', L3('Kelishildi', 'Согласовано', 'Agreed')], paying: ['⏳', L3('To‘lov tekshirilmoqda', 'Проверка оплаты', 'Checking payment')],
-  paid: ['🔒', L3('Pul platformada', 'Деньги на платформе', 'Funds held')], delivered: ['📦', L3('Topshirildi', 'Сдано', 'Delivered')], done: ['✅', L3('Yakunlandi', 'Завершено', 'Completed')],
-  dispute: ['⚖️', L3('Nizo', 'Спор', 'Dispute')], cancelled: ['✖️', L3('Bekor qilindi', 'Отменено', 'Cancelled')], declined: ['✖️', L3('Rad etildi', 'Отклонено', 'Declined')], refunded: ['↩️', L3('Pul qaytarildi', 'Возврат', 'Refunded')]
-});
-const STEP = { offer: 0, accepted: 1, paying: 1, paying_direct: 1, paid: 2, delivered: 3, paying2: 3, done: 4, dispute: 2 };
+const DSTF = () => ({ offer: ['🟡', 'Taklif'], accepted: ['🤝', 'Ish ketyapti'], paying: ['⏳', 'Eski to‘lov'], paid: ['🔒', 'Eski: pul olingan'], delivered: ['📦', 'Topshirildi'], done: ['✅', 'Bajarildi'], dispute: ['⚖️', 'Nizo'], cancelled: ['✖️', 'Bekor'], declined: ['✖️', 'Rad'], refunded: ['↩️', 'Mijoz foydasiga'] });
+// Ba'zi telefonlarda uz-UZ sanasi «M12 22» bo'lib chiqadi — oy nomi o'zimizdan
+const dayName = v => { const d = new Date(v); return d.getDate() + (LI ? ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][d.getMonth()] : '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][d.getMonth()]); };
+let renderDeals = () => {}, dealForm = () => '', noteSheet = () => {}; // app/deal.js
 const starRow = (r, n) => r ? '<span class="rt">★ ' + Number(r).toFixed(1) + '</span>' + (n ? ' <small>(' + Number(n) + ')</small>' : '') : '';
 const trustLine = p => [p.rating ? starRow(p.rating, p.reviews) : '', p.done ? '<span class="dn">✓ ' + Number(p.done) + ' ' + esc(L3('ish', 'работ', 'jobs')) + '</span>' : ''].filter(Boolean).join(' · ');
 
@@ -3796,13 +3715,10 @@ async function loadChats() {
 }
 function renderChats() {
   const box = $('chatBox'); if (!box) return;
-  const head = '<div class="ch-top"><div><div class="title" style="font-size:22px;margin:0">' + esc(L3('Xabarlar', 'Сообщения', 'Messages')) + '</div><div class="desc" style="margin:2px 0 0">' + esc(L3('Kelishuv va to‘lov shu yerning o‘zida', 'Сделка и оплата — прямо здесь', 'Deals and payment right here')) + '</div></div></div>';
+  const head = '<div class="ch-top"><div><div class="title" style="font-size:22px;margin:0">' + esc(L3('Gaplashing. Kelishing. Boshlang.', 'Обсудили. Договорились. Начали.', 'Talk. Agree. Start.')) + '</div><div class="desc" style="margin:2px 0 0">' + esc(L3('Yozishma va kelishuv shartlari shu yerda saqlanadi', 'Переписка и условия сделки хранятся здесь', 'Chats and deal terms live here')) + '</div></div></div>';
   const my = CH.my, sum = my && my.earned ? '<div class="ch-sum"><div><b>' + Number(my.active || 0) + '</b><span>' + esc(L3('faol kelishuv', 'активных сделок', 'active deals')) + '</span></div><div><b>' + esc(somX(my.earned || 0)) + '</b><span>' + esc(L3('ishlab topildi', 'заработано', 'earned')) + '</span></div></div>' : '';
   const how = '<details class="ch-how"><summary>🔒 ' + esc(L3('Kelishuv qanday ishlaydi?', 'Как работает сделка?', 'How deals work')) + '</summary><ol>' +
-    [L3('Chatda «🤝 Kelishuv» tugmasi bilan ish, narx va muddatni yozasiz', 'В чате кнопкой «🤝 Сделка» укажите работу, цену и срок', 'Tap “🤝 Deal” in the chat: job, price, deadline'),
-     L3('50/50: mijoz yarmini ijrochi kartasiga o‘tkazadi, ijrochi olganini tasdiqlaydi va ishni boshlaydi', '50/50: клиент переводит половину на карту исполнителя, тот подтверждает и начинает', '50/50: the client pays half to the creator’s card; the creator confirms and starts'),
-     L3('Ish topshiriladi, mijoz qabul qiladi yoki tuzatish so‘raydi', 'Работа сдаётся, клиент принимает или просит правки', 'Work is delivered; client accepts or asks for revisions'),
-     L3('Qolgan yarmi ish qabul qilingach to‘lanadi. Ikkala tomon baho qoldiradi — muammo bo‘lsa «Nizo» yoki shikoyat', 'Вторая половина — после приёмки. Оба оставляют отзыв; проблема — спор или жалоба', 'The rest is paid on acceptance. Both leave reviews; problems — dispute or report')].map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>';
+    [L3('Chatda «🤝 Kelishuv»ni bosing: ish, narx, muddat', 'Нажмите «🤝 Сделка» в чате: работа, цена, срок', 'Tap Deal'), L3('Ikkinchi tomon rozi bo‘lsa — ish boshlandi', 'Второй согласен — работа началась', 'Accepted'), L3('Tayyor ish shu yerda topshiriladi, buyurtmachi qabul qiladi yoki tuzatish so‘raydi', 'Готовая работа сдаётся здесь; заказчик принимает или просит правки', 'Deliver'), L3('Ikki tomon baho qo‘yadi. Muammo bo‘lsa — «Nizo», admin ko‘radi', 'Обе стороны ставят оценку. Проблема — «Спор», смотрит админ', 'Review'), L3('SYNAPSE pul olmaydi: to‘lovni o‘zaro kelishasiz. To‘liq summani oldindan bermang', 'SYNAPSE не берёт денег: об оплате договариваетесь сами. Не платите всё вперёд', 'We never hold money')].map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>';
   if (!S.initData) { box.innerHTML = head + '<div class="card"><div class="desc">' + esc(t('open_in_tg') || L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')) + '</div></div>' + how; return; }
   if (CH.list === null) { box.innerHTML = head + skeleton(3); return; }
   if (CH.err && !CH.list.length) { box.innerHTML = head + '<div class="card"><div class="title">' + esc(CH.err) + '</div><button type="button" class="key btn block" data-act="chats-retry">' + esc(t('retry')) + '</button></div>'; return; }
@@ -3875,9 +3791,9 @@ function renderChatHead() {
 function renderMsgs() {
   const b = $('cvBody'), d = CH.d; if (!b || !d) return;
   let day = '';
-  const tip = '<div class="cv-tip">🔒 ' + esc(d.escrow ? L3('Pulni faqat «🤝 Kelishuv» orqali to‘lang — shunda u ish topshirilguncha platformada xavfsiz turadi.', 'Платите только через «🤝 Сделку» — деньги хранятся на платформе до сдачи работы.', 'Pay only via “🤝 Deal” — funds stay safe until the work is delivered.') : L3('Avval «🤝 Kelishuv» tuzing: ish, narx va muddat yozilib qoladi. 50/50 to‘lovni tanlang — yarmi oldin, yarmi ish topshirilgach.', 'Сначала оформите «🤝 Сделку»: работа, цена и срок фиксируются. Выберите оплату 50/50.', 'Start a “🤝 Deal” first: job, price and deadline are recorded. Choose 50/50 payment.')) + '</div>';
+  const tip = '<div class="cv-tip">🔒 ' + esc(L3('Karta raqami yoki SMS-kod so‘rashsa — bu firibgar. SYNAPSE hech qachon so‘ramaydi. Kelishuvni shu yerda yozib qo‘ying.', 'Просят карту или SMS-код — это мошенник. SYNAPSE никогда не спрашивает. Фиксируйте сделку здесь.', '')) + '</div>';
   b.innerHTML = tip + (d.messages.length ? d.messages.map(m => {
-    const dd = new Date(m.at).toDateString(), sep = dd !== day ? '<div class="cv-day">' + esc(new Date(m.at).toLocaleDateString(LANGS[LI] === 'en' ? 'en-GB' : LANGS[LI] === 'ru' ? 'ru-RU' : 'uz-UZ', { day: 'numeric', month: 'long' })) + '</div>' : ''; day = dd;
+    const dd = new Date(m.at).toDateString(), sep = dd !== day ? '<div class="cv-day">' + esc(dayName(m.at)) + '</div>' : ''; day = dd;
     if (m.sys) return sep + '<div class="cv-sys">' + esc(m.text) + '</div>';
     if (m.kind === 'video' && m.media) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' pic vid"><video src="' + esc(m.media) + '" controls playsinline preload="metadata"></video><small>' + esc(hhmm(m.at)) + '</small></div>';
     if (m.gone) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' gone">' + (m.kind === 'video' ? '🎬' : '🎤') + ' ' + esc(L3('Eski fayl joy bo‘shatish uchun o‘chirilgan', 'Старый файл удалён для экономии места', 'Old file removed to free space')) + (m.dur ? ' · ' + esc(mmss(m.dur)) : '') + '<small>' + esc(hhmm(m.at)) + '</small></div>';
@@ -3886,79 +3802,7 @@ function renderMsgs() {
     return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + '"><div>' + esc(m.text) + '</div><small>' + esc(hhmm(m.at)) + (m.me ? (m.pending ? ' 🕓' : ' ✓') : '') + '</small></div>';
   }).join('') : '<div class="empty" style="padding:30px 10px">👋 ' + esc(L3('Salom yozing va ishni muhokama qiling', 'Напишите привет и обсудите задачу', 'Say hi and discuss the job')) + '</div>');
 }
-function dealActs(x, rated) {
-  const B = (act, label, cls) => '<button type="button" class="key btn sm ' + (cls || '') + '" data-act="deal-do" data-a="' + act + '" data-id="' + Number(x.id) + '">' + esc(label) + '</button>';
-  const W = s => '<div class="dl-w">' + esc(s) + '</div>';
-  const cl = x.role === 'client';
-  if (x.mode === 'direct') {
-    const due = x.split ? Math.round(x.price / 2) : x.price, rest = x.price - Math.round(x.price / 2);
-    switch (x.status) {
-      case 'accepted': return cl ? (x.card ? B('dpaid', L3('💸 ', '💸 ', '💸 ') + somX(due) + L3(' o‘tkazdim', ' перевёл', ' sent'), 'gold') : W(L3('Ijrochi to‘lov kartasini qo‘shishini kutyapmiz.', 'Ждём карту исполнителя.', 'Waiting for the creator’s card.'))) + B('cancel', L3('Bekor', 'Отмена', 'Cancel'))
-        : (x.card ? W(L3('Kartangiz qo‘shildi (', 'Карта добавлена (', 'Card added (') + x.card + L3('). Mijoz to‘lovini kutyapmiz.', '). Ждём оплату.', '). Waiting for payment.')) + B('setcard', L3('Kartani o‘zgartirish', 'Изменить карту', 'Change card')) : B('setcard', L3('💳 Kartamni qo‘shish', '💳 Добавить карту', '💳 Add my card'), 'gold')) + B('cancel', L3('Bekor', 'Отмена', 'Cancel'));
-      case 'paying_direct': case 'paying2': return cl ? W(L3('Ijrochi pul kelganini tasdiqlashini kutyapmiz.', 'Ждём подтверждения исполнителя.', 'Waiting for the creator to confirm.')) + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute')) : B('got', L3('✅ Pul keldi', '✅ Деньги пришли', '✅ Received'), 'gold') + B('notgot', L3('Hali kelmadi', 'Ещё нет', 'Not yet'));
-      case 'paid': return (cl ? W(L3('Ijrochi ishlayapti.', 'Исполнитель работает.', 'Work in progress.')) : B('deliver', L3('📦 Ishni topshirish', '📦 Сдать работу', '📦 Deliver'), 'gold')) + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute'));
-      case 'delivered': return cl ? (x.split ? B('dpaid2', L3('✅ Qabul · qolgan ', '✅ Принять · доплата ', '✅ Accept · pay ') + somX(rest), 'gold') : B('done', L3('✅ Qabul qilaman', '✅ Принимаю', '✅ Accept work'), 'gold')) + (x.revisions - x.rev_used > 0 ? B('revise', L3('🔁 Tuzatish', '🔁 Правки', '🔁 Revise') + ' (' + (x.revisions - x.rev_used) + ')') : '') + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute')) : W(L3('Mijoz tekshiryapti.', 'Клиент проверяет.', 'Client is reviewing.'));
-    }
-  }
-  switch (x.status) {
-    case 'offer': return x.by === 'me' ? W(L3('Javob kutilmoqda…', 'Ждём ответа…', 'Waiting for reply…')) + B('cancel', L3('Bekor qilish', 'Отменить', 'Cancel')) : B('accept', L3('✅ Qabul qilish', '✅ Принять', '✅ Accept'), 'gold') + B('decline', L3('Rad etish', 'Отклонить', 'Decline'));
-    case 'accepted': return cl ? (CH.d && CH.d.click ? B('clickpay', L3('💳 Click orqali to‘lash', '💳 Оплатить через Click', '💳 Pay with Click'), 'gold') + (CH.d.card ? B('pay', L3('Karta orqali', 'Картой', 'By card')) : '') : B('pay', L3('💳 To‘lash — pul platformada turadi', '💳 Оплатить — деньги на платформе', '💳 Pay — held safely'), 'gold')) + B('cancel', L3('Bekor', 'Отмена', 'Cancel')) : W(L3('Mijoz to‘lovini kutyapmiz. To‘lov tasdiqlangach ishni boshlang.', 'Ждём оплату клиента. Начните после подтверждения.', 'Waiting for the client to pay. Start after confirmation.')) + B('cancel', L3('Bekor', 'Отмена', 'Cancel'));
-    case 'paying': return W(L3('Admin to‘lovni tekshiryapti — odatda 1 soatgacha.', 'Админ проверяет оплату — обычно до 1 часа.', 'Admin is checking the payment — usually within an hour.'));
-    case 'paid': return (cl ? W(L3('Ijrochi ishlayapti. Pulingiz platformada xavfsiz.', 'Исполнитель работает. Деньги в безопасности.', 'Work in progress. Your money is safe.')) : B('deliver', L3('📦 Ishni topshirish', '📦 Сдать работу', '📦 Deliver'), 'gold')) + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute'));
-    case 'delivered': return cl ? B('done', L3('✅ Qabul qilaman', '✅ Принимаю', '✅ Accept work'), 'gold') + (x.revisions - x.rev_used > 0 ? B('revise', L3('🔁 Tuzatish', '🔁 Правки', '🔁 Revise') + ' (' + (x.revisions - x.rev_used) + ')') : '') + B('dispute', L3('⚖️ Nizo', '⚖️ Спор', '⚖️ Dispute')) : W(L3('Mijoz tekshiryapti. 72 soatda javob bo‘lmasa, avtomatik qabul qilinadi.', 'Клиент проверяет. Через 72 часа — автоприёмка.', 'Client is reviewing. Auto-accepted after 72 hours.'));
-    case 'dispute': return W(L3('Admin ikkala tomonni ko‘rib chiqyapti.', 'Админ рассматривает спор.', 'Admin is reviewing the dispute.'));
-    case 'done': return B('akt', '📄 ' + L3('Akt (hujjat)', 'Акт', 'Act'), '') + (rated ? W(cl ? L3('Rahmat! Ijrochiga to‘lov o‘tkaziladi.', 'Спасибо! Исполнителю будет выплачено.', 'Thanks! The creator will be paid.') : (x.paid_out ? L3('💸 To‘lov o‘tkazildi', '💸 Выплачено', '💸 Paid out') : L3('💸 To‘lov tez orada kartangizga o‘tkaziladi', '💸 Выплата скоро поступит', '💸 Payout coming soon'))) : B('rate', L3('⭐ Baho qo‘yish', '⭐ Оценить', '⭐ Rate'), 'gold'));
-    default: return '';
-  }
-}
-function dealCard(x, rated) {
-  const st = DSTF()[x.status] || ['', x.status], step = STEP[x.status];
-  const steps = [L3('Taklif', 'Оффер', 'Offer'), L3('To‘lov', 'Оплата', 'Pay'), L3('Ish', 'Работа', 'Work'), L3('Topshirish', 'Сдача', 'Deliver'), L3('Yakun', 'Итог', 'Done')];
-  return '<div class="dl ' + esc(x.status) + '"><div class="dl-h"><b>' + esc(x.title) + '</b><span class="dl-st">' + st[0] + ' ' + esc(st[1]) + '</span></div>' +
-    '<div class="dl-p">' + esc(somX(x.price)) + '<small>' + esc(x.role === 'client' ? L3('Siz — mijoz', 'Вы — клиент', 'You are the client') : L3('Siz — ijrochi · qo‘lingizga ', 'Вы — исполнитель · к выплате ', 'You are the creator · you get ') + (x.role === 'client' ? '' : somX(Math.round(x.price * (100 - x.fee) / 100)))) + '</small></div>' +
-    '<div class="dl-mode">' + (x.mode === 'direct' ? '🤝 ' + esc(L3('To‘g‘ridan-to‘g‘ri ijrochiga', 'Напрямую исполнителю', 'Direct to creator')) + (x.split ? ' · 50/50' : '') : '🔒 ' + esc(L3('Kafolatli — platforma orqali', 'Через платформу', 'Escrow via platform'))) + '</div>' +
-    (x.mode === 'direct' && x.role === 'client' && x.card && /\d{4} \d{4}/.test(x.card) && ['accepted', 'delivered'].includes(x.status) ? '<div class="pay-card sm"><small>' + esc(L3('Ijrochi kartasi', 'Карта исполнителя', 'Creator’s card')) + '</small><b>' + esc(x.card) + '</b><small>' + esc(L3('O‘tkaziladigan summa: ', 'Сумма: ', 'Amount: ') + somX(x.status === 'delivered' ? x.price - Math.round(x.price / 2) : x.due)) + '</small><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(x.card.replace(/\s/g, '')) + '">' + esc(L3('Nusxa olish', 'Копировать', 'Copy')) + '</button></div>' : '') +
-    (x.deadline && ['paid', 'accepted', 'paying_direct'].includes(x.status) && x.deadline < new Date().toISOString().slice(0, 10) ? '<div class="dl-late">⏰ ' + esc(L3('Muddat o‘tib ketdi', 'Срок истёк', 'Overdue')) + '</div>' : '') +
-    (x.details ? '<div class="dl-d">' + esc(x.details) + '</div>' : '') +
-    '<div class="dl-meta">' + (x.deadline ? '📅 ' + esc(x.deadline) + ' · ' : '') + '🔁 ' + Number(x.rev_used) + '/' + Number(x.revisions) + ' ' + esc(L3('tuzatish', 'правок', 'revisions')) + '</div>' +
-    (step != null ? '<div class="dl-steps">' + steps.map((s, i) => '<span class="' + (i < step ? 'ok' : i === step ? 'now' : '') + '">' + esc(s) + '</span>').join('') + '</div>' : '') +
-    '<div class="dl-a">' + dealActs(x, rated) + '</div></div>';
-}
-function renderDeals() {
-  const box = $('cvDeals'), d = CH.d; if (!box || !d) return;
-  const rated = d.rated || [];
-  const show = d.deals.filter(x => !['cancelled', 'declined', 'refunded'].includes(x.status) && !(x.status === 'done' && rated.includes(x.id) && x.paid_out));
-  const k = JSON.stringify([show, rated]); if (box.dataset.k === k) return; box.dataset.k = k;
-  box.innerHTML = show.length ? (show.length > 1 ? '<div class="dl-row">' + show.map(x => dealCard(x, rated.includes(x.id))).join('') + '</div>' : dealCard(show[0], rated.includes(show[0].id))) : '';
-}
-function dealForm() {
-  const f = CH.form;
-  return '<div class="title" style="font-size:21px;margin:2px 2px 4px">🤝 ' + esc(L3('Kelishuv taklifi', 'Предложение сделки', 'Deal offer')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Narx, muddat va to‘lov tartibi chatda qayd etiladi — kelishuv ikkala tomonni himoya qiladi.', 'Цена, срок и порядок оплаты фиксируются в чате — сделка защищает обе стороны.', 'Price, deadline and payment terms are recorded in the chat.')) + '</div>' +
-    '<div class="card"><label class="f">' + esc(L3('Siz kimsiz?', 'Кто вы?', 'You are')) + '</label><div class="seg">' + [['client', L3('Men mijozman', 'Я клиент', 'I’m the client')], ['worker', L3('Men ijrochiman', 'Я исполнитель', 'I’m the creator')]].map(([k, n]) => '<button type="button" class="key ' + (f.role === k ? 'on' : '') + '" data-act="df-role" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
-    '<label class="f">' + esc(L3('Ish nomi', 'Название работы', 'Job title')) + ' *</label><input id="dfT" maxlength="90" placeholder="' + esc(L3('Masalan: 3 ta Reels kofe shop uchun', 'Например: 3 Reels для кофейни', 'e.g. 3 Reels for a coffee shop')) + '" value="' + esc(f.title) + '">' +
-    '<label class="f">' + esc(L3('Nima qilinadi (brif)', 'Что нужно сделать (бриф)', 'Brief')) + '</label><textarea id="dfD" maxlength="800" placeholder="' + esc(L3('Format, joy, uslub, namunalar, topshirish shakli…', 'Формат, место, стиль, примеры, формат сдачи…', 'Format, location, style, references, delivery…')) + '">' + esc(f.details) + '</textarea>' +
-    '<div class="row2"><div><label class="f">' + esc(L3('Narx (so‘m)', 'Цена (сум)', 'Price (UZS)')) + ' *</label><input id="dfP" inputmode="numeric" maxlength="13" placeholder="500 000" value="' + esc(f.price) + '"></div><div><label class="f">' + esc(L3('Muddat', 'Срок', 'Deadline')) + '</label><input id="dfDl" type="date" value="' + esc(f.deadline) + '"></div></div>' +
-    '<label class="f">' + esc(L3('Bepul tuzatishlar', 'Бесплатные правки', 'Free revisions')) + '</label><div class="seg four">' + [0, 1, 2, 3].map(n => '<button type="button" class="key ' + (f.revisions === n ? 'on' : '') + '" data-act="df-rev" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
-    '<label class="f">' + esc(L3('To‘lov usuli', 'Способ оплаты', 'Payment')) + '</label><div class="seg">' + [['direct', '🤝 ' + L3('Ijrochiga to‘g‘ridan', 'Напрямую', 'Direct')]].concat(CH.d && CH.d.escrow ? [['escrow', '🔒 ' + L3('Kafolatli', 'Гарант', 'Escrow')]] : []).map(([k, n]) => '<button type="button" class="key ' + ((f.mode || 'direct') === k ? 'on' : '') + '" data-act="df-mode" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
-    ((f.mode || 'direct') === 'direct' ? '<button type="button" class="nf-r" data-act="df-split"><span>🔀</span><div><b>' + esc(L3('50% oldindan, 50% topshirgach', '50% вперёд, 50% после', '50% upfront, 50% on delivery')) + '</b><small>' + esc(L3('Ikkala tomon uchun ham xavf kamroq', 'Меньше риска для обеих сторон', 'Less risk for both sides')) + '</small></div><i class="sw ' + (f.split !== false ? 'on' : '') + '"></i></button><div class="hint">🤝 ' + esc(L3('Pul to‘g‘ridan-to‘g‘ri ijrochi kartasiga o‘tadi, platforma komissiya olmaydi. Har bir to‘lovni ijrochi «Pul keldi» deb tasdiqlaydi — hammasi chat tarixida qoladi.', 'Деньги идут напрямую исполнителю, без комиссии. Каждый платёж подтверждается.', 'Money goes straight to the creator, no fee. Each payment is confirmed in the chat.')) + '</div>'
-      : '<div class="hint">🔒 ' + esc(L3('Pul ish qabul qilinguncha platformada turadi. Komissiya — ', 'Деньги хранятся до приёмки. Комиссия — ', 'Funds held until acceptance. Fee — ') + (CH.d ? CH.d.fee : 10) + '%.') + '</div>') +
-    '<button type="button" class="key gold btn block" data-act="df-send">' + esc(L3('Taklif yuborish', 'Отправить предложение', 'Send offer')) + '</button><button type="button" class="lnk" data-act="terms">📜 ' + esc(L3('Yuborish orqali foydalanish shartlariga rozilik bildirasiz', 'Отправляя, вы принимаете условия', 'By sending you accept the terms')) + '</button></div>';
-}
 const dfRead = () => { const f = CH.form; if (!f) return; f.title = ($('dfT') || {}).value ?? f.title; f.details = ($('dfD') || {}).value ?? f.details; f.price = ($('dfP') || {}).value ?? f.price; f.deadline = ($('dfDl') || {}).value ?? f.deadline; };
-function noteSheet(id, act) {
-  const x = CH.d && CH.d.deals.find(d => d.id === id); if (!x) return;
-  const T = {
-    pay: [L3('💳 To‘lov', '💳 Оплата', '💳 Payment'), L3('Chek raqami yoki izoh (ixtiyoriy)', 'Номер чека или комментарий', 'Receipt number or note'), L3('To‘ladim', 'Я оплатил', 'I’ve paid')],
-    deliver: [L3('📦 Ishni topshirish', '📦 Сдать работу', '📦 Deliver work'), L3('Havola (Google Drive, Telegram kanal…) va izoh', 'Ссылка (Drive, канал…) и комментарий', 'Link (Drive, channel…) and a note'), L3('Topshirish', 'Сдать', 'Deliver')],
-    revise: [L3('🔁 Tuzatish so‘rash', '🔁 Запросить правки', '🔁 Request revision'), L3('Nimani o‘zgartirish kerak?', 'Что исправить?', 'What should change?'), L3('Yuborish', 'Отправить', 'Send')],
-    dpaid: [L3('💸 To‘lovni bildirish', '💸 Сообщить об оплате', '💸 Confirm payment'), L3('Chek raqami yoki izoh (ixtiyoriy)', 'Номер чека (необязательно)', 'Receipt no. (optional)'), L3('O‘tkazdim', 'Перевёл', 'I sent it')],
-    dpaid2: [L3('💸 Qolgan to‘lov', '💸 Доплата', '💸 Final payment'), L3('Chek raqami yoki izoh (ixtiyoriy)', 'Номер чека (необязательно)', 'Receipt no. (optional)'), L3('Ishni qabul qildim va o‘tkazdim', 'Принял и перевёл', 'Accepted & sent')],
-    dispute: [L3('⚖️ Nizo ochish', '⚖️ Открыть спор', '⚖️ Open dispute'), L3('Muammoni batafsil yozing (kamida 10 belgi)', 'Опишите проблему (мин. 10 символов)', 'Describe the problem (10+ chars)'), L3('Nizo ochish', 'Открыть спор', 'Open dispute')]
-  }[act];
-  const card = act === 'pay' && CH.d.card ? '<div class="pay-card"><small>' + esc(L3('Platforma kartasi', 'Карта платформы', 'Platform card')) + '</small><b>' + esc(CH.d.card.number) + '</b>' + (CH.d.card.name ? '<small>' + esc(CH.d.card.name) + '</small>' : '') + '<button type="button" class="key btn sm" data-act="copy" data-v="' + esc(CH.d.card.number.replace(/\s/g, '')) + '">' + esc(L3('Nusxa olish', 'Копировать', 'Copy')) + '</button></div><div class="pay-sum">' + esc(L3('To‘lanadigan summa', 'Сумма к оплате', 'Amount')) + ': <b>' + esc(somX(x.price)) + '</b></div><div class="hint">🔒 ' + esc(L3('Pul ish qabul qilinguncha ijrochiga o‘tmaydi. Kelishuv bekor bo‘lsa yoki nizo sizning foydangizga hal bo‘lsa, pul qaytariladi.', 'Деньги не уйдут исполнителю до приёмки. При отмене или споре в вашу пользу — возврат.', 'Funds go to the creator only after you accept. Refund if cancelled or the dispute is in your favour.')) + '</div>' : '';
-  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(T[0]) + '</div><div class="card"><div class="dl-h" style="margin-bottom:10px"><b>' + esc(x.title) + '</b><span class="dl-st">' + esc(somX(x.price)) + '</span></div>' + card +
-    '<label class="f">' + esc(T[1]) + '</label><textarea id="dnT" maxlength="500"></textarea><button type="button" class="key gold btn block" data-act="deal-go" data-a="' + act + '" data-id="' + id + '">' + esc(T[2]) + '</button></div>');
-}
 function rateSheet(id) {
   CH.rate = { id, stars: 0 };
   const stars = () => '<div class="rate-st" id="rateSt">' + [1, 2, 3, 4, 5].map(n => '<button type="button" class="' + (n <= CH.rate.stars ? 'on' : '') + '" data-act="rate-star" data-v="' + n + '">★</button>').join('') + '</div>';
@@ -4016,48 +3860,9 @@ Object.assign(A, {
     try { await api('/api/posts?ureport=1', 'POST', { target: CH.rep.target, reason: CH.rep.reason, text: ($('repT') || {}).value || '' }); closeSheet(); toast(L3('Shikoyat yuborildi. Rahmat!', 'Жалоба отправлена', 'Report sent')); }
     catch (e) { toast(errMsg(e.message)); el.disabled = false; }
   },
-  'deal-new': () => { CH.form = CH.form || { role: 'client', title: '', details: '', price: '', deadline: '', revisions: 1 }; openSheet(dealForm()); },
   'df-role': el => { dfRead(); CH.form.role = el.dataset.v; setSheet(dealForm()); },
-  'df-mode': el => { dfRead(); CH.form.mode = el.dataset.v; setSheet(dealForm()); },
-  'df-split': () => { dfRead(); CH.form.split = CH.form.split === false; setSheet(dealForm()); },
   'df-rev': el => { dfRead(); CH.form.revisions = Number(el.dataset.v); setSheet(dealForm()); },
-  'df-send': async el => {
-    dfRead(); const f = CH.form, price = Number(String(f.price).replace(/\D/g, ''));
-    if (f.title.trim().length < 3) { toast(L3('Ish nomini yozing', 'Укажите название', 'Enter a title')); return; }
-    if (!(price >= 10000)) { toast(L3('Narx kamida 10 000 so‘m', 'Цена от 10 000 сум', 'Price from 10,000')); return; }
-    el.disabled = true;
-    try { await api('/api/posts?deal=1', 'POST', { chat: CH.cur, role: f.role, title: f.title, details: f.details, price, deadline: f.deadline, revisions: f.revisions, mode: f.mode || 'direct', split: (f.mode || 'direct') === 'direct' && f.split !== false }); CH.form = null; closeSheet(); haptic(); confetti(); await pollChat(); }
-    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
-  },
-  'deal-do': async el => {
-    const id = Number(el.dataset.id), a = el.dataset.a;
-    if (a === 'setcard') { cardSheet(id); return; }
-    if (['dpaid', 'dpaid2'].includes(a)) { noteSheet(id, a); return; }
-    if (['got', 'notgot'].includes(a) && !confirm(a === 'got' ? L3('Pul haqiqatan kartangizga tushdimi? Tasdiqlagandan keyin qaytarib bo‘lmaydi.', 'Деньги точно пришли? Отменить нельзя.', 'Did the money really arrive? This can’t be undone.') : L3('Pul kelmaganini mijozga bildiramizmi?', 'Сообщить клиенту, что денег нет?', 'Tell the client the money hasn’t arrived?'))) return;
-    if (['pay', 'deliver', 'revise', 'dispute'].includes(a)) { if (a === 'pay' && !CH.d.card) { toast(L3('Karta orqali to‘lov hali yoqilmagan', 'Оплата картой пока не включена', 'Card payment is not enabled yet')); return; } noteSheet(id, a); return; }
-    if (a === 'rate') { rateSheet(id); return; }
-    if (a === 'akt') { A['deal-akt'](el); return; }
-    if (a === 'clickpay') { el.disabled = true; try { const d = await api('/api/posts?clicklink=1', 'POST', { deal: id }); toast(L3('Click ochilmoqda… To‘lovdan keyin chatga qayting', 'Открываем Click… Вернитесь в чат после оплаты', 'Opening Click… come back after paying')); openUrl(d.url); } catch (e) { toast(errMsg(e.message)); } el.disabled = false; return; }
-    if (['cancel', 'decline'].includes(a) && !confirm(L3('Ishonchingiz komilmi?', 'Вы уверены?', 'Are you sure?'))) return;
-    el.disabled = true;
-    try { await api('/api/posts?dealact=' + id, 'POST', { act: a }); haptic(); if (a === 'done') confetti(); }
-    catch (e) { toast(errMsg(e.message)); }
-    await pollChat(); el.disabled = false;
-  },
-  'deal-go': async el => {
-    const id = Number(el.dataset.id), a = el.dataset.a, note = ($('dnT') || {}).value || '';
-    if (a === 'dispute' && note.trim().length < 10) { toast(L3('Muammoni batafsilroq yozing', 'Опишите подробнее', 'Please describe in more detail')); return; }
-    el.disabled = true;
-    try { await api('/api/posts?dealact=' + id, 'POST', { act: a, note }); closeSheet(); haptic(); toast(a === 'pay' ? L3('Rahmat! Admin tekshiradi', 'Спасибо! Админ проверит', 'Thanks! Admin will verify') : L3('Yuborildi', 'Отправлено', 'Sent')); await pollChat(); }
-    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
-  },
   'rate-star': el => { CH.rate.stars = Number(el.dataset.v); haptic(); $('rateSt').outerHTML = CH.rateStars(); },
-  'rate-send': async el => {
-    if (!CH.rate.stars) { toast(L3('Yulduzni tanlang', 'Выберите звёзды', 'Pick stars')); return; }
-    el.disabled = true;
-    try { await api('/api/posts?review=1', 'POST', { deal: CH.rate.id, stars: CH.rate.stars, text: ($('rateT') || {}).value || '' }); closeSheet(); confetti(); toast(L3('Rahmat!', 'Спасибо!', 'Thank you!')); CH.d && CH.d.rated && CH.d.rated.push(CH.rate.id); renderDeals(); }
-    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
-  },
   copy: el => { const v = el.dataset.v; try { navigator.clipboard.writeText(v).then(() => toast(L3('Nusxa olindi', 'Скопировано', 'Copied'))); } catch (e) { toast(v); } },
   'people-sort': el => { S.people.sort = el.dataset.v; renderPeopleFilters(); loadPeople(); },
   'people-top': () => { S.people.top = !S.people.top; renderPeopleFilters(); loadPeople(); }
@@ -4110,7 +3915,7 @@ function pkView(p, mine) {
     '<div class="pk ' + esc(x.n) + '"><div class="pk-n">' + esc(T[x.n] || '') + '</div><div class="pk-t">' + esc(x.t) + '</div><div class="pk-p">' + esc(somX(x.p)) + '</div>' +
     '<div class="pk-m">⏱ ' + Number(x.d) + ' ' + esc(L3('kun', 'дн.', 'days')) + ' · 🔁 ' + Number(x.r) + ' ' + esc(L3('tuzatish', 'правки', 'rev.')) + '</div>' + (x.inc ? '<div class="pk-i">' + esc(x.inc) + '</div>' : '') +
     (mine ? '' : '<button type="button" class="key gold btn block" data-act="pk-order" data-u="' + Number(p.user_id) + '" data-i="' + i + '">' + esc(L3('Buyurtma berish', 'Заказать', 'Order')) + '</button>') + '</div>').join('') + '</div>' +
-    (mine ? '' : '<div class="hint" style="text-align:center">🔒 ' + esc(L3('To‘lov ish qabul qilinguncha platformada saqlanadi', 'Оплата хранится на платформе до приёмки', 'Payment is held until you accept the work')) + '</div>');
+    (mine ? '' : '<div class="hint" style="text-align:center">' + esc(L3('Buyurtma bepul: shartlar chatda yoziladi, to‘lovni o‘zaro kelishasiz', 'Заказ бесплатный: условия фиксируются в чате, оплата — по договорённости', '')) + '</div>');
 }
 function vdView(p) {
   const L = Array.isArray(p.videos) ? p.videos : []; if (!L.length) return '';
@@ -4193,11 +3998,10 @@ async function adminSheet(tab) {
   try {
     const s = await api('/api/posts?adm=stats');
     const g = [['👥', s.users, 'bot'], ['🪪', s.profiles, L3('profil', 'профили', 'profiles')], ['🆕', s.newProf7, L3('7 kunda', 'за 7 дн.', '7 days')], ['📣', s.posts, L3('e’lon', 'объявл.', 'posts')], ['💬', s.chats, 'chat'], ['✉️', s.msgs24, L3('24 soat xabar', 'сообщ. 24ч', 'msgs 24h')], ['🤝', s.total, L3('kelishuv', 'сделок', 'deals')], ['🚩', s.reports, L3('yangi shikoyat', 'жалоб', 'reports')]];
-    $('admSt').innerHTML = '<div class="adm-g">' + g.map(([i, v, n]) => '<div><b>' + i + ' ' + (v == null ? '—' : Number(v)) + '</b><span>' + esc(n) + '</span></div>').join('') + '</div>' +
-      '<div class="adm-m"><div><small>' + esc(L3('Aylanma (yakunlangan)', 'Оборот', 'GMV')) + '</small><b>' + esc(somX(s.gmv)) + '</b></div><div><small>' + esc(L3('Komissiya', 'Комиссия', 'Commission')) + ' ' + Number(s.fee) + '%</small><b>' + esc(somX(s.comm)) + '</b></div><div><small>' + esc(L3('Platformada turgan pul', 'Удерживается', 'Held')) + '</small><b>' + esc(somX(s.held)) + '</b></div></div>';
+    $('admSt').innerHTML = '<div class="adm-g">' + g.map(([i, v, n]) => '<div><b>' + i + ' ' + (v == null ? '—' : Number(v)) + '</b><span>' + esc(n) + '</span></div>').join('') + '</div>';
     $('admSt').insertAdjacentHTML('beforeend', '<div id="admFun"></div><button type="button" class="key btn block" data-act="adm-arch">🗄 ' + esc(L3('Arxiv chatini sinash', 'Проверить архив', 'Test archive chat')) + '</button><button type="button" class="key btn block" data-act="adm-backup">💾 ' + esc(L3('Zaxira nusxa olish (Telegramga)', 'Сделать бэкап (в Telegram)', 'Backup to Telegram')) + '</button>');
     admFunnel();
-    const T = [['newprof', '🆕 ' + L3('Yangi profillar', 'Новые профили', 'New profiles'), null], ['paying', '💳 ' + L3('To‘lov', 'Оплата', 'Payment'), s.deals.paying], ['dispute', '⚖️ ' + L3('Nizo', 'Спор', 'Dispute'), s.deals.dispute], ['payout', '💸 ' + L3('To‘lash kerak', 'К выплате', 'Payout'), s.payout], ['all', '📋 ' + L3('Hammasi', 'Все', 'All'), s.total], ['reports', '🚩 ' + L3('Shikoyat', 'Жалобы', 'Reports'), s.reports]];
+    const T = [['newprof', '🆕 ' + L3('Yangi profillar', 'Новые профили', 'New profiles'), null], s.deals.paying && ['paying', '💳 ' + L3('To‘lov', 'Оплата', 'Payment'), s.deals.paying], ['dispute', '⚖️ ' + L3('Nizo', 'Спор', 'Dispute'), s.deals.dispute], s.payout && ['payout', '💸 ' + L3('To‘lash kerak', 'К выплате', 'Payout'), s.payout], ['all', '📋 ' + L3('Hammasi', 'Все', 'All'), s.total], ['reports', '🚩 ' + L3('Shikoyat', 'Жалобы', 'Reports'), s.reports]].filter(Boolean);
     $('admTabs').innerHTML = T.map(([k, n, c]) => '<button type="button" class="key ' + (S.admTab === k ? 'on' : '') + '" data-act="adm-tab" data-v="' + k + '">' + esc(n) + (c ? ' · ' + Number(c) : '') + '</button>').join('');
   } catch (e) { $('admSt').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   admList();
@@ -4223,7 +4027,7 @@ async function admList() {
     box.innerHTML = d.items.length ? d.items.map(x => { const st = DSTF()[x.status] || ['', x.status]; const net = Math.round(x.price * (100 - x.fee) / 100);
       return '<div class="card adm-c"><div class="dl-h"><b>#' + Number(x.id) + ' ' + esc(x.title) + '</b><span class="dl-st">' + st[0] + ' ' + esc(st[1]) + '</span></div><div class="dl-p">' + esc(somX(x.price)) + '<small>' + esc(L3('Ijrochiga: ', 'Исполнителю: ', 'To creator: ') + somX(net)) + (x.paid_out ? ' · 💸 ✓' : '') + '</small></div>' +
         '<div class="dl-meta">👤 ' + esc(L3('Mijoz', 'Клиент', 'Client')) + ': ' + who(x.client) + '<br>🛠 ' + esc(L3('Ijrochi', 'Исполнитель', 'Creator')) + ': ' + who(x.worker) + '</div>' + (x.pay_ref ? '<div class="dl-d">🧾 ' + esc(x.pay_ref) + '</div>' : '') + (x.dispute_note ? '<div class="dl-d">⚖️ ' + esc(x.dispute_note) + '</div>' : '') +
-        '<div class="dl-a">' + (x.status === 'paying' ? B('dp', x.id, '✅ ' + L3('Pul tushdi', 'Деньги пришли', 'Received'), 'gold') + B('dn', x.id, '❌ ' + L3('Tushmadi', 'Не пришли', 'Not received')) : '') + (x.status === 'dispute' ? B('dw', x.id, '✅ ' + L3('Ijrochi haq', 'Прав исполнитель', 'Creator wins'), 'gold') + B('dc', x.id, '↩️ ' + L3('Mijozga qaytarish', 'Вернуть клиенту', 'Refund client')) : '') + (x.status === 'done' && !x.paid_out ? B('po', x.id, '💸 ' + L3('To‘landi', 'Выплачено', 'Paid out'), 'gold') : '') + '</div></div>'; }).join('') : '<div class="empty">✨ ' + esc(L3('Bu yerda hozircha hech narsa yo‘q', 'Пока пусто', 'Nothing here')) + '</div>';
+        '<div class="dl-a">' + (x.status === 'paying' ? B('dp', x.id, '✅ ' + L3('Pul tushdi', 'Деньги пришли', 'Received'), 'gold') + B('dn', x.id, '❌ ' + L3('Tushmadi', 'Не пришли', 'Not received')) : '') + (x.status === 'dispute' ? B('dw', x.id, '✅ ' + L3('Ish bajarilgan', 'Работа выполнена', 'Done'), 'gold') + B('dc', x.id, '✖️ ' + L3('Ish bajarilmagan', 'Работа не выполнена', 'Not done')) : '') + (x.status === 'done' && !x.paid_out ? B('po', x.id, '💸 ' + L3('To‘landi', 'Выплачено', 'Paid out'), 'gold') : '') + '</div></div>'; }).join('') : '<div class="empty">✨ ' + esc(L3('Bu yerda hozircha hech narsa yo‘q', 'Пока пусто', 'Nothing here')) + '</div>';
   } catch (e) { box.innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
 }
 
@@ -4238,18 +4042,18 @@ async function admFunnel() {
 // --- Foydalanish shartlari va maxfiylik ---
 function termsSheet() {
   const U = [
-    ['1. Platforma nima', 'SYNAPSE — brendlar, ijrochilar (mobilograf, SMM, dizayner va boshqalar), brend yuzlari va rassomlarni bog‘laydigan Telegram ilova. Platforma xizmatni o‘zi bajarmaydi; ishni ijrochi bajaradi, platforma esa uchrashish, kelishish va xavfsiz to‘lovni ta’minlaydi.'],
+    ['1. Platforma nima', 'SYNAPSE — brendlar, ijrochilar (mobilograf, SMM, dizayner va boshqalar), brend yuzlari va rassomlarni bog‘laydigan Telegram ilova. Platforma xizmatni o‘zi bajarmaydi; ishni ijrochi bajaradi, platforma uchrashtiradi, kelishuv shartlarini yozib qo‘yadi va nizoda yordam beradi.'],
     ['2. Hisob va profil', 'Profilda faqat o‘zingiz haqingizda haqiqiy ma’lumot bering. Boshqa odam nomidan profil ochish, soxta obunachi soni yoki birovning ishini o‘zingizniki deb ko‘rsatish taqiqlanadi — bunday profil ogohlantirishsiz yashiriladi.'],
-    ['3. Xavfsiz kelishuv (escrow)', 'Kelishuv «🤝 Kelishuv» orqali tuziladi. Mijoz to‘lovni platforma kartasiga o‘tkazadi, admin tushganini tasdiqlaydi. Pul ish qabul qilinguncha platformada turadi. Mijoz qabul qilgach (yoki ish topshirilganidan 72 soat o‘tib, javob bo‘lmasa) pul komissiya ushlab qolingan holda ijrochiga o‘tkaziladi.'],
-    ['4. Komissiya', 'Platforma muvaffaqiyatli yakunlangan har bir kelishuvdan ijrochi summasining ' + (CH.d ? CH.d.fee : 10) + '% ini oladi. Mijoz qo‘shimcha to‘lamaydi. Bekor qilingan yoki pul qaytarilgan kelishuvdan komissiya olinmaydi.'],
-    ['5. Tuzatish, bekor qilish, qaytarish', 'Tuzatishlar soni kelishuvda yoziladi. To‘lovdan oldin istalgan tomon kelishuvni bekor qilishi mumkin. To‘lovdan keyin muammo bo‘lsa — «⚖️ Nizo». Admin ikkala tomon yozishmasi va topshirilgan ishni ko‘rib, pulni ijrochiga o‘tkazish yoki mijozga qaytarish haqida qaror qiladi.'],
-    ['6. Platformadan tashqari to‘lov', 'Chatda karta raqami almashish bloklanadi. Platformadan tashqari to‘langan pul himoyalanmaydi va bunday holatda platforma javobgar emas. Tashqariga to‘lashga undash — profilni yashirishga sabab.'],
+    ['3. Kelishuv', 'Chatdagi «🤝 Kelishuv»da ish, narx, muddat va tuzatishlar yoziladi. Ikkinchi tomon rozi bo‘lgach ish boshlanadi. Ish topshirilganidan 72 soat ichida javob bo‘lmasa, qabul qilingan hisoblanadi.'],
+    ['4. Pul — 1.0 versiyada to‘liq bepul', 'SYNAPSE 1.0 da obuna, komissiya va pullik e’lon yo‘q. Ilova pul qabul qilmaydi, saqlamaydi va karta raqamini so‘ramaydi. To‘lov usuli va vaqtini tomonlar o‘zaro kelishadi va bunga o‘zlari javob beradi.'],
+    ['5. Tuzatish, bekor qilish, nizo', 'Tuzatishlar soni kelishuvda yoziladi. Boshlangan ishni bekor qilish uchun sabab yoziladi; ikkinchi tomon 7 kun ichida «⚖️ Nizo» ocha oladi. Admin yozishma va topshirilgan ishni ko‘rib, ish bajarilgan yoki bajarilmaganini belgilaydi. Qoidabuzar profil yashiriladi. Platforma pulni qaytarib bera olmaydi, chunki uni olmaydi.'],
+    ['6. Ehtiyot bo‘ling', 'To‘liq summani oldindan o‘tkazmang. Karta PIN, CVV yoki SMS-kodni hech kimga bermang — SYNAPSE xodimi ham so‘ramaydi. Shubhali odam bo‘lsa 🚩 Shikoyat qiling.'],
     ['7. Taqiqlangan kontent', 'Firibgarlik, haqorat, spam, kattalar uchun kontent, qonunga zid xizmatlar, boshqalarning shaxsiy ma’lumotlarini tarqatish taqiqlanadi. 🚩 Shikoyat tugmasi orqali xabar bering.'],
-    ['8. Maxfiylik', 'Biz faqat Telegram bergan ma’lumot (ID, ism, username), profilingizdagi ma’lumot, chat xabarlari va kelishuv tarixini saqlaymiz. Chatni faqat ikki tomon va nizo bo‘lganda admin ko‘radi. Ma’lumot uchinchi shaxslarga sotilmaydi. Profilni o‘chirish uchun Profil → O‘chirish yoki /support.'],
+    ['8. Maxfiylik', 'Biz faqat Telegram bergan ma’lumot (ID, ism, username), profilingizdagi ma’lumot, chat xabarlari va kelishuv tarixini saqlaymiz. Xabarlar serverda saqlanadi; ovoz va rasmlarning zaxira nusxasi yopiq arxivda turishi mumkin. Admin yozishmani faqat nizo yoki shikoyat bo‘lganda ko‘radi. Xalilboyga yozganlaringiz javob berish uchun AI xizmatlariga (Google Gemini va boshqalar) yuboriladi — unga maxfiy ma’lumot yozmang. Ma’lumot uchinchi shaxslarga sotilmaydi. Profilni o‘chirish uchun Profil → O‘chirish yoki /support.'],
     ['9. Javobgarlik', 'Platforma ishning sifati uchun bevosita javob bermaydi, lekin nizoni adolatli hal qilishga va qoidabuzarlarni chetlatishga majbur. Shartlar o‘zgarsa, bot orqali e’lon qilinadi.'],
-    ['10. Aloqa', 'Savol va shikoyatlar: botda /support yoki /paysupport.']
+    ['10. Aloqa', 'Savol va shikoyatlar: botda /support.']
   ];
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">📜 ' + esc(L3('Foydalanish shartlari va maxfiylik', 'Условия и конфиденциальность', 'Terms & privacy')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Kuchga kirgan sana: 18.12.2026', 'Действует с 18.12.2026', 'Effective 18 Dec 2026')) + (LI ? ' · ' + esc(L3('', 'Полный текст — на узбекском', 'Full text in Uzbek')) : '') + '</div>' +
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">📜 ' + esc(L3('Foydalanish shartlari va maxfiylik', 'Условия и конфиденциальность', 'Terms & privacy')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Kuchga kirgan sana: 22.12.2026', 'Действует с 22.12.2026', 'Effective 22 Dec 2026')) + (LI ? ' · ' + esc(L3('', 'Полный текст — на узбекском', 'Full text in Uzbek')) : '') + '</div>' +
     U.map(([h, b]) => '<div class="card terms"><b>' + esc(h) + '</b><div class="desc">' + esc(b) + '</div></div>').join(''));
 }
 
@@ -4402,7 +4206,7 @@ async function loadMyStats() {
 function statsCard() {
   const s = S.mystats; if (!s || !s.has) return '';
   const M = { photo: L3('haqiqiy rasm', 'фото', 'photo'), bio: L3('batafsil «o‘zim haqimda» (60+ belgi)', 'подробное «о себе»', 'detailed bio'), packages: L3('paket narxlar', 'пакеты', 'packages'), videos: L3('video portfolio', 'видео', 'videos'), verified: L3('✔ tasdiqlash', 'верификация', 'verification') };
-  return '<div class="card st-c"><div class="st-h"><b>📊 ' + esc(L3('Profilingiz', 'Ваш профиль', 'Your profile')) + '</b>' + (s.founder ? '<span class="fnd">🌱 ' + esc(L3('Asoschi · 0% komissiya', 'Основатель · 0% комиссии', 'Founder · 0% fee')) + '</span>' : '') + '</div>' +
+  return '<div class="card st-c"><div class="st-h"><b>📊 ' + esc(L3('Profilingiz', 'Ваш профиль', 'Your profile')) + '</b>' + (s.founder ? '<span class="fnd">🌱 ' + esc(L3('Asoschi', 'Основатель', 'Founder')) + '</span>' : '') + '</div>' +
     '<div class="cr-st"><div><b>' + Number(s.views7) + '</b><span>' + esc(L3('7 kunda ko‘rdi', 'просм. за 7 дн.', 'views 7d')) + '</span></div><div><b>' + Number(s.views30) + '</b><span>' + esc(L3('30 kunda', 'за 30 дн.', '30d')) + '</span></div><div><b>' + Number(s.chats) + '</b><span>' + esc(L3('chat', 'чатов', 'chats')) + '</span></div><div><b>' + Number(s.deals) + '</b><span>' + esc(L3('kelishuv', 'сделок', 'deals')) + '</span></div></div>' +
     '<div class="st-pr"><div class="sc-prog-l"><span>' + esc(L3('Profil to‘liqligi', 'Заполненность', 'Completeness')) + '</span><b>' + Number(s.complete) + '%</b></div><div class="sc-prog"><i style="width:' + Number(s.complete) + '%"></i></div>' +
     (s.missing && s.missing.length ? '<div class="st-miss">' + esc(L3('Qo‘shing: ', 'Добавьте: ', 'Add: ') + s.missing.map(k => M[k] || k).join(', ')) + '</div>' : '<div class="st-miss ok">🎉 ' + esc(L3('Profilingiz mukammal!', 'Профиль идеален!', 'Perfect profile!')) + '</div>') + '</div>' +
@@ -4416,7 +4220,7 @@ function igSheet(code, handle) {
       : '<button type="button" class="key gold btn block" data-act="ig-code">' + esc(L3('Kod olish', 'Получить код', 'Get code')) + '</button>') + '</div>');
 }
 async function notifSheet() {
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">🔕 ' + esc(L3('Bot xabarlari', 'Сообщения бота', 'Bot messages')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Nima haqida yozishini o‘zingiz tanlang. Kelishuv va to‘lov xabarlari har doim keladi.', 'Выберите, о чём писать. Сообщения о сделках приходят всегда.', 'Choose what we notify you about. Deal messages always arrive.')) + '</div><div id="nfBox"><div class="sk ph"></div></div>');
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">🔕 ' + esc(L3('Bot xabarlari', 'Сообщения бота', 'Bot messages')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Nima haqida yozishini o‘zingiz tanlang. Kelishuv xabarlari har doim keladi.', 'Выберите, о чём писать. Сообщения о сделках приходят всегда.', 'Choose what we notify you about. Deal messages always arrive.')) + '</div><div id="nfBox"><div class="sk ph"></div></div>');
   let p; try { p = await api('/api/posts?notif=1'); } catch (e) { $('nfBox').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   S.nf = p; nfRender();
 }
@@ -4603,10 +4407,6 @@ async function sendChatImg(file) {
   try { const im = await prep(file); await api('/api/posts?chatimg=1', 'POST', { chat: id, full: im.full, thumb: im.thumb }); haptic(); await pollChat(); const b = $('cvBody'); if (b) b.scrollTop = b.scrollHeight; }
   catch (e) { toast(errMsg(e.message)); }
 }
-function cardSheet(id) {
-  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">💳 ' + esc(L3('To‘lov kartangiz', 'Ваша карта', 'Your card')) + '</div><div class="card"><div class="desc" style="margin:0 0 10px">' + esc(L3('Mijoz pulni shu kartaga o‘tkazadi. Karta faqat shu kelishuvdagi mijozga ko‘rinadi.', 'Клиент переведёт на эту карту. Её видит только клиент этой сделки.', 'The client pays to this card. Only this client can see it.')) + '</div><input id="cdN" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="8600 0000 0000 0000"><button type="button" class="key gold btn block" data-act="card-save" data-id="' + Number(id) + '">' + esc(L3('Saqlash', 'Сохранить', 'Save')) + '</button></div>');
-  const i = $('cdN'); i.addEventListener('input', () => { const v = i.value.replace(/\D/g, '').slice(0, 16); i.value = v.replace(/(\d{4})(?=\d)/g, '$1 '); });
-}
 function propNewSheet(id) {
   openSheet('<div class="title" style="font-size:21px;margin:2px 2px 4px">📨 ' + esc(L3('Taklif yuborish', 'Отклик', 'Send proposal')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Brend barcha takliflarni solishtirib, eng yaxshisini tanlaydi. Qisqa va aniq yozing.', 'Бренд сравнит отклики и выберет лучший.', 'The brand compares proposals and picks the best.')) + '</div><div class="card">' +
     '<div class="row2"><div><label class="f">' + esc(L3('Narxingiz (so‘m)', 'Цена (сум)', 'Price (UZS)')) + '</label><input id="prP" inputmode="numeric" maxlength="13" placeholder="500 000"></div><div><label class="f">' + esc(L3('Necha kunda', 'Срок, дней', 'Days')) + '</label><input id="prD" inputmode="numeric" maxlength="2" placeholder="3"></div></div>' +
@@ -4616,10 +4416,9 @@ function propNewSheet(id) {
 async function propListSheet(id) {
   openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">📨 ' + esc(L3('Takliflar', 'Отклики', 'Proposals')) + '</div><div id="prL"><div class="sk ph"></div></div>');
   let d; try { d = await api('/api/posts?props=' + Number(id)); } catch (e) { $('prL').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
-  S.prSplit = S.prSplit !== false;
   const st = { accepted: '✅ ' + L3('Qabul qilingan', 'Принят', 'Accepted'), declined: L3('Rad etilgan', 'Отклонён', 'Declined') };
   $('prL').innerHTML = '<div class="desc" style="margin:0 2px 10px">«' + esc(d.post.title) + '»</div>' + (d.items.length ? d.items.map(r => '<div class="card pr-c ' + (r.status !== 'new' ? 'dim' : '') + '"><div class="p-head">' + avatar(r.who) + '<div style="flex:1;min-width:0"><div class="p-name">' + esc(r.who.name) + (r.who.verified ? ' <span class="ver">✔</span>' : '') + (r.who.founder ? ' <span class="fnd sm">🌱</span>' : '') + '</div><div class="sub">' + esc([r.who.spec ? cat(r.who.spec) : '', r.who.city].filter(Boolean).join(' · ')) + '</div>' + (r.who.rating || r.who.done ? '<div class="trust sm">' + trustLine(r.who) + '</div>' : '') + '</div><div class="pr-p"><b>' + esc(somX(r.price)) + '</b><small>' + Number(r.days) + ' ' + esc(L3('kun', 'дн.', 'days')) + '</small></div></div><div class="dl-d" style="max-height:none">' + esc(r.note) + '</div>' +
-    (r.status === 'new' ? '<div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(r.who.id) + '">👤 ' + esc(L3('Profil', 'Профиль', 'Profile')) + '</button><button type="button" class="key btn sm" data-act="prop-dec" data-id="' + Number(r.id) + '" data-p="' + Number(id) + '">' + esc(L3('Rad', 'Отклонить', 'Decline')) + '</button><button type="button" class="key gold btn sm" data-act="prop-acc" data-id="' + Number(r.id) + '">✅ ' + esc(L3('Tanlash', 'Выбрать', 'Hire')) + '</button></div>' : '<div class="dl-meta">' + esc(st[r.status] || r.status) + '</div>') + '</div>').join('') + '<div class="hint">🤝 ' + esc(L3('«Tanlash» bosilganda chat ochiladi va kelishuv tayyor bo‘ladi: 50% oldindan, 50% ish qabul qilingach.', 'После выбора откроется чат со сделкой 50/50.', 'Hiring opens a chat with a 50/50 deal ready.')) + '</div>'
+    (r.status === 'new' ? '<div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(r.who.id) + '">👤 ' + esc(L3('Profil', 'Профиль', 'Profile')) + '</button><button type="button" class="key btn sm" data-act="prop-dec" data-id="' + Number(r.id) + '" data-p="' + Number(id) + '">' + esc(L3('Rad', 'Отклонить', 'Decline')) + '</button><button type="button" class="key gold btn sm" data-act="prop-acc" data-id="' + Number(r.id) + '">✅ ' + esc(L3('Tanlash', 'Выбрать', 'Hire')) + '</button></div>' : '<div class="dl-meta">' + esc(st[r.status] || r.status) + '</div>') + '</div>').join('') + '<div class="hint">🤝 ' + esc(L3('«Tanlash» bosilganda chat ochiladi va kelishuv tayyor bo‘ladi: narx, muddat va bitta tuzatish yozilgan holda.', 'После выбора откроется чат с готовой сделкой.', 'Hiring opens a chat with a 50/50 deal ready.')) + '</div>'
     : '<div class="card"><div class="desc">' + esc(L3('Hali taklif yo‘q. E’lon mos ijrochilarga botdan yuborilgan — tez orada javoblar keladi.', 'Пока нет откликов. Исполнители уже получили уведомление.', 'No proposals yet — matching creators were notified.')) + '</div></div>');
 }
 const favPGet = () => { try { return JSON.parse(localStorage.getItem('syn_favp') || '[]'); } catch (e) { return []; } };
@@ -4631,17 +4430,17 @@ function howSheet(tab) {
   S.howTab = tab || S.howTab || (S.role === 'creator' ? 'creator' : 'brand');
   const B = [['🔎', L3('Toping', 'Найдите', 'Find'), L3('«✨ Aqlli tanlash»ga nima kerakligini yozing yoki e’lon joylang — ijrochilar narx bilan taklif yuboradi.', 'Опишите задачу в «Умном подборе» или разместите объявление.', 'Describe the job or post it — creators send priced proposals.')],
     ['💬', L3('Kelishing', 'Договоритесь', 'Agree'), L3('Chatda gaplashing, rasm almashing, «🤝 Kelishuv» bilan narx, muddat va tuzatishlarni yozing.', 'Обсудите в чате и оформите «Сделку».', 'Chat, share photos, then lock price & deadline in a Deal.')],
-    ['💸', L3('To‘lang', 'Оплатите', 'Pay'), L3('50% oldindan, 50% ishni qabul qilgach. Har to‘lovni ijrochi tasdiqlaydi.', '50% вперёд, 50% после приёмки.', '50% upfront, 50% on acceptance.')],
+    ['📦', L3('Qabul qiling', 'Примите работу', 'Accept'), L3('Ish chatda topshiriladi. Yoqmasa — tuzatish so‘rang. To‘lovni o‘zaro kelishasiz: yarmi boshida, yarmi topshirganda.', 'Работу сдают в чате. Не нравится — просите правки. Оплата по договорённости.', '')],
     ['⭐', L3('Baho bering', 'Оцените', 'Review'), L3('Ish tugagach baho va sharh qoldiring, kerak bo‘lsa akt (hujjat) oling.', 'Оставьте отзыв и получите акт.', 'Leave a review and download the act.')]];
   const C = [['🪪', L3('Profil yarating', 'Создайте профиль', 'Create a profile'), L3('Haqiqiy rasm, paketlar (Basic/Standard/Premium) va video portfolio qo‘shing.', 'Фото, пакеты и видео-портфолио.', 'Photo, packages and video portfolio.')],
     ['🔔', L3('Ish oling', 'Получайте заказы', 'Get jobs'), L3('Mos e’lon chiqsa bot yozadi. «📨 Taklif yuborish» bilan narxingizni ayting.', 'Бот сообщит о заказе — отправьте отклик.', 'The bot alerts you — send a proposal.')],
-    ['💳', L3('Pul oling', 'Получайте оплату', 'Get paid'), L3('Kelishuvda kartangizni qo‘shasiz, mijoz to‘g‘ridan-to‘g‘ri o‘tkazadi, siz «Pul keldi» deysiz.', 'Клиент платит на вашу карту, вы подтверждаете.', 'The client pays your card; you confirm.')],
+    ['🤝', L3('Kelishuvni yozing', 'Зафиксируйте сделку', 'Make a deal'), L3('Ish, narx, muddat, tuzatishlar soni. Ikki tomon rozi — boshladingiz. SYNAPSE foiz olmaydi.', 'Работа, цена, срок, правки. Оба согласны — начали. SYNAPSE не берёт процент.', '')],
     ['🚀', L3('O‘sing', 'Растите', 'Grow'), L3('Har sharh reytingni oshiradi. ✔ tasdiqlash va «Top» belgisi ko‘proq buyurtma olib keladi.', 'Отзывы и верификация = больше заказов.', 'Reviews and verification bring more orders.')]];
   const steps = S.howTab === 'creator' ? C : B;
   openSheet('<div class="how-h"><div class="hero-tag">❓ ' + esc(L3('30 SONIYADA', 'ЗА 30 СЕКУНД', 'IN 30 SECONDS')) + '</div><div class="scn-h" style="font-size:22px">' + esc(L3('SYNAPSE qanday ishlaydi', 'Как работает SYNAPSE', 'How SYNAPSE works')) + '</div></div>' +
     '<div class="seg" style="margin-bottom:12px">' + [['brand', '🏢 ' + L3('Brendlar uchun', 'Для брендов', 'For brands')], ['creator', '🎬 ' + L3('Ijrochilar uchun', 'Для исполнителей', 'For creators')]].map(([k, n]) => '<button type="button" class="key ' + (S.howTab === k ? 'on' : '') + '" data-act="how-tab" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
     steps.map(([ic, h, t], i) => '<div class="how-s"><span class="how-n">' + (i + 1) + '</span><span class="how-i">' + ic + '</span><div><b>' + esc(h) + '</b><small>' + esc(t) + '</small></div></div>').join('') +
-    '<div class="card how-safe"><b>🛡 ' + esc(L3('Xavfsizlik', 'Безопасность', 'Safety')) + '</b><div class="desc" style="margin:6px 0 0">' + esc(L3('✔ tasdiqlangan profillar · haqiqiy sharhlar · chat tarixi saqlanadi · ⚖️ nizo va 🚩 shikoyat · yangi profillar admin tekshiruvidan o‘tadi.', 'Верификация, отзывы, история чата, споры и жалобы, модерация.', 'Verified profiles, real reviews, saved chat history, disputes & reports, moderation.')) + '</div></div>' +
+    '<div class="card how-safe"><b>🛡 ' + esc(L3('Xavfsizlik', 'Безопасность', 'Safety')) + '</b><div class="desc" style="margin:6px 0 0">' + esc(L3('✔ tasdiqlangan profillar · haqiqiy sharhlar · chat tarixi saqlanadi · ⚖️ nizo va 🚩 shikoyat · har bir profil avtomatik tekshiriladi.', 'Верификация, отзывы, история чата, споры и жалобы, модерация.', 'Verified profiles, real reviews, saved chat history, disputes & reports, moderation.')) + '</div></div>' +
     '<button type="button" class="key gold btn block" data-act="' + (S.howTab === 'creator' ? 'tab" data-v="me' : 'match') + '">' + esc(S.howTab === 'creator' ? L3('Profil yaratish', 'Создать профиль', 'Create profile') : L3('✨ Ijrochi topish', '✨ Найти исполнителя', '✨ Find a creator')) + '</button>');
 }
 async function kitSheet() {
@@ -4649,8 +4448,8 @@ async function kitSheet() {
   let d; try { d = await api('/api/posts?kit=1'); } catch (e) { $('kitB').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   const T = [
     ['📱 Stories', L3('Mobilograf, SMM yoki model kerakmi? 👀\nSYNAPSE — Telegram ichidagi kreatorlar bozori. Toping, kelishing, xavfsiz to‘lang.\n👉 ', 'Нужен мобилограф, SMM или модель? 👀\nSYNAPSE — биржа креаторов в Telegram.\n👉 ', 'Need a mobilographer, SMM or model? 👀\nSYNAPSE — a creator marketplace in Telegram.\n👉 ') + d.link],
-    ['📝 ' + L3('Post', 'Пост', 'Post'), L3('Men ham SYNAPSE’dan foydalanaman 🎬\n\n✔ Mobilograf, SMM, dizayner, model — bir joyda\n✔ Brend e’lon beradi, ijrochilar narx bilan taklif yuboradi\n✔ 50% oldindan, 50% ish qabul qilingach\n✔ Haqiqiy sharhlar va tasdiqlangan profillar\n✔ 10 ta bepul kinematik senariy\n\nBepul, Telegram ichida 👇\n', 'Я пользуюсь SYNAPSE 🎬\n\n✔ Мобилографы, SMM, дизайнеры, модели\n✔ Бренды получают отклики с ценой\n✔ 50% вперёд, 50% после\n✔ Реальные отзывы\n\nБесплатно, в Telegram 👇\n', 'I use SYNAPSE 🎬\n\n✔ Creators in one place\n✔ Priced proposals\n✔ 50/50 payments\n✔ Real reviews\n\nFree, inside Telegram 👇\n') + d.link],
-    ['🎬 Reels (15 s)', L3('0–3 s: «Brendlar mobilografni qayerdan topadi?»\n3–7 s: ilovada Aqlli tanlash — brif yozasiz, mos ijrochilar chiqadi\n7–11 s: chat va «🤝 Kelishuv» — 50/50 to‘lov\n11–15 s: «Telegram’da SYNAPSE — havola bio’da»', '0–3 с: «Где бренды находят мобилографа?»\n3–7 с: Умный подбор\n7–11 с: чат и сделка 50/50\n11–15 с: «SYNAPSE в Telegram — ссылка в био»', '0–3 s hook · 3–7 s Smart match · 7–11 s chat & 50/50 deal · 11–15 s CTA')]
+    ['📝 ' + L3('Post', 'Пост', 'Post'), L3('Men ham SYNAPSE’dan foydalanaman 🎬\n\n✔ Mobilograf, SMM, dizayner, model — bir joyda\n✔ Brend e’lon beradi, ijrochilar narx bilan taklif yuboradi\n✔ Narx va muddat chatda yozib qo‘yiladi\n✔ Haqiqiy sharhlar va tasdiqlangan profillar\n✔ 10 ta bepul kinematik senariy\n\nBepul, Telegram ichida 👇\n', 'Я пользуюсь SYNAPSE 🎬\n\n✔ Мобилографы, SMM, дизайнеры, модели\n✔ Бренды получают отклики с ценой\n✔ Цена и срок фиксируются в чате\n✔ Реальные отзывы\n\nБесплатно, в Telegram 👇\n', 'I use SYNAPSE 🎬\n\n✔ Creators in one place\n✔ Priced proposals\n✔ 50/50 payments\n✔ Real reviews\n\nFree, inside Telegram 👇\n') + d.link],
+    ['🎬 Reels (15 s)', L3('0–3 s: «Brendlar mobilografni qayerdan topadi?»\n3–7 s: ilovada Aqlli tanlash — brif yozasiz, mos ijrochilar chiqadi\n7–11 s: chat va «🤝 Kelishuv» — narx va muddat yoziladi\n11–15 s: «Telegram’da SYNAPSE — havola bio’da»', '0–3 с: «Где бренды находят мобилографа?»\n3–7 с: Умный подбор\n7–11 с: чат и сделка\n11–15 с: «SYNAPSE в Telegram — ссылка в био»', '0–3 s hook · 3–7 s Smart match · 7–11 s chat & 50/50 deal · 11–15 s CTA')]
   ];
   $('kitB').innerHTML = '<div class="card ref-c"><div class="ref-st"><div><b>' + Number(d.invited) + '</b><span>' + esc(L3('havola orqali keldi', 'пришли по ссылке', 'joined via link')) + '</span></div><div><b>' + Number(d.joined) + '</b><span>' + esc(L3('profil yaratdi', 'создали профиль', 'created profile')) + '</span></div></div><div class="hint">' + esc(L3('Shu hafta: +', 'На этой неделе: +', 'This week: +') + d.week) + '</div><div class="ref-link">' + esc(d.link) + '</div><div class="pv-sec"><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(d.link) + '">' + esc(L3('Havolani nusxalash', 'Копировать ссылку', 'Copy link')) + '</button><button type="button" class="key btn sm" data-act="how">❓ ' + esc(L3('Tushuntirish sahifasi', 'Объяснение', 'Explainer')) + '</button></div></div>' +
     T.map(([h, txt]) => '<div class="card kit-t"><div class="dl-h"><b>' + esc(h) + '</b><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(txt) + '">' + esc(L3('Nusxa', 'Копия', 'Copy')) + '</button></div><div class="kit-x">' + esc(txt) + '</div></div>').join('') +
@@ -4667,15 +4466,8 @@ Object.assign(A, {
     catch (e) { toast(errMsg(e.message)); el.disabled = false; }
   },
   'prop-list': (el, ev) => { if (ev) ev.stopPropagation(); propListSheet(Number(el.dataset.id)); },
-  'prop-acc': async el => { el.disabled = true; try { const d = await api('/api/posts?propacc=' + Number(el.dataset.id), 'POST', { split: true }); closeSheet(); confetti(); openChat(d.chat); } catch (e) { toast(errMsg(e.message)); el.disabled = false; } },
+  'prop-acc': async el => { el.disabled = true; try { const d = await api('/api/posts?propacc=' + Number(el.dataset.id), 'POST', {}); closeSheet(); confetti(); openChat(d.chat); } catch (e) { toast(errMsg(e.message)); el.disabled = false; } },
   'prop-dec': async el => { try { await api('/api/posts?propdec=' + Number(el.dataset.id), 'POST', {}); propListSheet(Number(el.dataset.p)); } catch (e) { toast(errMsg(e.message)); } },
-  'card-save': async el => {
-    const v = (($('cdN') || {}).value || '').replace(/\D/g, '');
-    if (v.length !== 16) { toast(L3('Karta raqami 16 ta raqam', 'Номер карты — 16 цифр', 'Card number is 16 digits')); return; }
-    el.disabled = true;
-    try { await api('/api/posts?dealact=' + Number(el.dataset.id), 'POST', { act: 'setcard', card: v }); closeSheet(); haptic(); await pollChat(); }
-    catch (e) { toast(errMsg(e.message)); el.disabled = false; }
-  },
   'img-full': el => { const u = el.dataset.u; if (!/^\/api\/posts\?cimg=\d+&s=[0-9a-f]{20}$/.test(u || '')) return; openSheet('<div class="img-full"><img src="' + esc(u) + '" alt=""></div>'); },
   'fav-p': el => { const L = favPGet(), id = Number(el.dataset.id), i = L.findIndex(x => x.id === id); if (i >= 0) L.splice(i, 1); else L.unshift({ id, name: el.dataset.n || '', spec: el.dataset.s || '' }); try { localStorage.setItem('syn_favp', JSON.stringify(L.slice(0, 100))); } catch (e) {} el.classList.toggle('on', i < 0); el.textContent = (i < 0 ? '♥ ' : '♡ ') + L3('Saqlash', 'Сохранить', 'Save'); haptic(); },
   favp: () => favPSheet(),
@@ -4692,7 +4484,7 @@ Object.assign(A, {
   addEventListener('unhandledrejection', e => { const r = e.reason; if (r && /abort|fetch|Network|Load failed|Error \d{3}/i.test(String(r.message || r))) return; send('Promise: ' + (r && r.message || r), ''); });
 })();
 // ============ ISHGA TUSHIRISH ============
-(async function init() {
+document.addEventListener('DOMContentLoaded', async function init() {
   const intro = runIntro();
   if (tgApp) {
     try { tgApp.ready(); tgApp.expand(); try { tgApp.disableVerticalSwipes && tgApp.disableVerticalSwipes(); } catch (x) {} tgApp.setHeaderColor && tgApp.setHeaderColor('#07080b'); tgApp.setBackgroundColor && tgApp.setBackgroundColor('#07080b'); } catch (e) {}
@@ -4723,13 +4515,16 @@ Object.assign(A, {
   loadUnread();
   if (S.initData) api('/api/posts?ping=1', 'POST', {}).catch(() => {});
   { const sp = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '', m = /^chat_(\d+)$/.exec(sp), q = new URLSearchParams(location.search).get('chat'); const cid = (m && m[1]) || (/^\d+$/.test(q || '') && q); if (cid) setTimeout(() => openChat(cid), 300);
+    // Reklama va ulashish havolalari: ?startapp=art | art_15 | post | people | scen
+    const go = sp || new URLSearchParams(location.search).get('go') || '', aw = /^art_(\d+)$/.exec(go);
+    if (aw || ['art', 'people', 'post', 'scen', 'me'].includes(go)) { openTab(aw ? 'art' : go); if (aw) (async () => { for (let i = 0; i < 30 && !S.art.items.some(w => w.id === Number(aw[1])); i++) await new Promise(r => setTimeout(r, 200)); openArt(Number(aw[1])); })(); }
     const pm = /^post_(\d+)$/.exec(sp), pq = new URLSearchParams(location.search).get('post'), pid = (pm && pm[1]) || (/^\d+$/.test(pq || '') && pq); if (pid && !cid) setTimeout(() => openPost(Number(pid)), 600);
     { const pr = new URLSearchParams(location.search).get('props'); if (/^\d+$/.test(pr || '')) setTimeout(() => propListSheet(Number(pr)), 700); if (/[?&]how=1/.test(location.search) || sp === 'how') { try { localStorage.setItem('syn_role', S.role || 'both'); S.role = S.role || 'both'; } catch (e) {} setTimeout(() => howSheet(), 600); } }
     const um = /^u_(\d+)$/.exec(sp), uq = new URLSearchParams(location.search).get('u'), uid2 = (um && um[1]) || (/^\d+$/.test(uq || '') && uq); if (uid2 && !cid && !pid) { try { localStorage.setItem('syn_role', S.role || 'brand'); S.role = S.role || 'brand'; } catch (e) {} setTimeout(() => openProfile(Number(uid2)), 600); }
     if (/^ref_\d+$/.test(sp) && S.initData) api('/api/posts?refjoin=1', 'POST', {}).catch(() => {}); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') { loadFeed(); loadHome(); } });
   setInterval(() => { const ae = document.activeElement; if (!document.hidden && S.tab === 'feed' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) && !$('sheet').classList.contains('open')) loadFeed(); }, 45000);
-})();
+});
 </script>
 <!-- ============ XALILBOY (AI) + SUV TOMCHI EFFEKTLARI + VIDEO QO'LLANMA ============ -->
 <style>
@@ -5014,7 +4809,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     { t: L('Profil qanday ochiladi', 'Как создать профиль', 'Create a profile'), d: L('rasm, portfolio, Instagram', 'фото, портфолио, Instagram', 'photo, portfolio, Instagram'), src: 'img/guide/2.mp4' },
     { t: L('E’lon joylash', 'Разместить объявление', 'Post an ad'), d: L('brend yoki kreator sifatida', 'как бренд или креатор', 'as a brand or creator'), src: 'img/guide/3.mp4' },
     { t: L('Chat va kelishuv', 'Чат и сделка', 'Chat & deals'), d: L('muddat, tuzatishlar, ovozli xabar', 'сроки, правки, голосовые', 'deadline, revisions, voice'), src: 'img/guide/4.mp4' },
-    { t: L('Senariylardan foydalanish', 'Как пользоваться сценариями', 'Using scripts'), d: L('hozircha bepul', 'пока бесплатно', 'free for now'), src: 'img/guide/5.mp4' },
+    { t: L('Senariylardan foydalanish', 'Как пользоваться сценариями', 'Using scripts'), d: L('bepul', 'пока бесплатно', 'free for now'), src: 'img/guide/5.mp4' },
     { t: L('Xalilboy bilan ishlash', 'Работа с Халилбоем', 'Working with Xalilboy'), d: L('AI yordamchi', 'AI-помощник', 'AI assistant'), src: 'img/guide/6.mp4' }
   ];
   window.openGuide = function () {
@@ -5071,13 +4866,13 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
 
   function state(s, label) { const o = $('xai'); if (!o) return; o.classList.remove('think', 'listen', 'speak'); if (s) o.classList.add(s); $('xaSt').textContent = label || (s === 'think' ? L('o‘ylayapman…', 'думаю…', 'thinking…') : s === 'listen' ? L('eshityapman…', 'слушаю…', 'listening…') : s === 'speak' ? L('yozyapman…', 'пишу…', 'writing…') : (XA.deep ? L('chuqur rejim', 'глубокий режим', 'deep mode') : L('onlayn', 'онлайн', 'online'))); }
   function chips() {
-    return [L('🎬 Kafe uchun Reels senariy yoz', '🎬 Сценарий Reels для кафе', '🎬 Reels script for a cafe'), L('🔎 Toshkentda mobilograf top', '🔎 Найди мобилографа в Ташкенте', '🔎 Find a mobilographer'), L('📰 Bugun SMM’da nima yangilik?', '📰 Что нового в SMM сегодня?', '📰 What’s new in SMM today?'), L('🪪 Profilimni qanday kuchaytiray?', '🪪 Как усилить профиль?', '🪪 Improve my profile'), L('💰 Reels narxini qanday belgilay?', '💰 Как назначить цену за Reels?', '💰 How to price a Reels?'), L('✍️ Instagram uchun caption yoz', '✍️ Напиши подпись для Instagram', '✍️ Write an Instagram caption'), L('💡 SYNAPSE qanday ishlaydi?', '💡 Как работает SYNAPSE?', '💡 How does SYNAPSE work?')]
+    return [L('🔎 Toshkentda mobilograf top va xabar yoz', '🔎 Найди мобилографа в Ташкенте и напиши ему'), L('🎬 Kafe uchun Reels kadr rejasi', '🎬 План съёмки Reels для кафе'), L('🖼 Sovg‘aga rasm top', '🖼 Найди картину в подарок'), L('🔥 G‘oyamni ayovsiz tekshir', '🔥 Жёстко проверь мою идею'), L('💰 Ishimga qancha so‘ray?', '💰 Сколько просить за работу?'), L('🪪 Profilimni kuchaytir', '🪪 Усиль мой профиль')]
       .map(c => '<button type="button" data-xq="' + esc(c.replace(/^\S+\s/, '')) + '">' + esc(c) + '</button>').join('');
   }
   function build() {
     if ($('xai')) return;
     const o = document.createElement('div'); o.id = 'xai';
-    o.innerHTML = '<div class="xa-top"><button type="button" id="xaNew">＋ ' + esc(L('Yangi', 'Новый', 'New')) + '</button><b>XALILBOY</b><div style="display:flex;gap:6px"><button type="button" id="xaVoice" title="Jarvis" class="' + (XA.voice ? 'on' : '') + '">' + icon('speaker') + '</button><button type="button" id="xaDeep" title="deep">🧠</button><button type="button" id="xaX">✕</button></div></div>' +
+    o.innerHTML = '<div class="xa-top"><button type="button" id="xaNew">＋ ' + esc(L('Yangi', 'Новый', 'New')) + '</button><b>XALILBOY</b><div style="display:flex;gap:6px"><button type="button" id="xaVoice" title="Ovoz" class="' + (XA.voice ? 'on' : '') + '">' + icon('speaker') + '</button><button type="button" id="xaDeep" title="deep">🧠</button><button type="button" id="xaX">✕</button></div></div>' +
       '<div class="xa-hero">' + orb('xa-orb') + '<div class="xa-st" id="xaSt"></div><div class="xa-hello" id="xaHi"></div></div>' +
       '<div class="xa-msgs" id="xaM"></div><div class="xa-chips" id="xaC">' + chips() + '</div>' +
       '<div class="xa-att" id="xaAtt" style="display:none"></div>' +
@@ -5086,7 +4881,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     document.body.appendChild(o);
     $('xaX').onclick = close;
     $('xaNew').onclick = () => { if (XA.ctl) XA.ctl.abort(); XA.msgs = []; save(); paint(); };
-    $('xaVoice').onclick = () => { XA.voice = !XA.voice; try { localStorage.setItem('xai_voice', XA.voice ? '1' : '0'); } catch (e) {} $('xaVoice').classList.toggle('on', XA.voice); if (!XA.voice) { stopVoice(); state(''); } toast(XA.voice ? L('🔊 Jarvis rejimi: har bir javobni ovoz bilan aytaman', '🔊 Режим Джарвиса: озвучиваю каждый ответ', '🔊 Jarvis mode on') : L('Ovozli rejim o‘chdi', 'Озвучка выключена', 'Voice off')); };
+    $('xaVoice').onclick = () => { XA.voice = !XA.voice; try { localStorage.setItem('xai_voice', XA.voice ? '1' : '0'); } catch (e) {} $('xaVoice').classList.toggle('on', XA.voice); if (!XA.voice) { stopVoice(); state(''); } toast(XA.voice ? L('🔊 Ovozli rejim: har javobni aytib beraman', '🔊 Озвучиваю каждый ответ', '🔊 Voice on') : L('Ovozli rejim o‘chdi', 'Озвучка выключена', 'Voice off')); };
     $('xaDeep').onclick = () => { XA.deep = !XA.deep; try { localStorage.setItem('xai_deep', XA.deep ? '1' : '0'); } catch (e) {} $('xaDeep').classList.toggle('on', XA.deep); state(''); toast(XA.deep ? L('🧠 Chuqur o‘ylash yoqildi: javoblar sekinroq, lekin aqlliroq', '🧠 Глубокое мышление включено', '🧠 Deep thinking on') : L('⚡ Tez rejim', '⚡ Быстрый режим', '⚡ Fast mode')); };
     $('xaDeep').classList.toggle('on', XA.deep);
     $('xaS').onclick = () => { if (XA.busy) { if (XA.ctl) XA.ctl.abort(); return; } const v = $('xaT').value.trim(); if (v || XA.img) { $('xaT').value = ''; grow(); ask(v); } };
@@ -5105,6 +4900,10 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
       const sy = e.target.closest('[data-say]'); if (sy) { speak(Number(sy.dataset.say)); return; }
       const up = e.target.closest('[data-usepost]'); if (up) { const m = XA.msgs[Number(up.dataset.usepost)]; if (m && m.post) usePost(m.post); return; }
       const ub = e.target.closest('[data-usebio]'); if (ub) { const m = XA.msgs[Number(ub.dataset.usebio)]; if (m && m.bio) useBio(m.bio); return; }
+      const xw = e.target.closest('[data-xart]'); if (xw) { const it = XA.msgs.flatMap(m => m.art || []).find(w => Number(w.id) === Number(xw.dataset.xart)); if (it && !S.art.items.some(w => w.id === it.id)) S.art.items.push({ id: it.id, title: it.title, style: it.style, price: it.price, status: 'active', image_id: it.img, artist: { id: it.artist_id, name: it.artist, city: it.city } }); close(); setTimeout(() => openArt(Number(xw.dataset.xart)), 220); return; }
+      const xm = e.target.closest('[data-xmsg]'); if (xm) { const m = XA.msgs[Number(xm.dataset.xmsg)]; if (m && m.msg) { close(); setTimeout(() => chatDraft(m.msg.id, m.msg.text), 220); } return; }
+      const xc = e.target.closest('[data-xcard]'); if (xc) { const m = XA.msgs[Number(xc.dataset.xcard)]; if (m && m.artcard) { close(); setTimeout(() => useArt({ ...m.artcard, ...(XA.keep || {}) }), 220); } return; }
+      const xs = e.target.closest('[data-xsh]'); if (xs) { const m = XA.msgs[Number(xs.dataset.xsh)]; if (m && m.shots) { m.shots.shots[Number(xs.dataset.i)].ok = xs.checked; save(); } return; }
       if (e.target.closest('[data-re]')) regen();
     });
     $('xaMic').onclick = toggleRec;
@@ -5223,6 +5022,10 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     if (m.people && m.people.length) h += m.people.map(p => '<button type="button" class="xp" data-pid="' + Number(p.id) + '"><span class="av">' + esc((p.name || '?').slice(0, 1)) + '</span><span><b>' + esc(p.name) + (p.verified ? ' ✔' : '') + (p.founder ? ' ★' : '') + '</b><small>' + esc([p.spec, p.city].filter(Boolean).join(' · ')) + '</small></span></button>').join('');
     if (m.people && !m.people.length) h += '<button type="button" class="xa-go" data-go="post">＋ ' + esc(L('E’lon joylash', 'Разместить объявление', 'Post an ad')) + '</button> ';
     if (m.src && m.src.length) h += '<div class="xsrc">' + m.src.map((s, k) => '<a data-url="' + esc(s.url) + '">' + (k + 1) + '. ' + esc(s.title) + '</a>').join('') + '</div>';
+    if (m.art && m.art.length) h += '<div class="xart">' + m.art.map(w => '<button type="button" data-xart="' + Number(w.id) + '"><span class="fr">' + IMG(img(w.img, 't'), '', w.title) + '</span><b>' + esc(w.title) + '</b><small>' + esc(w.artist + (w.price ? ' · ' + w.price : '')) + '</small></button>').join('') + '</div>';
+    if (m.shots && m.shots.shots) h += '<div class="xsh"><b>' + esc(m.shots.title) + '</b>' + m.shots.shots.map((k, i) => '<label><input type="checkbox" data-xsh="' + (idx == null ? '' : idx) + '" data-i="' + i + '"' + (k.ok ? ' checked' : '') + '><i>' + esc(k.sec) + '</i><span>' + esc(k.see) + (k.text ? '<small>“' + esc(k.text) + '”</small>' : '') + '</span></label>').join('') + '</div>';
+    if (m.msg) h += '<div class="xmsg"><b>' + esc(L('Tayyor xabar', 'Готовое сообщение') + (m.msg.name ? ' → ' + m.msg.name : '')) + '</b>' + esc(m.msg.text) + '</div>' + (idx == null ? '' : '<button type="button" class="xa-go gold" data-xmsg="' + idx + '">' + esc(L('Chatda ochish', 'Открыть в чате')) + '</button>');
+    if (m.artcard) h += '<div class="xmsg"><b>' + esc(m.artcard.title + (m.artcard.style ? ' · ' + m.artcard.style : '')) + '</b>' + esc(m.artcard.description) + '</div>' + (idx == null ? '' : '<button type="button" class="xa-go gold" data-xcard="' + idx + '">' + esc(L('Galereyaga qo‘yish', 'В галерею')) + '</button>');
     if (m.open) h += '<button type="button" class="xa-go" data-go="' + esc(m.open) + '">→ ' + esc(SEC[m.open] || m.open) + '</button>';
     if (m.post) h += '<button type="button" class="xa-go gold" data-usepost="' + (idx == null ? '' : idx) + '">' + icon('kit') + ' ' + esc(L('E’lonni formaga qo‘yish', 'Вставить в объявление', 'Use as post')) + '</button>';
     if (m.bio) h += '<button type="button" class="xa-go gold" data-usebio="' + (idx == null ? '' : idx) + '">' + icon('user') + ' ' + esc(L('Profilimga qo‘yish', 'Вставить в профиль', 'Use in my profile')) + '</button>';
@@ -5235,7 +5038,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   }
   function paint() {
     const o = $('xai'); o.classList.toggle('chat', XA.msgs.length > 0);
-    $('xaHi').innerHTML = esc(L('Salom', 'Привет', 'Hi') + (uname() ? ', ' + uname() : '') + '! ' + L('Men Xalilboyman.', 'Я Халилбой.', 'I’m Xalilboy.')) + '<small>' + esc(L('SYNAPSE’ning sun’iy intellekti. Istalgan savol bering, rasm yuboring yoki 🎤 bosib gapiring — senariy yozaman, internetdan topaman, kreator qidiraman, kerakli bo‘limni ochaman.', 'ИИ SYNAPSE. Спросите что угодно, пришлите фото или скажите 🎤 — напишу сценарий, найду в интернете, подберу креатора.', 'SYNAPSE’s AI. Ask anything, send a photo or tap 🎤 — I write scripts, search the web, find creators.')) + '</small>';
+    $('xaHi').innerHTML = esc(L('Salom', 'Привет', 'Hi') + (uname() ? ', ' + uname() : '') + '! ' + L('Xalilboy shay.', 'Халилбой готов.', 'Ready.')) + '<small>' + esc(L('Gap emas, ish. Odam topaman, xabarini yozaman, kadrma-kadr reja tuzaman, asaringizni galereyaga tayyorlayman. Nima qilamiz?', 'Не слова, а дело. Найду человека, напишу сообщение, составлю план съёмки, подготовлю картину к галерее. Что делаем?', '')) + '</small>';
     $('xaM').innerHTML = XA.msgs.map(bubble).join('');
     $('xaM').scrollTop = 1e6;
   }
@@ -5244,6 +5047,8 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     build(); paint(); state(''); document.body.classList.add('xai-on'); requestAnimationFrame(() => $('xai').classList.add('open')); try { haptic(); } catch (e) {} try { if (tgApp && tgApp.BackButton) tgApp.BackButton.show(); } catch (e) {} if (q) setTimeout(() => ask(q), 350); }
   function close() { const o = $('xai'); if (!o) return; if (XA.rec) stopRec(true); stopVoice(); try { if (XA.fs && tgApp && tgApp.exitFullscreen) { tgApp.exitFullscreen(); XA.fs = false; } } catch (e) {} o.classList.remove('open'); document.body.classList.remove('xai-on'); }
   window.openXai = open; window.closeXai = close;
+  // Asar surati bilan so'rash (galereya oynasidan). Rasm serverga faqat shu javob uchun ketadi.
+  window.askXai = (q, im, prev) => { XA.keep = { image: im, prev }; XA.img = { b64: im.full, thumb: prev }; open(q); };
   try { if (tgApp && tgApp.BackButton) tgApp.BackButton.onClick(() => { if (document.body.classList.contains('xai-on')) close(); }); } catch (e) {}
 
   function regen() { if (XA.busy) return; let k = XA.msgs.length - 1; while (k >= 0 && XA.msgs[k].role !== 'u') k--; if (k < 0) return; const u = XA.msgs[k]; if (u.audio || u.thumb) { toast(L('Bu xabarni qayta yuboring', 'Отправьте заново', 'Please resend')); return; } XA.msgs = XA.msgs.slice(0, k); ask(u.text); }
@@ -5271,6 +5076,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
       else if (e.t === 'open') m.open = e.v;
       else if (e.t === 'post') { m.post = e.v; draw(); }
       else if (e.t === 'bio') { m.bio = e.v; draw(); }
+      else if (['art', 'shots', 'msg', 'artcard'].includes(e.t)) { m[e.t] = e.v; draw(); }
       else if (e.t === 'err') err = e.v;
     };
     XA.ctl = new AbortController(); const tm = setTimeout(() => XA.ctl && XA.ctl.abort(), 90000);
@@ -5285,7 +5091,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
       }
     } catch (e) { if (e.name === 'AbortError') { if (!m.text) err = L('To‘xtatildi', 'Остановлено', 'Stopped'); } else err = L('Internet bilan bog‘lanib bo‘lmadi', 'Нет соединения', 'Connection failed'); }
     clearTimeout(tm); XA.ctl = null; if (raf) clearTimeout(raf);
-    if (!err && !m.text && !m.open && !m.post && !m.bio && !m.people) err = L('Javob yetib kelmadi — qayta urinib ko‘ring', 'Ответ не пришёл — попробуйте ещё раз', 'No reply arrived — try again');
+    if (!err && !m.text && !m.open && !m.post && !m.bio && !m.people && !m.art && !m.shots && !m.msg && !m.artcard) err = L('Javob yetib kelmadi — qayta urinib ko‘ring', 'Ответ не пришёл — попробуйте ещё раз', 'No reply arrived — try again');
     if (err && !m.text) XA.msgs.push({ role: 'a', text: err, err: true });
     else { if (!m.text) m.text = m.open ? L('Mana, ochyapman.', 'Открываю.', 'Opening.') : '…'; XA.msgs.push(m); }
     save(); XA.busy = false; $('xaS').textContent = '➤'; $('xaS').classList.remove('stop'); state(''); paint();
@@ -5368,9 +5174,8 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     if (dayLoading && !DAY) { box.innerHTML = '<div class="dl-sk"></div><div class="ai4"><i class="dl-sk s"></i><i class="dl-sk s"></i><i class="dl-sk s"></i><i class="dl-sk s"></i></div>'; return; }
     const d0 = DAY || {}, d = { tip: d0.tip && d0.tip.title ? d0.tip : FB.tip, ideas: (d0.ideas && d0.ideas.length >= 4 ? d0.ideas : FB.ideas).slice(0, 6), quote: d0.quote || FB.quote, tags: d0.tags && d0.tags.length ? d0.tags : FB.tags, question: d0.question || FB.question, scen: d0.scen || null };
     let h = '<div class="dl-tip rv"><div class="dl-k"><span class="dl-orb">' + orb('xa-orb" style="width:26px;height:26px') + '</span>' + esc(L('Xalilboy · kun maslahati', 'Халилбой · совет дня', 'Xalilboy · tip of the day')) + '</div><b>' + esc(d.tip.title) + '</b><p>' + esc(d.tip.text || '') + '</p><button type="button" data-xa="' + esc(L('Kun maslahati haqida batafsil gapirib ber, misollar bilan: ', 'Расскажи подробнее о совете дня: ', 'Tell me more about today’s tip: ') + d.tip.title) + '">' + esc(L('Batafsil so‘rash →', 'Спросить подробнее →', 'Ask more →')) + '</button></div>';
-    h += '<div class="sec-title rv">✨ ' + esc(L('Xalilboy bilan bir bosishda', 'Халилбой в одно касание', 'Xalilboy in one tap')) + '</div><div class="ai4">' + AI4().map(x => '<button type="button" class="rv" data-xp="' + esc(x[2]) + '"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></button>').join('') + '</div>';
     h += '<div class="sec-title rv">🔥 ' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea rv" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy ✨', 'Сценарий ✨', 'Script ✨')) + '</i></button>').join('') + '</div>';
-    if (d.scen) h += '<button type="button" class="dl-scen rv" data-act="scen-open" data-id="' + Number(d.scen.id) + '"><span class="hero-tag">🎬 ' + esc(L('Kun senariysi · hozircha bepul', 'Сценарий дня · пока бесплатно', 'Script of the day · free for now')) + '</span><b>' + esc(d.scen.title) + '</b><small>' + esc(d.scen.idea || '') + '</small><em>⏱ ' + Number(d.scen.dur || 0) + ' s · ' + esc(L('Ochish', 'Открыть', 'Open')) + ' →</em></button>';
+    if (d.scen) h += '<button type="button" class="dl-scen rv" data-act="scen-open" data-id="' + Number(d.scen.id) + '"><span class="hero-tag">🎬 ' + esc(L('Kun senariysi · bepul', 'Сценарий дня · пока бесплатно', 'Script of the day · free for now')) + '</span><b>' + esc(d.scen.title) + '</b><small>' + esc(d.scen.idea || '') + '</small><em>⏱ ' + Number(d.scen.dur || 0) + ' s · ' + esc(L('Ochish', 'Открыть', 'Open')) + ' →</em></button>';
     h += '<div class="dl-two"><button type="button" class="dl-ask rv" data-xa="' + esc(d.question) + '"><span class="dl-k">💭 ' + esc(L('Kun savoli', 'Вопрос дня', 'Question of the day')) + '</span><b>' + esc(d.question) + '</b><i>' + esc(L('Xalilboy bilan muhokama →', 'Обсудить с Халилбоем →', 'Discuss →')) + '</i></button>' +
       '<div class="dl-q rv">“' + esc(d.quote) + '”<small>— Xalilboy</small></div></div>';
     h += '<div class="dl-tags rv"><div class="dl-k">#️⃣ ' + esc(L('Bugungi heshteglar — bosib nusxa oling', 'Хештеги дня — нажмите, чтобы скопировать', 'Today’s hashtags — tap to copy')) + '</div><button type="button" data-tags="' + esc(d.tags.join(' ')) + '">' + d.tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</button></div>';
@@ -5402,6 +5207,9 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-
+<link rel="stylesheet" href="app/v1.css?v=1">
+<script src="app/home.js?v=1"></script>
+<script src="app/art.js?v=1"></script>
+<script src="app/deal.js?v=1"></script>
 </body>
 </html>
