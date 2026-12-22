@@ -10,7 +10,8 @@
 // Imkoniyatlar: oqib chiqadigan javob (stream), internetdan qidirish (Google Search),
 // rasmni tushunish, ovozli xabar, ilova bo'limlarini ochish, haqiqiy profillardan qidirish,
 // "chuqur o'ylash" rejimi, lenta uchun kunlik maslahat va g'oyalar.
-module.exports = function makeAI({ db }) {
+const NET = require('./_net');
+module.exports = function makeAI({ db, feedCats: FEED_CATS }) {
   // Modellar navbati: birinchisi ishlamasa (yopilgan/limit), keyingisiga o'tiladi
   // Oddiy savol: tez (lite) modellar oldin. "Chuqur o'ylash": kuchli modellar oldin.
   const MODELS = () => {
@@ -113,12 +114,17 @@ Sen shu ilovaning ichidasan: haqiqiy odamlar, asarlar va e'lonlarni ko'rasan va 
 - "E'lon yoz", yoki mos odam topilmasa → draft_post.
 - Video olmoqchi → shot_plan (kadrma-kadr, telefonda belgilab boradi). Umumiy gap emas, aniq kadr: nima ko'rinadi, necha soniya, ekranda qanday yozuv.
 - Rassom asarining rasmini yuborsa va joylamoqchi bo'lsa → rasmga qarab art_card (nom, texnika, tavsif). Narxni o'zing qo'yma, u aytgan bo'lsagina yoz.
+- Loyihaga bir nechta odam kerak (reklama, ochilish, to'y) → build_team: butun jamoani bir yo'la yig'asan.
+- "Bugun nima qilay", "nega buyurtma yo'q", "ishlarim qanday" → my_status, keyin bitta eng muhim qadam.
+- Hozir mos ish yoki xizmat yo'q, yoki "chiqsa ayt" → watch_market (qorovul: ilova yopiq bo'lsa ham bot yozadi).
+- Og'zaki kelishib qo'yishgan yoki "shartnoma" desa → draft_deal.
 - Narx so'rasa → market_price. Ma'lumot kam bo'lsa, shuni ochiq ayt va hisoblash usulini ber (soat × stavka + material), aniq summani "bozor narxi" dema.
 - Profil matni → write_bio. "Och", "ko'rsat", "olib bor" → open_section.
 - Yangilik, kurs, ob-havo, "hozir" → web_search.
 
 JAVOB SHAKLI
 - Birinchi gap — javobning o'zi (ovoz chiqarib o'qilishi mumkin). Oddiy savol: 1–4 gap. Senariy, reja, tahlil: to'liq, tartibli Markdown (### sarlavha, **qalin**, ro'yxat, jadval).
+- Kartochka ekranda o'zi chiqadi va tugmasi bosilmaguncha hech narsa yuborilmaydi: "yubordim", "yoqdim" dema
 - Kartochka ekranda o'zi chiqadi — ichidagini qayta yozib chiqma, faqat nega kerakligini ayt.
 - Foydalanuvchi tilida yoz: o'zbek lotin, o'zbek kirill yoki rus.
 - Rasm yuborilsa — ko'rganingni aniq ayt (kadr, yorug'lik, rang, kompozitsiya) va bitta eng muhim tuzatishni ber.
@@ -157,10 +163,19 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
       parameters: { type: 'object', properties: { id: { type: 'number' }, name: { type: 'string' }, text: { type: 'string', description: 'aniq vazifa, muddat, savol — 2–4 gap' } }, required: ['id', 'text'] } },
     { name: 'market_price', description: 'SYNAPSE’dagi haqiqiy paketlar va asarlar narxidan statistika (nechta, eng past, o‘rtacha, eng yuqori).',
       parameters: { type: 'object', properties: { query: { type: 'string', description: 'mobilograf, SMM, logo, portret…' } }, required: ['query'] } },
+    { name: 'build_team', description: 'Bitta loyiha uchun butun jamoani yig‘adi: har vazifaga haqiqiy odam va unga alohida tayyor xabar. Loyihaga 2 va undan ko‘p kasb kerak bo‘lsa ishlat (reklama, to‘y, ochilish, brend).',
+      parameters: { type: 'object', properties: { title: { type: 'string', description: 'loyiha nomi, 2–5 so‘z' }, city: { type: 'string' }, budget: { type: 'string', description: 'faqat foydalanuvchi aytgan bo‘lsa' }, roles: { type: 'array', description: '2–5 ta vazifa', items: { type: 'object', properties: { role: { type: 'string', description: 'kasb: Mobilograf, Model, SMM-menejer, Grafik dizayner…' }, task: { type: 'string', description: 'aynan shu odam nima qiladi, muddat — 1–2 gap' } }, required: ['role', 'task'] } } }, required: ['title', 'roles'] } },
+    { name: 'watch_market', description: 'Qorovul: mos e’lon chiqishi bilan bot foydalanuvchiga o‘zi yozadi (ilova yopiq bo‘lsa ham). Hozir topilmasa yoki «chiqsa ayt» desa ishlat.',
+      parameters: { type: 'object', properties: { cat: { type: 'string', description: 'yo‘nalish: Mobilograf, SMM-menejer, Model…' }, query: { type: 'string', description: 'bitta kalit so‘z: kafe, to‘y…' }, city: { type: 'string' }, role: { type: 'string', enum: ['Brend', 'Ijrochi'], description: 'Brend = ish/buyurtma kutadi; Ijrochi = xizmat taklifi kutadi' } }, required: ['role'] } },
+    { name: 'my_status', description: 'Foydalanuvchining SYNAPSE’dagi haqiqiy holati: profil, ko‘rishlar, e’lonlar, javobsiz xabarlar, kelishuvlar. «Bugun nima qilay», «nega buyurtma yo‘q», «ishlarim qanday» desa ishlat.', parameters: { type: 'object', properties: {} } },
+    { name: 'draft_deal', description: 'Og‘zaki kelishuvni yozma shartnomaga aylantiradi: ish, narx, muddat, tuzatishlar. Foydalanuvchi ko‘rib, o‘zi yuboradi. id — find_people, build_team yoki my_status natijasidan.',
+      parameters: { type: 'object', properties: { id: { type: 'number' }, my_role: { type: 'string', enum: ['client', 'worker'], description: 'foydalanuvchi kim: mijozmi yoki ijrochi' }, title: { type: 'string' }, details: { type: 'string', description: 'nima topshiriladi, soni, formati' }, price: { type: 'number', description: 'faqat aytilgan narx' }, days: { type: 'number', description: 'necha kunda' }, revisions: { type: 'number' } }, required: ['id', 'title', 'details'] } },
     { name: 'web_search', description: 'Internetdan (Google) yangi ma’lumot qidiradi: yangiliklar, narxlar, kurslar, trendlar, faktlar.',
       parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } }
   ] }];
 
+  // Minglab odam bir vaqtda so'rasa ham baza bir marta o'qiladi
+  const rdb = p => NET.memo('ai:' + p, 15000, () => db(p));
   // ---------- BAZADAN QIDIRISH: profillar va e'lonlar ----------
   const CYR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'s',ч:'ch',ш:'sh',щ:'sh',ъ:"'",ы:'i',ь:'',э:'e',ю:'yu',я:'ya',ў:"o'",қ:'q',ғ:"g'",ҳ:'h' };
   const lc = s => String(s || '').toLowerCase().replace(/[а-яёўқғҳ]/g, c => CYR[c] ?? c).replace(/[‘’ʻʼ`']/g, "'");
@@ -182,8 +197,8 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
   const STOP = new Set(['kerak', 'top', 'topib', 'ber', 'menga', 'bor', 'mi', 'qidir', 'kim', 'yaxshi', 'eng', 'uchun', 'va', 'bilan', 'kerakli', 'odam', 'odamlar', 'mutaxassis', 'ijrochi', 'shahrida', 'shahar', 'dan', 'da']);
   const words = q => lc(q).split(/[^a-z0-9'а-я]+/).filter(w => w.length > 1 && !STOP.has(w));
   async function findPeople({ query, city }) {
-    const rows = await db('profiles?select=user_id,name,username,kind,specialties,city,bio,details,verified,founder,approved,rating_sum,rating_n,deals_done,packages&hidden=eq.false&order=created_at.desc&limit=1000')
-      .catch(() => db('profiles?select=user_id,name,kind,specialties,city,bio,verified,founder,approved&hidden=eq.false&order=created_at.desc&limit=1000').catch(() => []));
+    const rows = await rdb('profiles?select=user_id,name,username,kind,specialties,city,bio,details,verified,founder,approved,rating_sum,rating_n,deals_done,packages&hidden=eq.false&order=created_at.desc&limit=1000')
+      .catch(() => rdb('profiles?select=user_id,name,kind,specialties,city,bio,verified,founder,approved&hidden=eq.false&order=created_at.desc&limit=1000').catch(() => []));
     const q = words(query), c = lc(city);
     const res = rows.filter(p => p.approved !== false).map(p => {
       const spec = lc((p.specialties || []).join(' ') + ' ' + p.kind), name = lc(p.name + ' ' + (p.username || '')), all = spec + ' ' + name + ' ' + lc(p.city) + ' ' + lc(p.bio) + ' ' + lc(p.details ? JSON.stringify(p.details) : '');
@@ -197,7 +212,7 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
     return { jami_profillar: rows.length, topildi: res.length, people: res };
   }
   async function findPosts({ query, city }) {
-    const rows = await db('posts?select=id,cat,role,title,description,price,city,contact,created_at&order=created_at.desc&limit=300').catch(() => []);
+    const rows = await rdb('posts?select=id,cat,role,title,description,price,city,contact,created_at&order=created_at.desc&limit=300').catch(() => []);
     const q = words(query), c = lc(city);
     const res = rows.map(p => { const hay = lc([p.title, p.description, p.cat, p.city].join(' ')); let s = 0; for (const w of q) if (hit(hay, w)) s++; if (c) s += hit(lc(p.city), c) ? 1 : -1; if (!q.length && !c) s = 1; return { p, s }; })
       .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6)
@@ -207,8 +222,8 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
 
   async function findArt({ query, city }) {
     const [works, profs] = await Promise.all([
-      db('works?select=id,user_id,title,description,price,style,status,image_id&section=eq.art&order=created_at.desc&limit=400').catch(() => []),
-      db('profiles?select=user_id,name,city,specialties,bio,verified,kind&hidden=eq.false&approved=not.is.false&limit=1000').catch(() => [])]);
+      rdb('works?select=id,user_id,title,description,price,style,status,image_id&section=eq.art&order=created_at.desc&limit=400').catch(() => []),
+      rdb('profiles?select=user_id,name,city,specialties,bio,verified,kind&hidden=eq.false&approved=not.is.false&limit=1000').catch(() => [])]);
     const withArt = new Set(works.map(w => String(w.user_id))), artists = profs.filter(x => x.kind === 'artist' || withArt.has(String(x.user_id)));
     const by = new Map(artists.map(x => [String(x.user_id), x])), q = words(query).filter(w => !/^(rasm|kartina|asar|surat|sovg|devor)/.test(w)), c = lc(city);
     const score = (hay, town) => { let s = q.length ? 0 : 1; for (const w of q) if (hit(hay, w)) s++; if (c) s += hit(lc(town), c) ? 1 : -1; return s; };
@@ -220,7 +235,7 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
   }
   // Narx: faqat bazadagi haqiqiy raqamlar. 3 tadan kam bo'lsa "bozor narxi" deb bo'lmaydi.
   async function marketPrice({ query }) {
-    const [people, works] = await Promise.all([db('profiles?select=specialties,kind,packages&hidden=eq.false&approved=not.is.false&limit=1000').catch(() => []), db('works?select=title,style,price&section=eq.art&limit=500').catch(() => [])]);
+    const [people, works] = await Promise.all([rdb('profiles?select=specialties,kind,packages&hidden=eq.false&approved=not.is.false&limit=1000').catch(() => []), rdb('works?select=title,style,price&section=eq.art&limit=500').catch(() => [])]);
     const q = words(query), n = [];
     for (const p of people) { const spec = lc((p.specialties || []).join(' ') + ' ' + p.kind); for (const k of Array.isArray(p.packages) ? p.packages : []) if (k.p >= 10000 && (!q.length || q.some(w => hit(spec, w) || hit(lc(k.t + ' ' + k.inc), w)))) n.push(Number(k.p)); }
     for (const w of works) { const v = Number(String(w.price || '').replace(/\D/g, '')); if (v >= 10000 && v < 1e9 && q.some(x => hit(lc(w.title + ' ' + w.style + ' rassom'), x))) n.push(v); }
@@ -229,8 +244,32 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
       : { topilgan_narxlar: n.length, eng_past: n[0], orta: n[Math.floor(n.length / 2)], eng_yuqori: n[n.length - 1], valyuta: 'so‘m' };
   }
 
+  // JAMOA: har vazifaga bittadan odam, bir odam ikki marta chiqmaydi, o'zini o'ziga taklif qilmaydi
+  async function buildTeam({ title, city, budget, roles }, meId) {
+    const used = new Set([Number(meId)]), team = [], miss = [];
+    for (const r of (Array.isArray(roles) ? roles : []).slice(0, 5)) {
+      const role = String(r && r.role || '').slice(0, 40), task = String(r && r.task || '').slice(0, 240); if (!role) continue;
+      let L = (await findPeople({ query: role, city })).people; if (!L.some(p => !used.has(p.id)) && city) L = (await findPeople({ query: role })).people;
+      const p = L.find(x => !used.has(x.id)); if (!p) { miss.push({ role, task }); continue; }
+      used.add(p.id); team.push({ role, task, id: p.id, name: p.name, spec: p.spec, city: p.city, narx: p.narx, verified: p.verified, text: 'Assalomu alaykum, ' + String(p.name).split(' ')[0] + '! «' + String(title || 'Loyiha').slice(0, 80) + '» uchun ' + role.toLowerCase() + ' kerak. ' + task + ' Vaqtingiz va narxingizni yozsangiz.' });
+    }
+    const known = team.filter(x => x.narx), limit = Number(String(budget || '').replace(/\D/g, '')) || 0;
+    return { title: String(title || 'Jamoa').slice(0, 80), team, topilmadi: miss, malum_narxlar_jami: known.reduce((s, x) => s + x.narx, 0) || null, narxi_nomalum: team.length - known.length, byudjet: limit || null };
+  }
+  // HOLAT: faqat shu odamning o'z raqamlari
+  async function myStatus(uid) {
+    const u = Number(uid), g = p => db(p).catch(() => []), wk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    const [[p], works, posts, ca, cb, d1, d2, views] = await Promise.all([g('profiles?select=user_id,name,kind,specialties,city,bio,avatar_id,packages,videos,approved,hidden,rating_sum,rating_n,deals_done&user_id=eq.' + u), g('works?select=id,section&user_id=eq.' + u + '&limit=100'), g('posts?select=id,title,views,created_at&user_id=eq.' + u + '&order=created_at.desc&limit=5'), g('chats?select=b,b_name,a_unread,last_at&a=eq.' + u + '&order=last_at.desc&limit=20'), g('chats?select=a,a_name,b_unread,last_at&b=eq.' + u + '&order=last_at.desc&limit=20'), ...['client', 'worker'].map(k => g('deals?select=id,title,status,client,worker,deadline&' + k + '=eq.' + u + '&order=id.desc&limit=10')), g('profile_views?select=viewer&profile_id=eq.' + u + '&day=gte.' + wk + '&limit=1000')]);
+    const chats = [...ca.map(c => ({ id: Number(c.b), name: c.b_name, unread: c.a_unread || 0, at: c.last_at })), ...cb.map(c => ({ id: Number(c.a), name: c.a_name, unread: c.b_unread || 0, at: c.last_at }))].sort((x, y) => x.at < y.at ? 1 : -1);
+    const live = [...d1, ...d2].filter(d => !['done', 'cancelled', 'refunded', 'declined'].includes(d.status));
+    const kam = !p ? ['profil yo‘q'] : [p.hidden && 'profil yashirin — hech kim ko‘rmaydi', p.approved === false && 'profil tekshiruvda', !p.avatar_id && 'haqiqiy rasm yo‘q', String(p.bio || '').length < 60 && 'o‘zi haqida matn qisqa', !(p.packages || []).length && 'narx yozilmagan', !works.length && 'bitta ham ish qo‘yilmagan'].filter(Boolean);
+    return { profil: p ? { nom: p.name, kasb: (p.specialties || []).join(', '), shahar: p.city || '' } : null, kamchiliklar: kam, ishlar: works.length, korishlar_7_kun: views.length, elonlar: posts.map(x => ({ sarlavha: x.title, korildi: x.views || 0, sana: String(x.created_at || '').slice(0, 10) })), javobsiz_xabarlar: chats.reduce((s, c) => s + c.unread, 0), suhbatlar: chats.slice(0, 8).map(({ id, name, unread }) => ({ id, name, unread })), ochiq_kelishuvlar: live.map(d => ({ sarlavha: d.title, holat: d.status, muddat: d.deadline || '', men: Number(d.client) === u ? 'mijoz' : 'ijrochi' })), tugagan: p && p.deals_done || 0 };
+  }
+  const statusText = r => { const L = []; if (r.javobsiz_xabarlar) L.push('Avval javob bering: **' + r.javobsiz_xabarlar + ' ta** o‘qilmagan xabar.'); if (r.ochiq_kelishuvlar.length) L.push('Ochiq kelishuv: ' + r.ochiq_kelishuvlar.map(d => '«' + d.sarlavha + '»').join(', ') + '.'); if (r.kamchiliklar.length) L.push('Profilda tuzatish kerak: ' + r.kamchiliklar.join(', ') + '.'); L.push('7 kunda profilingizni ' + r.korishlar_7_kun + ' marta ko‘rishdi, ishlaringiz: ' + r.ishlar + ' ta.'); return L.join('\n\n'); };
+
   // JANGOVAR ZAXIRA: AI serverlarining hammasi yiqilsa ham Xalilboy quruq qolmaydi — bazadan o'zi qidirib beradi.
-  async function noAI(text) {
+  async function noAI(text, uid) {
+    if (uid && /holatim|ishlarim|bugun nima qil|nima qilay|nega (menga )?(buyurtma|ish)|profilim/.test(lc(text))) { const r = await myStatus(uid); return { text: 'Raqamlaringizni ko‘rib chiqdim.\n\n' + statusText(r) }; }
     const t = lc(text), city = (['toshkent', 'samarqand', 'buxoro', "farg'ona", 'andijon', 'namangan', 'navoiy', 'qarshi', 'nukus', 'xiva', 'urganch', 'jizzax', 'termiz'].find(c => t.includes(c)) || '');
     const q = words(text).filter(w => !city || !w.startsWith(city.slice(0, 5))).join(' ');
     if (/rassom|kartina|portret|asar|akvarel|moybo|sovg/.test(t)) { const r = await findArt({ query: q, city }); return { text: r.asarlar.length || r.rassomlar.length ? 'AI serverlari band, lekin galereyani o‘zim titdim. Mana topganim:' : 'AI serverlari band. Galereyadan bunga mos asar ham topilmadi — e’lon joylang, rassomlar o‘zi yozadi.', art: r.asarlar, people: r.rassomlar, open: '' }; }
@@ -523,13 +562,13 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('X-Accel-Buffering', 'no');
-    const ev = o => { if (['open', 'people', 'post', 'bio', 'art', 'artcard', 'shots', 'msg'].includes(o.t)) shown = true; try { res.write('data: ' + JSON.stringify(o) + '\n\n'); } catch (e) {} };
+    const ev = o => { if (['open', 'people', 'post', 'bio', 'art', 'artcard', 'shots', 'msg', 'team', 'watch', 'deal'].includes(o.t)) shown = true; try { res.write('data: ' + JSON.stringify(o) + '\n\n'); } catch (e) {} };
     try { res.flushHeaders && res.flushHeaders(); } catch (e) {}
     ev({ t: 's', v: 'o‘ylayapman…' }); // birinchi bayt darhol — ulanish uzilmaydi
     const SEEN = new Map(); // draft_message faqat haqiqatan topilgan odamga yoziladi
     async function runTool(c) {
       const r = await runTool2(c);
-      for (const p of [...(r.people || []), ...(r.rassomlar || [])]) SEEN.set(p.id, p.name);
+      for (const p of [...(r.people || []), ...(r.rassomlar || []), ...(r.team || []), ...(r.suhbatlar || [])]) SEEN.set(p.id, p.name);
       for (const w of r.asarlar || []) SEEN.set(w.artist_id, w.artist);
       return r;
     }
@@ -545,6 +584,11 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
       if (c.name === 'art_card') { const d = { title: String(a.title || '').slice(0, 80), style: String(a.style || '').slice(0, 40), description: String(a.description || '').slice(0, 500), price: String(a.price || '').slice(0, 40) }; ev({ t: 'artcard', v: d }); return { ok: true, note: 'Kartochka tayyor. «Galereyaga qo‘yish» tugmasini ayt. O‘lcham va narxni o‘zi yozishini eslat.' }; }
       if (c.name === 'shot_plan') { const s = (Array.isArray(a.shots) ? a.shots : []).slice(0, 14).map(x => ({ sec: String(x && x.sec || '').slice(0, 14), see: String(x && x.see || '').slice(0, 220), text: String(x && x.text || '').slice(0, 160) })).filter(x => x.see); if (!s.length) return { error: 'kadrlar bo‘sh' }; ev({ t: 'shots', v: { title: String(a.title || 'Syomka rejasi').slice(0, 80), shots: s } }); return { ok: true, note: 'Reja ekranda chiqdi, qayta yozma. Yorug‘lik, ovoz va birinchi kadr haqida 1–2 maslahat ber.' }; }
       if (c.name === 'draft_message') { const id = Number(a.id); if (!SEEN.has(id)) return { error: 'Bunday odam topilmagan — avval find_people chaqir' }; ev({ t: 'msg', v: { id, name: SEEN.get(id), text: String(a.text || '').slice(0, 600) } }); return { ok: true, note: 'Xabar tayyor, foydalanuvchi o‘zi ko‘rib yuboradi.' }; }
+      if (c.name === 'build_team') { ev({ t: 's', v: 'jamoa yig‘ilmoqda…' }); const r = await buildTeam(a, user.id); if (r.team.length || r.topilmadi.length) ev({ t: 'team', v: { title: r.title, city: String(a.city || '').slice(0, 40), team: r.team, miss: r.topilmadi } }); return { ...r, team: r.team.map(({ text, ...x }) => x), note: 'Jamoa kartochkada chiqdi, qayta yozma. Faqat ma’lum narxlarni ayt, noma’lumini taxmin qilma. Kimdan boshlashni ayt.' }; }
+      if (c.name === 'watch_market') { const d = { role: a.role === 'Ijrochi' ? 'Ijrochi' : 'Brend', cat: (FEED_CATS || []).find(x => lc(x) === lc(a.cat)) || '', q: '', city: String(a.city || '').slice(0, 40) }; d.q = String(a.query || (d.cat ? '' : a.cat) || '').slice(0, 60); if (!d.cat && !d.q) return { error: 'yo‘nalish yoki kalit so‘z kerak' }; ev({ t: 'watch', v: d }); return { ok: true, note: 'Hali YOQILMAGAN: foydalanuvchi «Qorovulni yoqish» tugmasini bosishi kerak. Shuni ayt.' }; }
+      if (c.name === 'my_status') { ev({ t: 's', v: 'raqamlaringiz ko‘rilmoqda…' }); const r = await myStatus(user.id); return { ...r, note: 'Eng muhim BITTA ishni ayt, keyin yana ko‘pi bilan 2 ta. Faqat shu raqamlardan foydalan.' }; }
+      if (c.name === 'draft_deal') { const id = Number(a.id); if (!SEEN.has(id)) return { error: 'Bu odam topilmagan — avval my_status yoki find_people chaqir' }; const n = (v, lo, hi) => { v = Math.round(Number(v)); return v >= lo && v <= hi ? v : 0; }, days = n(a.days, 1, 365);
+        ev({ t: 'deal', v: { id, name: SEEN.get(id), role: a.my_role === 'worker' ? 'worker' : 'client', title: String(a.title || '').slice(0, 100), details: String(a.details || '').slice(0, 900), price: n(a.price, 1000, 1e10) || '', deadline: days ? new Date(Date.now() + days * 864e5 + 5 * 36e5).toISOString().slice(0, 10) : '', revisions: Math.min(5, Math.max(0, Math.round(Number(a.revisions == null ? 1 : a.revisions)) || 0)) } }); return { ok: true, note: 'Kelishuv qoralamasi tayyor, hali yuborilmagan. Yetishmagan narsani (narx, muddat) ayt.' }; }
       if (c.name === 'web_search') { ev({ t: 's', v: 'internetdan qidirilmoqda: ' + String(a.query || '').slice(0, 60) }); const w = await webSearch(a); if (w.sources.length) ev({ t: 'src', v: w.sources }); return w; }
       return { error: 'unknown' };
     }
@@ -605,7 +649,7 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
     } catch (e) {
       console.error('ai', e.message);
       if (!streamed && !/xavfsizlik filtri/.test(e.message) && typeof b.text === 'string') {
-        const r = await noAI(b.text).catch(() => null);
+        const r = await noAI(b.text, user.id).catch(() => null);
         if (r) { if (r.people && r.people.length) ev({ t: 'people', v: r.people }); if (r.art && r.art.length) ev({ t: 'art', v: r.art }); out(r.text); ev({ t: 'end' }); return res.end(); }
       }
       ev({ t: 'err', v: (/xavfsizlik filtri/.test(e.message) ? 'Bu so‘rovga javob bera olmayman — boshqacha savol bering' : /timeout/i.test(e.message) ? 'Javob kechikdi — «Qayta urinish»ni bosing' : /high demand|overloaded|unavailable|try again/i.test(e.message) ? 'AI serverlari hozir juda band — 1 daqiqadan keyin qayta yozing' : /kaliti yo‘q/.test(e.message) ? 'Xalilboy miyasi hali ulanmagan. Lekin «mobilograf top» yoki «portret kerak» desangiz, bazadan qidirib beraman' : /quota|exhausted|429/i.test(e.message) ? 'Bepul AI limiti hozircha tugadi — birozdan keyin qayta urinib ko‘ring' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });

@@ -163,7 +163,7 @@ module.exports = function makeDeals(ctx) {
 
   // CRON_SECRET bo'lsa — faqat kalit bilan. Bo'lmasa — Vercel nomi bilan, lekin 20 soatda bir martadan ko'p emas (birov ataylab chaqira olmaydi).
   async function cronOk(req, kind) {
-    if (process.env.CRON_SECRET) return req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET;
+    if (process.env.CRON_SECRET) { const ok = req.headers.authorization === 'Bearer ' + process.env.CRON_SECRET; if (ok) await dbLimited('cron:' + kind, 20 * 3600, 1); return ok; }
     return /vercel-cron/i.test(String(req.headers['user-agent'] || '')) && !(await dbLimited('cron:' + kind, 20 * 3600, 1));
   }
   async function route(req, user, isAdmin, send, res) {
@@ -745,21 +745,7 @@ module.exports = function makeDeals(ctx) {
     if (M === 'GET' && q.cron === 'daily') {
       const ok = await cronOk(req, q.cron);
       if (!ok && !isAdmin) return send(401, { error: 'Ruxsat yo‘q' });
-      const out = {};
-      try { out.alive = await keepAlive(); } catch (e) { out.alive = 'xato: ' + e.message; }
-      try { out.clean = await cleanup(); } catch (e) { out.clean = 'xato: ' + e.message; await reportError('🧹 Tozalashda xato', e.message).catch(() => {}); }
-      try { const due = await db('deals?select=*&status=eq.delivered&delivered_at=lt.' + new Date(Date.now() - RULES.AUTO_DONE_H * 36e5).toISOString() + '&limit=50'); for (const x of due) await autoDone(x); out.autoDone = due.length; } catch (e) { out.autoDone = 'xato: ' + e.message; }
-      // Avto-moderatsiya: navbatda qolgan profillar standartdan o'tsa — ochiladi
-      try {
-        const pend = await db('profiles?select=*&approved=eq.false&hidden=eq.false&created_at=lt.' + new Date(Date.now() - 2 * 36e5).toISOString() + '&limit=100');
-        const okIds = pend.filter(p => ctx.judge(p).ok).map(p => Number(p.user_id));
-        if (okIds.length) await db('profiles?user_id=in.(' + okIds.join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ approved: true }) });
-        out.autoApproved = okIds.length; out.pending = pend.length - okIds.length;
-      } catch (e) { out.autoApproved = 'xato: ' + e.message; }
-      const wd = new Date(Date.now() + 5 * 36e5).getUTCDay();
-      if (wd === 1) { try { out.digest = await digest(); } catch (e) { out.digest = 'xato: ' + e.message; } }
-      if (wd === 0) { try { out.backup = await backup(); } catch (e) { out.backup = 'xato: ' + e.message; } }
-      return send(200, out);
+      return send(200, await dailyJob());
     }
     if (M === 'GET' && q.cron === 'clean') {
       const ok = await cronOk(req, q.cron);
@@ -779,6 +765,54 @@ module.exports = function makeDeals(ctx) {
       return send(200, { result: await digest() });
     }
     return false; // bu modulga tegishli emas
+  }
+
+  // Mayda ishlar: muddati o'tgan kelishuvlarni yopish va navbatdagi profillarni ochish
+  async function smallJobs() {
+    const out = {};
+    try { const due = await db('deals?select=*&status=eq.delivered&delivered_at=lt.' + new Date(Date.now() - RULES.AUTO_DONE_H * 36e5).toISOString() + '&limit=50'); for (const x of due) await autoDone(x); out.autoDone = due.length; } catch (e) { out.autoDone = 'xato: ' + e.message; }
+    // Avto-moderatsiya: navbatda qolgan profillar standartdan o'tsa — ochiladi
+    try {
+      const pend = await db('profiles?select=*&approved=eq.false&hidden=eq.false&created_at=lt.' + new Date(Date.now() - 2 * 36e5).toISOString() + '&limit=100');
+      const okIds = pend.filter(p => ctx.judge(p).ok).map(p => Number(p.user_id));
+      if (okIds.length) await db('profiles?user_id=in.(' + okIds.join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ approved: true }) });
+      out.autoApproved = okIds.length; out.pending = pend.length - okIds.length;
+    } catch (e) { out.autoApproved = 'xato: ' + e.message; }
+    return out;
+  }
+  async function dailyJob() {
+    const out = {};
+    try { out.alive = await keepAlive(); } catch (e) { out.alive = 'xato: ' + e.message; }
+    try { out.clean = await cleanup(); } catch (e) { out.clean = 'xato: ' + e.message; await reportError('🧹 Tozalashda xato', e.message).catch(() => {}); }
+    Object.assign(out, await smallJobs());
+    try { out.report = await ownerReport(); } catch (e) { out.report = 'xato: ' + e.message; }
+    const wd = new Date(Date.now() + 5 * 36e5).getUTCDay();
+    if (wd === 1) { try { out.digest = await digest(); } catch (e) { out.digest = 'xato: ' + e.message; } }
+    if (wd === 0) { try { out.backup = await backup(); } catch (e) { out.backup = 'xato: ' + e.message; } }
+    return out;
+  }
+  // Egasiga kunlik qisqa hisobot
+  async function ownerReport() {
+    const q = '&created_at=gte.' + new Date(Date.now() - 864e5).toISOString(), n = t => ctx.dbCount(t).catch(() => '?');
+    const [pr, wk, ps, ms, dl, all, wait] = await Promise.all([n('profiles?select=user_id' + q), n('works?select=id' + q), n('posts?select=id' + q), n('messages?select=id' + q), n('deals?select=id' + q), n('profiles?select=user_id'), n('profiles?select=user_id&approved=eq.false&hidden=eq.false')]);
+    await say(adminId(), '☀️ SYNAPSE: oxirgi 24 soat\n\nYangi profil: ' + pr + '\nYangi ish va rasm: ' + wk + '\nYangi e’lon: ' + ps + '\nXabar: ' + ms + '\nKelishuv: ' + dl + '\n\nJami profil: ' + all + (wait && wait !== '?' ? '\nTekshiruv kutmoqda: ' + wait : '\nTekshiruv navbati bo‘sh'));
+    return 'yuborildi';
+  }
+  // O'zini o'zi yuritish: odam kirganda fonda ishlaydi. 10 daqiqada 1 marta mayda ishlar, soatda 1 marta bot aloqasi,
+  // Vercel kunlik ishni o'tkazib yuborsa — o'zi bajaradi. Hisob bazada, shuning uchun 100 ta server ochilsa ham bitta bajaradi.
+  let tickAt = 0;
+  async function once(key, win) { const r = await db('rpc/hit_rate', { method: 'POST', body: JSON.stringify({ k: key, win, mx: 1 }) }); return r === true || Array.isArray(r) && r[0] === true; }
+  function tick(bg) { if (Date.now() - tickAt < 60000) return; tickAt = Date.now(); bg(tickRun()); }
+  async function tickRun() {
+    const out = {}; if (!(await once('tick', 600))) return out;
+    out.jobs = await smallJobs();
+    if (process.env.VERCEL_ENV === 'production' && await once('hookcheck', 3600)) {
+      const w = await ctx.tg('getWebhookInfo', {});
+      if (!w.url) { await ctx.setHook(); await say(adminId(), '🔧 Bot aloqasi uzilgan edi, o‘zim qayta uladim.'); out.hook = 'tuzatildi'; }
+      else if (w.pending_update_count > 100) await reportError('🤖 Bot xabarlari to‘planib qoldi', w.pending_update_count + ' ta: ' + (w.last_error_message || ''));
+    }
+    if (new Date(Date.now() + 5 * 36e5).getUTCHours() >= 11 && await once('cron:daily', 20 * 3600)) out.daily = await dailyJob();
+    return out;
   }
 
   // Admin tugmalari: dp/dn (to'lov), dw/dc (nizo), po (ijrochiga to'landi)
@@ -1099,5 +1133,5 @@ module.exports = function makeDeals(ctx) {
     return '✅ Zaxira yuborildi (' + Math.round(gz.length / 1024) + ' KB)';
   }
 
-  return { route, adminButton, onNewPost, onProfileCreated, digest, igButton, clickCallback, reportError, backup };
+  return { route, tick, tickRun, adminButton, onNewPost, onProfileCreated, digest, igButton, clickCallback, reportError, backup };
 };

@@ -36,7 +36,7 @@ const WORKS_LIMIT = { free: 20, middle: 40, pro: 80 };
 return { GROUPS, FEED_CATS, WORKS_LIMIT, kindItems };
 
 })();
-const RULES = require('./_rules');
+const RULES = require('./_rules'), NET = require('./_net');
 const judgeText = (...t) => { const w = RULES.banned(...t); return w ? 'Bu matnni joylab bo‘lmaydi: ' + w + '. Matnni o‘zgartiring.' : ''; };
 const peopleHandler = (() => {
 
@@ -46,14 +46,7 @@ const PLAN_RANK = { pro: 4, middle: 2, free: 0 };
 const MAX_FULL = 420 * 1024; // bayt
 const MAX_THUMB = 120 * 1024;
 const lastReport = new Map();
-const cache = new Map(); // qisqa muddatli xotira: bazaga takroriy so'rovlarni kamaytiradi
-async function memo(key, ttl, fn) {
-  const c = cache.get(key);
-  if (c && Date.now() - c.t < ttl) return c.v;
-  const v = await fn();
-  cache.set(key, { t: Date.now(), v });
-  return v;
-}
+const memo = NET.memo, cache = { delete: k => NET.drop(k) };
 
 // Telegram foydalanuvchisini tekshirish
 function getUser(initData) {
@@ -75,7 +68,7 @@ async function db(path, options = {}) {
   const key = process.env.SUPABASE_KEY.trim();
   const headers = { apikey: key, 'Content-Type': 'application/json', ...options.headers };
   if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
-  const r = await fetch(url + '/rest/v1/' + path, { ...options, headers });
+  const r = await NET.dbFetch(url + '/rest/v1/' + path, { ...options, headers });
   if (!r.ok) throw new Error(r.status + ' ' + (await r.text()));
   const text = await r.text();
   return text ? JSON.parse(text) : [];
@@ -87,7 +80,7 @@ async function dbCount(path) {
   const key = process.env.SUPABASE_KEY.trim();
   const headers = { apikey: key, Prefer: 'count=exact', 'Range-Unit': 'items', Range: '0-0' };
   if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
-  const r = await fetch(url + '/rest/v1/' + path, { headers });
+  const r = await NET.dbFetch(url + '/rest/v1/' + path, { headers });
   const m = /\/(\d+)$/.exec(r.headers.get('content-range') || '');
   if (!r.ok && r.status !== 206 || !m) throw new Error('count');
   return Number(m[1]);
@@ -159,6 +152,7 @@ return async (req, res) => {
   const user = getUser(req.headers['x-telegram-init-data']);
     const isAdmin = !!user && String(user.id) === adminId();
 
+    if (req.method !== 'GET') { const clr = () => ['home', 'art', 'plans', ...KINDS.map(k => 'rows:' + k)].forEach(k => NET.drop(k, true)); clr(); if (res.once) res.once('finish', clr); }
     // ---------- O'QISH ----------
     if (req.method === 'GET') {
       if (q.meta) {
@@ -225,12 +219,12 @@ return async (req, res) => {
       }
 
       if (q.art) {
-        if (q.fresh) cache.delete('plans');
+        if (q.fresh) { cache.delete('plans'); cache.delete('art'); }
         else res.setHeader('Cache-Control', 'public, s-maxage=6, stale-while-revalidate=30');
-        const [works, profs] = await Promise.all([
+        const [works, profs] = await memo('art', 8000, () => Promise.all([
           db('works?select=*&section=eq.art&order=created_at.desc&limit=300'),
-          db('profiles?select=*&hidden=eq.false&approved=not.is.false&order=created_at.desc&limit=1000')
-        ]);
+          db('profiles?select=user_id,kind,name,username,city,verified,founder,specialties,avatar_id,created_at&hidden=eq.false&approved=not.is.false&order=created_at.desc&limit=1000')
+        ]));
         // Galereya hammaga ochiq: mobilograf ham rasm chizishi mumkin. Rassom = turi rassom YOKI galereyada asari bor
         const byId = new Map(profs.map(p => [String(p.user_id), p]));
         const planMap = await plans();
@@ -277,7 +271,7 @@ return async (req, res) => {
           : score(b) - score(a))
         .slice(0, 60);
       const ids = list.map(x => x.p.user_id);
-      const works = ids.length ? await db('works?select=id,user_id,image_id&user_id=in.(' + ids.join(',') + ')&order=created_at.desc&limit=600') : [];
+      const works = ids.length ? await memo('pw:' + ids.join(','), 8000, () => db('works?select=id,user_id,image_id&user_id=in.(' + ids.join(',') + ')&order=created_at.desc&limit=600')) : [];
       return send(200, {
         items: list.map(({ p, plan }) => {
           const mine = works.filter(w => String(w.user_id) === String(p.user_id));
@@ -297,7 +291,7 @@ return async (req, res) => {
     if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
     const b = req.body || {};
     const act = String(q.act || '');
-    cache.clear();
+    
     const uid = Number(user.id);
 
     if (act === 'profile') {
@@ -444,7 +438,7 @@ return async (req, res) => {
     if (act === 'show') {
       const [p] = await db('profiles?select=*&user_id=eq.' + uid); if (!p) return send(400, { error: 'Avval profil yarating' });
       const j = RULES.judge(p), ok = isAdmin || j.ok; await db('profiles?user_id=eq.' + uid, patch({ hidden: false, approved: ok }));
-      ['home', 'rows:' + p.kind].forEach(k => cache.delete(k));
+      ['home', 'art', 'rows:' + p.kind].forEach(k => cache.delete(k));
       return send(200, { ok: true, open: ok, why: ok ? [] : j.why });
     }
 
@@ -570,7 +564,7 @@ async function db(path, options = {}) {
   const key = process.env.SUPABASE_KEY.trim();
   const headers = { apikey: key, 'Content-Type': 'application/json', ...options.headers };
   if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
-  const r = await fetch(url + '/rest/v1/' + path, { ...options, headers });
+  const r = await NET.dbFetch(url + '/rest/v1/' + path, { ...options, headers });
   if (!r.ok) throw new Error(r.status + ' ' + (await r.text()));
   const text = await r.text();
   return text ? JSON.parse(text) : [];
@@ -582,7 +576,7 @@ async function dbCount(path) {
   const key = process.env.SUPABASE_KEY.trim();
   const headers = { apikey: key, Prefer: 'count=exact', 'Range-Unit': 'items', Range: '0-0' };
   if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
-  const r = await fetch(url + '/rest/v1/' + path, { headers });
+  const r = await NET.dbFetch(url + '/rest/v1/' + path, { headers });
   const m = /\/(\d+)$/.exec(r.headers.get('content-range') || '');
   if (!r.ok && r.status !== 206 || !m) throw new Error('count');
   return Number(m[1]);
@@ -787,7 +781,7 @@ async function onAdminButton(q) {
 }
 
 let DEALS_M = null;
-const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl, dbCount, groups: meta.GROUPS, judge: RULES.judge, rules: RULES }));
+const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl, dbCount, groups: meta.GROUPS, judge: RULES.judge, rules: RULES, setHook }));
 const hookSecret = () => crypto.createHmac('sha256', process.env.BOT_TOKEN.trim()).update('webhook').digest('hex');
 
 // ===== TIZIM HOLATI (faqat admin): bot, webhook, jadvallar =====
@@ -940,7 +934,7 @@ async function webhook(update) {
     return tg('sendMessage', { chat_id: m.chat.id, text: 'YANGILIK #' + row.id + ' (qoralama)\n\n' + body + '\n\nHammaga yuborilsinmi? (barcha faol bot foydalanuvchilari)', reply_markup: { inline_keyboard: [[{ text: '📣 Hammaga yuborish', callback_data: 'nw:' + row.id }], [{ text: '❌ Bekor qilish', callback_data: 'nx:' + row.id }]] } }).catch(e => console.error(e));
   }
   if (cmd === '/holat' && String(m.from.id) === adminId()) {
-    if (/\bai\b/i.test(text)) { AI = AI || require('./_ai')({ db }); return reply(Object.entries(await AI.diag()).map(([k, v]) => k + ': ' + v).join('\n').slice(0, 3900)); }
+    if (/\bai\b/i.test(text)) { AI = AI || require('./_ai')({ db, feedCats: meta.FEED_CATS }); return reply(Object.entries(await AI.diag()).map(([k, v]) => k + ': ' + v).join('\n').slice(0, 3900)); }
     return reply(Object.entries(await health(true)).map(([k, v]) => k + ': ' + v).join('\n').slice(0, 3900));
   }
   if (cmd === '/terms') return reply(L.terms);
@@ -974,13 +968,14 @@ async function webhook(update) {
 const lastReport = new Map();
 const botSeen = new Map(); // bot: bir foydalanuvchiga juda tez-tez javob bermaslik
 const lastFb = new Map();
-let feedC = null;
+// Lenta keshini faqat lentani o'zgartiradigan yozuv tozalaydi (chat xabari emas)
+const NOT_FEED = ['unread', 'chatstart', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'ureport', 'saved', 'savedel', 'refjoin', 'notif', 'ping', 'clienterr', 'chatimg', 'propose', 'propacc', 'propdec', 'mediaup', 'mediadone', 'ai', 'aitts', 'match', 'igverify'];
 const seenViews = new Set();
 
 module.exports = async (req, res) => {
   if (req.query.r === 'people') return peopleHandler(req, res);
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'GET' || req.query.hook) feedC = null;
+  const wrote = req.method !== 'GET' && !NOT_FEED.some(k => req.query[k] != null); if (wrote) { NET.drop('feed', true); if (res.once) res.once('finish', () => NET.drop('feed', true)); }
   const act = String(req.query.act || '');
 
   // Click SHOP-API (Prepare/Complete) — Click serveridan keladi, Telegram initData yo'q
@@ -1010,7 +1005,7 @@ module.exports = async (req, res) => {
     if (req.query.diag != null) { if (!isAdmin) return send(403, { error: 'Faqat admin. Botda /holat yozing' }); return send(200, await health(req.query.rehook != null)); }
     if (req.query.aidiag != null && !isAdmin) return send(403, { error: 'Faqat admin. Botda /holat ai yozing' });
     // Xalilboy — sun'iy intellekt yordamchisi (api/_ai.js)
-    if (req.query.ai != null || req.query.aitts != null || req.query.aidaily != null || req.query.aidiag != null) { AI = AI || require('./_ai')({ db }); return await AI(req, user, isAdmin, send, res); }
+    if (req.query.ai != null || req.query.aitts != null || req.query.aidaily != null || req.query.aidiag != null) { AI = AI || require('./_ai')({ db, feedCats: meta.FEED_CATS }); return await AI(req, user, isAdmin, send, res); }
     // Chat, kelishuv, baho, shikoyat — api/_deals.js
     if (['unread', 'chats', 'chatstart', 'msgs', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'reviews', 'ureport', 'mydeals', 'pkgorder', 'match', 'saved', 'savedel', 'refjoin', 'refme', 'topweek', 'adm', 'mystats', 'notif', 'igverify', 'aktlink', 'akt', 'cron', 'clicklink', 'ping', 'clienterr', 'chatimg', 'cimg', 'propose', 'props', 'myprops', 'propacc', 'propdec', 'kit', 'mediaup', 'mediadone', 'cmedia', 'ctg'].some(k => req.query[k] != null)) {
       const r = await DEALS().route(req, user, isAdmin, send, res);
@@ -1191,15 +1186,15 @@ module.exports = async (req, res) => {
       return send(200, { ...r, all: SCN.TOTAL, cats: SCN.CATS, styles: SCN.STYLES, owner: false });
     }
     if (req.method === 'GET') {
-      if (req.query.fresh) feedC = null;
-      if (!feedC || Date.now() - feedC.t > 4000) {
+      if (req.query.fresh) NET.drop('feed');
+      const { rows, subs: subsAll } = await NET.memo('feed', 5000, async () => {
         const [r, sa] = await Promise.all([
           db('posts?select=*&order=vip.desc,created_at.desc&limit=200'),
           db('subs?select=*&expires_at=gt.' + new Date().toISOString()).catch(() => null)
         ]);
-        feedC = { t: Date.now(), rows: r, subs: sa };
-      }
-      const rows = feedC.rows, subsAll = feedC.subs;
+        return { rows: r, subs: sa };
+      });
+      NET.canBg() && DEALS().tick(NET.bg); // o'zini o'zi yuritish: foydalanuvchini kuttirmaydi
       // Tolov jadvali hali yaratilmagan bo'lsa ham lenta ishlayveradi
       let subs = [], pay = null;
       try {
@@ -1291,7 +1286,7 @@ module.exports = async (req, res) => {
       if (id && !seenViews.has(key)) {
         seenViews.add(key); if (seenViews.size > 50000) seenViews.clear();
         await rpc('inc_post_view', { p_id: id }).catch(e => console.error(e));
-        feedC = null;
+        NET.drop('feed', true);
       }
       return send(200, { ok: true });
     }

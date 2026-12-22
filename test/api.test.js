@@ -1,5 +1,5 @@
 // SYNAPSE 1.0 — jangovar sinovlar. Ishga tushirish: node --test test/api.test.js
-const { test, beforeEach } = require('node:test'), A = require('node:assert/strict');
+const NET = require('../api/_net'); const { test, beforeEach } = require('node:test'), A = require('node:assert/strict');
 const { T, log, call, hook, ai, setDelay, calls } = require('./fake.js');
 const RULES = require('../api/_rules.js');
 const jpg = '/9j/' + Buffer.alloc(600, 1).toString('base64');
@@ -8,7 +8,7 @@ const prof = x => ({ kind: 'specialist', name: 'Ali Valiyev', bio: GOOD, city: '
 const save = (u, x) => call(u, 'r=people&act=profile', 'POST', prof(x));
 const row = u => T.profiles.find(p => String(p.user_id) === String(u));
 let U = 1000; const id = () => ++U; // har sinovda yangi odamlar: cheklovlar aralashmaydi
-beforeEach(() => { for (const k of Object.keys(T)) T[k] = []; log.length = 0; setDelay(0); ai.fn = null; });
+beforeEach(() => { for (const k of Object.keys(T)) T[k] = []; log.length = 0; setDelay(0); ai.fn = null; NET._clear(); });
 async function pair() {
   const w = id(), c = id(); await save(w, { packages: [{ t: '3 ta reels', inc: 'montaj', p: 500000, d: 3, r: 1 }] }); await save(c);
   const o = await call(c, 'pkgorder=1', 'POST', { user: w, i: 0 }); A.equal(o.code < 300, true, JSON.stringify(o));
@@ -183,6 +183,28 @@ test('yashirin profil: egasi bitta tugma bilan ochadi, qoidabuzar ocholmaydi', a
   await call(u, 'r=people&act=work', 'POST', { art: true, title: 'Daryo', style: 'Akvarel', image: { full: jpg, thumb: jpg } });
   row(u).hidden = true; A.equal(await g(), 0); let r = await call(u, 'r=people&act=show', 'POST', {}); A.equal(r.open, true); A.equal(await g(), 1);
   Object.assign(row(b), { approved: false, bio: 'Kazino va stavka: 1xbet orqali pul ishlang, yozing hoziroq' }); r = await call(b, 'r=people&act=show', 'POST', {}); A.equal(r.open, false); A.equal(row(b).approved, false);
+});
+test('bosim: 500 kishi bir vaqtda kirsa baza bir martadan o‘qiladi; baza yiqilsa odamlar oxirgi holatni ko‘radi', async () => {
+  const u = id(); await save(u); setDelay(20); NET._clear(); const n0 = calls();
+  const q = ['r=people&home=1', '', 'r=people&kind=specialist', 'r=people&art=1'], all = await Promise.all(Array.from({ length: 500 }, (_, i) => call(0, q[i % 4]))); A.ok(all.every(r => r.code === 200)); A.ok(calls() - n0 < 25, 'baza so‘rovi: ' + (calls() - n0));
+  const of = globalThis.fetch; let writes = 0; globalThis.fetch = async (x, o = {}) => { if (o.method === 'POST') writes++; return new Response('{"message":"too many connections"}', { status: 503 }); };
+  try { const real = Date.now; Date.now = () => real() + 6e5; try { const r = await call(0, 'r=people&kind=specialist'); A.equal(r.code, 200); A.equal(r.items.length, 1); } finally { Date.now = real; } writes = 0; await NET.dbFetch('http://db.local/rest/v1/posts', { method: 'POST', body: '{}' }); A.equal(writes, 1, 'yozish takrorlanmasin'); } finally { globalThis.fetch = of; }
+});
+test('kesh: chat xabari lentani buzmaydi, yangi e’lon darrov ko‘rinadi', async () => {
+  const c = id(); await call(0, ''); const n0 = calls(); await call(c, 'ping=1', 'POST', {}); const n1 = calls(); await call(0, ''); A.equal(calls(), n1);
+  const r = await call(c, '', 'POST', { cat: 'Mobilograf', role: 'Brend', title: 'Kafe uchun reels', desc: 'Uchta qisqa video kerak, shu hafta ichida', price: '500 000' }); A.ok(r.code < 300, JSON.stringify(r)); A.equal((await call(0, '')).posts[0].title, 'Kafe uchun reels');
+});
+test('avtomatika: navbatdagi profil o‘zi ochiladi, kunlik hisobot egasiga boradi', async () => {
+  const u = id(), bad = id(); await save(u); await save(bad); const old = new Date(Date.now() - 3 * 36e5).toISOString(); Object.assign(row(u), { approved: false, created_at: old }); Object.assign(row(bad), { approved: false, created_at: old, bio: 'Kazino va stavka: 1xbet orqali pul ishlang, yozing hoziroq' });
+  const r = await call(0, 'cron=daily', 'GET', null, { 'user-agent': 'vercel-cron/1.0' }); A.equal(r.code, 200, JSON.stringify(r)); A.equal(row(u).approved, true); A.equal(row(bad).approved, false); A.ok(log.some(m => String(m.chat_id) === '999' && /oxirgi 24 soat/.test(m.text)));
+});
+test('xalilboy: jamoa, qorovul, holat va kelishuv — birovga o‘zi hech narsa yubormaydi', async () => {
+  process.env.GEMINI_API_KEY = 'k'; const me = id(), a = id(), b = id(); await save(me); await save(a, { name: 'Jasur Aliyev' }); await save(b, { kind: 'face', specialties: ['Model'], name: 'Malika Karimova' }); let step = 0, back; log.length = 0;
+  const C = (name, args) => ({ functionCall: { name, args } });
+  ai.fn = (url, o) => { back = JSON.parse(o.body); step++; return step === 1 ? sse(C('build_team', { title: 'Kafe ochilishi', roles: [{ role: 'Mobilograf', task: '3 ta reels' }, { role: 'Model', task: '1 kun' }, { role: 'Kopirayter', task: 'matn' }] }), C('watch_market', { role: 'Brend', cat: 'mobilograf', city: 'Toshkent' }), C('my_status', {}), C('draft_deal', { id: a, title: 'Reels', details: '3 ta video', price: 900000, days: 5 }), C('draft_deal', { id: 424242, title: 'x', details: 'y' })) : sse({ text: 'Jasurdan boshlang.' }); };
+  const e = evs(await call(me, 'ai=1', 'POST', { text: 'kafe ochilishiga jamoa kerak' })), g = t => e.filter(x => x.t === t).map(x => x.v);
+  A.deepEqual(g('team')[0].team.map(p => p.id), [a, b]); A.equal(g('team')[0].miss[0].role, 'Kopirayter'); A.equal(g('watch')[0].cat, 'Mobilograf'); A.equal(g('deal').length, 1); A.equal(g('deal')[0].price, 900000); A.match(g('deal')[0].deadline, /^\d{4}-\d\d-\d\d$/);
+  A.match(JSON.stringify(back.contents), /korishlar_7_kun/); A.equal((T.saved_searches || []).length, 0); A.equal((T.messages || []).length, 0); A.equal((T.deals || []).length, 0); A.equal(log.length, 0);
 });
 test('yuklama: 300 ta parallel o‘qish', async () => {
   for (let i = 0; i < 300; i++) T.profiles.push({ user_id: 7e5 + i, kind: i % 3 ? 'specialist' : 'artist', name: 'P' + i, username: 'p' + i, bio: GOOD, specialties: ['Mobilograf'], hidden: false, approved: true, created_at: new Date().toISOString() });

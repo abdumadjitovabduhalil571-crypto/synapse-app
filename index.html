@@ -1480,9 +1480,16 @@ function toast(msg) {
   window._tt = setTimeout(() => { el.classList.add('out'); window._tt2 = setTimeout(() => { el.style.display = 'none'; el.classList.remove('out'); }, 380); }, 2600);
 }
 
-async function api(url, method, body, tries) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
+// Bir xil o'qish so'rovi yo'lda bo'lsa — qo'shimcha so'rov ketmaydi. Server band bo'lsa — kutib, 3 martagacha qayta uriniladi.
+const FLY = new Map();
+function api(url, method, body) {
+  if (method || body) return apiGo(url, method, body, 0);
+  if (!FLY.has(url)) FLY.set(url, apiGo(url, '', null, 0).finally(() => FLY.delete(url)));
+  return FLY.get(url).then(d => { try { return structuredClone(d); } catch (e) { return d; } });
+}
+async function apiGo(url, method, body, k) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+  let again = false;
   try {
     const r = await fetch(url, {
       method: method || 'GET', signal: ctl.signal, cache: 'no-store',
@@ -1490,13 +1497,14 @@ async function api(url, method, body, tries) {
       body: body ? JSON.stringify(body) : undefined
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+    if (!r.ok) { again = r.status >= 500; throw new Error(d.error || 'Error ' + r.status); }
     return d;
   } catch (e) {
-    // faqat o'qish so'rovlari tarmoq xatosida bir marta qayta uriniladi
-    if (!method && (tries || 0) < 1 && /abort|fetch|Network|Load failed/i.test(String(e.message))) return api(url, method, body, (tries || 0) + 1);
-    throw e;
+    // yozish so'rovi hech qachon o'zi takrorlanmaydi (ikki marta yuborilmasin)
+    if (method || k >= 2 || !(again || /abort|fetch|Network|Load failed/i.test(String(e.message)))) throw e;
   } finally { clearTimeout(timer); }
+  await new Promise(r => setTimeout(r, 500 * 2 ** k + Math.random() * 600));
+  return apiGo(url, method, body, k + 1);
 }
 
 async function run(fn, okMsg) {
@@ -1983,6 +1991,9 @@ const skeleton = n => Array.from({ length: n }, () => '<div class="sk ph"></div>
 
 // ============ YANGI LENTA: Instagram/Telegram uslubida ixcham ============
 const SV = {
+  clip: '<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  deep: '<path d="M12 3.5a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3.5zM10 20h4"/>',
   face: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
   smm: '<path d="M4 19V5M4 19h16"/><path d="M7.5 15l3.5-4 3 3 5-6.5"/>',
   media: '<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>',
@@ -3747,7 +3758,7 @@ function openChat(id) {
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); A['chat-send'](); } });
   try { if (tgApp && tgApp.BackButton) { tgApp.BackButton.show(); tgApp.BackButton.onClick(closeChat); } } catch (e) {}
   pollChat(true);
-  clearInterval(CH.timer); CH.timer = setInterval(() => { if (!document.hidden) pollChat(); }, 4000);
+  clearInterval(CH.timer); CH.live = Date.now(); CH.timer = setInterval(() => { if (document.hidden) return; const idle = Date.now() - (CH.live || 0); if (Date.now() - (CH.polled || 0) < (idle < 6e4 ? 3500 : idle < 3e5 ? 9000 : 25000) + Math.random() * 500) return; CH.polled = Date.now(); pollChat(); }, 1000);
 }
 function closeChat() {
   clearInterval(CH.timer); CH.cur = 0;
@@ -3774,7 +3785,7 @@ async function pollChat(first) {
     fresh.forEach(m => { if (m.me) { const i = kept.findIndex(o => String(o.id).startsWith('tmp') && o.text === m.text); if (i >= 0) kept = kept.filter((_, j) => j !== i); } });
     CH.d = { ...d, messages: kept.concat(fresh) };
   }
-  if (d.messages.length) CH.lastId = d.messages[d.messages.length - 1].id;
+  if (d.messages.length) { CH.lastId = d.messages[d.messages.length - 1].id; CH.live = Date.now(); }
   const body = $('cvBody'), near = body && body.scrollHeight - body.scrollTop - body.clientHeight < 120;
   renderChatHead(); renderDeals();
   if (first || d.messages.length || (old && old.messages.some(m => m.pending === false))) { renderMsgs(); if (first || near) requestAnimationFrame(() => { const b = $('cvBody'); if (b) b.scrollTop = b.scrollHeight; }); }
@@ -3867,7 +3878,8 @@ Object.assign(A, {
   'people-sort': el => { S.people.sort = el.dataset.v; renderPeopleFilters(); loadPeople(); },
   'people-top': () => { S.people.top = !S.people.top; renderPeopleFilters(); loadPeople(); }
 });
-setInterval(loadUnread, 30000);
+document.addEventListener('input', e => { if (e.target.id === 'cvTxt') CH.live = Date.now(); });
+(function un() { setTimeout(() => { loadUnread(); un(); }, 30000 + Math.random() * 15000); })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadUnread(); });
 
 // ============ BOZOR: paketlar, video, bandlik, aqlli tanlash, qidiruv, taklif, top, admin, shartlar ============
@@ -4508,7 +4520,7 @@ document.addEventListener('DOMContentLoaded', async function init() {
     const um = /^u_(\d+)$/.exec(sp), uq = new URLSearchParams(location.search).get('u'), uid2 = (um && um[1]) || (/^\d+$/.test(uq || '') && uq); if (uid2 && !cid && !pid) { try { localStorage.setItem('syn_role', S.role || 'brand'); S.role = S.role || 'brand'; } catch (e) {} setTimeout(() => openProfile(Number(uid2)), 600); }
     if (/^ref_\d+$/.test(sp) && S.initData) api('/api/posts?refjoin=1', 'POST', {}).catch(() => {}); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'feed') { loadFeed(); loadHome(); } });
-  setInterval(() => { const ae = document.activeElement; if (!document.hidden && S.tab === 'feed' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) && !$('sheet').classList.contains('open')) loadFeed(); }, 45000);
+  setInterval(() => { const ae = document.activeElement; if (!document.hidden && S.tab === 'feed' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) && !$('sheet').classList.contains('open')) loadFeed(); }, 45000 + Math.random() * 20000);
 });
 </script>
 <!-- ============ XALILBOY (AI) + SUV TOMCHI EFFEKTLARI + VIDEO QO'LLANMA ============ -->
@@ -4851,17 +4863,17 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
 
   function state(s, label) { const o = $('xai'); if (!o) return; o.classList.remove('think', 'listen', 'speak'); if (s) o.classList.add(s); $('xaSt').textContent = label || (s === 'think' ? L('o‘ylayapman…', 'думаю…', 'thinking…') : s === 'listen' ? L('eshityapman…', 'слушаю…', 'listening…') : s === 'speak' ? L('yozyapman…', 'пишу…', 'writing…') : (XA.deep ? L('chuqur rejim', 'глубокий режим', 'deep mode') : L('onlayn', 'онлайн', 'online'))); }
   function chips() {
-    return [L('🔎 Toshkentda mobilograf top va xabar yoz', '🔎 Найди мобилографа в Ташкенте и напиши ему'), L('🎬 Kafe uchun Reels kadr rejasi', '🎬 План съёмки Reels для кафе'), L('🖼 Sovg‘aga rasm top', '🖼 Найди картину в подарок'), L('🔥 G‘oyamni ayovsiz tekshir', '🔥 Жёстко проверь мою идею'), L('💰 Ishimga qancha so‘ray?', '💰 Сколько просить за работу?'), L('🪪 Profilimni kuchaytir', '🪪 Усиль мой профиль')]
-      .map(c => '<button type="button" data-xq="' + esc(c.replace(/^\S+\s/, '')) + '">' + esc(c) + '</button>').join('');
+    return [L('Reklama uchun jamoa yig‘', 'Собери команду для рекламы'), L('Bugun nima qilay?', 'Что мне сделать сегодня?'), L('Yangi buyurtma chiqsa menga yoz', 'Напиши мне, когда появится заказ'), L('Toshkentda mobilograf top', 'Найди мобилографа в Ташкенте'), L('Kafe uchun Reels kadr rejasi', 'План съёмки Reels для кафе'), L('G‘oyamni ayovsiz tekshir', 'Жёстко проверь мою идею')]
+      .map(c => '<button type="button" data-xq="' + esc(c) + '">' + esc(c) + '</button>').join('');
   }
   function build() {
     if ($('xai')) return;
     const o = document.createElement('div'); o.id = 'xai';
-    o.innerHTML = '<div class="xa-top"><button type="button" id="xaNew">＋ ' + esc(L('Yangi', 'Новый', 'New')) + '</button><b>XALILBOY</b><div style="display:flex;gap:6px"><button type="button" id="xaVoice" title="Ovoz" class="' + (XA.voice ? 'on' : '') + '">' + icon('speaker') + '</button><button type="button" id="xaDeep" title="deep">🧠</button><button type="button" id="xaX">✕</button></div></div>' +
+    o.innerHTML = '<div class="xa-top"><button type="button" id="xaNew">＋ ' + esc(L('Yangi', 'Новый', 'New')) + '</button><b>XALILBOY</b><div style="display:flex;gap:6px"><button type="button" id="xaVoice" title="Ovoz" class="' + (XA.voice ? 'on' : '') + '">' + icon('speaker') + '</button><button type="button" id="xaDeep" title="deep">' + icon('deep') + '</button><button type="button" id="xaX">✕</button></div></div>' +
       '<div class="xa-hero">' + orb('xa-orb') + '<div class="xa-st" id="xaSt"></div><div class="xa-hello" id="xaHi"></div></div>' +
       '<div class="xa-msgs" id="xaM"></div><div class="xa-chips" id="xaC">' + chips() + '</div>' +
       '<div class="xa-att" id="xaAtt" style="display:none"></div>' +
-      '<div class="xa-bar"><button type="button" class="xa-ib" id="xaPic" aria-label="image">📎</button><button type="button" class="xa-ib" id="xaMic" aria-label="mic">🎤</button><span class="xa-tm" id="xaTm" style="display:none"></span><textarea id="xaT" rows="1" placeholder="' + esc(L('Xalilboyga yozing…', 'Напишите Халилбою…', 'Message Xalilboy…')) + '"></textarea><button type="button" class="xa-ib send" id="xaS" aria-label="send">➤</button></div>' +
+      '<div class="xa-bar"><button type="button" class="xa-ib" id="xaPic" aria-label="image">' + icon('clip') + '</button><button type="button" class="xa-ib" id="xaMic" aria-label="mic">' + icon('mic') + '</button><span class="xa-tm" id="xaTm" style="display:none"></span><textarea id="xaT" rows="1" placeholder="' + esc(L('Xalilboyga yozing…', 'Напишите Халилбою…', 'Message Xalilboy…')) + '"></textarea><button type="button" class="xa-ib send" id="xaS" aria-label="send">➤</button></div>' +
       '<input type="file" id="xaF" accept="image/*" style="display:none">';
     document.body.appendChild(o);
     $('xaX').onclick = close;
@@ -4888,6 +4900,10 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
       const xw = e.target.closest('[data-xart]'); if (xw) { const it = XA.msgs.flatMap(m => m.art || []).find(w => Number(w.id) === Number(xw.dataset.xart)); if (it && !S.art.items.some(w => w.id === it.id)) S.art.items.push({ id: it.id, title: it.title, style: it.style, price: it.price, status: 'active', image_id: it.img, artist: { id: it.artist_id, name: it.artist, city: it.city } }); close(); setTimeout(() => openArt(Number(xw.dataset.xart)), 220); return; }
       const xm = e.target.closest('[data-xmsg]'); if (xm) { const m = XA.msgs[Number(xm.dataset.xmsg)]; if (m && m.msg) { close(); setTimeout(() => chatDraft(m.msg.id, m.msg.text), 220); } return; }
       const xc = e.target.closest('[data-xcard]'); if (xc) { const m = XA.msgs[Number(xc.dataset.xcard)]; if (m && m.artcard) { close(); setTimeout(() => useArt({ ...m.artcard, ...(XA.keep || {}) }), 220); } return; }
+      const xt = e.target.closest('[data-xtm]'); if (xt) { const p = (XA.msgs[Number(xt.dataset.xtm)] || { team: { team: [] } }).team.team[Number(xt.dataset.i)]; if (p) { p.sent = 1; save(); paint(); close(); setTimeout(() => chatDraft(p.id, p.text), 220); } return; }
+      const xo = e.target.closest('[data-xms]'); if (xo) { const T = (XA.msgs[Number(xo.dataset.xms)] || {}).team, p = T && T.miss[Number(xo.dataset.i)]; if (p) usePost({ role: 'Brend', cat: p.role, title: p.role + ' kerak: ' + T.title, desc: p.task, city: T.city }); return; }
+      const xv = e.target.closest('[data-xwt]'); if (xv) { const m = XA.msgs[Number(xv.dataset.xwt)]; if (m && m.watch) { xv.disabled = true; api('/api/posts?saved=1', 'POST', m.watch).then(() => { m.watch.on = 1; save(); paint(); }).catch(x => { xv.disabled = false; toast(errMsg(x.message)); }); } return; }
+      const xd = e.target.closest('[data-xdl]'); if (xd) { const m = XA.msgs[Number(xd.dataset.xdl)]; if (m && m.deal) { const { id, name, ...f } = m.deal; close(); setTimeout(async () => { await chatWith({ user: Number(id) }); if (CH.cur) { CH.form = { ...f }; openSheet(dealForm()); } }, 220); } return; }
       const xs = e.target.closest('[data-xsh]'); if (xs) { const m = XA.msgs[Number(xs.dataset.xsh)]; if (m && m.shots) { m.shots.shots[Number(xs.dataset.i)].ok = xs.checked; save(); } return; }
       if (e.target.closest('[data-re]')) regen();
     });
@@ -5010,6 +5026,10 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     if (m.art && m.art.length) h += '<div class="xart">' + m.art.map(w => '<button type="button" data-xart="' + Number(w.id) + '"><span class="fr">' + IMG(img(w.img, 't'), '', w.title) + '</span><b>' + esc(w.title) + '</b><small>' + esc(w.artist + (w.price ? ' · ' + w.price : '')) + '</small></button>').join('') + '</div>';
     if (m.shots && m.shots.shots) h += '<div class="xsh"><b>' + esc(m.shots.title) + '</b>' + m.shots.shots.map((k, i) => '<label><input type="checkbox" data-xsh="' + (idx == null ? '' : idx) + '" data-i="' + i + '"' + (k.ok ? ' checked' : '') + '><i>' + esc(k.sec) + '</i><span>' + esc(k.see) + (k.text ? '<small>“' + esc(k.text) + '”</small>' : '') + '</span></label>').join('') + '</div>';
     if (m.msg) h += '<div class="xmsg"><b>' + esc(L('Tayyor xabar', 'Готовое сообщение') + (m.msg.name ? ' → ' + m.msg.name : '')) + '</b>' + esc(m.msg.text) + '</div>' + (idx == null ? '' : '<button type="button" class="xa-go gold" data-xmsg="' + idx + '">' + esc(L('Chatda ochish', 'Открыть в чате')) + '</button>');
+    const go = (attr, n) => idx == null ? '' : '<button type="button" class="xa-go gold" ' + attr + '="' + idx + '">' + esc(n) + '</button>';
+    if (m.team) h += '<div class="xtm"><b>' + esc(L('Jamoa: ', 'Команда: ') + m.team.title) + '</b>' + (m.team.team || []).map((p, i) => '<div><span><b>' + esc(p.name) + '</b><small>' + esc([p.role, p.city, p.narx ? somX(p.narx) + L(' dan', ' и выше') : ''].filter(Boolean).join(' · ')) + '</small></span>' + (idx == null ? '' : '<button type="button" data-xtm="' + idx + '" data-i="' + i + '" class="' + (p.sent ? 'ok' : '') + '">' + esc(p.sent ? L('Ochildi', 'Открыто') : L('Yozish', 'Написать')) + '</button>') + '</div>').join('') + (m.team.miss || []).map((p, i) => '<div class="no"><span><b>' + esc(p.role) + '</b><small>' + esc(L('hali yo‘q', 'пока нет')) + '</small></span>' + (idx == null ? '' : '<button type="button" data-xms="' + idx + '" data-i="' + i + '">' + esc(L('E’lon berish', 'Объявление')) + '</button>') + '</div>').join('') + '</div>';
+    if (m.watch) h += '<div class="xmsg"><b>' + esc(L('Qorovul', 'Сторож')) + '</b>' + esc([m.watch.cat || m.watch.q, m.watch.cat && m.watch.q, m.watch.city].filter(Boolean).join(' · ') + L(' chiqsa, bot sizga yozadi.', ': бот напишет, когда появится.')) + '</div>' + (m.watch.on ? '<div class="xa-ok">' + esc(L('Yoqildi. Ilova yopiq bo‘lsa ham xabar beraman.', 'Включено. Напишу, даже если приложение закрыто.')) + '</div>' : go('data-xwt', L('Qorovulni yoqish', 'Включить')));
+    if (m.deal) h += '<div class="xmsg"><b>' + esc(L('Kelishuv qoralamasi → ', 'Черновик сделки → ') + (m.deal.name || '')) + '</b>' + esc(m.deal.title + (m.deal.price ? '\n' + somX(m.deal.price) : '') + (m.deal.deadline ? '\n' + L('Muddat: ', 'Срок: ') + m.deal.deadline : '') + '\n' + L('Tuzatish: ', 'Правки: ') + m.deal.revisions) + '</div>' + go('data-xdl', L('Ko‘rib yuborish', 'Проверить и отправить'));
     if (m.artcard) h += '<div class="xmsg"><b>' + esc(m.artcard.title + (m.artcard.style ? ' · ' + m.artcard.style : '')) + '</b>' + esc(m.artcard.description) + '</div>' + (idx == null ? '' : '<button type="button" class="xa-go gold" data-xcard="' + idx + '">' + esc(L('Galereyaga qo‘yish', 'В галерею')) + '</button>');
     if (m.open) h += '<button type="button" class="xa-go" data-go="' + esc(m.open) + '">→ ' + esc(SEC[m.open] || m.open) + '</button>';
     if (m.post) h += '<button type="button" class="xa-go gold" data-usepost="' + (idx == null ? '' : idx) + '">' + icon('kit') + ' ' + esc(L('E’lonni formaga qo‘yish', 'Вставить в объявление', 'Use as post')) + '</button>';
@@ -5061,7 +5081,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
       else if (e.t === 'open') m.open = e.v;
       else if (e.t === 'post') { m.post = e.v; draw(); }
       else if (e.t === 'bio') { m.bio = e.v; draw(); }
-      else if (['art', 'shots', 'msg', 'artcard'].includes(e.t)) { m[e.t] = e.v; draw(); }
+      else if (['art', 'shots', 'msg', 'artcard', 'team', 'watch', 'deal'].includes(e.t)) { m[e.t] = e.v; draw(); }
       else if (e.t === 'err') err = e.v;
     };
     XA.ctl = new AbortController(); const tm = setTimeout(() => XA.ctl && XA.ctl.abort(), 90000);
@@ -5076,7 +5096,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
       }
     } catch (e) { if (e.name === 'AbortError') { if (!m.text) err = L('To‘xtatildi', 'Остановлено', 'Stopped'); } else err = L('Internet bilan bog‘lanib bo‘lmadi', 'Нет соединения', 'Connection failed'); }
     clearTimeout(tm); XA.ctl = null; if (raf) clearTimeout(raf);
-    if (!err && !m.text && !m.open && !m.post && !m.bio && !m.people && !m.art && !m.shots && !m.msg && !m.artcard) err = L('Javob yetib kelmadi — qayta urinib ko‘ring', 'Ответ не пришёл — попробуйте ещё раз', 'No reply arrived — try again');
+    if (!err && !m.text && !m.open && !m.post && !m.bio && !m.people && !m.art && !m.shots && !m.msg && !m.artcard && !m.team && !m.watch && !m.deal) err = L('Javob yetib kelmadi — qayta urinib ko‘ring', 'Ответ не пришёл — попробуйте ещё раз', 'No reply arrived — try again');
     if (err && !m.text) XA.msgs.push({ role: 'a', text: err, err: true });
     else { if (!m.text) m.text = m.open ? L('Mana, ochyapman.', 'Открываю.', 'Opening.') : '…'; XA.msgs.push(m); }
     save(); XA.busy = false; $('xaS').textContent = '➤'; $('xaS').classList.remove('stop'); state(''); paint();
@@ -5095,7 +5115,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     XA.rec = { rec, stream, chunks, t0: Date.now(), cancel: false };
     rec.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
-      const r = XA.rec; XA.rec = null; $('xaMic').classList.remove('rec'); $('xaMic').textContent = '🎤'; $('xaTm').style.display = 'none'; clearInterval(r.tick); state('');
+      const r = XA.rec; XA.rec = null; $('xaMic').classList.remove('rec'); $('xaMic').innerHTML = icon('mic'); $('xaTm').style.display = 'none'; clearInterval(r.tick); state('');
       if (r.cancel || Date.now() - r.t0 < 700) return;
       try { const b64 = await toWav(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); ask('', { audio: { b64 } }); }
       catch (e) { toast(L('Ovozni o‘qib bo‘lmadi — yozib yuboring', 'Не удалось обработать голос', 'Could not process voice')); }
@@ -5191,7 +5211,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=6">
+<link rel="stylesheet" href="app/v1.css?v=7">
 <script src="app/home.js?v=3"></script>
 <script src="app/art.js?v=6"></script>
 <script src="app/deal.js?v=3"></script>
