@@ -3622,10 +3622,12 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'scNot
 })();
 
 // ============ OCHILISH INTRO: vazifalar ketma-ket ============
+const fromArt = () => /^art(_\d+)?$/.test((tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('go') || '');
 function runIntro() {
   let seen = false, mute = false, today = new Date().toDateString(), heardToday = false;
   try { seen = !!localStorage.getItem('syn_seen'); mute = localStorage.getItem('syn_mute') === '1'; heardToday = localStorage.getItem('syn_heard') === today; } catch (e) {}
   if (/[?&]intro=1/.test(location.search)) seen = false; // har safar ko'rsatish: ...?intro=1
+  if (fromArt()) seen = true; // reklamadan kelgan odam kutmasin: to'g'ri galereya
   if (seen) { const sp = $('splash'); if (sp) sp.style.display = 'none'; return { done: Promise.resolve(), skip() {} }; } // ikkinchi kirishdan boshlab kutish yo'q
   const skipBtn = $('spSkip'), sndBtn = $('spSnd'), word = $('spWord'), goBtn = $('spGo');
   skipBtn.textContent = t('skip'); goBtn.textContent = ['Boshlash', 'Начать', 'Start'][LI];
@@ -4174,7 +4176,7 @@ Object.assign(A, {
 S.role = (() => { try { return localStorage.getItem('syn_role') || ''; } catch (e) { return ''; } })();
 if (S.role === 'brand') S.feed.type = 'offer'; else if (S.role === 'creator') S.feed.type = 'need';
 function onboard(force) {
-  { const sp = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('go') || ''; if (!force && /^art(_\d+)?$/.test(sp)) return; } // reklamadan kelgan odam avval galereyani ko'rsin
+  if (!force && fromArt()) return; // reklamadan kelgan odam avval galereyani ko'rsin
   if ((S.role && !force) || $('onb')) return;
   if (!force && (CH.cur || document.body.classList.contains('sheet-on'))) return;
   const el = document.createElement('div'); el.id = 'onb';
