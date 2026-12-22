@@ -111,6 +111,7 @@ const avatarUrl = p => (p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id +
 const rt = p => (p.rating_n ? p.rating_sum / p.rating_n : 0);
 const boosted = p => !!(p.boost_until && new Date(p.boost_until) > new Date());
 const score = x => PLAN_RANK[x.plan] + (x.p.verified ? 1 : 0) + Math.min(2, (x.p.deals_done || 0) / 5) + (boosted(x.p) ? 3 : 0) + (rt(x.p) >= 4.5 ? 1 : 0) - (x.p.busy === 'away' ? 2 : 0);
+const locked = p => p.hidden === true && p.approved === false;
 const lc = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
 
 // Base64 rasmni tekshiradi: faqat JPEG va kichik hajm
@@ -256,7 +257,7 @@ return async (req, res) => {
         plans()
       ]);
       const s = lc(q.q), city = lc(q.city), spec = String(q.spec || '');
-      const group = meta.GROUPS[q.group];
+      const group = Object.hasOwn(meta.GROUPS, String(q.group)) ? meta.GROUPS[q.group] : null;
       const list = rows
         .filter(p => !group || p.specialties.some(x => group.items.includes(x)))
         .filter(p => !spec || p.specialties.includes(spec))
@@ -384,6 +385,8 @@ return async (req, res) => {
       const j = RULES.judge(data);
       if (!isAdmin && j.fix.length) return send(400, { error: j.fix[0] });
       data.approved = isAdmin || j.ok;
+      // Admin yashirgan profil (hidden + approved=false): egasi saqlab ham, turini almashtirib ham ocholmaydi
+      if (old && !isAdmin && locked(old)) { data.hidden = true; data.approved = false; }
       if (old && !isAdmin && RULES.identityChanged(old, data)) { data.verified = false; unver.on = true; }
       if (old) {
         await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username })).catch(async e => {
@@ -401,7 +404,7 @@ return async (req, res) => {
         else await notify(adminId(), 'YANGI PROFIL (tekshiring: ' + j.why.join(', ') + ')\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', ') + '\n\n' + bio.slice(0, 300), [[{ text: '✅ Tasdiqlash', callback_data: 'ap:' + uid }, { text: '🙈 Yashirish', callback_data: 'rh:' + uid }]]);
         await DEALS().onProfileCreated(uid);
       }
-      return send(200, { ok: true, review: !data.approved, why: data.approved ? [] : j.why, tips: j.tips, unverified: unver.on });
+      return send(200, { ok: true, review: !data.approved, why: data.approved ? [] : j.why.length ? j.why : ['profilni admin yashirgan'], tips: j.tips, unverified: unver.on });
     }
         if (act === 'work') {
       const [p] = await db('profiles?select=*&user_id=eq.' + uid);
@@ -437,7 +440,12 @@ return async (req, res) => {
     // O'z profilini yashirinlikdan chiqarish: qoidadan o'tsa darrov ochiladi
     if (act === 'show') {
       const [p] = await db('profiles?select=*&user_id=eq.' + uid); if (!p) return send(400, { error: 'Avval profil yarating' });
-      const j = RULES.judge(p), ok = isAdmin || j.ok; await db('profiles?user_id=eq.' + uid, patch({ hidden: false, approved: ok }));
+      const j = RULES.judge(p), ok = isAdmin || j.ok;
+      if (!isAdmin && locked(p)) {
+        if (Date.now() - (lastReport.get('s' + uid) || 0) > 6 * 36e5) { lastReport.set('s' + uid, Date.now()); await notify(adminId(), '🙋 Yashirilgan profil egasi qayta ko‘rib chiqishni so‘rayapti\n' + p.name + ' (@' + p.username + ')\n\n' + String(p.bio || '').slice(0, 300), [[{ text: '✅ Ochish', callback_data: 'ap:' + uid }, { text: '🙈 Yashirin qolsin', callback_data: 'rh:' + uid }]]); }
+        return send(200, { ok: true, open: false, why: ['profilni admin yashirgan'] });
+      }
+      await db('profiles?user_id=eq.' + uid, patch({ hidden: false, approved: ok }));
       ['home', 'art', 'rows:' + p.kind].forEach(k => cache.delete(k));
       return send(200, { ok: true, open: ok, why: ok ? [] : j.why });
     }
@@ -761,10 +769,10 @@ async function onAdminButton(q) {
       const gone = await db('works?id=eq.' + Number(id), { method: 'DELETE', headers: { Prefer: 'return=representation' } });
       result = gone.length ? '🗑 Ish o‘chirildi' : 'ℹ️ Ish allaqachon yo‘q';
     } else if (kind === 'rh') {
-      await db('profiles?user_id=eq.' + Number(id), patch({ hidden: true }));
+      await db('profiles?user_id=eq.' + Number(id), patch({ hidden: true, approved: false }));
       result = '🙈 Profil yashirildi';
     } else if (kind === 'ap') {
-      await db('profiles?user_id=eq.' + Number(id), patch({ approved: true }));
+      await db('profiles?user_id=eq.' + Number(id), patch({ approved: true, hidden: false }));
       result = '✅ Profil tasdiqlandi';
     } else if (kind === 'iv' || kind === 'ix') {
       result = await DEALS().igButton(kind, id) || 'Noma’lum amal';
@@ -969,7 +977,7 @@ const lastReport = new Map();
 const botSeen = new Map(); // bot: bir foydalanuvchiga juda tez-tez javob bermaslik
 const lastFb = new Map();
 // Lenta keshini faqat lentani o'zgartiradigan yozuv tozalaydi (chat xabari emas)
-const NOT_FEED = ['unread', 'chatstart', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'ureport', 'saved', 'savedel', 'refjoin', 'notif', 'ping', 'clienterr', 'chatimg', 'propose', 'propacc', 'propdec', 'mediaup', 'mediadone', 'ai', 'aitts', 'match', 'igverify'];
+const NOT_FEED = ['unread', 'chatstart', 'msg', 'chatblock', 'deal', 'dealact', 'review', 'ureport', 'saved', 'savedel', 'refjoin', 'notif', 'ping', 'clienterr', 'chatimg', 'propose', 'propacc', 'propdec', 'mediaup', 'mediadone', 'ai', 'aitts', 'match', 'igverify', 'view', 'quote', 'like', 'order'];
 const seenViews = new Set();
 
 module.exports = async (req, res) => {
@@ -1286,7 +1294,6 @@ module.exports = async (req, res) => {
       if (id && !seenViews.has(key)) {
         seenViews.add(key); if (seenViews.size > 50000) seenViews.clear();
         await rpc('inc_post_view', { p_id: id }).catch(e => console.error(e));
-        NET.drop('feed', true);
       }
       return send(200, { ok: true });
     }

@@ -455,7 +455,7 @@ module.exports = function makeDeals(ctx) {
       if (M === 'POST' && q.adm === 'report') {
         if (!isId(b.id)) return send(400, { error: 'ID noto‘g‘ri' });
         await db('reports?id=eq.' + N(b.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: b.status === 'done' ? 'done' : 'new' }) });
-        if (b.hide && isId(b.target)) await db('profiles?user_id=eq.' + N(b.target), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ hidden: true }) });
+        if (b.hide && isId(b.target)) await db('profiles?user_id=eq.' + N(b.target), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ hidden: true, approved: false }) });
         return send(200, { ok: true });
       }
       if (!['funnel', 'newprof', 'approve', 'backup', 'archtest'].includes(String(q.adm))) return send(400, { error: 'Noma’lum so‘rov' });
@@ -619,7 +619,7 @@ module.exports = function makeDeals(ctx) {
         cnt('chats?select=id&a=eq.' + uid), cnt('chats?select=id&b=eq.' + uid), cnt('deals?select=id&worker=eq.' + uid), db('profiles?select=*&user_id=eq.' + uid).catch(() => [])]);
       if (p && !!user.is_premium !== !!p.tg_premium) await db('profiles?user_id=eq.' + uid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ tg_premium: !!user.is_premium }) }).catch(() => {});
       const steps = p ? [!!p.avatar_id, (p.bio || '').length >= 60, Array.isArray(p.packages) && p.packages.length > 0, Array.isArray(p.videos) && p.videos.length > 0, !!p.verified] : [];
-      return send(200, { premium: !!user.is_premium, pstatus: p && p.pstatus || null, has: !!p, views7: v7, views30: v30, chats: ca + cb, deals: dw, rating: p && p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, done: p ? p.deals_done || 0 : 0, verified: !!(p && p.verified), founder: !!(p && p.founder), ig: p && p.ig_handle || null, complete: steps.length ? Math.round(steps.filter(Boolean).length / steps.length * 100) : 0, missing: ['photo', 'bio', 'packages', 'videos', 'verified'].filter((k, i) => steps.length && !steps[i]), link: appUrl() + '/?u=' + uid });
+      return send(200, { premium: !!user.is_premium, pstatus: p && p.pstatus || null, has: !!p, views7: v7, views30: v30, chats: ca + cb, deals: dw, rating: p && p.rating_n ? Math.round(p.rating_sum / p.rating_n * 10) / 10 : null, done: p ? p.deals_done || 0 : 0, verified: !!(p && p.verified), founder: !!(p && p.founder), ig: p && p.ig_handle || null, complete: steps.length ? Math.round(steps.filter(Boolean).length / steps.length * 100) : 0, missing: ['photo', 'bio', 'packages', 'videos', 'verified'].filter((k, i) => steps.length && !steps[i]), link: 'https://t.me/' + (process.env.BOT_USERNAME || 'synapse_uz_bot') + '/app?startapp=u_' + uid });
     }
     // ===== Bildirishnoma sozlamalari =====
     if (q.notif != null) {
@@ -680,8 +680,8 @@ module.exports = function makeDeals(ctx) {
         '<h1>BAJARILGAN ISHLAR DALOLATNOMASI (AKT) №' + d.id + '</h1><small>SYNAPSE platformasi orqali tuzilgan elektron kelishuv · ' + dt(d.done_at || d.updated_at) + '</small>' +
         '<table>' + party('Buyurtmachi (mijoz)', P(d.client)) + party('Ijrochi', P(d.worker)) +
         '<tr><td>Bajarilgan ish</td><td><b>' + H(d.title) + '</b>' + (d.details ? '<br><small>' + H(d.details).replace(/\n/g, '<br>') + '</small>' : '') + '</td></tr>' +
-        '<tr><td>Kelishuv sanasi</td><td>' + dt(d.created_at) + '</td></tr><tr><td>To‘lov sanasi</td><td>' + dt(d.paid_at) + '</td></tr><tr><td>Topshirilgan / qabul qilingan</td><td>' + dt(d.delivered_at) + ' / ' + dt(d.done_at) + '</td></tr>' +
-        '<tr><td>Ish qiymati</td><td class="sum">' + H(Number(d.price).toLocaleString('ru-RU')) + ' so‘m</td></tr><tr><td>Platforma komissiyasi</td><td>' + f + '% (ijrochi summasidan)</td></tr><tr><td>Ijrochiga o‘tkaziladigan summa</td><td>' + H(net.toLocaleString('ru-RU')) + ' so‘m</td></tr></table>' +
+        '<tr><td>Kelishuv sanasi</td><td>' + dt(d.created_at) + '</td></tr>' + (d.paid_at ? '<tr><td>To‘lov sanasi</td><td>' + dt(d.paid_at) + '</td></tr>' : '') + '<tr><td>Topshirilgan / qabul qilingan</td><td>' + dt(d.delivered_at) + ' / ' + dt(d.done_at) + '</td></tr>' +
+        '<tr><td>Ish qiymati</td><td class="sum">' + (Number(d.price) ? H(Number(d.price).toLocaleString('ru-RU')) + ' so‘m' : 'Tomonlar kelishuviga ko‘ra') + '</td></tr>' + (f ? '<tr><td>Platforma komissiyasi</td><td>' + f + '% (ijrochi summasidan)</td></tr><tr><td>Ijrochiga o‘tkaziladigan summa</td><td>' + H(net.toLocaleString('ru-RU')) + ' so‘m</td></tr>' : '') + '</table>' +
         '<p>Yuqorida ko‘rsatilgan ish to‘liq hajmda va belgilangan muddatda bajarildi. Buyurtmachi ish sifati va muddati bo‘yicha e’tirozga ega emas. Ushbu dalolatnoma SYNAPSE platformasida tomonlarning elektron tasdig‘i asosida shakllantirildi.</p>' +
         '<div class="sig"><div>Buyurtmachi: ' + H(P(d.client).name || '') + '</div><div>Ijrochi: ' + H(P(d.worker).name || '') + '</div></div>' +
         '<a class="btn" href="javascript:print()">🖨 Chop etish / PDF saqlash</a></body></html>');
@@ -714,7 +714,7 @@ module.exports = function makeDeals(ctx) {
     if (M === 'POST' && q.adm === 'approve') {
       if (!isAdmin) return send(403, { error: 'Ruxsat yo‘q' });
       if (!isId(b.id)) return send(400, { error: 'ID noto‘g‘ri' });
-      await db('profiles?user_id=eq.' + N(b.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(b.hide ? { hidden: true } : { approved: true }) });
+      await db('profiles?user_id=eq.' + N(b.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(b.hide ? { hidden: true, approved: false } : { approved: true, hidden: false }) });
       return send(200, { ok: true });
     }
     if (M === 'POST' && q.adm === 'archtest') {

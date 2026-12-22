@@ -25,6 +25,23 @@ test('moderatsiya: tahrirda ham ishlaydi, yashirin profil hech qayerda chiqmaydi
   A.equal((await call(0, 'r=people&profile=' + u)).code, 404);
   A.equal((await call(u, 'r=people&profile=' + u)).code, 200, 'egasi o‘zinikini ko‘radi');
 });
+test('moderatsiya: admin yashirgan profilni egasi o‘zi ocholmaydi', async () => {
+  const u = id(), seen = async () => (await call(0, 'r=people&kind=specialist&fresh=1')).items.some(x => String(x.id) === String(u)); await save(u); A.equal(await seen(), true);
+  const btn = data => hook({ callback_query: { id: '1', from: { id: 999 }, data, message: { chat: { id: 999 }, message_id: 1, text: 'x' } } });
+  await btn('rh:' + u); A.equal(await seen(), false, 'admin yashirdi');
+  await save(u, { hidden: false }); A.equal(await seen(), false, 'saqlash ochib yubormaydi');
+  const r = await call(u, 'r=people&act=show', 'POST', {}); A.equal(r.open, false); A.equal(await seen(), false, '«ko‘rsatish» ham ochmaydi');
+  await btn('ap:' + u); A.equal(await seen(), true, 'admin qaytarsa ochiladi');
+});
+test('moderatsiya: o‘zi yashirgan odam o‘zi ochadi', async () => {
+  const u = id(); await save(u, { hidden: true }); A.equal(row(u).hidden, true);
+  const r = await call(u, 'r=people&act=show', 'POST', {}); A.equal(r.open, true); A.equal(row(u).hidden, false);
+});
+test('noto‘g‘ri guruh nomi 500 bermaydi', async () => { await save(id()); for (const g of ['constructor', '__proto__', 'toString']) A.equal((await call(0, 'r=people&kind=specialist&group=' + g)).code, 200, g); });
+test('ko‘rish soni lenta keshini o‘chirmaydi', async () => {
+  const u = id(); T.posts = [{ id: 1, user_id: 5, cat: 'Mobilograf', role: 'Brend', title: 'a', description: 'b', price: '1', created_at: new Date().toISOString() }];
+  await call(0, ''); const n = calls(); await call(u, 'view=1', 'POST', {}); await call(0, ''); A.ok(calls() - n <= 1, 'bazaga ortiqcha so‘rov: ' + (calls() - n));
+});
 test('moderatsiya: aldash usullari ushlanadi, oddiy so‘zlar ushlanmaydi', () => {
   for (const s of ['kazino', 'K.A.Z.I.N.O', 'k a z i n o', 'KAZIN0', 'кaзинo', 'казино', '1x bet', 'pornо', 'zakladka bor']) A.notEqual(RULES.banned(s), '', s);
   for (const s of ['Alifbet kitobi', '0,5 stavka SMM', 'suhbatdosh', 'Kasting o‘tkazamiz', 'magazin uchun video', 'o‘zining uslubi', 'Eskiz chizaman', 'narx 18 000', 'Escortda emas... Ford Eskort']) if (!/skort/i.test(s)) A.equal(RULES.banned(s), '', s);
@@ -209,4 +226,11 @@ test('xalilboy: jamoa, qorovul, holat va kelishuv — birovga o‘zi hech narsa 
 test('yuklama: 300 ta parallel o‘qish', async () => {
   for (let i = 0; i < 300; i++) T.profiles.push({ user_id: 7e5 + i, kind: i % 3 ? 'specialist' : 'artist', name: 'P' + i, username: 'p' + i, bio: GOOD, specialties: ['Mobilograf'], hidden: false, approved: true, created_at: new Date().toISOString() });
   const t = Date.now(), r = await Promise.all(Array.from({ length: 300 }, (_, i) => call(i % 2 ? 0 : id(), ['r=people&kind=specialist', 'r=people&art=1', 'r=people&home=1', 'meta=1', ''][i % 5]))); A.ok(r.every(x => x.code === 200), JSON.stringify(r.find(x => x.code !== 200))); A.ok(Date.now() - t < 8000, Date.now() - t + 'ms');
+});
+test('akt: pulsiz kelishuvda komissiya va platforma puli haqida gap yo‘q', async () => {
+  const x = await pair(); await x.act(x.w, 'accept'); await x.act(x.w, 'deliver'); await x.act(x.c, 'done');
+  const l = await call(x.c, 'aktlink=1', 'POST', { deal: x.d.id }); A.equal(l.code, 200, JSON.stringify(l));
+  let html = ''; const res = { setHeader() {}, status() { return this; }, end(h) { html = String(h); return this; }, json() { return this; } };
+  await require('./fake.js').api({ query: Object.fromEntries(new URL(l.url, 'https://x').searchParams), headers: { host: 'x' }, method: 'GET' }, res);
+  A.match(html, /AKT/); A.doesNotMatch(html, /komissiya|o‘tkaziladigan summa|To‘lov sanasi/i);
 });

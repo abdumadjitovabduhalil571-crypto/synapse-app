@@ -1488,13 +1488,14 @@ function api(url, method, body) {
   return FLY.get(url).then(d => { try { return structuredClone(d); } catch (e) { return d; } });
 }
 async function apiGo(url, method, body, k) {
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+  const json = body ? JSON.stringify(body) : undefined, up = json && json.length > 60000; // rasm yuklash: sekin internetda ham ulgursin
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), up ? 90000 : 20000);
   let again = false;
   try {
     const r = await fetch(url, {
       method: method || 'GET', signal: ctl.signal, cache: 'no-store',
       headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': S.initData },
-      body: body ? JSON.stringify(body) : undefined
+      body: json
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { again = r.status >= 500; throw new Error(d.error || 'Error ' + r.status); }
@@ -2453,13 +2454,14 @@ async function createPost() {
 // ============ KABINET ============
 async function loadMe() {
   renderMeTabs();
-  loadMyStats();
+  loadMyStats(); const empty = !S.draft;
   if ($('meTools')) $('meTools').innerHTML = meTools();
   if (!S.me) $('meBody').innerHTML = skeleton(2);
   else renderMe();
+  const snap = empty && S.draft ? JSON.stringify(S.draft) : ''; // eski ma'lumotdan chizilgan qoralama: odam tegmagan bo'lsa, yangisi bilan almashadi
   try {
     S.me = await api(P + '&me=1'); S.meError = '';
-    if (!S.draft) resetDraft();
+    if (!S.draft || snap && JSON.stringify(S.draft) === snap) resetDraft();
   } catch (e) { S.meError = errMsg(e.message); S.me = null; }
   if (S.tab === 'me') renderMe();
 }
@@ -2721,7 +2723,7 @@ function profileForm() {
       ${premForm()}
       <label class="chk"><input type="checkbox" data-f="hidden" ${d.hidden ? 'checked' : ''}><span>${esc(t('hide_p'))}</span></label>
     </details>
-    ${p ? '' : '<label class="chk"><input type="checkbox" data-f="agree"><span>' + esc(t('agree')) + '</span></label>'}
+    ${p ? '' : '<label class="chk"><input type="checkbox" data-f="agree"' + (d.agree ? ' checked' : '') + '><span>' + esc(t('agree')) + '</span></label>'}
     <button type="button" class="key gold btn block" data-act="save-profile">${esc(p ? t('save') : t('create_p'))}</button>
     ${p ? '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(p.user_id) + '">' + esc(t('view_mine')) + '</button><button type="button" class="key danger btn block" data-act="del-profile">' + esc(t('del_profile')) + '</button>' : ''}
   </div>`;
@@ -2768,7 +2770,7 @@ function draw(im, max, square) {
   // ikki bosqichda kichraytirish: tiniqroq natija
   let src = im, cx = sx, cy = sy, cw = sw, ch = sh;
   while (cw / 2 > w * 1.5) {
-    const nw = Math.round(cw / 2), nh = Math.round(ch / 2);
+    const z = Math.max(2, Math.max(cw, ch) / 4000), nw = Math.round(cw / z), nh = Math.round(ch / z); // 48–108 MP surat: xotira yetsin
     const m = document.createElement('canvas'); m.width = nw; m.height = nh;
     const mx = m.getContext('2d'); mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high';
     mx.drawImage(src, cx, cy, cw, ch, 0, 0, nw, nh);
@@ -2789,7 +2791,8 @@ function jpeg(c, q, maxBytes) {
 // asosiy oqimni bo'shatish: har og'ir bosqichdan keyin brauzerga nafas beriladi
 const tick = () => new Promise(r => setTimeout(r, 0));
 async function prep(file, avatarMode) {
-  if (!file || !/^image\//.test(file.type)) throw new Error(t('e_open'));
+  if (!file) throw new Error(t('e_open'));
+  if (!/^image\//.test(file.type)) file = new Blob([file], { type: 'image/jpeg' }); // ba'zi Android'larda rasm turi yozilmaydi; rasm emas bo'lsa readImage aytadi
   const im = await readImage(file);
   await tick();
   if (avatarMode) {
@@ -2930,8 +2933,8 @@ const A = {
   },
   'sc-shot': el => scToggle('s', Number(el.dataset.i)),
   'sc-chk': el => scToggle('c', Number(el.dataset.i)),
-  'sc-cap': () => { const x = S.scen.cur; if (!x) return; (navigator.clipboard ? navigator.clipboard.writeText(x.caption + '\n' + x.cta + '\n' + x.tags.join(' ')) : Promise.reject()).then(() => toast(t('sc_copied')), () => toast('✗')); },
-  'sc-tags': () => { const x = S.scen.cur; if (!x) return; (navigator.clipboard ? navigator.clipboard.writeText(x.tags.join(' ')) : Promise.reject()).then(() => toast(t('sc_copied')), () => toast('✗')); },
+  'sc-cap': () => { const x = S.scen.cur; if (!x) return; copyText(x.caption + '\n' + x.cta + '\n' + x.tags.join(' '), t('sc_copied')); },
+  'sc-tags': () => { const x = S.scen.cur; if (!x) return; copyText(x.tags.join(' '), t('sc_copied')); },
   'sc-shoot': () => {
     if (!S.scen.cur) return; SHOOT.i = 0; shootStop(); PREV.stop();
     let o = $('shoot'); if (!o) { o = document.createElement('div'); o.id = 'shoot'; document.body.appendChild(o); }
@@ -2950,7 +2953,7 @@ const A = {
   'scen-copy': () => {
     const x = S.scen.cur; if (!x) return;
     const txt = x.title + '\n' + x.goal + '\n\n' + x.shots.map(h => h.t + ' — ' + h.what + (h.cam ? ' (' + h.cam + ')' : '') + (h.text ? ' · ' + h.text : '')).join('\n') + '\n\nRekvizit: ' + x.props.join(', ') + '\nTexnika: ' + x.equipment.join(', ') + '\nYorug‘lik: ' + x.light + '\nMusiqa: ' + x.music + '\n\n' + x.caption + '\n' + x.tags.join(' ');
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(t('sc_copied')), () => toast('✗'));
+    copyText(txt, t('sc_copied'));
   },
   lang: el => { LI = LANGS.indexOf(el.dataset.v); try { localStorage.setItem('syn_lang', el.dataset.v); } catch (e) {} const keep = S.draft; closeSheet(); $('postBox') && ($('postBox').innerHTML = ''); shell(); },
   'close-sheet': () => closeSheet(),
@@ -2968,7 +2971,7 @@ const A = {
   'open-post': el => openPost(Number(el.dataset.id)),
   share: el => {
     const p = S.feed.posts.find(x => x.id === Number(el.dataset.id)); if (!p) return;
-    const u = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/synapse_uz_bot/app') + '&text=' + encodeURIComponent(p.title + ' — ' + p.price);
+    const u = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/synapse_uz_bot/app?startapp=post_' + Number(p.id)) + '&text=' + encodeURIComponent(p.title + ' — ' + p.price);
     if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u, '_blank');
   },
   'report-post': async el => { if (await ask(t('confirm_report'))) await run(() => api('/api/posts?report=' + Number(el.dataset.id), 'POST'), t('reported')); },
@@ -3874,7 +3877,7 @@ Object.assign(A, {
   'df-role': el => { dfRead(); CH.form.role = el.dataset.v; setSheet(dealForm()); },
   'df-rev': el => { dfRead(); CH.form.revisions = Number(el.dataset.v); setSheet(dealForm()); },
   'rate-star': el => { CH.rate.stars = Number(el.dataset.v); haptic(); $('rateSt').outerHTML = CH.rateStars(); },
-  copy: el => { const v = el.dataset.v; try { navigator.clipboard.writeText(v).then(() => toast(L3('Nusxa olindi', 'Скопировано', 'Copied'))); } catch (e) { toast(v); } },
+  copy: el => copyText(el.dataset.v, L3('Nusxa olindi', 'Скопировано', 'Copied')),
   'people-sort': el => { S.people.sort = el.dataset.v; renderPeopleFilters(); loadPeople(); },
   'people-top': () => { S.people.top = !S.people.top; renderPeopleFilters(); loadPeople(); }
 });
@@ -4094,7 +4097,7 @@ function meTools() {
   if (S.me && !S.me.profile) return ''; // yangi foydalanuvchi: avval faqat ro'yxatdan o'tish
   const tile = (act, ic, n, s, extra) => '<button type="button" class="me-t" data-act="' + act + '"' + (extra || '') + '><span>' + (SV[ic] ? icon(ic) : ic) + '</span><b>' + esc(n) + '</b><small>' + esc(s) + '</small></button>';
   const pr = S.me && S.me.profile;
-  const wait = pr && pr.approved === false ? '<div class="me-wait">⏳ <div><b>' + esc(L3('Profilingiz tekshiruvda', 'Профиль на проверке', 'Profile under review')) + '</b><small>' + esc(L3('Odatda 1 soatgacha. Tasdiqlangach botga xabar keladi — shu vaqtgacha boshqalar sizni ro‘yxatda ko‘rmaydi.', 'Обычно до 1 часа. После проверки придёт сообщение в боте.', 'Usually under an hour. The bot will notify you.')) + '</small></div></div>' : '';
+  const wait = pr && pr.approved === false && pr.hidden ? '<div class="me-wait"><div><b>' + esc(L3('Profilingiz yashirilgan', 'Профиль скрыт', 'Profile is hidden')) + '</b><small>' + esc(L3('Uni admin yashirgan, boshqalar ko‘rmaydi. Xato deb o‘ylasangiz, bot orqali yozing.', 'Его скрыл администратор. Если это ошибка, напишите в бот.', 'An admin hid it. If this is a mistake, write to the bot.')) + '</small></div></div>' : pr && pr.approved === false ? '<div class="me-wait">⏳ <div><b>' + esc(L3('Profilingiz tekshiruvda', 'Профиль на проверке', 'Profile under review')) + '</b><small>' + esc(L3('Odatda 1 soatgacha. Tasdiqlangach botga xabar keladi — shu vaqtgacha boshqalar sizni ro‘yxatda ko‘rmaydi.', 'Обычно до 1 часа. После проверки придёт сообщение в боте.', 'Usually under an hour. The bot will notify you.')) + '</small></div></div>' : '';
   return wait + readyCard() + '<div id="meStats">' + statsCard() + '</div>' +
     '<div class="me-tools">' +
       tile('favp', 'heart', L3('Saqlanganlar', 'Сохранённые', 'Saved'), L3('yoqqan kreatorlar', 'понравившиеся', 'liked creators')) +
@@ -4114,7 +4117,7 @@ Object.assign(A, {
   'pk-order': el => {
     const u = Number(el.dataset.u), i = Number(el.dataset.i);
     if (!S.initData) { toast(L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')); return; }
-    openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(L3('Buyurtma', 'Заказ', 'Order')) + '</div><div class="card"><label class="f">' + esc(L3('Qisqa brif (ixtiyoriy)', 'Короткий бриф', 'Short brief')) + '</label><textarea id="poB" maxlength="600" placeholder="' + esc(L3('Brend, joy, uslub, namunalar…', 'Бренд, место, стиль…', 'Brand, place, style…')) + '"></textarea><div class="hint">' + esc(L3('Ijrochi taklifni qabul qilgach, to‘lovni platformaga qilasiz. Pul ish qabul qilinguncha xavfsiz turadi.', 'После принятия вы оплачиваете платформе — деньги в безопасности до приёмки.', 'After acceptance you pay the platform; funds are safe until you accept.')) + '</div><button type="button" class="key gold btn block" data-act="po-send" data-u="' + u + '" data-i="' + i + '">' + esc(L3('Buyurtma yuborish', 'Отправить заказ', 'Send order')) + '</button></div>');
+    openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(L3('Buyurtma', 'Заказ', 'Order')) + '</div><div class="card"><label class="f">' + esc(L3('Qisqa brif (ixtiyoriy)', 'Короткий бриф', 'Short brief')) + '</label><textarea id="poB" maxlength="600" placeholder="' + esc(L3('Brend, joy, uslub, namunalar…', 'Бренд, место, стиль…', 'Brand, place, style…')) + '"></textarea><div class="hint">' + esc(L3('Narx, muddat va tuzatishlar chatda yozilib turadi. SYNAPSE pul olmaydi, to‘lovni ijrochi bilan o‘zingiz kelishasiz. To‘liq summani oldindan bermang.', 'Цена, срок и правки фиксируются в чате. SYNAPSE не берёт деньги, об оплате договаривайтесь с исполнителем. Не платите всю сумму вперёд.', 'Price, deadline and revisions are kept in chat. SYNAPSE takes no money; agree on payment directly and never pay everything upfront.')) + '</div><button type="button" class="key gold btn block" data-act="po-send" data-u="' + u + '" data-i="' + i + '">' + esc(L3('Buyurtma yuborish', 'Отправить заказ', 'Send order')) + '</button></div>');
   },
   'po-send': async el => {
     el.disabled = true;
@@ -4240,7 +4243,7 @@ Object.assign(A, {
   'role-pick': () => onboard(true),
   'feed-jobs': () => { S.feed.type = 'need'; const my = (S.me && S.me.profile && S.me.profile.specialties) || []; if (my.length === 1) S.feed.cat = my[0]; renderFeedTypes(); renderFeed(); const f = $('feedSearch'); if (f) f.scrollIntoView({ behavior: 'smooth' }); },
   'share-me': () => { const u = S.mystats && S.mystats.link; if (!u) return; openUrl('https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(L3('Mening SYNAPSE profilim — portfolio, narxlar va sharhlar', 'Мой профиль в SYNAPSE', 'My SYNAPSE profile'))); },
-  'share-profile': el => { const u = appUrlFE() + '/?u=' + Number(el.dataset.id); try { navigator.clipboard.writeText(u).then(() => toast(L3('Havola nusxalandi', 'Ссылка скопирована', 'Link copied'))); } catch (e) { toast(u); } },
+  'share-profile': el => copyText('https://t.me/synapse_uz_bot/app?startapp=u_' + Number(el.dataset.id), L3('Havola nusxalandi', 'Ссылка скопирована', 'Link copied')),
   'ig-verify': () => igSheet('', ''),
   'ig-code': async el => { const h = ($('igH') || {}).value || ''; el.disabled = true; try { const d = await api('/api/posts?igverify=1', 'POST', { handle: h }); if (d.verified) { toast('✔'); closeSheet(); loadMyStats(); return; } igSheet(d.code, d.handle); } catch (e) { toast(errMsg(e.message)); el.disabled = false; } },
   'ig-check': async el => {
@@ -4260,6 +4263,14 @@ Object.assign(A, {
   }
 });
 const appUrlFE = () => location.origin;
+/** Nusxa olish. Ba'zi telefonlarda clipboard yopiq — eski usul bilan olamiz, u ham bo'lmasa matnni ko'rsatamiz */
+async function copyText(v, ok) {
+  try { await navigator.clipboard.writeText(v); return toast(ok); } catch (e) {}
+  const a = document.createElement('textarea'), h = document.querySelector('#sheet.open') || document.body; a.value = v; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none'; h.appendChild(a); a.select(); a.setSelectionRange(0, v.length);
+  let good = false; try { good = document.execCommand('copy'); } catch (e) {} a.remove();
+  if (good) return toast(ok);
+  openSheet('<div class="card"><div class="title">' + esc(L3('Matnni bosib turib nusxalang', 'Удерживайте текст, чтобы скопировать', 'Press and hold to copy')) + '</div><textarea readonly style="min-height:120px;-webkit-user-select:text;user-select:text">' + esc(v) + '</textarea></div>');
+}
 
 
 
@@ -4444,9 +4455,9 @@ async function kitSheet() {
   openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Bloger to‘plami', 'Набор для блогера', 'Creator kit')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('SYNAPSE’ni o‘z auditoriyangizga tanishtiring: tayyor matnlar va shaxsiy havola. Har bir profil yaratgan obunachi uchun profilingiz 3 kun tepada turadi.', 'Расскажите о SYNAPSE своей аудитории: готовые тексты и личная ссылка.', 'Share SYNAPSE with your audience: ready texts and a personal link.')) + '</div><div id="kitB"><div class="sk ph"></div></div>');
   let d; try { d = await api('/api/posts?kit=1'); } catch (e) { $('kitB').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   const T = [
-    ['📱 Stories', L3('Mobilograf, SMM yoki model kerakmi? 👀\nSYNAPSE — Telegram ichidagi kreatorlar bozori. Toping, kelishing, xavfsiz to‘lang.\n👉 ', 'Нужен мобилограф, SMM или модель? 👀\nSYNAPSE — биржа креаторов в Telegram.\n👉 ', 'Need a mobilographer, SMM or model? 👀\nSYNAPSE — a creator marketplace in Telegram.\n👉 ') + d.link],
-    ['📝 ' + L3('Post', 'Пост', 'Post'), L3('Men ham SYNAPSE’dan foydalanaman 🎬\n\n✔ Mobilograf, SMM, dizayner, model — bir joyda\n✔ Brend e’lon beradi, ijrochilar narx bilan taklif yuboradi\n✔ Narx va muddat chatda yozib qo‘yiladi\n✔ Haqiqiy sharhlar va tasdiqlangan profillar\n✔ 10 ta bepul kinematik senariy\n\nBepul, Telegram ichida 👇\n', 'Я пользуюсь SYNAPSE 🎬\n\n✔ Мобилографы, SMM, дизайнеры, модели\n✔ Бренды получают отклики с ценой\n✔ Цена и срок фиксируются в чате\n✔ Реальные отзывы\n\nБесплатно, в Telegram 👇\n', 'I use SYNAPSE 🎬\n\n✔ Creators in one place\n✔ Priced proposals\n✔ 50/50 payments\n✔ Real reviews\n\nFree, inside Telegram 👇\n') + d.link],
-    ['🎬 Reels (15 s)', L3('0–3 s: «Brendlar mobilografni qayerdan topadi?»\n3–7 s: ilovada Aqlli tanlash — brif yozasiz, mos ijrochilar chiqadi\n7–11 s: chat va «🤝 Kelishuv» — narx va muddat yoziladi\n11–15 s: «Telegram’da SYNAPSE — havola bio’da»', '0–3 с: «Где бренды находят мобилографа?»\n3–7 с: Умный подбор\n7–11 с: чат и сделка\n11–15 с: «SYNAPSE в Telegram — ссылка в био»', '0–3 s hook · 3–7 s Smart match · 7–11 s chat & 50/50 deal · 11–15 s CTA')]
+    ['📱 Stories', L3('Mobilograf, SMM yoki model kerakmi? 👀\nSYNAPSE — Telegram ichidagi kreatorlar bozori. Toping, yozing, kelishing. Bepul.\n👉 ', 'Нужен мобилограф, SMM или модель? 👀\nSYNAPSE — биржа креаторов в Telegram.\n👉 ', 'Need a mobilographer, SMM or model? 👀\nSYNAPSE — a creator marketplace in Telegram.\n👉 ') + d.link],
+    ['📝 ' + L3('Post', 'Пост', 'Post'), L3('Men ham SYNAPSE’dan foydalanaman 🎬\n\n✔ Mobilograf, SMM, dizayner, model — bir joyda\n✔ Brend e’lon beradi, ijrochilar narx bilan taklif yuboradi\n✔ Narx va muddat chatda yozib qo‘yiladi\n✔ Haqiqiy sharhlar va tasdiqlangan profillar\n✔ 10 ta bepul kinematik senariy\n\nBepul, Telegram ichida 👇\n', 'Я пользуюсь SYNAPSE 🎬\n\n✔ Мобилографы, SMM, дизайнеры, модели\n✔ Бренды получают отклики с ценой\n✔ Цена и срок фиксируются в чате\n✔ Реальные отзывы\n\nБесплатно, в Telegram 👇\n', 'I use SYNAPSE 🎬\n\n✔ Creators in one place\n✔ Priced proposals\n✔ Real reviews\n\nFree, inside Telegram 👇\n') + d.link],
+    ['🎬 Reels (15 s)', L3('0–3 s: «Brendlar mobilografni qayerdan topadi?»\n3–7 s: ilovada Aqlli tanlash — brif yozasiz, mos ijrochilar chiqadi\n7–11 s: chat va «🤝 Kelishuv» — narx va muddat yoziladi\n11–15 s: «Telegram’da SYNAPSE — havola bio’da»', '0–3 с: «Где бренды находят мобилографа?»\n3–7 с: Умный подбор\n7–11 с: чат и сделка\n11–15 с: «SYNAPSE в Telegram — ссылка в био»', '0–3 s hook · 3–7 s Smart match · 7–11 s chat & deal · 11–15 s CTA')]
   ];
   $('kitB').innerHTML = '<div class="card ref-c"><div class="ref-st"><div><b>' + Number(d.invited) + '</b><span>' + esc(L3('havola orqali keldi', 'пришли по ссылке', 'joined via link')) + '</span></div><div><b>' + Number(d.joined) + '</b><span>' + esc(L3('profil yaratdi', 'создали профиль', 'created profile')) + '</span></div></div><div class="hint">' + esc(L3('Shu hafta: +', 'На этой неделе: +', 'This week: +') + d.week) + '</div><div class="ref-link">' + esc(d.link) + '</div><div class="pv-sec"><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(d.link) + '">' + esc(L3('Havolani nusxalash', 'Копировать ссылку', 'Copy link')) + '</button><button type="button" class="key btn sm" data-act="how">❓ ' + esc(L3('Tushuntirish sahifasi', 'Объяснение', 'Explainer')) + '</button></div></div>' +
     T.map(([h, txt]) => '<div class="card kit-t"><div class="dl-h"><b>' + esc(h) + '</b><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(txt) + '">' + esc(L3('Nusxa', 'Копия', 'Copy')) + '</button></div><div class="kit-x">' + esc(txt) + '</div></div>').join('') +
@@ -4515,7 +4526,9 @@ document.addEventListener('DOMContentLoaded', async function init() {
     // Reklama va ulashish havolalari: ?startapp=art | art_15 | post | people | scen
     const go = sp || new URLSearchParams(location.search).get('go') || '', aw = /^art_(\d+)$/.exec(go);
     if (aw || ['art', 'people', 'post', 'scen', 'me'].includes(go)) { openTab(aw ? 'art' : go); if (aw) (async () => { for (let i = 0; i < 30 && !S.art.items.some(w => w.id === Number(aw[1])); i++) await new Promise(r => setTimeout(r, 200)); openArt(Number(aw[1])); })(); }
-    const pm = /^post_(\d+)$/.exec(sp), pq = new URLSearchParams(location.search).get('post'), pid = (pm && pm[1]) || (/^\d+$/.test(pq || '') && pq); if (pid && !cid) setTimeout(() => openPost(Number(pid)), 600);
+    const pm = /^post_(\d+)$/.exec(sp), pq = new URLSearchParams(location.search).get('post'), pid = (pm && pm[1]) || (/^\d+$/.test(pq || '') && pq); if (pid && !cid) (async () => { // sekin internetda lenta kelguncha kutadi
+      for (let i = 0; i < 60 && !S.feed.posts.some(p => p.id === Number(pid)) && !S.feed.loaded; i++) await new Promise(r => setTimeout(r, 200));
+      await new Promise(r => setTimeout(r, 400)); if (S.feed.posts.some(p => p.id === Number(pid))) openPost(Number(pid)); else toast(L3('Bu e’lon yopilgan yoki o‘chirilgan', 'Это объявление закрыто или удалено', 'This post is closed')); })();
     { const pr = new URLSearchParams(location.search).get('props'); if (/^\d+$/.test(pr || '')) setTimeout(() => propListSheet(Number(pr)), 700); if (/[?&]how=1/.test(location.search) || sp === 'how') { try { localStorage.setItem('syn_role', S.role || 'both'); S.role = S.role || 'both'; } catch (e) {} setTimeout(() => howSheet(), 600); } }
     const um = /^u_(\d+)$/.exec(sp), uq = new URLSearchParams(location.search).get('u'), uid2 = (um && um[1]) || (/^\d+$/.test(uq || '') && uq); if (uid2 && !cid && !pid) { try { localStorage.setItem('syn_role', S.role || 'brand'); S.role = S.role || 'brand'; } catch (e) {} setTimeout(() => openProfile(Number(uid2)), 600); }
     if (/^ref_\d+$/.test(sp) && S.initData) api('/api/posts?refjoin=1', 'POST', {}).catch(() => {}); }
@@ -5211,9 +5224,9 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=7">
+<link rel="stylesheet" href="app/v1.css?v=8">
 <script src="app/home.js?v=3"></script>
-<script src="app/art.js?v=6"></script>
+<script src="app/art.js?v=7"></script>
 <script src="app/deal.js?v=3"></script>
 </body>
 </html>

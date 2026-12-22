@@ -172,10 +172,10 @@
     if (!p) { if (D.name.trim().length < 2) return no(U('Ismingizni yozing', 'Напишите имя')); if (D.bio.trim().length < 10) return no(U('O‘zingiz haqingizda bir gap yozing', 'Напишите о себе одно предложение')); if (!D.agree) return no(U('Qoidalarga rozilik bering', 'Подтвердите согласие')); }
     saving = true; setSheet(addHtml());
     try {
-      if (!p) { await api(P + '&act=profile', 'POST', { kind: 'artist', name: D.name.trim(), bio: D.bio.trim(), city: D.city.trim(), specialties: [D.style], agree: true }); S.me.profile = { kind: 'artist', name: D.name }; S.draft = null; }
+      if (!p) { await api(P + '&act=profile', 'POST', { kind: 'artist', name: D.name.trim(), bio: D.bio.trim(), city: D.city.trim(), specialties: [D.style], agree: true }); S.me.profile = { kind: 'artist', name: D.name, bio: D.bio, city: D.city, specialties: [D.style] }; S.draft = null; }
       const z = N(D.w) >= 5 && N(D.h) >= 5 ? N(D.w) + '×' + N(D.h) + ' sm. ' : '';
       await api(P + (D.move ? '&act=toart' : '&act=work'), 'POST', { id: D.move || undefined, art: true, title: D.title.trim(), style: D.style, price: money(D.price), description: (z + D.desc.trim()).trim(), image: D.image });
-      window._fresh = Date.now() + 60000; Object.assign(D, { move: 0, image: null, prev: '', title: '', style: '', w: '', h: '', price: '', desc: '' }); saving = false; S.home = null; G.style = G.q = '';
+      window._fresh = Date.now() + 60000; Object.assign(D, { move: 0, image: null, prev: '', title: '', style: '', w: '', h: '', price: '', desc: '' }); saving = false; S.home = S.me = S.draft = null; G.style = G.q = '';
       closeSheet(); if ($('artBox')) $('artBox').innerHTML = ''; showTab('art'); scrollTo({ top: 0 }); confetti(); toast(U('Asaringiz galereyada!', 'Работа в галерее!'));
     } catch (e) { saving = false; setSheet(addHtml()); toast(errMsg(e.message)); }
   }
