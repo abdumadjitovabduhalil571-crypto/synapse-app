@@ -88,3 +88,17 @@ h1,h2{font-family:Unbounded,Manrope,sans-serif;font-weight:700;letter-spacing:-.
 .rf{display:flex;gap:10px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}.rf::-webkit-scrollbar{display:none}.rf button{flex:0 0 132px;text-align:left;padding:6px;border-radius:16px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}.rf button.on{border-color:var(--au);background:rgba(232,201,135,.14)}.rf img{width:100%;height:132px;object-fit:cover;border-radius:11px;display:block}.rf b{display:block;font-size:13.5px;margin:8px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rf small{display:block;color:var(--mut);font-size:12.5px;margin:0 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 4px}.hw span{font-size:13px;line-height:1.3;color:#cbc5b9;text-align:center}.hw i{width:26px;height:26px;margin:0 auto 6px;font-size:13px}
 #artStyles[hidden],#artSearch[hidden]{display:none!important}
+/* minimal va premium: bitta asosiy tugma, bitta rang, bir xil burchak */
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.g3 .key{font-size:13px;padding-left:4px;padding-right:4px;border-radius:11px}
+#sheet [data-act^="report"]{background:none;border:0;box-shadow:none;color:var(--mut);font-size:13px;font-weight:500}
+#peopleGroups,#peopleSpecs,#peopleSort,#feedTypes,#artStyles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}#peopleGroups .key,#peopleSpecs .key,#peopleSort .key,#feedTypes .key,#artStyles .key{flex:none;max-width:none}#pq{margin-bottom:12px}
+.rd-c,.st-c{border-radius:22px;padding:16px}.rd-c{border-color:rgba(232,201,135,.3);background:linear-gradient(120deg,rgba(232,201,135,.14),rgba(255,255,255,.025) 70%)}.rd-c.done>span{border-radius:11px}.thumbs img{border-radius:11px}.st-line span{border-radius:8px}
+.me-l{display:grid}.me-l button{display:flex;justify-content:space-between;padding:15px 2px;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:var(--bone);font:600 14.5px Manrope,sans-serif;text-align:left}.me-l i{font-style:normal;color:var(--au)}.me-tools{margin-bottom:12px}.me-t{border-radius:22px}
+.mt-cta>span .sv{width:24px;height:24px;stroke:var(--au)}
+/* senariylar: rang-barang fon o'rniga bitta qora-oltin */
+.scn-feat,.scn-p,.scn-top{border-radius:22px;border-color:rgba(232,201,135,.18);background:radial-gradient(120% 90% at 100% 0,rgba(232,201,135,.2),transparent 60%),linear-gradient(#17161a,#0d0d10)!important}.scn-p{min-height:158px}
+.scn-ic{filter:grayscale(1) sepia(.75) saturate(1.7) brightness(1.02)!important}.scn-fm b{border-radius:11px}.scn-n{background:none;color:var(--au);padding:0}
+.g3 .key{min-height:42px;padding-top:0;padding-bottom:0}
+.dh-ic{filter:grayscale(1) sepia(.6) saturate(1.4)}#meBody .dh-tips{display:none}
+.p-btns .sv,.key .sv{vertical-align:-4px}
+.tag.cat{color:var(--au)}

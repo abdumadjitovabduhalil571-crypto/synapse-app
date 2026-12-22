@@ -1287,9 +1287,9 @@ const D = {
   s_bio1: ['Instagram va Telegram uchun kontent reja, postlar va reklama.', 'Контент-план, посты и реклама для Instagram и Telegram.', 'Content plans, posts and ads for Instagram and Telegram.'], s_bio2: ['Reels, stories va mahsulot syomkasi. iPhone + gimbal.', 'Reels, stories и предметная съёмка. iPhone + стабилизатор.', 'Reels, stories and product shots. iPhone + gimbal.'],
   s_bio3: ['Kosmetika va moda reklamalarida ishtirok etaman.', 'Участвую в рекламе косметики и одежды.', 'I appear in cosmetics and fashion ads.'], s_bio4: ['Safar va lifestyle blogger, 20k obunachi.', 'Тревел и лайфстайл блогер, 20k подписчиков.', 'Travel and lifestyle blogger, 20k followers.'],
   s_art1: ['Kech Toshkent', 'Вечерний Ташкент', 'Tashkent evening'], s_art2: ['Portret', 'Портрет', 'Portrait'],
-  btn_need: ['➕ Ijrochi kerak', '➕ Нужен исполнитель', '➕ Need a specialist'], btn_offer: ['➕ Xizmat e’loni', '➕ Предложить услугу', '➕ Offer a service'],
-  btn_portfolio: ['➕ Portfolio qo‘shish', '➕ Добавить в портфолио', '➕ Add to portfolio'], btn_sell: ['➕ Rasm sotuvga qo‘yish', '➕ Выставить картину', '➕ Sell an artwork'],
-  btn_order: ['➕ Rasm buyurtmasi', '➕ Заказать картину', '➕ Commission art'], btn_mobi: ['📱 Mobilograf e’loni', '📱 Объявление для мобилографа', '📱 Mobile videographer post'],
+  btn_need: ['Ijrochi kerak', 'Нужен исполнитель', 'Need a specialist'], btn_offer: ['Xizmat e’loni', 'Предложить услугу', 'Offer a service'],
+  btn_portfolio: ['Portfolio qo‘shish', 'Добавить в портфолио', 'Add to portfolio'], btn_sell: ['Rasm sotuvga qo‘yish', 'Выставить картину', 'Sell an artwork'],
+  btn_order: ['Rasm buyurtmasi', 'Заказать картину', 'Commission art'], btn_mobi: ['📱 Mobilograf e’loni', '📱 Объявление для мобилографа', '📱 Mobile videographer post'],
   need_artist: ['Rasm sotish uchun profil turi “Rassom” bo‘lishi kerak', 'Для продажи картин тип профиля должен быть «Художник»', 'Your profile type must be “Artist” to sell artworks'],
   tpl_title: ['Shablon: {c}', 'Шаблон: {c}', 'Template: {c}'], tpl_fill: ['Namuna matn qo‘yish', 'Вставить пример', 'Insert a sample'], tpl_free: ['Qo‘shimcha izoh', 'Дополнительно', 'Additional notes'],
   fav_add: ['♡ Saqlab qo‘yish', '♡ Сохранить', '♡ Save for later'], fav_del: ['♥ Saqlanganlardan olish', '♥ Убрать из сохранённых', '♥ Remove from saved'], f_fav: ['Saqlangan', 'Сохранённые', 'Saved'],
@@ -1375,7 +1375,7 @@ const BOOST_ON = false; // «Ko'tarish» 200+ foydalanuvchidan keyin yoqiladi
 
 // ============ VAQT VA KO'RISHLAR ============
 const agoT = d => { if (!d) return ''; const m = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? t('ago_now') : m < 60 ? t('ago_m', { n: m }) : m < 1440 ? t('ago_h', { n: Math.floor(m / 60) }) : t('ago_d', { n: Math.floor(m / 1440) }); };
-const metaLine = p => '<div class="meta-l"><span>🕒 ' + esc(agoT(p.created)) + '</span><span>👁 ' + Number(p.views || 0) + '</span></div>';
+const metaLine = p => '<div class="meta-l"><span>' + esc(agoT(p.created)) + '</span><span>' + Number(p.views || 0) + ' ' + esc(L3('ko‘rildi', 'просм.', '')) + '</span></div>';
 let VIEWED = new Set(); try { VIEWED = new Set(JSON.parse(localStorage.getItem('syn_viewed') || '[]')); } catch (e) {}
 function countView(p) {
   if (!S.initData || VIEWED.has(p.id)) return;
@@ -1553,7 +1553,7 @@ function shell() {
     <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
     <div class="chips" id="feedTypes"></div>
     <details class="ez"><summary>${esc(L3('Filtr va xabarnoma', 'Фильтр и уведомления', ''))}</summary>
-    <button type="button" class="al-cta" data-act="alert-here">🔔 ${esc(L3('Mos e’lon chiqsa xabar bering', 'Уведомлять о новых объявлениях', 'Notify me about new posts'))}</button>
+    <button type="button" class="al-cta" data-act="alert-here">${esc(L3('Mos e’lon chiqsa xabar bering', 'Уведомлять о новых объявлениях', 'Notify me about new posts'))}</button>
     <div class="row2"><input id="feedCity" type="search" placeholder="${esc(t('by_city'))}" value="${esc(S.feed.city)}"><select id="feedCat"></select></div>
     </details>
     <div id="feedList"></div>
@@ -1566,12 +1566,13 @@ function shell() {
     <div class="voice">${esc(L3('Gap emas, ish ko‘rsatadiganlar.', 'Те, кто показывает дела, а не слова.', 'Gap emas, ish ko‘rsatadiganlar.'))}</div>
     <div class="seg" id="peopleSeg"></div>
     <div class="cta" id="peopleCta"></div>
-    <div class="row2"><input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}"><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"></div>
+    <input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}">
     <div class="chips" id="peopleGroups"></div>
     <div class="chips" id="peopleSpecs"></div>
-    <div class="chips sortc" id="peopleSort"></div>
+    <details class="ez"><summary>${esc(L3('Filtr: shahar, reyting', 'Фильтр: город, рейтинг', ''))}</summary><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"><div class="chips sortc" id="peopleSort"></div></details>
     <div id="peopleList"></div>
     <div id="peopleSamples"></div>
+    <div class="sec-title">${esc(L3('Siz ham ijrochimisiz?', 'Вы тоже исполнитель?', ''))}</div><div class="g2" id="peopleAdd"></div>
   </div>
 
   <div id="tab-art" class="tab">
@@ -1608,7 +1609,7 @@ function bindInputs() {
 // ============ TABLAR ============
 function movePill() {
   const pill = $('navPill'), b = document.querySelector('#nav .key.on'), nav = $('nav');
-  if (!pill || !b) return;
+  if (!pill) return; pill.style.opacity = b ? 1 : 0; if (!b) return;
   const nr = nav.getBoundingClientRect(), r = b.getBoundingClientRect();
   pill.style.width = r.width + 'px'; pill.style.transform = 'translateX(' + (r.left - nr.left) + 'px)';
 }
@@ -1730,12 +1731,12 @@ function openPdp(n) {
 function closePdp() { const o = $('pdp'); if (o) { o.classList.remove('open'); setTimeout(() => o.remove(), 250); } }
 function cartHtml() {
   const lines = MENU_ALL.filter(([n]) => cartQ(n)).map(([n, p]) => '<div class="cl"><span>' + esc(n) + ' × ' + cartQ(n) + '</span><b>' + som(p * cartQ(n)) + '</b></div>').join('');
-  return '<div class="card mcard" id="cartBox"><div class="title" style="font-size:18px;margin:0 0 10px">🧾 ' + esc(t('c_cart')) + '</div>' +
+  return '<div class="card mcard" id="cartBox"><div class="title" style="font-size:18px;margin:0 0 10px">' + esc(t('c_cart')) + '</div>' +
     (lines ? lines + '<div class="cl tot"><span>' + esc(t('c_total')) + '</span><b>' + som(cartSum()) + '</b></div>' : '<div class="mi-p" style="color:#888">' + esc(t('c_empty')) + '</div>') +
     '<input id="cPlace" maxlength="60" placeholder="' + esc(t('c_place')) + '" value="' + esc(S.cPlace || '') + '">' +
     '<input id="cNote" maxlength="200" placeholder="' + esc(t('c_note')) + '">' +
     '<button type="button" class="key gold btn block" data-act="c-order"' + (lines ? '' : ' disabled') + '>☕ ' + esc(t('c_order')) + '</button>' +
-    '<button type="button" class="key btn block" data-act="c-call" style="margin-top:8px">🛎 ' + esc(t('c_call')) + '</button><div class="c-bar">✈️ ' + esc(t('c_barista')) + '</div></div>';
+    '<button type="button" class="key btn block" data-act="c-call" style="margin-top:8px">' + esc(t('c_call')) + '</button><div class="c-bar">' + esc(t('c_barista')) + '</div></div>';
 }
 function cartBar() {
   const n = cartCnt(); let b = $('cartBar');
@@ -1758,7 +1759,7 @@ function quoteCard(q, mine, win) {
 }
 function quotesBlock(inSheet) {
   const Q = S.quotes || { items: [], winner: null, mine: [] };
-  return (Q.winner ? '<div class="card vip"><div class="hero-tag">🏆 ' + esc(t('coffee_win')) + '</div><div class="desc" style="margin:4px 0 8px">' + esc(t('coffee_win_d')) + '</div>' + quoteCard(Q.winner, Q.mine, true) + '</div>' : '') +
+  return (Q.winner ? '<div class="card vip"><div class="hero-tag">' + esc(t('coffee_win')) + '</div><div class="desc" style="margin:4px 0 8px">' + esc(t('coffee_win_d')) + '</div>' + quoteCard(Q.winner, Q.mine, true) + '</div>' : '') +
     '<div class="card" id="qBox">' + (inSheet ? '' : '<div class="title" style="font-size:18px;margin:0 0 10px">✍️ ' + esc(t('q_t')) + '</div>') +
     '<textarea id="qIn" maxlength="200" placeholder="' + esc(t('q_ph')) + '" style="min-height:70px"></textarea>' +
     '<div class="q-cnt" id="qCnt">0 / 200</div>' +
@@ -1770,10 +1771,10 @@ function coffeeHtml() {
   return '<div id="coffeeRoot">' +
     '<div class="card mcard"><div class="title" style="font-size:22px;margin:0 0 4px">☕ Vision Coffee</div><div class="mi-p" style="color:#888;margin-bottom:6px">' + esc(t('c_hint')) + '</div>' + menuHtml() + '</div>' + cartHtml() +
     quotesBlock() +
-    '<div class="card"><div class="title" style="font-size:18px;margin:0 0 6px">🛵 ' + esc(t('deliv_t')) + '</div><span class="tag gold">' + esc(t('deliv_s')) + '</span></div>' +
+    '<div class="card"><div class="title" style="font-size:18px;margin:0 0 6px">' + esc(t('deliv_t')) + '</div><span class="tag gold">' + esc(t('deliv_s')) + '</span></div>' +
     '</div>';
 }
-const quotesSheet = () => '<div id="quotesRoot"><div class="title" style="font-size:22px;margin:4px 2px 12px">💬 ' + esc(t('q_t')) + '</div>' + quotesBlock(true) + '</div>';
+const quotesSheet = () => '<div id="quotesRoot"><div class="title" style="font-size:22px;margin:4px 2px 12px">' + esc(t('q_t')) + '</div>' + quotesBlock(true) + '</div>';
 function openQuotes() { openSheet(quotesSheet()); loadQuotes(); }
 async function loadQuotes(fresh) {
   try {
@@ -1851,7 +1852,7 @@ function confetti() {
 const FOCUS = { end: 0, timer: 0 };
 function focusHtml() {
   const left = Math.max(0, FOCUS.end - Date.now()), on = left > 0, mm = String(Math.floor(left / 6e4)).padStart(2, '0'), ss = String(Math.floor(left / 1e3) % 60).padStart(2, '0');
-  return '<div class="card focus"><div class="title" style="font-size:17px">⏱ ' + esc(['Fokus taymer', 'Таймер фокуса', 'Focus timer'][LI]) + '</div><div class="focus-t" id="focusT">' + (on ? mm + ':' + ss : '25:00') + '</div>' +
+  return '<div class="card focus"><div class="title" style="font-size:17px">' + esc(['Fokus taymer', 'Таймер фокуса', 'Focus timer'][LI]) + '</div><div class="focus-t" id="focusT">' + (on ? mm + ':' + ss : '25:00') + '</div>' +
     '<button type="button" class="key ' + (on ? '' : 'gold ') + 'btn block" data-act="focus">' + esc(on ? ['To‘xtatish', 'Стоп', 'Stop'][LI] : ['25 daqiqa boshlash', 'Старт 25 минут', 'Start 25 minutes'][LI]) + '</button></div>';
 }
 function focusTick() {
@@ -1870,7 +1871,7 @@ const somS = n => Number(n || 0).toLocaleString('ru-RU').replace(/\u00a0/g, ' ')
 function mkView(list) {
   if (!Array.isArray(list) || !list.length) return '';
   const pr = (k, v) => v ? '<span class="mk-p"><small>' + esc(k) + '</small>' + esc(somS(v)) + '</span>' : '';
-  return '<div class="mk"><div class="mk-h">📊 ' + esc(['Auditoriya va reklama narxlari', 'Аудитория и цены на рекламу', 'Audience & ad prices'][LI]) + '</div>' + list.map(x =>
+  return '<div class="mk"><div class="mk-h">' + esc(['Auditoriya va reklama narxlari', 'Аудитория и цены на рекламу', 'Audience & ad prices'][LI]) + '</div>' + list.map(x =>
     '<div class="mk-r"><div class="mk-l"><span class="mk-i">' + (PLAT[x.p] || PLAT.other)[0] + '</span><div><b>' + esc(platName(x.p)) + '</b>' + (x.h ? '<small>' + esc(x.h) + '</small>' : '') + '</div><span class="mk-f">' + kN(x.f) + '</span></div>' +
     '<div class="mk-ps">' + pr('Post', x.post) + pr('Stories', x.story) + pr('Reels', x.reels) + '</div></div>').join('') + '</div>';
 }
@@ -1878,7 +1879,7 @@ function mkForm() {
   const L = S.draft.mediakit || (S.draft.mediakit = []);
   const opt = v => Object.keys(PLAT).map(k => '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(platName(k)) + '</option>').join('');
   const inp = (i, k, ph, v, num) => '<input data-mk="' + i + ':' + k + '" ' + (num ? 'inputmode="numeric" ' : '') + 'placeholder="' + esc(ph) + '" value="' + esc(v || '') + '">';
-  return '<label class="f">📊 ' + esc(['Media-kit — reklama olish uchun', 'Медиа-кит — чтобы получать рекламу', 'Media kit — to get ad deals'][LI]) + '</label>' +
+  return '<label class="f">' + esc(['Media-kit — reklama olish uchun', 'Медиа-кит — чтобы получать рекламу', 'Media kit — to get ad deals'][LI]) + '</label>' +
     '<div class="hint" style="margin-top:-2px">' + esc(['Brendlar obunachilaringiz va narxlaringizni ko‘radi', 'Бренды увидят вашу аудиторию и цены', 'Brands see your audience and prices'][LI]) + '</div>' +
     L.map((x, i) => '<div class="mk-ed"><div class="mk-ed-t"><select data-mk="' + i + ':p">' + opt(x.p) + '</select>' + inp(i, 'h', '@username', x.h) + '<button type="button" class="key btn sm" data-act="mk-del" data-i="' + i + '">✕</button></div>' +
       '<div class="mk-ed-g">' + [['f', ['Obunachilar', 'Подписчики', 'Followers'][LI]], ['post', 'Post, so‘m'], ['story', 'Stories, so‘m'], ['reels', 'Reels, so‘m']].map(([k, n]) => '<label class="mk-lb"><small>' + esc(n) + '</small>' + inp(i, k, '0', x[k] || '', 1) + '</label>').join('') + '</div></div>').join('') +
@@ -1896,19 +1897,19 @@ S.ads = { tab: 'all', items: null, mine: [], applied: [], apply: 0, form: null, 
 function adsCard(c) {
   const ap = S.ads.applied.find(a => a.campaign_id === c.id);
   const open = S.ads.apply === c.id;
-  return '<div class="card ad-c"><div class="ad-top"><span class="tag gold">' + esc(somS(c.budget)) + '</span>' + (c.deadline ? '<span class="tag">⏳ ' + esc(c.deadline) + '</span>' : '') + '<span class="tag">👥 ' + Number(c.apps || 0) + '</span></div>' +
+  return '<div class="card ad-c"><div class="ad-top"><span class="tag gold">' + esc(somS(c.budget)) + '</span>' + (c.deadline ? '<span class="tag">' + esc(c.deadline) + '</span>' : '') + '<span class="tag">👥 ' + Number(c.apps || 0) + '</span></div>' +
     (c.brand ? '<div class="ad-br">' + esc(c.brand) + '</div>' : '') + '<div class="title" style="font-size:17px;margin:2px 0 8px">' + esc(c.title) + '</div>' +
     '<div class="pills">' + (c.platforms || []).map(p => '<span class="tag">' + (PLAT[p] || PLAT.other)[0] + ' ' + esc(platName(p)) + '</span>').join('') + '<span class="tag cat">' + esc(fmtName(c.format)) + '</span>' + (c.niche ? '<span class="tag">' + esc(c.niche) + '</span>' : '') + '</div>' +
     '<div class="desc ad-req">' + esc(c.requirements) + '</div>' +
     (c.mine ? '<div class="hint">' + esc(['Bu sizning kampaniyangiz', 'Это ваша кампания', 'This is your campaign'][LI]) + '</div>'
       : ap ? '<div class="ad-st ' + ap.status + '">' + esc({ new: ['✓ Ariza yuborilgan — javobni botda kuting', '✓ Заявка отправлена — ждите ответ в боте', '✓ Applied — wait for a reply in the bot'], accepted: ['🎉 Qabul qilindi — brend bilan bog‘laning', '🎉 Принято — свяжитесь с брендом', '🎉 Accepted — contact the brand'], rejected: ['Bu safar tanlanmadi', 'В этот раз не выбрали', 'Not selected this time'] }[ap.status][LI]) + '</div>'
-      : open ? '<div class="ad-form"><input id="apPrice" inputmode="numeric" placeholder="' + esc(['Narxingiz, so‘m', 'Ваша цена, сум', 'Your price, UZS'][LI]) + '"><textarea id="apMsg" maxlength="500" placeholder="' + esc(['Auditoriyangiz, g‘oyangiz, misol ishlaringiz…', 'Аудитория, идея, примеры работ…', 'Your audience, idea, examples…'][LI]) + '"></textarea><div class="acts"><button type="button" class="key btn" data-act="ad-apply-x">' + esc(['Bekor', 'Отмена', 'Cancel'][LI]) + '</button><button type="button" class="key gold btn" style="flex:1" data-act="ad-apply-send" data-id="' + c.id + '">📩 ' + esc(['Yuborish', 'Отправить', 'Send'][LI]) + '</button></div></div>'
-      : '<button type="button" class="key gold btn block" data-act="ad-apply" data-id="' + c.id + '">📩 ' + esc(['Ariza berish', 'Откликнуться', 'Apply'][LI]) + '</button>') + '</div>';
+      : open ? '<div class="ad-form"><input id="apPrice" inputmode="numeric" placeholder="' + esc(['Narxingiz, so‘m', 'Ваша цена, сум', 'Your price, UZS'][LI]) + '"><textarea id="apMsg" maxlength="500" placeholder="' + esc(['Auditoriyangiz, g‘oyangiz, misol ishlaringiz…', 'Аудитория, идея, примеры работ…', 'Your audience, idea, examples…'][LI]) + '"></textarea><div class="acts"><button type="button" class="key btn" data-act="ad-apply-x">' + esc(['Bekor', 'Отмена', 'Cancel'][LI]) + '</button><button type="button" class="key gold btn" style="flex:1" data-act="ad-apply-send" data-id="' + c.id + '">' + esc(['Yuborish', 'Отправить', 'Send'][LI]) + '</button></div></div>'
+      : '<button type="button" class="key gold btn block" data-act="ad-apply" data-id="' + c.id + '">' + esc(['Ariza berish', 'Откликнуться', 'Apply'][LI]) + '</button>') + '</div>';
 }
 function adsForm() {
   const f = S.ads.form;
   const chip = (k, on, act) => '<button type="button" class="key ' + (on ? 'on' : '') + '" data-act="' + act + '" data-v="' + k + '">' + (PLAT[k] ? PLAT[k][0] + ' ' + esc(platName(k)) : esc(fmtName(k))) + '</button>';
-  return '<div class="card"><div class="title" style="font-size:18px">📢 ' + esc(['Kampaniya joylash', 'Разместить кампанию', 'Post a campaign'][LI]) + '</div>' +
+  return '<div class="card"><div class="title" style="font-size:18px">' + esc(['Kampaniya joylash', 'Разместить кампанию', 'Post a campaign'][LI]) + '</div>' +
     '<label class="f">' + esc(['Brend nomi', 'Бренд', 'Brand'][LI]) + '</label><input id="cfBrand" maxlength="60" value="' + esc(f.brand) + '" placeholder="Kofe+">' +
     '<label class="f">' + esc(['Nima kerak?', 'Что нужно?', 'What do you need?'][LI]) + ' *</label><input id="cfTitle" maxlength="90" value="' + esc(f.title) + '" placeholder="' + esc(['Yangi kofe shop uchun Reels', 'Reels для новой кофейни', 'Reels for a new coffee shop'][LI]) + '">' +
     '<label class="f">' + esc(['Platformalar', 'Платформы', 'Platforms'][LI]) + ' *</label><div class="chips">' + ['instagram', 'telegram', 'youtube', 'tiktok'].map(k => chip(k, f.platforms.includes(k), 'cf-plat')).join('') + '</div>' +
@@ -1920,7 +1921,7 @@ function adsForm() {
 }
 function adsHtml() {
   const A = S.ads, mineN = (A.mine || []).length;
-  const head = '<div id="adsRoot"><div class="title" style="font-size:22px;margin:4px 2px 4px">📢 ' + esc(['Reklama birjasi', 'Биржа рекламы', 'Ad marketplace'][LI]) + '</div>' +
+  const head = '<div id="adsRoot"><div class="title" style="font-size:22px;margin:4px 2px 4px">' + esc(['Reklama birjasi', 'Биржа рекламы', 'Ad marketplace'][LI]) + '</div>' +
     '<div class="desc" style="margin:0 2px 12px">' + esc(['Brendlar kampaniya joylaydi — blogerlar va kreatorlar ariza beradi. Javob botga keladi.', 'Бренды размещают кампании — блогеры откликаются. Ответ приходит в бот.', 'Brands post campaigns — creators apply. Replies arrive in the bot.'][LI]) + '</div>' +
     '<div class="seg"><button type="button" class="key ' + (A.tab === 'all' ? 'on' : '') + '" data-act="ad-tab" data-v="all">' + esc(['Kampaniyalar', 'Кампании', 'Campaigns'][LI]) + '</button><button type="button" class="key ' + (A.tab === 'mine' ? 'on' : '') + '" data-act="ad-tab" data-v="mine">' + esc(['Meniki', 'Мои', 'Mine'][LI]) + (mineN ? ' · ' + mineN : '') + '</button></div>' +
     (A.form ? adsForm() : '<button type="button" class="key gold btn block" data-act="cf-open" style="margin:10px 0">+ ' + esc(['Kampaniya joylash (brendlar uchun)', 'Разместить кампанию (для брендов)', 'Post a campaign (for brands)'][LI]) + '</button>');
@@ -1928,12 +1929,12 @@ function adsHtml() {
   if (A.off) return head + '<div class="card"><div class="desc">' + esc(['Bo‘lim tez orada ishga tushadi.', 'Раздел скоро заработает.', 'Coming online shortly.'][LI]) + '</div></div></div>';
   if (A.tab === 'mine') {
     return head + (A.mine.length ? A.mine.map(c => '<div class="card"><div class="ad-top"><span class="tag ' + (c.status === 'open' ? 'gold' : '') + '">' + esc(c.status === 'open' ? ['Ochiq', 'Открыта', 'Open'][LI] : ['Yopilgan', 'Закрыта', 'Closed'][LI]) + '</span><span class="tag">👥 ' + Number(c.apps || 0) + '</span><span class="tag">' + esc(somS(c.budget)) + '</span></div><div class="title" style="font-size:16px;margin:6px 0">' + esc(c.title) + '</div>' +
-      '<div class="acts"><button type="button" class="key btn" data-act="ad-apps" data-id="' + c.id + '">📥 ' + esc(['Arizalar', 'Отклики', 'Applications'][LI]) + '</button>' + (c.status === 'open' ? '<button type="button" class="key btn danger" data-act="ad-close" data-id="' + c.id + '">' + esc(['Yopish', 'Закрыть', 'Close'][LI]) + '</button>' : '') + '</div>' +
+      '<div class="acts"><button type="button" class="key btn" data-act="ad-apps" data-id="' + c.id + '">' + esc(['Arizalar', 'Отклики', 'Applications'][LI]) + '</button>' + (c.status === 'open' ? '<button type="button" class="key btn danger" data-act="ad-close" data-id="' + c.id + '">' + esc(['Yopish', 'Закрыть', 'Close'][LI]) + '</button>' : '') + '</div>' +
       (A.apps[c.id] ? '<div class="ad-apps">' + (A.apps[c.id].length ? A.apps[c.id].map(a => '<div class="ad-app"><b>' + esc(a.name) + '</b> <span class="tag">' + esc(somS(a.price)) + '</span><div class="desc">' + esc(a.message) + '</div><div class="acts"><button type="button" class="key btn sm gold" data-act="chat-app" data-id="' + Number(a.id) + '">💬 Chat</button><button type="button" class="key btn sm" data-act="tg" data-v="' + esc(a.username) + '">✈️ @' + esc(a.username) + '</button><span class="hint">' + esc({ new: ['Yangi — botda qabul qiling', 'Новая — примите в боте', 'New — accept in the bot'], accepted: ['✅ Qabul qilingan', '✅ Принята', '✅ Accepted'], rejected: ['❌ Rad etilgan', '❌ Отклонена', '❌ Rejected'] }[a.status][LI]) + '</span></div></div>').join('') : '<div class="desc">' + esc(['Hali ariza yo‘q', 'Откликов пока нет', 'No applications yet'][LI]) + '</div>') + '</div>' : '') + '</div>').join('')
       : '<div class="card"><div class="desc">' + esc(['Sizda hali kampaniya yo‘q. Yuqoridagi tugma orqali joylang.', 'У вас пока нет кампаний.', 'You have no campaigns yet.'][LI]) + '</div></div>') + '</div>';
   }
   return head + (A.items.length ? A.items.map(adsCard).join('') : '<div class="card"><div class="desc">' + esc(['Hozircha ochiq kampaniya yo‘q. Birinchi bo‘lib joylang!', 'Открытых кампаний пока нет. Разместите первую!', 'No open campaigns yet. Be the first!'][LI]) + '</div></div>') +
-    '<div class="card"><div class="title" style="font-size:16px">💡 ' + esc(['Ko‘proq taklif olish uchun', 'Чтобы получать больше предложений', 'To get more offers'][LI]) + '</div><div class="desc">' + esc(['Profil bo‘limida media-kitni to‘ldiring: platformalar, obunachilar va narxlar. Brendlar arizangizda shuni ko‘radi.', 'Заполните медиа-кит в Профиле: платформы, подписчики и цены. Бренды увидят это в отклике.', 'Fill in your media kit in Cabinet → Profile: platforms, followers and prices. Brands see it with your application.'][LI]) + '</div></div></div>';
+    '<div class="card"><div class="title" style="font-size:16px">' + esc(['Ko‘proq taklif olish uchun', 'Чтобы получать больше предложений', 'To get more offers'][LI]) + '</div><div class="desc">' + esc(['Profil bo‘limida media-kitni to‘ldiring: platformalar, obunachilar va narxlar. Brendlar arizangizda shuni ko‘radi.', 'Заполните медиа-кит в Профиле: платформы, подписчики и цены. Бренды увидят это в отклике.', 'Fill in your media kit in Cabinet → Profile: platforms, followers and prices. Brands see it with your application.'][LI]) + '</div></div></div>';
 }
 function adsRender() { if (!$('adsRoot')) return; const sh = $('sheet'), y = sh ? sh.scrollTop : 0; setSheet(adsHtml()); if (sh) sh.scrollTop = y; }
 async function adsLoad(fresh) {
@@ -2032,10 +2033,10 @@ function postCard(p, sample) {
     <div class="card-top"><div class="pills">${sample ? '<span class="tag sample">' + esc(t('sample')) + '</span>' : ''}${p.vip ? '<span class="tag gold">VIP</span>' : ''}${FAV.has(p.id) ? '<span class="tag fav">♥</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'f_need' : 'f_offer'))}</span></div><div class="price">${esc(p.price)}</div></div>
     <div class="title">${esc(p.title)}</div>
     <div class="desc">${esc(p.desc.length > 150 ? p.desc.slice(0, 150) + '…' : p.desc)}</div>
-    ${loc ? '<div class="sub">📍 ' + esc(loc) + '</div>' : ''}
+    ${loc ? '<div class="sub">' + esc(loc) + '</div>' : ''}
     ${sample ? '' : metaLine(p)}
     ${sample ? '' : `<div class="foot"><div class="sub">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b></div>
-      <div class="acts">${p.mine ? (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-list" data-id="' + Number(p.id) + '">📨 ' + esc(L3('Takliflar', 'Отклики', 'Proposals')) + '</button>' : '') : (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-new" data-id="' + Number(p.id) + '">📨 ' + esc(L3('Taklif yuborish', 'Откликнуться', 'Send proposal')) + '</button><button type="button" class="key btn sm" data-act="chat-post" data-id="' + Number(p.id) + '">💬</button>' : '<button type="button" class="key btn sm gold" data-act="chat-post" data-id="' + Number(p.id) + '">💬 ' + esc(L3('Yozish', 'Написать', 'Message')) + '</button>')}${BOOST_ON && p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
+      <div class="acts">${p.mine ? (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-list" data-id="' + Number(p.id) + '">' + esc(L3('Takliflar', 'Отклики', 'Proposals')) + '</button>' : '') : (p.role === 'Brend' && !sample ? '<button type="button" class="key btn sm gold" data-act="prop-new" data-id="' + Number(p.id) + '">' + esc(L3('Taklif yuborish', 'Откликнуться', 'Send proposal')) + '</button><button type="button" class="key btn sm" data-act="chat-post" data-id="' + Number(p.id) + '">' + icon('chat') + '</button>' : '<button type="button" class="key btn sm gold" data-act="chat-post" data-id="' + Number(p.id) + '">' + esc(L3('Yozish', 'Написать', 'Message')) + '</button>')}${BOOST_ON && p.mine && !p.vip ? '<button type="button" class="key btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(t('make_vip')) + '</button>' : ''}${p.canDelete ? '<button type="button" class="key btn sm danger" data-act="del-post" data-id="' + Number(p.id) + '">' + esc(t('del')) + '</button>' : ''}</div></div>`}
   </div>`;
 }
 
@@ -2088,10 +2089,8 @@ function openPost(id) {
     <div class="title" style="margin:12px 0 6px;font-size:13px">${esc(t('detail'))}</div>
     <div class="desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
     <div class="hint" style="margin-top:12px">${esc(t('contact_l'))}: <b>@${esc(p.contact)}</b>. ${esc(t('safe_hint'))}</div>
-    ${p.mine ? '' : '<button type="button" class="key gold btn block" data-act="chat-post" data-id="' + Number(p.id) + '">💬 ' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button>'}
-    <button type="button" class="key btn block" data-act="tg" data-v="${esc(p.contact)}">✈️ ${esc(t('write_tg'))}</button>
-    <button type="button" class="key btn block" data-act="share" data-id="${Number(p.id)}">${esc(t('share'))}</button>
-    <button type="button" class="key btn block ${FAV.has(p.id) ? 'fav' : ''}" data-act="fav" data-id="${Number(p.id)}">${esc(FAV.has(p.id) ? t('fav_del') : t('fav_add'))}</button>
+    ${p.mine ? '' : '<button type="button" class="key gold btn block" data-act="chat-post" data-id="' + Number(p.id) + '">' + esc(L3('Ilovada yozish va kelishish', 'Написать и договориться', 'Message & make a deal')) + '</button>'}
+    <div class="g3"><button type="button" class="key" data-act="tg" data-v="${esc(p.contact)}">Telegram</button><button type="button" class="key" data-act="share" data-id="${Number(p.id)}">${esc(t('share'))}</button><button type="button" class="key ${FAV.has(p.id) ? 'fav' : ''}" data-act="fav" data-id="${Number(p.id)}">${esc(FAV.has(p.id) ? L3('Saqlangan', 'Сохранено', '') : L3('Saqlash', 'Сохранить', ''))}</button></div>
   </div>
   <button type="button" class="key btn block" data-act="report-post" data-id="${Number(p.id)}">${esc(t('report_long'))}</button>`);
 }
@@ -2113,7 +2112,7 @@ function renderPeopleFilters() {
     $('peopleSpecs').innerHTML = chip('people-spec', '', t('hammasi'), !p.spec) + S.meta.groups.face.items.map(i => chip('people-spec', i, cat(i), p.spec === i)).join('');
   }
   const so = [['', L3('Tavsiya', 'Рекомендуем', 'Recommended')], ['rating', L3('★ Reyting', '★ Рейтинг', '★ Rating')], ['deals', L3('Ko‘p ish', 'Больше работ', 'Most jobs')], ['new', L3('Yangi', 'Новые', 'New')]];
-  $('peopleSort').innerHTML = so.map(([k, n]) => chip('people-sort', k, n, (p.sort || '') === k)).join('') + '<button type="button" class="key ' + (p.top ? 'on' : '') + '" data-act="people-top">🏅 4.5+</button><button type="button" class="key ' + (p.free ? 'on' : '') + '" data-act="people-free">🟢 ' + esc(L3('Bo‘sh', 'Свободны', 'Available')) + '</button>';
+  $('peopleSort').innerHTML = so.map(([k, n]) => chip('people-sort', k, n, (p.sort || '') === k)).join('') + '<button type="button" class="key ' + (p.top ? 'on' : '') + '" data-act="people-top">4.5+</button><button type="button" class="key ' + (p.free ? 'on' : '') + '" data-act="people-free">' + esc(L3('Bo‘sh', 'Свободны', 'Available')) + '</button>';
   renderCtas();
   }
 async function loadPeople() {
@@ -2153,7 +2152,7 @@ function renderPeople() {
   if (!p.loaded && !p.items.length) { const c = !p.group && !p.spec && !p.q && !p.city && cget('people_' + p.kind); if (c) { p.items = c; p.loaded = true; } }
   if (p.error) { box.innerHTML = '<div class="card"><div class="title">' + esc(p.error) + '</div><button type="button" class="key btn block" data-act="retry-people">' + esc(t('retry')) + '</button></div>'; return; }
   if (!p.loaded) { box.innerHTML = skeleton(3); return; }
-  box.innerHTML = p.items.length ? p.items.map(x => pcard(x)).join('') : '<div class="empty">' + esc(t('no_people')) + '</div>' + '<div class="empty-cta"><div class="ec-i">🌱</div><b>' + esc(L3('Birinchilardan bo‘ling', 'Будьте среди первых', 'Be among the first')) + '</b><small>' + esc(L3('Birinchi 100 ta profil abadiy «Asoschi» belgisini oladi.', 'Первые 100 профилей получают значок «Основатель» навсегда.', 'The first 100 profiles get a permanent Founder badge.')) + '</small><div class="ec-b"><button type="button" class="key gold btn sm" data-act="tab" data-v="me">' + esc(L3('Profil yaratish', 'Создать профиль', 'Create profile')) + '</button><button type="button" class="key btn sm" data-act="refer">🎁 ' + esc(L3('Do‘stni chaqirish', 'Пригласить друга', 'Invite a friend')) + '</button></div></div>';
+  box.innerHTML = p.items.length ? p.items.map(x => pcard(x)).join('') : '<div class="empty">' + esc(t('no_people')) + '</div>' + '<div class="empty-cta"><div class="ec-i">🌱</div><b>' + esc(L3('Birinchilardan bo‘ling', 'Будьте среди первых', 'Be among the first')) + '</b><small>' + esc(L3('Birinchi 100 ta profil abadiy «Asoschi» belgisini oladi.', 'Первые 100 профилей получают значок «Основатель» навсегда.', 'The first 100 profiles get a permanent Founder badge.')) + '</small><div class="ec-b"><button type="button" class="key gold btn sm" data-act="tab" data-v="me">' + esc(L3('Profil yaratish', 'Создать профиль', 'Create profile')) + '</button><button type="button" class="key btn sm" data-act="refer">' + esc(L3('Do‘stni chaqirish', 'Пригласить друга', 'Invite a friend')) + '</button></div></div>';
   const filtered = !!(p.q || p.city || p.spec || p.group);
   const sm = p.kind === 'face'
     ? [{ name: 'Madina', specialties: ['Model'], city: 'Toshkent', experience: '2', bio: t('s_bio3'), price_from: '500 000' }, { name: 'Jasur', specialties: ['Blogger'], city: 'Samarqand', experience: '3', bio: t('s_bio4'), price_from: '' }]
@@ -2204,7 +2203,7 @@ async function openProfile(id) {
     setSheet(`
       <div class="card ${p.plan === 'pro' ? 'vip' : ''}">
         ${p.avatar_cfg && !p.avatar_id ? '<div id="pvAv" class="pv-av">' + avFlip('', p.avatar_cfg) + '</div>' + emoRow(p.avatar_cfg, 'pvAv') : ''}
-        <div class="p-head">${p.avatar_cfg && !p.avatar_id ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${premB(p, true)}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div>${p.rating_n || p.deals_done ? '<div class="trust">' + trustLine({ rating: p.rating_n ? p.rating_sum / p.rating_n : 0, reviews: p.rating_n, done: p.deals_done }) + (p.rating_n >= 3 && p.rating_sum / p.rating_n >= 4.7 ? ' · <span class="lvl">🏅 Top</span>' : (p.deals_done || 0) >= 3 ? ' · <span class="lvl">🛡 ' + esc(L3('Ishonchli', 'Надёжный', 'Trusted')) + '</span>' : '') + '</div>' : '<div class="trust new">🌱 ' + esc(L3('Yangi ijrochi', 'Новый исполнитель', 'New creator')) + '</div>'}</div></div>
+        <div class="p-head">${p.avatar_cfg && !p.avatar_id ? '' : avatar(pa, true)}<div style="min-width:0"><div class="p-name" style="font-size:19px">${esc(p.name)} ${p.verified ? '<span class="ver">✔</span>' : ''}${premB(p, true)}${p.founder ? ' <span class="fnd sm">🌱</span>' : ''}</div><div class="sub">${esc(kindName)}${p.plan !== 'free' ? ' · ' + esc(PN(p.plan)) : ''}</div>${p.rating_n || p.deals_done ? '<div class="trust">' + trustLine({ rating: p.rating_n ? p.rating_sum / p.rating_n : 0, reviews: p.rating_n, done: p.deals_done }) + (p.rating_n >= 3 && p.rating_sum / p.rating_n >= 4.7 ? ' · <span class="lvl">🏅 Top</span>' : (p.deals_done || 0) >= 3 ? ' · <span class="lvl">' + esc(L3('Ishonchli', 'Надёжный', 'Trusted')) + '</span>' : '') + '</div>' : '<div class="trust new">' + esc(L3('Yangi ijrochi', 'Новый исполнитель', 'New creator')) + '</div>'}</div></div>
         ${statusLine(p)}
         ${mkView(p.mediakit)}
         ${dirView(p)}
@@ -2321,7 +2320,7 @@ function renderCtas() {
   const k = (act, label, extra, cls) => '<button type="button" class="key ' + (cls || '') + '" data-act="' + act + '" ' + (extra || '') + '>' + esc(label) + '</button>';
   if ($('feedCta')) $('feedCta').innerHTML = k('post-for', t('btn_need'), 'data-role="Brend" data-cat="' + esc(S.feed.cat) + '"', 'gold') + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(S.feed.cat) + '"') + k('post-for', t('btn_mobi'), 'data-role="Brend" data-cat="Mobilograf"', 'mobi full');
   const p = S.people, showMobi = p.group === 'media' || MOBI_CATS.includes(p.spec);
-  $('peopleCta').innerHTML = matchBtn() + k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(p.spec) + '"', 'gold') + k('goto-portfolio', t('btn_portfolio')) + (showMobi ? k('post-for', t('btn_mobi'), 'data-role="Ijrochi" data-cat="Mobilograf"', 'mobi full') : '');
+  $('peopleCta').innerHTML = matchBtn(); $('peopleAdd').innerHTML = k('post-for', t('btn_offer'), 'data-role="Ijrochi" data-cat="' + esc(p.spec) + '"', 'gold') + k('goto-portfolio', t('btn_portfolio')) + (showMobi ? k('post-for', t('btn_mobi'), 'data-role="Ijrochi" data-cat="Mobilograf"', 'mobi full') : '');
 
 }
 function openPostFor(cat, role) {
@@ -2397,7 +2396,7 @@ function renderPostForm() {
     <label class="f">${esc(t('f_title'))}</label><input id="postTitle" type="text" maxlength="120" placeholder="${esc(t('f_title_ph'))}">
     <label class="f">${esc(t('tpl_free'))} *</label><textarea id="postDesc" maxlength="1100" placeholder="${esc(t('f_desc_ph'))}"></textarea><div class="cnt" id="postCnt">0 / 1100</div>
     <label class="f">${esc(t('f_price'))}</label><input id="postPrice" type="text" maxlength="60" placeholder="${esc(t('f_price_ph'))}">
-    <details class="reg-more pf-more"><summary>${esc(L3('Qo‘shimcha: shahar, format, muddat (ixtiyoriy)', 'Дополнительно: город, формат, срок', 'More: city, format, deadline'))}</summary>
+    <details class="ez pf-more"><summary>${esc(L3('Qo‘shimcha: shahar, format, muddat (ixtiyoriy)', 'Дополнительно: город, формат, срок', 'More: city, format, deadline'))}</summary>
     <label class="f">${esc(t('f_loc'))}</label><input id="postCity" type="text" maxlength="60" placeholder="${esc(t('f_loc_ph'))}">
     <label class="f">${esc(t('f_fmt'))}</label><select id="postFormat"><option value="">${esc(t('f_none'))}</option><option value="Ofisda">${esc(t('f_office'))}</option><option value="Masofaviy">${esc(t('f_remote'))}</option><option value="Aralash">${esc(t('f_mixed'))}</option></select>
     <label class="f">${esc(t('f_dead'))}</label><input id="postDeadline" type="text" maxlength="60" placeholder="${esc(t('f_dead_ph'))}">
@@ -2611,9 +2610,9 @@ function dirHero(d) {
   const s = x.sample;
   return '<div class="dir-hero dir-' + d.reg + '"><div class="dh-top"><span class="dh-ic">' + r.ic + '</span><div><div class="dh-k">' + esc(U2('ANKETA', 'АНКЕТА')) + '</div><b>' + esc(r.n[LI]) + '</b></div></div>' +
     '<p>' + esc(x.tag()) + '</p><div class="dh-tips">' + x.tips().map(([ic, t]) => '<div><span>' + ic + '</span>' + esc(t) + '</div>').join('') + '</div>' +
-    '<details class="dh-sample"><summary>👁 ' + esc(U2('Namunaviy profilni ko‘rish', 'Посмотреть образец профиля')) + '</summary>' +
+    '<details class="dh-sample"><summary>' + esc(U2('Namunaviy profilni ko‘rish', 'Посмотреть образец профиля')) + '</summary>' +
     '<div class="dh-card"><div class="dh-sk">' + esc(U2('NAMUNA', 'ОБРАЗЕЦ')) + '</div><div class="dh-p"><span class="dh-av">' + esc(s.name[0]) + '</span><div><b>' + esc(s.name) + '</b><small>' + esc(s.spec + ' · ' + s.city) + '</small></div></div>' +
-    '<div class="dh-l"><span>⭐ ' + esc(s.exp) + '</span><span>💳 ' + esc(s.price) + '</span></div><p>' + esc(s.bio) + '</p>' +
+    '<div class="dh-l"><span>' + esc(s.exp) + '</span><span>' + esc(s.price) + '</span></div><p>' + esc(s.bio) + '</p>' +
     x.f.filter(f => s.d[f.k]).map(f => '<div class="dh-f"><small>' + f.ic + ' ' + esc(f.n()) + '</small>' + (Array.isArray(s.d[f.k]) ? '<div class="dt-v">' + s.d[f.k].map(v => '<i>' + esc(v) + '</i>').join('') + '</div>' : '<div class="dt-t">' + esc(s.d[f.k]) + '</div>') + '</div>').join('') +
     '<div class="hint" style="margin:8px 0 0">' + esc(U2('Shunga o‘xshab, lekin o‘zingiz haqingizda yozing. Soxta ma’lumot profilni bloklaydi.', 'Заполните так же, но о себе. Ложные данные ведут к блокировке.')) + '</div></div></details></div>';
 }
@@ -2684,8 +2683,8 @@ function profileForm() {
     ${S.me.username ? '' : '<div class="hint"><b style="color:var(--red)">' + esc(t('need_username')) + '</b></div>'}
     ${regStd(d, p)}
     ${sec(1, L3('Asosiy', 'Основное', 'Basics'))}
-    <div class="avb-pick"><label class="file gold-file"><input type="file" accept="image/*" data-file="avatar">📷 ${esc(L3('Haqiqiy rasmingizni qo‘ying', 'Добавьте настоящее фото', 'Add your real photo'))}</label></div>
-    <div class="hint">${esc(L3('Haqiqiy yuzli profillarga 3 barobar ko‘p yozishadi.', 'Профилям с реальным фото пишут втрое чаще.', 'Profiles with a real face get 3× more messages.'))} <button type="button" class="lnk inl" data-act="avb-open">${esc(L3('Rasm yo‘qmi? Avatar yarating', 'Нет фото? Создайте аватар', 'No photo? Make an avatar'))}</button></div>
+    <div class="avb-pick"><label class="file gold-file"><input type="file" accept="image/*" data-file="avatar">${esc(L3('Haqiqiy rasmingizni qo‘ying', 'Добавьте настоящее фото', 'Add your real photo'))}</label></div>
+    <div class="hint">${esc(L3('Haqiqiy rasmli profilga ko‘proq ishonishadi.', 'Профилям с реальным фото пишут втрое чаще.', 'Profiles with a real face get 3× more messages.'))} <button type="button" class="lnk inl" data-act="avb-open">${esc(L3('Rasm yo‘qmi? Avatar yarating', 'Нет фото? Создайте аватар', 'No photo? Make an avatar'))}</button></div>
     <div id="avWrap">${avFlip(d.prev, d.avatar_cfg, true)}</div>
     ${f('name', t('f_name'), t('f_name_ph'), 60)}
     ${f('city', t('f_city2'), 'Toshkent', 40)}
@@ -2704,8 +2703,8 @@ function profileForm() {
     ${r.blocks.includes('vd') ? vdForm() : ''}
     ${r.blocks.includes('pk') ? pkForm() : ''}
     ${r.blocks.includes('mk') ? mkForm() : ''}
-    ${d.reg === 'art' ? '<div class="hint">🎨 ' + esc(L3('Saqlagach «Ishlarim» bo‘limida asarlaringizni narxi bilan joylang.', 'После сохранения добавьте работы в «Мои работы».', 'After saving, add artworks in “My works”.')) + '</div>' : ''}
-    <details class="reg-more"><summary>${esc(L3('Qo‘shimcha sozlamalar', 'Дополнительно', 'More settings'))}</summary>
+    ${d.reg === 'art' ? '<div class="hint">' + esc(L3('Saqlagach «Ishlarim» bo‘limida asarlaringizni narxi bilan joylang.', 'После сохранения добавьте работы в «Мои работы».', 'After saving, add artworks in “My works”.')) + '</div>' : ''}
+    <details class="ez"><summary>${esc(L3('Qo‘shimcha sozlamalar', 'Дополнительно', 'More settings'))}</summary>
       ${d.reg === 'design' ? '' : f('links', r.linksN ? r.linksN[LI] : t('f_links'), t('f_links_ph'), 300)}
       ${busyForm()}
       ${premForm()}
@@ -2805,14 +2804,14 @@ function renderPay() {
   const me = pay.me, mine = S.feed.posts.filter(p => p.mine && !p.vip);
   const vipPost = S.feed.posts.find(p => p.id === S.vipPost && p.mine && !p.vip);
   const until = me.expires ? new Date(me.expires).toLocaleDateString(['uz-UZ', 'ru-RU'][LI] || 'uz-UZ') : '';
-  box.innerHTML = '<div class="boost-h"><div class="hero-tag">🚀 ' + esc(L3('KO‘TARISH', 'ПРОДВИЖЕНИЕ', 'BOOST')) + '</div><div class="scn-h" style="font-size:22px">' + esc(L3('E’loningizni hamma birinchi ko‘rsin', 'Пусть ваше объявление увидят первым', 'Be seen first')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('E’lon joylash bepul. Ko‘tarilgan e’lon Lentaning eng tepasida oltin ramkada turadi va ko‘proq javob oladi.', 'Размещение бесплатно. Поднятое объявление стоит вверху ленты в золотой рамке.', 'Posting is free. Boosted posts sit at the top in a gold frame.')) + '</div></div>' +
+  box.innerHTML = '<div class="boost-h"><div class="hero-tag">' + esc(L3('KO‘TARISH', 'ПРОДВИЖЕНИЕ', 'BOOST')) + '</div><div class="scn-h" style="font-size:22px">' + esc(L3('E’loningizni hamma birinchi ko‘rsin', 'Пусть ваше объявление увидят первым', 'Be seen first')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('E’lon joylash bepul. Ko‘tarilgan e’lon Lentaning eng tepasida oltin ramkada turadi va ko‘proq javob oladi.', 'Размещение бесплатно. Поднятое объявление стоит вверху ленты в золотой рамке.', 'Posting is free. Boosted posts sit at the top in a gold frame.')) + '</div></div>' +
     '<div class="boost-f"><div><b>⭐ ' + Number(pay.products.vip.stars) + '</b><span>' + esc(L3('bir marta', 'один раз', 'once')) + '</span></div><div><b>🔝</b><span>' + esc(L3('Lenta tepasida', 'вверху ленты', 'top of feed')) + '</span></div><div><b>✨</b><span>' + esc(L3('oltin ramka', 'золотая рамка', 'gold frame')) + '</span></div></div>' +
     (me.plan && me.plan !== 'free' ? '<div class="card"><div class="desc" style="margin:0">' + esc(L3('Sizda eski tarif faol: ', 'У вас активен тариф: ', 'Active plan: ') + PN(me.plan) + (until ? ' · ' + t('valid_until', { d: until }) : '') + (me.plan === 'pro' ? ' · ' + t('vip_left', { n: me.vipLeft }) : '')) + '</div></div>' : '') +
     (vipPost ? '<div class="card vip"><div class="title">' + esc(t('vip_for', { t: vipPost.title })) + '</div><div class="desc">' + esc(t('vip_top')) + '</div>' +
       (me.plan === 'pro' && me.vipLeft > 0 ? '<button type="button" class="key gold btn block" data-act="use-vip" data-id="' + vipPost.id + '">' + esc(t('vip_free', { n: me.vipLeft })) + '</button>' : payButtons('vip', vipPost.id)) + '</div>'
-      : mine.length ? '<div class="sec-title">' + esc(L3('Qaysi e’lonni ko‘taramiz?', 'Какое объявление поднять?', 'Which post?')) + '</div>' + mine.slice(0, 20).map(p => '<div class="card boost-it"><div><b>' + esc(p.title) + '</b><small>' + esc(cat(p.cat)) + ' · ' + esc(p.price) + '</small></div><button type="button" class="key gold btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">🚀 ' + esc(L3('Ko‘tarish', 'Поднять', 'Boost')) + '</button></div>').join('')
+      : mine.length ? '<div class="sec-title">' + esc(L3('Qaysi e’lonni ko‘taramiz?', 'Какое объявление поднять?', 'Which post?')) + '</div>' + mine.slice(0, 20).map(p => '<div class="card boost-it"><div><b>' + esc(p.title) + '</b><small>' + esc(cat(p.cat)) + ' · ' + esc(p.price) + '</small></div><button type="button" class="key gold btn sm" data-act="vip-post" data-id="' + Number(p.id) + '">' + esc(L3('Ko‘tarish', 'Поднять', 'Boost')) + '</button></div>').join('')
       : '<div class="card"><div class="desc">' + esc(L3('Hali e’loningiz yo‘q. Avval bepul e’lon joylang — keyin uni shu yerda ko‘tarasiz.', 'У вас пока нет объявлений. Сначала разместите бесплатно.', 'No posts yet. Post one for free first.')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="post">' + esc(L3('E’lon joylash', 'Разместить', 'Post')) + '</button></div>') +
-    '<div class="card"><div class="desc" style="margin:0">' + esc(L3('Ko‘tarish bir martalik to‘lov: e’lon Lentaning tepasida oltin ramkada turadi. Avtomatik yangilanmaydi. Yordam: botda /paysupport.', 'Разовая оплата: объявление стоит вверху ленты в золотой рамке. Не продлевается автоматически. Помощь: /paysupport.', 'One-time payment, no auto-renewal. Help: /paysupport.')) + ' </div><button type="button" class="lnk" data-act="terms">📜 ' + esc(L3('Foydalanish shartlari', 'Условия', 'Terms')) + '</button></div>' +
+    '<div class="card"><div class="desc" style="margin:0">' + esc(L3('Ko‘tarish bir martalik to‘lov: e’lon Lentaning tepasida oltin ramkada turadi. Avtomatik yangilanmaydi. Yordam: botda /paysupport.', 'Разовая оплата: объявление стоит вверху ленты в золотой рамке. Не продлевается автоматически. Помощь: /paysupport.', 'One-time payment, no auto-renewal. Help: /paysupport.')) + ' </div><button type="button" class="lnk" data-act="terms">' + esc(L3('Foydalanish shartlari', 'Условия', 'Terms')) + '</button></div>' +
     (S.isAdmin ? adminBlock() + guide() : '');
 }
 function adminBlock() {
@@ -3060,7 +3059,7 @@ const A = {
     openSheet('<div class="card soon-card"><div class="soon-orb"><span>' + x.ic + '</span></div><div class="soon-t">' + esc(x.n[LI]) + '</div><div class="soon-big">' + esc(t('soon_big')) + '</div><div class="desc">' + esc(x.d[LI]) + '</div><button type="button" class="key gold btn block" data-act="close-sheet">' + esc(t('soon_close')) + '</button></div>');
   },
   help: () => {
-    openSheet('<div class="card"><div class="title" style="margin-bottom:12px">💬 ' + esc(t('help_title')) + '</div>' + HELP.map(h => '<div class="faq"><div class="q">' + esc(h[0][LI]) + '</div><div class="desc">' + esc(h[1][LI]) + '</div></div>').join('') + '<label class="f" style="margin-top:6px">' + esc(t('fb_t')) + '</label><textarea id="fbText" maxlength="1000" placeholder="' + esc(t('fb_ph')) + '"></textarea><button type="button" class="key gold btn block" data-act="send-fb">' + esc(t('fb_btn')) + '</button><div class="hint" style="margin-top:12px">' + esc(t('help_hint')) + '</div><button type="button" class="key btn block" data-act="help-bot">' + esc(t('help_bot')) + '</button></div>');
+    openSheet('<div class="card"><div class="title" style="margin-bottom:12px">' + esc(t('help_title')) + '</div>' + HELP.map(h => '<div class="faq"><div class="q">' + esc(h[0][LI]) + '</div><div class="desc">' + esc(h[1][LI]) + '</div></div>').join('') + '<label class="f" style="margin-top:6px">' + esc(t('fb_t')) + '</label><textarea id="fbText" maxlength="1000" placeholder="' + esc(t('fb_ph')) + '"></textarea><button type="button" class="key gold btn block" data-act="send-fb">' + esc(t('fb_btn')) + '</button><div class="hint" style="margin-top:12px">' + esc(t('help_hint')) + '</div><button type="button" class="key btn block" data-act="help-bot">' + esc(t('help_bot')) + '</button></div>');
   },
   'help-bot': () => { const u = 'https://t.me/synapse_uz_bot?start=help'; if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u, '_blank'); },
   'send-fb': async () => {
@@ -3185,7 +3184,7 @@ const moodBg = m => { const c = Array.isArray(m) && m.length >= 3 && m.every(v =
 const scenOfDay = items => items && items.length ? items[Math.floor((Date.now() + 5 * 36e5) / 864e5) % items.length] : null;
 function renderScen() {
   const box = $('scenBox'); if (!box) return;
-  box.innerHTML = '<div class="scn-head"><div class="hero-tag">🎬 ' + esc(L3('SENARIYLAR · BEPUL', 'СЦЕНАРИИ · БЕСПЛАТНО', 'SCRIPTS · FREE FOR NOW')) + '</div><div class="scn-h">' + esc(L3('Kamera tayyor. Bahona yo‘q.', 'Камера готова. Отговорок нет.', '')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('10 ta kinematik senariy: g‘oya, kadrlar, kamera, yorug‘lik va musiqa. Oling — suratga oling — ilhom bering.', '10 кинематографичных сценариев: идея, кадры, камера, свет, музыка.', '10 cinematic scripts: idea, shots, camera, light and music.')) + '</div></div>' +
+  box.innerHTML = '<div class="scn-head"><div class="hero-tag">' + esc(L3('SENARIYLAR · BEPUL', 'СЦЕНАРИИ · БЕСПЛАТНО', 'SCRIPTS · FREE FOR NOW')) + '</div><div class="scn-h">' + esc(L3('Kamera tayyor. Bahona yo‘q.', 'Камера готова. Отговорок нет.', '')) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('10 ta kinematik senariy: g‘oya, kadrlar, kamera, yorug‘lik va musiqa. Oling — suratga oling — ilhom bering.', '10 кинематографичных сценариев: идея, кадры, камера, свет, музыка.', '10 cinematic scripts: idea, shots, camera, light and music.')) + '</div></div>' +
     '<div id="scenFeat"></div><input id="scenQ" type="search" placeholder="' + esc(t('sc_search')) + '" value="' + esc(S.scen.q) + '"><div class="chips" id="scenCats"></div><div class="chips" id="scenStyles"></div><div class="desc" style="margin:0 2px 8px" id="scenCount"></div><div id="scenList"></div>';
   $('scenQ').addEventListener('input', e => { S.scen.q = e.target.value.trim(); clearTimeout(S.scen.tm); S.scen.tm = setTimeout(() => scenFetch(true), 300); });
   renderScenList(true);
@@ -3193,12 +3192,12 @@ function renderScen() {
 function renderScenList(head) {
   const sc = S.scen; if (!$('scenList')) return;
   if (head) {
-    $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.cats).map(c => '<button type="button" class="key ' + (sc.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + (c.id ? (NICHE_IC[c.id] || '🎬') + ' ' : '') + esc(c.name) + '</button>').join('') + favChip();
+    $('scenCats').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.cats).map(c => '<button type="button" class="key ' + (sc.cat === c.id ? 'on' : '') + '" data-act="scen-cat" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('') + favChip();
     $('scenStyles').innerHTML = [{ id: '', name: t('sc_all') }].concat(sc.styles).map(c => '<button type="button" class="key ' + (sc.style === c.id ? 'on' : '') + '" data-act="scen-style" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
   }
   $('scenCount').textContent = t('sc_count', { n: fmtN(sc.total) }) + (sc.total !== sc.all ? ' / ' + fmtN(sc.all) : '');
   const d = !sc.q && !sc.cat && sc.style === '' && !sc.favOnly ? scenOfDay(sc.items) : null;
-  if ($('scenFeat')) $('scenFeat').innerHTML = d ? '<div class="scn-feat tap" data-act="scen-open" data-id="' + Number(d.id) + '" style="background:' + moodBg(d.mood) + '"><span class="hero-tag">⭐ ' + esc(L3('Bugungi senariy', 'Сценарий дня', 'Scenario of the day')) + '</span><div class="scn-ic">' + (NICHE_IC[d.catId] || '🎬') + '</div><div class="scn-ft">' + esc(d.title) + '</div><div class="scn-fi">' + esc(d.idea || '') + '</div>' + (d.quote ? '<div class="scn-q">“' + esc(d.quote) + '”</div>' : '') + '<div class="scn-fm"><span>⏱ ' + Number(d.dur) + ' s</span><span>🎞 ' + Number(d.shots || 0) + ' ' + esc(L3('kadr', 'кадров', 'shots')) + '</span><span>' + esc(d.diff) + '</span><b>▶ ' + esc(L3('Ochish', 'Открыть', 'Open')) + '</b></div></div>' : '';
+  if ($('scenFeat')) $('scenFeat').innerHTML = d ? '<div class="scn-feat tap" data-act="scen-open" data-id="' + Number(d.id) + '" style="background:' + moodBg(d.mood) + '"><span class="hero-tag">' + esc(L3('Bugungi senariy', 'Сценарий дня', 'Scenario of the day')) + '</span><div class="scn-ic">' + (NICHE_IC[d.catId] || '🎬') + '</div><div class="scn-ft">' + esc(d.title) + '</div><div class="scn-fi">' + esc(d.idea || '') + '</div>' + (d.quote ? '<div class="scn-q">“' + esc(d.quote) + '”</div>' : '') + '<div class="scn-fm"><span>⏱ ' + Number(d.dur) + ' s</span><span>🎞 ' + Number(d.shots || 0) + ' ' + esc(L3('kadr', 'кадров', 'shots')) + '</span><span>' + esc(d.diff) + '</span><b>▶ ' + esc(L3('Ochish', 'Открыть', 'Open')) + '</b></div></div>' : '';
   const pb = id => { const o = scSt(id), p = scPct(o); return p ? '<span class="sc-pb' + (p === 100 ? ' full' : '') + '">' + (p === 100 ? '✓' : p + '%') + '</span>' : ''; };
   const fav = favGet();
   const list = sc.items.filter(x => !sc.favOnly || fav.has(String(x.id)));
@@ -3330,21 +3329,21 @@ async function scenSheet(id) {
   setSheet('<div class="scn-top" style="background:' + moodBg(x.mood) + '"><div class="hero-tag">#' + fmtN(x.id) + ' · ' + esc(x.cat) + ' · ' + esc(x.format) + '</div><div class="scn-tt">' + esc(x.title) + '</div>' + (x.idea ? '<div class="scn-idea">' + esc(x.idea) + '</div>' : '') + (x.quote ? '<div class="scn-q">“' + esc(x.quote) + '”</div>' : '') + (mood.length ? '<div class="scn-mood">' + mood.map(c => '<i style="background:' + c + '"></i>').join('') + '<small>' + esc(L3('kayfiyat ranglari', 'палитра настроения', 'mood palette')) + '</small></div>' : '') + '</div><div class="card">' +
     '<div class="pills"><span class="tag gold">' + x.dur + ' s</span><span class="tag">' + esc(x.style) + '</span><span class="tag">' + esc(x.hook) + '</span><span class="tag">' + esc(x.setting) + '</span><span class="tag">' + esc(x.diff) + '</span><span class="tag">9:16</span></div>' +
     '<div class="sc-prog-w"><div class="sc-prog-l"><b>' + esc(W) + '</b><span id="scPct"></span></div><div class="sc-prog"><i id="scBar"></i></div></div>' +
-    '<div class="sc-tools"><button type="button" class="key gold btn" data-act="sc-shoot">🎬 ' + esc(['Syomka rejimi', 'Режим съёмки', 'Shoot mode'][LI]) + '</button>' +
+    '<div class="sc-tools"><button type="button" class="key gold btn" data-act="sc-shoot">' + esc(['Syomka rejimi', 'Режим съёмки', 'Shoot mode'][LI]) + '</button>' +
     '<button type="button" class="key btn" data-act="scen-fav" data-id="' + Number(x.id) + '">' + (favGet().has(String(x.id)) ? '⭐' : '☆') + '</button></div>' +
     '<div class="blk"><h4>▶ ' + esc(t('sc_prev')) + '</h4><div class="prev"><canvas id="prevCv"></canvas><button type="button" class="prev-b" id="prevBtn" data-act="prev-toggle">❚❚</button></div></div>' +
     '<div class="blk"><h4>' + esc(t('sc_goal')) + '</h4><div style="font-size:14px">' + esc(x.goal) + '</div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Auditoriya:</b> ' + esc(x.audience) + '</li><li><b>Joy:</b> ' + esc(x.location) + '</li><li><b>Aktyorlar:</b> ' + esc(x.cast) + '</li><li><b>Yorug‘lik:</b> ' + esc(x.light) + '</li><li><b>Musiqa:</b> ' + esc(x.music) + '</li></ul></div>' +
-    '<div class="blk"><h4>' + esc(t('sc_shots')) + ' <small class="hint">' + esc(['bosib belgilang', 'нажмите, чтобы отметить', 'tap to mark'][LI]) + '</small></h4>' + x.shots.map((h, i) => '<div class="shot tap" data-act="sc-shot" data-i="' + i + '"><div class="tm">' + esc(h.t) + '</div><div style="flex:1">' + esc(h.what) + (h.cam ? '<small>🎥 ' + esc(h.cam) + '</small>' : '') + (h.text ? '<small>💬 ' + esc(h.text) + '</small>' : '') + '</div><span class="ck"></span></div>').join('') + '</div>' +
-    (Array.isArray(x.tips) && x.tips.length ? '<div class="blk scn-tips"><h4>🎥 ' + esc(L3('Rejissyor sirlari', 'Секреты режиссёра', 'Director’s secrets')) + '</h4>' + x.tips.map((v, i) => '<div class="tip-r"><b>' + (i + 1) + '</b><span>' + esc(v) + '</span></div>').join('') + '</div>' : '') +
+    '<div class="blk"><h4>' + esc(t('sc_shots')) + ' <small class="hint">' + esc(['bosib belgilang', 'нажмите, чтобы отметить', 'tap to mark'][LI]) + '</small></h4>' + x.shots.map((h, i) => '<div class="shot tap" data-act="sc-shot" data-i="' + i + '"><div class="tm">' + esc(h.t) + '</div><div style="flex:1">' + esc(h.what) + (h.cam ? '<small>' + esc(h.cam) + '</small>' : '') + (h.text ? '<small>' + esc(h.text) + '</small>' : '') + '</div><span class="ck"></span></div>').join('') + '</div>' +
+    (Array.isArray(x.tips) && x.tips.length ? '<div class="blk scn-tips"><h4>' + esc(L3('Rejissyor sirlari', 'Секреты режиссёра', 'Director’s secrets')) + '</h4>' + x.tips.map((v, i) => '<div class="tip-r"><b>' + (i + 1) + '</b><span>' + esc(v) + '</span></div>').join('') + '</div>' : '') +
     '<div class="blk"><h4>' + esc(t('sc_props')) + '</h4>' + L(x.props) + '</div><div class="blk"><h4>' + esc(t('sc_gear')) + '</h4>' + L(x.equipment) + '</div><div class="blk"><h4>' + esc(t('sc_edit')) + '</h4>' + L(x.edit) + '</div>' +
     '<div class="blk"><h4>' + esc(t('sc_cap')) + '</h4><div class="desc">' + esc(x.caption) + '\n' + esc(x.cta) + '\n<span style="color:var(--lime)">' + esc(x.tags.join(' ')) + '</span></div>' +
-    '<div class="sc-tools"><button type="button" class="key btn sm" data-act="sc-cap">📋 ' + esc(['Matnni nusxalash', 'Копировать текст', 'Copy caption'][LI]) + '</button><button type="button" class="key btn sm" data-act="sc-tags"># ' + esc(['Heshteglar', 'Хештеги', 'Hashtags'][LI]) + '</button></div></div>' +
+    '<div class="sc-tools"><button type="button" class="key btn sm" data-act="sc-cap">' + esc(['Matnni nusxalash', 'Копировать текст', 'Copy caption'][LI]) + '</button><button type="button" class="key btn sm" data-act="sc-tags"># ' + esc(['Heshteglar', 'Хештеги', 'Hashtags'][LI]) + '</button></div></div>' +
     '<div class="blk"><ul class="ul"><li><b>Byudjet:</b> ' + esc(x.budget) + '</li><li><b>Vaqt:</b> ' + esc(x.time) + '</li></ul></div>' +
     '<div class="blk"><h4>' + esc(t('sc_check')) + '</h4>' + x.checklist.map((v, i) => '<div class="chk tap" data-act="sc-chk" data-i="' + i + '"><span class="ck"></span>' + esc(v) + '</div>').join('') + '</div>' +
-    '<div class="blk"><h4>📝 ' + esc(['Mening eslatmalarim', 'Мои заметки', 'My notes'][LI]) + '</h4><textarea id="scNote" maxlength="1000" placeholder="' + esc(['Joy, aktyor, g‘oya… faqat siz ko‘rasiz', 'Место, актёр, идея… видите только вы', 'Location, cast, ideas… only you see this'][LI]) + '">' + esc(o.n) + '</textarea></div>' +
-    (x.challenge ? '<div class="scn-ch"><div class="hero-tag">🏆 CHALLENGE</div><div class="scn-cht">' + esc(x.challenge) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('Natijani #synapsechallenge bilan joylang va SYNAPSE profilingizga video portfolio sifatida qo‘shing — brendlar aynan shuni ko‘radi.', 'Публикуйте с #synapsechallenge и добавьте в видео-портфолио SYNAPSE.', 'Post with #synapsechallenge and add it to your SYNAPSE video portfolio.')) + '</div><button type="button" class="key btn block" data-act="sc-chal">🎬 ' + esc(L3('Men qabul qildim!', 'Принимаю вызов!', 'I accept!')) + '</button></div>' : '') +
-    '<div class="scn-pro"><div><b>🤝 ' + esc(L3('O‘zingiz olishga vaqt yo‘qmi?', 'Нет времени снимать сами?', 'No time to shoot it yourself?')) + '</b><small>' + esc(L3('Bu senariyni professional ', 'Отдайте сценарий профи: ', 'Hand it to a pro ') + cat(x.need || 'Mobilograf') + L3('ga topshiring. Narx: ', '. Бюджет: ', '. Budget: ') + (x.budget || '')) + '</small></div><button type="button" class="key gold btn block" data-act="sc-pro" data-q="' + esc(x.title + ' — ' + (x.need || 'Mobilograf') + ' kerak') + '">✨ ' + esc(L3('Mos ijrochini topish', 'Найти исполнителя', 'Find a creator')) + '</button></div>' +
+    '<div class="blk"><h4>' + esc(['Mening eslatmalarim', 'Мои заметки', 'My notes'][LI]) + '</h4><textarea id="scNote" maxlength="1000" placeholder="' + esc(['Joy, aktyor, g‘oya… faqat siz ko‘rasiz', 'Место, актёр, идея… видите только вы', 'Location, cast, ideas… only you see this'][LI]) + '">' + esc(o.n) + '</textarea></div>' +
+    (x.challenge ? '<div class="scn-ch"><div class="hero-tag">🏆 CHALLENGE</div><div class="scn-cht">' + esc(x.challenge) + '</div><div class="desc" style="margin:6px 0 0">' + esc(L3('Natijani #synapsechallenge bilan joylang va SYNAPSE profilingizga video portfolio sifatida qo‘shing — brendlar aynan shuni ko‘radi.', 'Публикуйте с #synapsechallenge и добавьте в видео-портфолио SYNAPSE.', 'Post with #synapsechallenge and add it to your SYNAPSE video portfolio.')) + '</div><button type="button" class="key btn block" data-act="sc-chal">' + esc(L3('Men qabul qildim!', 'Принимаю вызов!', 'I accept!')) + '</button></div>' : '') +
+    '<div class="scn-pro"><div><b>' + esc(L3('O‘zingiz olishga vaqt yo‘qmi?', 'Нет времени снимать сами?', 'No time to shoot it yourself?')) + '</b><small>' + esc(L3('Bu senariyni professional ', 'Отдайте сценарий профи: ', 'Hand it to a pro ') + cat(x.need || 'Mobilograf') + L3('ga topshiring. Narx: ', '. Бюджет: ', '. Budget: ') + (x.budget || '')) + '</small></div><button type="button" class="key gold btn block" data-act="sc-pro" data-q="' + esc(x.title + ' — ' + (x.need || 'Mobilograf') + ' kerak') + '">' + esc(L3('Mos ijrochini topish', 'Найти исполнителя', 'Find a creator')) + '</button></div>' +
     '<div class="acts"><button type="button" class="key gold btn" style="flex:1" data-act="scen-copy">' + esc(t('sc_copy')) + '</button><button type="button" class="key btn" style="flex:1" data-act="scen-share">' + esc(t('sc_share')) + '</button></div></div>');
   scProg();
 }
@@ -3356,7 +3355,7 @@ function shootHtml() {
   return '<div class="sh-card"><div class="sh-top"><span>' + esc(['Kadr', 'Кадр', 'Shot'][LI]) + ' ' + (SHOOT.i + 1) + ' / ' + x.shots.length + '</span><button type="button" class="key btn sm" data-act="sh-x">✕</button></div>' +
     '<div class="sh-dots">' + x.shots.map((_, i) => '<i class="' + (i === SHOOT.i ? 'cur ' : '') + (o.s.includes(i) ? 'ok' : '') + '"></i>').join('') + '</div>' +
     '<div class="sh-t">' + esc(h.t) + '</div><div class="sh-w">' + esc(h.what) + '</div>' +
-    (h.cam ? '<div class="sh-m">🎥 ' + esc(h.cam) + '</div>' : '') + (h.text ? '<div class="sh-m">💬 ' + esc(h.text) + '</div>' : '') +
+    (h.cam ? '<div class="sh-m">' + esc(h.cam) + '</div>' : '') + (h.text ? '<div class="sh-m">' + esc(h.text) + '</div>' : '') +
     '<div class="sh-timer" id="shT">' + (SHOOT.end > Date.now() ? left : shotSec(h)) + ' s</div>' +
     '<div class="sh-row"><button type="button" class="key btn" data-act="sh-timer">' + (SHOOT.end > Date.now() ? '■' : '▶ ' + esc(['Taymer', 'Таймер', 'Timer'][LI])) + '</button>' +
     '<button type="button" class="key ' + (done ? '' : 'gold ') + 'btn" data-act="sh-done">' + (done ? '✓ ' + esc(['Olindi', 'Снято', 'Done'][LI]) : esc(['Olindi deb belgilash', 'Отметить снятым', 'Mark as shot'][LI])) + '</button></div>' +
@@ -3563,7 +3562,7 @@ function emoRow(cfg, key) {
       <div class="avb-tt">${esc(['Avataringizni yarating', 'Создайте аватар', 'Create your avatar'][LIx])}</div></div>
       <div class="avb-tabs">${TABS.map(([k, n]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-act="avb-tab" data-v="${k}">${esc(n[LIx])}</button>`).join('')}</div>
       <div class="avb-opts">${opts}</div>
-      <div class="avb-row"><button type="button" class="key btn" data-act="avb-rnd">🎲 ${esc(['Tasodifiy', 'Случайно', 'Random'][LIx])}</button>
+      <div class="avb-row"><button type="button" class="key btn" data-act="avb-rnd">${esc(['Tasodifiy', 'Случайно', 'Random'][LIx])}</button>
       <button type="button" class="key gold btn" data-act="avb-save">✓ ${esc(['Saqlash', 'Сохранить', 'Save'][LIx])}</button></div></div>`;
   }
   function render() { const o = document.getElementById('avb'); if (o) o.innerHTML = panel(); }
@@ -3718,7 +3717,7 @@ function renderChats() {
   const box = $('chatBox'); if (!box) return;
   const head = '<div class="ch-top"><div><div class="title" style="font-size:22px;margin:0">' + esc(L3('Gaplashing. Kelishing. Boshlang.', 'Обсудили. Договорились. Начали.', 'Talk. Agree. Start.')) + '</div><div class="desc" style="margin:2px 0 0">' + esc(L3('Yozishma va kelishuv shartlari shu yerda saqlanadi', 'Переписка и условия сделки хранятся здесь', 'Chats and deal terms live here')) + '</div></div></div>';
   const my = CH.my, sum = my && my.earned ? '<div class="ch-sum"><div><b>' + Number(my.active || 0) + '</b><span>' + esc(L3('faol kelishuv', 'активных сделок', 'active deals')) + '</span></div><div><b>' + esc(somX(my.earned || 0)) + '</b><span>' + esc(L3('ishlab topildi', 'заработано', 'earned')) + '</span></div></div>' : '';
-  const how = '<details class="ch-how"><summary>🔒 ' + esc(L3('Kelishuv qanday ishlaydi?', 'Как работает сделка?', 'How deals work')) + '</summary><ol>' +
+  const how = '<details class="ch-how"><summary>' + esc(L3('Kelishuv qanday ishlaydi?', 'Как работает сделка?', 'How deals work')) + '</summary><ol>' +
     [L3('Chatda «🤝 Kelishuv»ni bosing: ish, narx, muddat', 'Нажмите «🤝 Сделка» в чате: работа, цена, срок', 'Tap Deal'), L3('Ikkinchi tomon rozi bo‘lsa — ish boshlandi', 'Второй согласен — работа началась', 'Accepted'), L3('Tayyor ish shu yerda topshiriladi, buyurtmachi qabul qiladi yoki tuzatish so‘raydi', 'Готовая работа сдаётся здесь; заказчик принимает или просит правки', 'Deliver'), L3('Ikki tomon baho qo‘yadi. Muammo bo‘lsa — «Nizo», admin ko‘radi', 'Обе стороны ставят оценку. Проблема — «Спор», смотрит админ', 'Review'), L3('SYNAPSE pul olmaydi: to‘lovni o‘zaro kelishasiz. To‘liq summani oldindan bermang', 'SYNAPSE не берёт денег: об оплате договариваетесь сами. Не платите всё вперёд', 'We never hold money')].map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>';
   if (!S.initData) { box.innerHTML = head + '<div class="card"><div class="desc">' + esc(t('open_in_tg') || L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')) + '</div></div>' + how; return; }
   if (CH.list === null) { box.innerHTML = head + skeleton(3); return; }
@@ -3792,35 +3791,35 @@ function renderChatHead() {
 function renderMsgs() {
   const b = $('cvBody'), d = CH.d; if (!b || !d) return;
   let day = '';
-  const tip = '<div class="cv-tip">🔒 ' + esc(L3('Karta raqami yoki SMS-kod so‘rashsa — bu firibgar. SYNAPSE hech qachon so‘ramaydi. Kelishuvni shu yerda yozib qo‘ying.', 'Просят карту или SMS-код — это мошенник. SYNAPSE никогда не спрашивает. Фиксируйте сделку здесь.', '')) + '</div>';
+  const tip = '<div class="cv-tip">' + esc(L3('Karta raqami yoki SMS-kod so‘rashsa — bu firibgar. SYNAPSE hech qachon so‘ramaydi. Kelishuvni shu yerda yozib qo‘ying.', 'Просят карту или SMS-код — это мошенник. SYNAPSE никогда не спрашивает. Фиксируйте сделку здесь.', '')) + '</div>';
   b.innerHTML = tip + (d.messages.length ? d.messages.map(m => {
     const dd = new Date(m.at).toDateString(), sep = dd !== day ? '<div class="cv-day">' + esc(dayName(m.at)) + '</div>' : ''; day = dd;
     if (m.sys) return sep + '<div class="cv-sys">' + esc(m.text) + '</div>';
     if (m.kind === 'video' && m.media) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' pic vid"><video src="' + esc(m.media) + '" controls playsinline preload="metadata"></video><small>' + esc(hhmm(m.at)) + '</small></div>';
     if (m.gone) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' gone">' + (m.kind === 'video' ? '🎬' : '🎤') + ' ' + esc(L3('Eski fayl joy bo‘shatish uchun o‘chirilgan', 'Старый файл удалён для экономии места', 'Old file removed to free space')) + (m.dur ? ' · ' + esc(mmss(m.dur)) : '') + '<small>' + esc(hhmm(m.at)) + '</small></div>';
     if (m.kind === 'voice' && m.media) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' voice"><button type="button" class="vc-p" data-act="vplay" data-u="' + esc(m.media) + '" data-id="' + Number(m.id) + '" aria-label="play">▶</button><span class="vc-w" id="vw' + Number(m.id) + '">' + vbars(m.id) + '</span><span class="vc-d" id="vd' + Number(m.id) + '">' + esc(mmss(m.dur)) + '</span><small>' + esc(hhmm(m.at)) + '</small></div>';
-    if (m.img) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' pic"><img src="' + esc(m.img) + '&t=1" alt="" loading="lazy" data-act="img-full" data-u="' + esc(m.img) + '" onerror="this.outerHTML=\'<span class=img-gone>🖼 ' + esc(L3('Eski rasm o‘chirilgan', 'Старое фото удалено', 'Old photo removed')).replace(/'/g, '') + '</span>\'"><small>' + esc(hhmm(m.at)) + '</small></div>';
+    if (m.img) return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + ' pic"><img src="' + esc(m.img) + '&t=1" alt="" loading="lazy" data-act="img-full" data-u="' + esc(m.img) + '" onerror="this.outerHTML=\'<span class=img-gone>' + esc(L3('Eski rasm o‘chirilgan', 'Старое фото удалено', 'Old photo removed')).replace(/'/g, '') + '</span>\'"><small>' + esc(hhmm(m.at)) + '</small></div>';
     return sep + '<div class="cv-m ' + (m.me ? 'me' : '') + '"><div>' + esc(m.text) + '</div><small>' + esc(hhmm(m.at)) + (m.me ? (m.pending ? ' 🕓' : ' ✓') : '') + '</small></div>';
-  }).join('') : '<div class="empty" style="padding:30px 10px">👋 ' + esc(L3('Salom yozing va ishni muhokama qiling', 'Напишите привет и обсудите задачу', 'Say hi and discuss the job')) + '</div>');
+  }).join('') : '<div class="empty" style="padding:30px 10px">' + esc(L3('Salom yozing va ishni muhokama qiling', 'Напишите привет и обсудите задачу', 'Say hi and discuss the job')) + '</div>');
 }
 const dfRead = () => { const f = CH.form; if (!f) return; f.title = ($('dfT') || {}).value ?? f.title; f.details = ($('dfD') || {}).value ?? f.details; f.price = ($('dfP') || {}).value ?? f.price; f.deadline = ($('dfDl') || {}).value ?? f.deadline; };
 function rateSheet(id) {
   CH.rate = { id, stars: 0 };
   const stars = () => '<div class="rate-st" id="rateSt">' + [1, 2, 3, 4, 5].map(n => '<button type="button" class="' + (n <= CH.rate.stars ? 'on' : '') + '" data-act="rate-star" data-v="' + n + '">★</button>').join('') + '</div>';
   CH.rateStars = stars;
-  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">⭐ ' + esc(L3('Baho qo‘ying', 'Поставьте оценку', 'Leave a rating')) + '</div><div class="card" style="text-align:center">' + stars() + '<textarea id="rateT" maxlength="500" placeholder="' + esc(L3('Qisqa sharh: nima yoqdi, nimani yaxshilash mumkin', 'Короткий отзыв', 'A short review')) + '"></textarea><button type="button" class="key gold btn block" data-act="rate-send">' + esc(L3('Yuborish', 'Отправить', 'Submit')) + '</button></div>');
+  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(L3('Baho qo‘ying', 'Поставьте оценку', 'Leave a rating')) + '</div><div class="card" style="text-align:center">' + stars() + '<textarea id="rateT" maxlength="500" placeholder="' + esc(L3('Qisqa sharh: nima yoqdi, nimani yaxshilash mumkin', 'Короткий отзыв', 'A short review')) + '"></textarea><button type="button" class="key gold btn block" data-act="rate-send">' + esc(L3('Yuborish', 'Отправить', 'Submit')) + '</button></div>');
 }
 function reportSheet(target) {
   CH.rep = { target, reason: '' };
   const R = [['fraud', L3('Firibgarlik', 'Мошенничество', 'Fraud')], ['spam', L3('Spam', 'Спам', 'Spam')], ['rude', L3('Haqorat', 'Оскорбления', 'Abuse')], ['fake', L3('Soxta profil', 'Фейк', 'Fake profile')], ['other', L3('Boshqa', 'Другое', 'Other')]];
-  CH.repHtml = () => '<div class="title" style="font-size:21px;margin:2px 2px 10px">🚩 ' + esc(L3('Shikoyat', 'Жалоба', 'Report')) + '</div><div class="card"><div class="wrap">' + R.map(([k, n]) => '<button type="button" class="key ' + (CH.rep.reason === k ? 'on' : '') + '" data-act="rep-r" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div><textarea id="repT" maxlength="500" placeholder="' + esc(L3('Nima bo‘ldi?', 'Что случилось?', 'What happened?')) + '"></textarea><button type="button" class="key gold btn block" data-act="rep-send">' + esc(L3('Yuborish', 'Отправить', 'Send')) + '</button></div>';
+  CH.repHtml = () => '<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(L3('Shikoyat', 'Жалоба', 'Report')) + '</div><div class="card"><div class="wrap">' + R.map(([k, n]) => '<button type="button" class="key ' + (CH.rep.reason === k ? 'on' : '') + '" data-act="rep-r" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div><textarea id="repT" maxlength="500" placeholder="' + esc(L3('Nima bo‘ldi?', 'Что случилось?', 'What happened?')) + '"></textarea><button type="button" class="key gold btn block" data-act="rep-send">' + esc(L3('Yuborish', 'Отправить', 'Send')) + '</button></div>';
   openSheet(CH.repHtml());
 }
 async function loadReviews(id) {
   const box = $('pvRev'); if (!box) return;
   try {
     const d = await api('/api/posts?reviews=' + Number(id));
-    box.innerHTML = d.items.length ? '<div class="sec-title">⭐ ' + esc(L3('Sharhlar', 'Отзывы', 'Reviews')) + ' (' + d.items.length + ')</div>' + d.items.map(r => '<div class="card rv"><div class="rv-h"><b>' + esc(r.author_name || '') + '</b><span class="rt">' + '★'.repeat(r.stars) + '<i>' + '★'.repeat(5 - r.stars) + '</i></span></div>' + (r.text ? '<div class="desc" style="margin:4px 0 0">' + esc(r.text) + '</div>' : '') + '<small>' + esc(r.role === 'client' ? L3('Mijoz', 'Клиент', 'Client') : L3('Ijrochi', 'Исполнитель', 'Creator')) + ' · ' + esc(dshort(r.created_at)) + '</small></div>').join('') : '';
+    box.innerHTML = d.items.length ? '<div class="sec-title">' + esc(L3('Sharhlar', 'Отзывы', 'Reviews')) + ' (' + d.items.length + ')</div>' + d.items.map(r => '<div class="card rv"><div class="rv-h"><b>' + esc(r.author_name || '') + '</b><span class="rt">' + '★'.repeat(r.stars) + '<i>' + '★'.repeat(5 - r.stars) + '</i></span></div>' + (r.text ? '<div class="desc" style="margin:4px 0 0">' + esc(r.text) + '</div>' : '') + '<small>' + esc(r.role === 'client' ? L3('Mijoz', 'Клиент', 'Client') : L3('Ijrochi', 'Исполнитель', 'Creator')) + ' · ' + esc(dshort(r.created_at)) + '</small></div>').join('') : '';
   } catch (e) { box.innerHTML = ''; }
 }
 
@@ -3846,10 +3845,10 @@ Object.assign(A, {
   'chat-more': () => {
     const d = CH.d; if (!d) return;
     openSheet('<div class="title" style="font-size:20px;margin:2px 2px 12px">' + esc(d.chat.name || '') + '</div><div class="card menu">' +
-      '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(d.chat.with) + '">👤 ' + esc(L3('Profilni ko‘rish', 'Профиль', 'View profile')) + '</button>' +
-      '<button type="button" class="key btn block" data-act="deal-new">🤝 ' + esc(L3('Yangi kelishuv', 'Новая сделка', 'New deal')) + '</button>' +
-      (d.chat.blocked ? (d.chat.blockedByMe ? '<button type="button" class="key btn block" data-act="chat-unblock">✅ ' + esc(L3('Blokdan chiqarish', 'Разблокировать', 'Unblock')) + '</button>' : '') : '<button type="button" class="key btn block" data-act="chat-block">🚫 ' + esc(L3('Bloklash', 'Заблокировать', 'Block')) + '</button>') +
-      '<button type="button" class="key btn block danger" data-act="report-user" data-id="' + Number(d.chat.with) + '">🚩 ' + esc(L3('Shikoyat qilish', 'Пожаловаться', 'Report')) + '</button></div>');
+      '<button type="button" class="key btn block" data-act="open-profile" data-id="' + Number(d.chat.with) + '">' + esc(L3('Profilni ko‘rish', 'Профиль', 'View profile')) + '</button>' +
+      '<button type="button" class="key btn block" data-act="deal-new">' + esc(L3('Yangi kelishuv', 'Новая сделка', 'New deal')) + '</button>' +
+      (d.chat.blocked ? (d.chat.blockedByMe ? '<button type="button" class="key btn block" data-act="chat-unblock">✅ ' + esc(L3('Blokdan chiqarish', 'Разблокировать', 'Unblock')) + '</button>' : '') : '<button type="button" class="key btn block" data-act="chat-block">' + esc(L3('Bloklash', 'Заблокировать', 'Block')) + '</button>') +
+      '<button type="button" class="key btn block danger" data-act="report-user" data-id="' + Number(d.chat.with) + '">' + esc(L3('Shikoyat qilish', 'Пожаловаться', 'Report')) + '</button></div>');
   },
   'chat-block': async () => { try { await api('/api/posts?chatblock=' + CH.cur, 'POST', { on: true }); closeSheet(); toast(L3('Bloklandi', 'Заблокировано', 'Blocked')); CH.lastId = 0; CH.d = null; pollChat(true); } catch (e) { toast(errMsg(e.message)); } },
   'chat-unblock': async () => { try { await api('/api/posts?chatblock=' + CH.cur, 'POST', { on: false }); closeSheet(); CH.lastId = 0; CH.d = null; pollChat(true); } catch (e) { toast(errMsg(e.message)); } },
@@ -3884,7 +3883,7 @@ function pkForm() {
   const d = S.draft, L = d.packages || (d.packages = []);
   const T = TIER(), names = ['basic', 'standard', 'premium'];
   const inp = (i, k, ph, v, num, w) => '<input data-pk="' + i + ':' + k + '" ' + (num ? 'inputmode="numeric" ' : '') + 'placeholder="' + esc(ph) + '" value="' + esc(v == null || v === 0 ? '' : v) + '"' + (w ? ' style="' + w + '"' : '') + '>';
-  return '<label class="f">📦 ' + esc(L3('Paket narxlar — mijoz bir bosishda buyurtma beradi', 'Пакеты — клиент заказывает в один клик', 'Packages — one-tap ordering')) + '</label>' +
+  return '<label class="f">' + esc(L3('Paket narxlar — mijoz bir bosishda buyurtma beradi', 'Пакеты — клиент заказывает в один клик', 'Packages — one-tap ordering')) + '</label>' +
     '<div class="hint" style="margin-top:-2px">' + esc(L3('Aniq narx va muddat — ishonch va ko‘proq buyurtma', 'Чёткая цена и срок — больше заказов', 'Clear price & time = more orders')) + '</div>' +
     L.map((x, i) => '<div class="pk-ed"><div class="pk-ed-h"><b>' + esc(T[names[i]]) + '</b><button type="button" class="key btn sm" data-act="pk-del" data-i="' + i + '">✕</button></div>' +
       inp(i, 't', L3('Nomi: masalan, 3 ta Reels', 'Название: напр. 3 Reels', 'Title: e.g. 3 Reels'), x.t) +
@@ -3894,7 +3893,7 @@ function pkForm() {
 }
 function vdForm() {
   const L = S.draft.videos || (S.draft.videos = []);
-  return '<label class="f">🎬 ' + esc(L3('Video portfolio — Reels, TikTok, YouTube havolalari', 'Видео-портфолио — ссылки Reels, TikTok, YouTube', 'Video portfolio — Reels/TikTok/YouTube links')) + '</label>' +
+  return '<label class="f">' + esc(L3('Video portfolio — Reels, TikTok, YouTube havolalari', 'Видео-портфолио — ссылки Reels, TikTok, YouTube', 'Video portfolio — Reels/TikTok/YouTube links')) + '</label>' +
     L.map((x, i) => '<div class="mk-ed-t vd-ed"><input data-vd="' + i + ':u" inputmode="url" placeholder="https://instagram.com/reel/…" value="' + esc(x.u || '') + '"><input data-vd="' + i + ':t" placeholder="' + esc(L3('Nomi', 'Название', 'Title')) + '" value="' + esc(x.t || '') + '" style="max-width:34%"><button type="button" class="key btn sm" data-act="vd-del" data-i="' + i + '">✕</button></div>').join('') +
     (L.length < 8 ? '<button type="button" class="key btn block" data-act="vd-add">+ ' + esc(L3('Video havola qo‘shish', 'Добавить видео', 'Add video link')) + '</button>' : '');
 }
@@ -3912,7 +3911,7 @@ document.addEventListener('input', e => {
 function pkView(p, mine) {
   const L = Array.isArray(p.packages) ? p.packages : []; if (!L.length) return '';
   const T = TIER();
-  return '<div class="sec-title">📦 ' + esc(L3('Paketlar', 'Пакеты', 'Packages')) + '</div><div class="pk-row">' + L.map((x, i) =>
+  return '<div class="sec-title">' + esc(L3('Paketlar', 'Пакеты', 'Packages')) + '</div><div class="pk-row">' + L.map((x, i) =>
     '<div class="pk ' + esc(x.n) + '"><div class="pk-n">' + esc(T[x.n] || '') + '</div><div class="pk-t">' + esc(x.t) + '</div><div class="pk-p">' + esc(somX(x.p)) + '</div>' +
     '<div class="pk-m">⏱ ' + Number(x.d) + ' ' + esc(L3('kun', 'дн.', 'days')) + ' · 🔁 ' + Number(x.r) + ' ' + esc(L3('tuzatish', 'правки', 'rev.')) + '</div>' + (x.inc ? '<div class="pk-i">' + esc(x.inc) + '</div>' : '') +
     (mine ? '' : '<button type="button" class="key gold btn block" data-act="pk-order" data-u="' + Number(p.user_id) + '" data-i="' + i + '">' + esc(L3('Buyurtma berish', 'Заказать', 'Order')) + '</button>') + '</div>').join('') + '</div>' +
@@ -3920,7 +3919,7 @@ function pkView(p, mine) {
 }
 function vdView(p) {
   const L = Array.isArray(p.videos) ? p.videos : []; if (!L.length) return '';
-  return '<div class="sec-title">🎬 ' + esc(L3('Video ishlar', 'Видео работы', 'Video work')) + '</div><div class="vd-row">' + L.map(x => '<button type="button" class="vd" data-act="open-url" data-u="' + esc(x.u) + '"><span>' + vidIcon(x.u) + '</span><b>' + esc(x.t || (() => { try { return new URL(x.u).hostname.replace('www.', ''); } catch (e) { return 'Video'; } })()) + '</b><small>' + esc(L3('Ochish', 'Открыть', 'Open')) + ' ↗</small></button>').join('') + '</div>';
+  return '<div class="sec-title">' + esc(L3('Video ishlar', 'Видео работы', 'Video work')) + '</div><div class="vd-row">' + L.map(x => '<button type="button" class="vd" data-act="open-url" data-u="' + esc(x.u) + '"><span>' + vidIcon(x.u) + '</span><b>' + esc(x.t || (() => { try { return new URL(x.u).hostname.replace('www.', ''); } catch (e) { return 'Video'; } })()) + '</b><small>' + esc(L3('Ochish', 'Открыть', 'Open')) + ' ↗</small></button>').join('') + '</div>';
 }
 function statusLine(p) {
   const b = BUSY()[p.busy || ''], parts = [];
@@ -3932,10 +3931,10 @@ function statusLine(p) {
 
 // --- Aqlli tanlash ---
 function matchSheet() {
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">✨ ' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Nima kerakligini oddiy so‘z bilan yozing — mos ijrochilarni reyting, narx, bandlik va shahar bo‘yicha tanlab beramiz.', 'Опишите задачу — подберём исполнителей по рейтингу, цене и городу.', 'Describe the job — we’ll pick creators by rating, price, availability and city.')) + '</div>' +
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Nima kerakligini oddiy so‘z bilan yozing — mos ijrochilarni reyting, narx, bandlik va shahar bo‘yicha tanlab beramiz.', 'Опишите задачу — подберём исполнителей по рейтингу, цене и городу.', 'Describe the job — we’ll pick creators by rating, price, availability and city.')) + '</div>' +
     '<div class="card"><textarea id="mtT" maxlength="600" placeholder="' + esc(L3('Masalan: Kofe shop uchun 3 ta Reels, Toshkent, budjet 700 ming', 'Например: 3 Reels для кофейни, Ташкент, бюджет 700 тыс.', 'e.g. 3 Reels for a coffee shop, Tashkent, budget 700k')) + '">' + esc(S.mt || '') + '</textarea>' +
     '<div class="wrap mt-ex">' + [L3('Restoran uchun mobilograf', 'Мобилограф для ресторана', 'Mobilographer for a restaurant'), L3('Logo va brend-buk', 'Логотип и брендбук', 'Logo & brand book'), L3('Instagram SMM, oyiga', 'SMM Instagram, в месяц', 'Monthly Instagram SMM'), L3('Kiyim brendiga model', 'Модель для бренда одежды', 'Model for a clothing brand')].map(x => '<button type="button" class="key" data-act="mt-ex" data-v="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
-    '<button type="button" class="key gold btn block" data-act="mt-go">✨ ' + esc(L3('Mos ijrochilarni topish', 'Найти исполнителей', 'Find matches')) + '</button></div><div id="mtR"></div>');
+    '<button type="button" class="key gold btn block" data-act="mt-go">' + esc(L3('Mos ijrochilarni topish', 'Найти исполнителей', 'Find matches')) + '</button></div><div id="mtR"></div>');
 }
 async function matchRun() {
   const v = (($('mtT') || {}).value || '').trim(); S.mt = v;
@@ -3944,21 +3943,21 @@ async function matchRun() {
   box.innerHTML = '<div class="mt-load"><i></i><i></i><i></i></div>';
   try {
     const d = await api('/api/posts?match=' + encodeURIComponent(v));
-    box.innerHTML = (d.understood && d.understood.length ? '<div class="hint">🧠 ' + esc(L3('Tushundim: ', 'Понял: ', 'Understood: ') + d.understood.map(cat).join(', ')) + '</div>' : '') +
+    box.innerHTML = (d.understood && d.understood.length ? '<div class="hint">' + esc(L3('Tushundim: ', 'Понял: ', 'Understood: ') + d.understood.map(cat).join(', ')) + '</div>' : '') +
       (d.items.length ? d.items.map(x => '<div class="card mt-c"><div class="p-head">' + avatar(x) + '<div style="flex:1;min-width:0"><div class="p-name">' + esc(x.name) + (x.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="sub">' + esc((x.specialties || []).map(cat).join(' · ')) + '</div>' + (x.rating || x.done ? '<div class="trust sm">' + trustLine(x) + '</div>' : '') + '</div><div class="mt-sc"><b>' + Number(x.score) + '%</b><small>' + esc(L3('mos', 'совпад.', 'match')) + '</small></div></div>' +
-        '<div class="wrap mt-why">' + x.why.map(w => '<span>' + esc(cat(w)) + '</span>').join('') + (x.from ? '<span>💰 ' + esc(somX(x.from)) + L3(' dan', ' от', '+') + '</span>' : '') + '</div>' +
-        '<div class="pv-sec"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(x.id) + '">👤 ' + esc(L3('Profil', 'Профиль', 'Profile')) + '</button><button type="button" class="key btn sm gold" data-act="chat-user" data-id="' + Number(x.id) + '">💬 ' + esc(L3('Yozish', 'Написать', 'Message')) + '</button></div></div>').join('')
+        '<div class="wrap mt-why">' + x.why.map(w => '<span>' + esc(cat(w)) + '</span>').join('') + (x.from ? '<span>' + esc(somX(x.from)) + L3(' dan', ' от', '+') + '</span>' : '') + '</div>' +
+        '<div class="pv-sec"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(x.id) + '">' + esc(L3('Profil', 'Профиль', 'Profile')) + '</button><button type="button" class="key btn sm gold" data-act="chat-user" data-id="' + Number(x.id) + '">' + esc(L3('Yozish', 'Написать', 'Message')) + '</button></div></div>').join('')
         : '<div class="card"><div class="desc">' + esc(L3('Hozircha mos ijrochi topilmadi. E’lon joylang — mos mutaxassislarga botdan xabar boradi.', 'Пока нет подходящих. Разместите объявление — исполнители получат уведомление.', 'No matches yet. Post a job — matching creators get notified.')) + '</div><button type="button" class="key gold btn block" data-act="tab" data-v="post">' + esc(L3('E’lon joylash', 'Разместить', 'Post a job')) + '</button></div>');
   } catch (e) { box.innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
 }
 
 // --- Saqlangan qidiruv (xabarnomalar) ---
 async function alertsSheet(add) {
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">🔔 ' + esc(L3('Ish xabarnomalari', 'Уведомления о работе', 'Job alerts')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Mos e’lon chiqishi bilan bot sizga yozadi. Ko‘pi bilan 5 ta.', 'Бот напишет, как только появится подходящее объявление. До 5 шт.', 'The bot messages you when a matching post appears. Up to 5.')) + '</div>' +
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Ish xabarnomalari', 'Уведомления о работе', 'Job alerts')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Mos e’lon chiqishi bilan bot sizga yozadi. Ko‘pi bilan 5 ta.', 'Бот напишет, как только появится подходящее объявление. До 5 шт.', 'The bot messages you when a matching post appears. Up to 5.')) + '</div>' +
     '<div class="card"><label class="f">' + esc(L3('Yo‘nalish', 'Направление', 'Category')) + '</label><select id="alC"><option value="">' + esc(t('all_dirs')) + '</option>' + (S.catOpts || '') + '</select>' +
     '<label class="f">' + esc(L3('Kimdan', 'От кого', 'From')) + '</label><div class="seg">' + [['Brend', L3('Brend ish beradi', 'Бренд ищет', 'Brands hiring')], ['Ijrochi', L3('Ijrochi xizmati', 'Услуги', 'Services')]].map(([k, n]) => '<button type="button" class="key ' + ((S.alRole || 'Brend') === k ? 'on' : '') + '" data-act="al-role" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
     '<div class="row2"><input id="alCity" placeholder="' + esc(L3('Shahar (ixtiyoriy)', 'Город', 'City')) + '" maxlength="40"><input id="alQ" placeholder="' + esc(L3('Kalit so‘z', 'Ключевое слово', 'Keyword')) + '" maxlength="60"></div>' +
-    '<button type="button" class="key gold btn block" data-act="al-save">🔔 ' + esc(L3('Xabarnoma yoqish', 'Включить уведомление', 'Turn on alert')) + '</button></div><div id="alList"><div class="sk ph"></div></div>');
+    '<button type="button" class="key gold btn block" data-act="al-save">' + esc(L3('Xabarnoma yoqish', 'Включить уведомление', 'Turn on alert')) + '</button></div><div id="alList"><div class="sk ph"></div></div>');
   if (add) { const f = S.feed; if ($('alC')) $('alC').value = f.cat || ''; if ($('alCity')) $('alCity').value = f.city || ''; if ($('alQ')) $('alQ').value = f.q || ''; if (f.type === 'offer') S.alRole = 'Ijrochi'; }
   alertsLoad();
 }
@@ -3972,13 +3971,13 @@ async function alertsLoad() {
 
 // --- Taklif qilish ---
 async function referSheet() {
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">🎁 ' + esc(L3('Do‘stingizni taklif qiling', 'Пригласите друга', 'Invite a friend')) + '</div><div id="refBox"><div class="sk ph"></div></div>');
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Do‘stingizni taklif qiling', 'Пригласите друга', 'Invite a friend')) + '</div><div id="refBox"><div class="sk ph"></div></div>');
   try {
     const d = await api('/api/posts?refme=1'); S.refLink = d.link;
     $('refBox').innerHTML = '<div class="card ref-c"><div class="ref-big">🚀 +' + Number(d.days) + ' ' + esc(L3('kun', 'дня', 'days')) + '</div><div class="desc" style="text-align:center">' + esc(L3('Har bir do‘stingiz profil yaratsa, profilingiz ro‘yxatda eng tepada turadi.', 'За каждого друга с профилем ваш профиль поднимается в топ.', 'Each friend who creates a profile boosts you to the top.')) + '</div>' +
       '<div class="ref-st"><div><b>' + Number(d.invited) + '</b><span>' + esc(L3('taklif qilindi', 'приглашено', 'invited')) + '</span></div><div><b>' + Number(d.joined) + '</b><span>' + esc(L3('profil yaratdi', 'создали профиль', 'joined')) + '</span></div></div>' +
-      (d.boost ? '<div class="hint" style="text-align:center">🚀 ' + esc(L3('Tepada: ', 'В топе до: ', 'Boosted until: ') + new Date(d.boost).toLocaleDateString()) + '</div>' : '') +
-      '<div class="ref-link">' + esc(d.link) + '</div><div class="pv-sec"><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(d.link) + '">' + esc(L3('Nusxa olish', 'Копировать', 'Copy')) + '</button><button type="button" class="key btn sm gold" data-act="ref-share">✈️ ' + esc(L3('Ulashish', 'Поделиться', 'Share')) + '</button></div></div>';
+      (d.boost ? '<div class="hint" style="text-align:center">' + esc(L3('Tepada: ', 'В топе до: ', 'Boosted until: ') + new Date(d.boost).toLocaleDateString()) + '</div>' : '') +
+      '<div class="ref-link">' + esc(d.link) + '</div><div class="pv-sec"><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(d.link) + '">' + esc(L3('Nusxa olish', 'Копировать', 'Copy')) + '</button><button type="button" class="key btn sm gold" data-act="ref-share">' + esc(L3('Ulashish', 'Поделиться', 'Share')) + '</button></div></div>';
   } catch (e) { $('refBox').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
 }
 
@@ -3987,10 +3986,10 @@ async function loadTop() {
   try { const d = await api('/api/posts?topweek=1'); S.top = d.items || []; } catch (e) { S.top = S.top || []; }
   if (S.tab === 'feed' && !document.body.classList.contains('sheet-on')) renderHome();
 }
-const topBlock = () => (S.top && S.top.length >= 5) ? '<div class="sec-title">🏆 ' + esc(L3('Haftaning eng yaxshilari', 'Лучшие недели', 'Top creators')) + '</div><div class="hs">' + S.top.map((p, i) => '<button type="button" class="mp top-p" data-act="open-profile" data-id="' + Number(p.id) + '"><span class="tp-n">' + (i + 1) + '</span>' + avatar(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="s">' + (p.rating ? '★ ' + Number(p.rating).toFixed(1) + ' · ' : '') + '✓ ' + Number(p.done) + '</div></button>').join('') + '</div>' : '';
+const topBlock = () => (S.top && S.top.length >= 5) ? '<div class="sec-title">' + esc(L3('Haftaning eng yaxshilari', 'Лучшие недели', 'Top creators')) + '</div><div class="hs">' + S.top.map((p, i) => '<button type="button" class="mp top-p" data-act="open-profile" data-id="' + Number(p.id) + '"><span class="tp-n">' + (i + 1) + '</span>' + avatar(p) + '<div class="n">' + esc(p.name) + (p.verified ? ' <span class="ver">✔</span>' : '') + '</div><div class="s">' + (p.rating ? '★ ' + Number(p.rating).toFixed(1) + ' · ' : '') + '✓ ' + Number(p.done) + '</div></button>').join('') + '</div>' : '';
 const igBanner = () => S.meta && S.meta.instagram ? '<button type="button" class="ig-ban" data-act="soc" data-k="ig" data-v="' + esc(S.meta.instagram) + '"><span class="soc-i">' + SOC_IC.ig + '</span><div><b>' + esc(L3('Instagram’da kuzating', 'Мы в Instagram', 'Follow us on Instagram')) + '</b><small>@' + esc(S.meta.instagram) + ' · ' + esc(L3('har kuni yangi video', 'новое видео каждый день', 'a new video daily')) + '</small></div><i>↗</i></button>' : '';
 const matchCta = () => '<div id="igBan"></div><button type="button" class="scen-ban" data-act="tab" data-v="scen"><span>🎬</span><div><b>' + esc(L3('10 ta sinematik senariy — bepul', '10 кинематографичных сценариев — бесплатно', '10 cinematic scripts — free')) + '</b><small>' + esc(L3('telefonda kinodek kadr oling', 'снимайте как в кино на телефон', 'shoot cinematic on your phone')) + '</small></div><i>→</i></button><button type="button" class="how-l" data-act="how">❓ ' + esc(L3('SYNAPSE qanday ishlaydi? — 30 soniyada', 'Как работает SYNAPSE? — за 30 секунд', 'How SYNAPSE works — 30 seconds')) + '</button>';
-const matchBtn = () => '<button type="button" class="mt-cta" data-act="match"><span>✨</span><div><b>' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</b><small>' + esc(L3('Nima kerakligini yozing — mos ijrochini topamiz', 'Опишите задачу — подберём исполнителя', 'Describe the job — we’ll find the creator')) + '</small></div><i>→</i></button>';
+const matchBtn = () => '<button type="button" class="mt-cta" data-act="match"><span>' + icon('ai') + '</span><div><b>' + esc(L3('Aqlli tanlash', 'Умный подбор', 'Smart match')) + '</b><small>' + esc(L3('Nima kerakligini yozing — mos ijrochini topamiz', 'Опишите задачу — подберём исполнителя', 'Describe the job — we’ll find the creator')) + '</small></div><i>→</i></button>';
 
 // --- Admin paneli ---
 async function adminSheet(tab) {
@@ -4000,7 +3999,7 @@ async function adminSheet(tab) {
     const s = await api('/api/posts?adm=stats');
     const g = [['👥', s.users, 'bot'], ['🪪', s.profiles, L3('profil', 'профили', 'profiles')], ['🆕', s.newProf7, L3('7 kunda', 'за 7 дн.', '7 days')], ['📣', s.posts, L3('e’lon', 'объявл.', 'posts')], ['💬', s.chats, 'chat'], ['✉️', s.msgs24, L3('24 soat xabar', 'сообщ. 24ч', 'msgs 24h')], ['🤝', s.total, L3('kelishuv', 'сделок', 'deals')], ['🚩', s.reports, L3('yangi shikoyat', 'жалоб', 'reports')]];
     $('admSt').innerHTML = '<div class="adm-g">' + g.map(([i, v, n]) => '<div><b>' + i + ' ' + (v == null ? '—' : Number(v)) + '</b><span>' + esc(n) + '</span></div>').join('') + '</div>';
-    $('admSt').insertAdjacentHTML('beforeend', '<div id="admFun"></div><button type="button" class="key btn block" data-act="adm-arch">🗄 ' + esc(L3('Arxiv chatini sinash', 'Проверить архив', 'Test archive chat')) + '</button><button type="button" class="key btn block" data-act="adm-backup">💾 ' + esc(L3('Zaxira nusxa olish (Telegramga)', 'Сделать бэкап (в Telegram)', 'Backup to Telegram')) + '</button>');
+    $('admSt').insertAdjacentHTML('beforeend', '<div id="admFun"></div><button type="button" class="key btn block" data-act="adm-arch">' + esc(L3('Arxiv chatini sinash', 'Проверить архив', 'Test archive chat')) + '</button><button type="button" class="key btn block" data-act="adm-backup">' + esc(L3('Zaxira nusxa olish (Telegramga)', 'Сделать бэкап (в Telegram)', 'Backup to Telegram')) + '</button>');
     admFunnel();
     const T = [['newprof', '🆕 ' + L3('Yangi profillar', 'Новые профили', 'New profiles'), null], s.deals.paying && ['paying', '💳 ' + L3('To‘lov', 'Оплата', 'Payment'), s.deals.paying], ['dispute', '⚖️ ' + L3('Nizo', 'Спор', 'Dispute'), s.deals.dispute], s.payout && ['payout', '💸 ' + L3('To‘lash kerak', 'К выплате', 'Payout'), s.payout], ['all', '📋 ' + L3('Hammasi', 'Все', 'All'), s.total], ['reports', '🚩 ' + L3('Shikoyat', 'Жалобы', 'Reports'), s.reports]].filter(Boolean);
     $('admTabs').innerHTML = T.map(([k, n, c]) => '<button type="button" class="key ' + (S.admTab === k ? 'on' : '') + '" data-act="adm-tab" data-v="' + k + '">' + esc(n) + (c ? ' · ' + Number(c) : '') + '</button>').join('');
@@ -4014,21 +4013,21 @@ async function admList() {
   try {
     if (S.admTab === 'newprof') {
       const d = await api('/api/posts?adm=newprof');
-      box.innerHTML = d.items.length ? d.items.map(p => '<div class="card adm-c"><div class="dl-h"><b>' + esc(p.name) + (p.username ? ' · @' + esc(p.username) : '') + '</b><span class="dl-st">' + esc(dshort(p.created_at)) + '</span></div><div class="dl-meta">' + esc((p.specialties || []).map(cat).join(', ')) + (p.city ? ' · ' + esc(p.city) : '') + '</div><div class="dl-d">' + esc(p.bio || '') + '</div><div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(p.user_id) + '">👤</button><button type="button" class="key gold btn sm" data-act="adm-ap" data-id="' + Number(p.user_id) + '">✅ ' + esc(L3('Tasdiqlash', 'Одобрить', 'Approve')) + '</button><button type="button" class="key btn sm danger" data-act="adm-ap" data-hide="1" data-id="' + Number(p.user_id) + '">🙈 ' + esc(L3('Yashirish', 'Скрыть', 'Hide')) + '</button></div></div>').join('') : '<div class="empty">✨ ' + esc(L3('Hamma profil tekshirilgan', 'Все проверены', 'All reviewed')) + '</div>';
+      box.innerHTML = d.items.length ? d.items.map(p => '<div class="card adm-c"><div class="dl-h"><b>' + esc(p.name) + (p.username ? ' · @' + esc(p.username) : '') + '</b><span class="dl-st">' + esc(dshort(p.created_at)) + '</span></div><div class="dl-meta">' + esc((p.specialties || []).map(cat).join(', ')) + (p.city ? ' · ' + esc(p.city) : '') + '</div><div class="dl-d">' + esc(p.bio || '') + '</div><div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(p.user_id) + '">👤</button><button type="button" class="key gold btn sm" data-act="adm-ap" data-id="' + Number(p.user_id) + '">✅ ' + esc(L3('Tasdiqlash', 'Одобрить', 'Approve')) + '</button><button type="button" class="key btn sm danger" data-act="adm-ap" data-hide="1" data-id="' + Number(p.user_id) + '">' + esc(L3('Yashirish', 'Скрыть', 'Hide')) + '</button></div></div>').join('') : '<div class="empty">' + esc(L3('Hamma profil tekshirilgan', 'Все проверены', 'All reviewed')) + '</div>';
       return;
     }
     if (S.admTab === 'reports') {
       const d = await api('/api/posts?adm=reports');
-      box.innerHTML = d.items.length ? d.items.map(r => '<div class="card adm-c ' + (r.status === 'done' ? 'dim' : '') + '"><div class="dl-h"><b>🚩 ' + esc({ fraud: L3('Firibgarlik', 'Мошенничество', 'Fraud'), spam: 'Spam', rude: L3('Haqorat', 'Оскорбления', 'Abuse'), fake: L3('Soxta profil', 'Фейк', 'Fake'), other: L3('Boshqa', 'Другое', 'Other') }[r.reason] || r.reason) + '</b><span class="dl-st">' + esc(dshort(r.created_at)) + '</span></div>' + (r.text ? '<div class="dl-d">' + esc(r.text) + '</div>' : '') +
-        '<div class="dl-meta">' + esc(L3('Kimga', 'На кого', 'Target')) + ': ' + Number(r.target) + ' · ' + esc(L3('Kimdan', 'От', 'From')) + ': ' + Number(r.author) + '</div><div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(r.target) + '">👤</button>' + (r.status === 'done' ? '' : '<button type="button" class="key btn sm" data-act="adm-rep" data-id="' + Number(r.id) + '" data-t="' + Number(r.target) + '">✅ ' + esc(L3('Yopish', 'Закрыть', 'Close')) + '</button><button type="button" class="key btn sm danger" data-act="adm-rep" data-hide="1" data-id="' + Number(r.id) + '" data-t="' + Number(r.target) + '">🙈 ' + esc(L3('Yashirish', 'Скрыть', 'Hide')) + '</button>') + '</div></div>').join('') : '<div class="empty">✨ ' + esc(L3('Shikoyat yo‘q', 'Жалоб нет', 'No reports')) + '</div>';
+      box.innerHTML = d.items.length ? d.items.map(r => '<div class="card adm-c ' + (r.status === 'done' ? 'dim' : '') + '"><div class="dl-h"><b>' + esc({ fraud: L3('Firibgarlik', 'Мошенничество', 'Fraud'), spam: 'Spam', rude: L3('Haqorat', 'Оскорбления', 'Abuse'), fake: L3('Soxta profil', 'Фейк', 'Fake'), other: L3('Boshqa', 'Другое', 'Other') }[r.reason] || r.reason) + '</b><span class="dl-st">' + esc(dshort(r.created_at)) + '</span></div>' + (r.text ? '<div class="dl-d">' + esc(r.text) + '</div>' : '') +
+        '<div class="dl-meta">' + esc(L3('Kimga', 'На кого', 'Target')) + ': ' + Number(r.target) + ' · ' + esc(L3('Kimdan', 'От', 'From')) + ': ' + Number(r.author) + '</div><div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(r.target) + '">👤</button>' + (r.status === 'done' ? '' : '<button type="button" class="key btn sm" data-act="adm-rep" data-id="' + Number(r.id) + '" data-t="' + Number(r.target) + '">✅ ' + esc(L3('Yopish', 'Закрыть', 'Close')) + '</button><button type="button" class="key btn sm danger" data-act="adm-rep" data-hide="1" data-id="' + Number(r.id) + '" data-t="' + Number(r.target) + '">' + esc(L3('Yashirish', 'Скрыть', 'Hide')) + '</button>') + '</div></div>').join('') : '<div class="empty">' + esc(L3('Shikoyat yo‘q', 'Жалоб нет', 'No reports')) + '</div>';
       return;
     }
     const d = await api('/api/posts?adm=deals&st=' + encodeURIComponent(S.admTab));
     const who = u => esc(u.name || ('ID ' + u.id)) + (u.username ? ' <a data-act="tg" data-v="' + esc(u.username) + '">@' + esc(u.username) + '</a>' : '');
     box.innerHTML = d.items.length ? d.items.map(x => { const st = DSTF()[x.status] || ['', x.status]; const net = Math.round(x.price * (100 - x.fee) / 100);
       return '<div class="card adm-c"><div class="dl-h"><b>#' + Number(x.id) + ' ' + esc(x.title) + '</b><span class="dl-st">' + st[0] + ' ' + esc(st[1]) + '</span></div><div class="dl-p">' + esc(somX(x.price)) + '<small>' + esc(L3('Ijrochiga: ', 'Исполнителю: ', 'To creator: ') + somX(net)) + (x.paid_out ? ' · 💸 ✓' : '') + '</small></div>' +
-        '<div class="dl-meta">👤 ' + esc(L3('Mijoz', 'Клиент', 'Client')) + ': ' + who(x.client) + '<br>🛠 ' + esc(L3('Ijrochi', 'Исполнитель', 'Creator')) + ': ' + who(x.worker) + '</div>' + (x.pay_ref ? '<div class="dl-d">🧾 ' + esc(x.pay_ref) + '</div>' : '') + (x.dispute_note ? '<div class="dl-d">⚖️ ' + esc(x.dispute_note) + '</div>' : '') +
-        '<div class="dl-a">' + (x.status === 'paying' ? B('dp', x.id, '✅ ' + L3('Pul tushdi', 'Деньги пришли', 'Received'), 'gold') + B('dn', x.id, '❌ ' + L3('Tushmadi', 'Не пришли', 'Not received')) : '') + (x.status === 'dispute' ? B('dw', x.id, '✅ ' + L3('Ish bajarilgan', 'Работа выполнена', 'Done'), 'gold') + B('dc', x.id, '✖️ ' + L3('Ish bajarilmagan', 'Работа не выполнена', 'Not done')) : '') + (x.status === 'done' && !x.paid_out ? B('po', x.id, '💸 ' + L3('To‘landi', 'Выплачено', 'Paid out'), 'gold') : '') + '</div></div>'; }).join('') : '<div class="empty">✨ ' + esc(L3('Bu yerda hozircha hech narsa yo‘q', 'Пока пусто', 'Nothing here')) + '</div>';
+        '<div class="dl-meta">' + esc(L3('Mijoz', 'Клиент', 'Client')) + ': ' + who(x.client) + '<br>' + esc(L3('Ijrochi', 'Исполнитель', 'Creator')) + ': ' + who(x.worker) + '</div>' + (x.pay_ref ? '<div class="dl-d">' + esc(x.pay_ref) + '</div>' : '') + (x.dispute_note ? '<div class="dl-d">⚖️ ' + esc(x.dispute_note) + '</div>' : '') +
+        '<div class="dl-a">' + (x.status === 'paying' ? B('dp', x.id, '✅ ' + L3('Pul tushdi', 'Деньги пришли', 'Received'), 'gold') + B('dn', x.id, '❌ ' + L3('Tushmadi', 'Не пришли', 'Not received')) : '') + (x.status === 'dispute' ? B('dw', x.id, '✅ ' + L3('Ish bajarilgan', 'Работа выполнена', 'Done'), 'gold') + B('dc', x.id, '✖️ ' + L3('Ish bajarilmagan', 'Работа не выполнена', 'Not done')) : '') + (x.status === 'done' && !x.paid_out ? B('po', x.id, '💸 ' + L3('To‘landi', 'Выплачено', 'Paid out'), 'gold') : '') + '</div></div>'; }).join('') : '<div class="empty">' + esc(L3('Bu yerda hozircha hech narsa yo‘q', 'Пока пусто', 'Nothing here')) + '</div>';
   } catch (e) { box.innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; }
 }
 
@@ -4037,7 +4036,7 @@ async function admFunnel() {
   try {
     const d = await api('/api/posts?adm=funnel'), N = { opens: L3('Ilovani ochdi', 'Открыли', 'Opened'), profiles: L3('Profil yaratdi', 'Профиль', 'Profiles'), chats: L3('Chat boshladi', 'Чаты', 'Chats'), deals: L3('Kelishuv taklifi', 'Сделки', 'Deals'), paid: L3('To‘ladi', 'Оплачено', 'Paid'), done: L3('Yakunlandi', 'Завершено', 'Done') };
     const max = Math.max(1, ...d.steps.map(x => Number(x[1]) || 0));
-    box.innerHTML = '<div class="card fun"><b>📉 ' + esc(L3('Voronka — 7 kun', 'Воронка — 7 дней', 'Funnel — 7 days')) + '</b>' + d.steps.map(([k, v], i) => { const n = Number(v) || 0, prev = i ? Number(d.steps[i - 1][1]) || 0 : 0; return '<div class="fun-r"><span>' + esc(N[k] || k) + '</span><i style="width:' + Math.max(2, Math.round(n / max * 100)) + '%"></i><b>' + (v == null ? '—' : n) + (i && prev ? ' <small>' + Math.round(n / prev * 100) + '%</small>' : '') + '</b></div>'; }).join('') + '</div>';
+    box.innerHTML = '<div class="card fun"><b>' + esc(L3('Voronka — 7 kun', 'Воронка — 7 дней', 'Funnel — 7 days')) + '</b>' + d.steps.map(([k, v], i) => { const n = Number(v) || 0, prev = i ? Number(d.steps[i - 1][1]) || 0 : 0; return '<div class="fun-r"><span>' + esc(N[k] || k) + '</span><i style="width:' + Math.max(2, Math.round(n / max * 100)) + '%"></i><b>' + (v == null ? '—' : n) + (i && prev ? ' <small>' + Math.round(n / prev * 100) + '%</small>' : '') + '</b></div>'; }).join('') + '</div>';
   } catch (e) { box.innerHTML = ''; }
 }
 // --- Foydalanish shartlari va maxfiylik ---
@@ -4054,7 +4053,7 @@ function termsSheet() {
     ['9. Javobgarlik', 'Platforma ishning sifati uchun bevosita javob bermaydi, lekin nizoni adolatli hal qilishga va qoidabuzarlarni chetlatishga majbur. Shartlar o‘zgarsa, bot orqali e’lon qilinadi.'],
     ['10. Aloqa', 'Savol va shikoyatlar: botda /support.']
   ];
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">📜 ' + esc(L3('Foydalanish shartlari va maxfiylik', 'Условия и конфиденциальность', 'Terms & privacy')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Kuchga kirgan sana: 22.12.2026', 'Действует с 22.12.2026', 'Effective 22 Dec 2026')) + (LI ? ' · ' + esc(L3('', 'Полный текст — на узбекском', 'Full text in Uzbek')) : '') + '</div>' +
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Foydalanish shartlari va maxfiylik', 'Условия и конфиденциальность', 'Terms & privacy')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Kuchga kirgan sana: 22.12.2026', 'Действует с 22.12.2026', 'Effective 22 Dec 2026')) + (LI ? ' · ' + esc(L3('', 'Полный текст — на узбекском', 'Full text in Uzbek')) : '') + '</div>' +
     U.map(([h, b]) => '<div class="card terms"><b>' + esc(h) + '</b><div class="desc">' + esc(b) + '</div></div>').join(''));
 }
 
@@ -4082,29 +4081,15 @@ function readyCard() {
 function meTools() {
   if (S.me && !S.me.profile) return ''; // yangi foydalanuvchi: avval faqat ro'yxatdan o'tish
   const tile = (act, ic, n, s, extra) => '<button type="button" class="me-t" data-act="' + act + '"' + (extra || '') + '><span>' + (SV[ic] ? icon(ic) : ic) + '</span><b>' + esc(n) + '</b><small>' + esc(s) + '</small></button>';
-  const grp = (title, tiles) => '<div class="me-g"><div class="me-gh">' + esc(title) + '</div><div class="me-tools">' + tiles + '</div></div>';
   const pr = S.me && S.me.profile;
   const wait = pr && pr.approved === false ? '<div class="me-wait">⏳ <div><b>' + esc(L3('Profilingiz tekshiruvda', 'Профиль на проверке', 'Profile under review')) + '</b><small>' + esc(L3('Odatda 1 soatgacha. Tasdiqlangach botga xabar keladi — shu vaqtgacha boshqalar sizni ro‘yxatda ko‘rmaydi.', 'Обычно до 1 часа. После проверки придёт сообщение в боте.', 'Usually under an hour. The bot will notify you.')) + '</small></div></div>' : '';
   return wait + readyCard() + '<div id="meStats">' + statsCard() + '</div>' +
-    grp(L3('Ishim', 'Работа', 'Work'),
+    '<div class="me-tools">' +
       tile('favp', 'heart', L3('Saqlanganlar', 'Сохранённые', 'Saved'), L3('yoqqan kreatorlar', 'понравившиеся', 'liked creators')) +
-      tile('alerts', 'bell', L3('Ish qidiruvlari', 'Поиск заказов', 'Job alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs'))) +
-    grp(L3('O‘sish', 'Рост', 'Growth'),
-      tile('kit', 'kit', L3('Bloger to‘plami', 'Набор блогера', 'Creator kit'), L3('tayyor matnlar', 'готовые тексты', 'ready texts')) +
-      tile('refer', 'gift', L3('Taklif qilish', 'Пригласить', 'Invite'), L3('do‘stlarni chaqiring', 'пригласите друзей', 'invite friends')) +
-      tile('tab', 'scen', t('n_scen'), L3('10 ta bepul g‘oya', '10 бесплатных идей', '10 free ideas'), ' data-v="scen"') +
-      (BOOST_ON ? tile('tab', 'rocket', t('n_pay'), L3('e’lonni tepaga', 'поднять объявление', 'boost a post'), ' data-v="pay"') : '')) +
-    grp(L3('Sozlamalar', 'Настройки', 'Settings'),
-      tile('notifs', 'bell', L3('Bot sozlamalari', 'Уведомления', 'Notifications'), L3('xabarlar', 'сообщения', 'messages')) +
-      tile('role-pick', 'user', L3('Men kimman', 'Моя роль', 'My role'), S.role === 'brand' ? L3('brend', 'бренд', 'brand') : S.role === 'creator' ? L3('kreator', 'креатор', 'creator') : L3('ikkalasi', 'оба', 'both'))) +
-    grp(L3('Yordam', 'Помощь', 'Help'),
-      tile('guide', 'play', L3('Video qo‘llanma', 'Видео-инструкции', 'Video guide'), L3('qanday foydalanish', 'как пользоваться', 'how to use')) +
-      tile('xai', 'ai', 'Xalilboy', L3('AI yordamchi', 'AI-помощник', 'AI assistant')) +
-      tile('how', 'help', L3('Qanday ishlaydi', 'Как это работает', 'How it works'), L3('4 qadam', '4 шага', '4 steps')) +
-      tile('help', 'chat', t('help_btn'), L3('adminga yozish', 'написать админу', 'contact admin')) +
-      tile('snd', 'speaker', L3('Tovushlar', 'Звуки', 'Sounds'), SND.on ? L3('bosish ovozi — yoniq', 'звук нажатий — вкл', 'on') : L3('o‘chiq', 'выкл', 'off')) +
-      tile('terms', 'book', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) +
-      (S.isAdmin ? tile('admin', 'kit', 'Admin', L3('tasdiqlash, nizo, statistika', 'модерация, споры', 'moderation, disputes')) : ''));
+      tile('alerts', 'bell', L3('Ish qidiruvlari', 'Поиск заказов', 'Job alerts'), L3('mos ish chiqsa', 'о новых заказах', 'new jobs')) +
+      (S.isAdmin ? tile('admin', 'kit', 'Admin', L3('tasdiqlash, nizo, statistika', 'модерация, споры', 'moderation, disputes')) : '') + '</div>' +
+    '<details class="ez"><summary>' + esc(L3('Sozlama va yordam', 'Настройки и помощь', 'Settings & help')) + '</summary><div class="me-l">' +
+      [['notifs', L3('Bot xabarlari', 'Уведомления', '')], ['role-pick', L3('Men kimman: ', 'Моя роль: ', '') + (S.role === 'brand' ? L3('brend', 'бренд', '') : S.role === 'creator' ? L3('kreator', 'креатор', '') : L3('ikkalasi', 'оба', ''))], ['snd', L3('Tovushlar: ', 'Звуки: ', '') + (SND.on ? L3('yoniq', 'вкл', '') : L3('o‘chiq', 'выкл', ''))], ['refer', L3('Do‘stni taklif qilish', 'Пригласить друга', '')], ['kit', L3('Bloger to‘plami', 'Набор блогера', '')], ['guide', L3('Video qo‘llanma', 'Видео-инструкции', '')], ['how', L3('Qanday ishlaydi', 'Как это работает', '')], ['help', L3('Adminga yozish', 'Написать админу', '')], ['terms', L3('Shartlar va maxfiylik', 'Условия и приватность', '')]].map(x => '<button type="button" data-act="' + x[0] + '">' + esc(x[1]) + '<i>→</i></button>').join('') + '</div></details>';
 }
 
 Object.assign(A, {
@@ -4117,7 +4102,7 @@ Object.assign(A, {
   'pk-order': el => {
     const u = Number(el.dataset.u), i = Number(el.dataset.i);
     if (!S.initData) { toast(L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')); return; }
-    openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">📦 ' + esc(L3('Buyurtma', 'Заказ', 'Order')) + '</div><div class="card"><label class="f">' + esc(L3('Qisqa brif (ixtiyoriy)', 'Короткий бриф', 'Short brief')) + '</label><textarea id="poB" maxlength="600" placeholder="' + esc(L3('Brend, joy, uslub, namunalar…', 'Бренд, место, стиль…', 'Brand, place, style…')) + '"></textarea><div class="hint">🔒 ' + esc(L3('Ijrochi taklifni qabul qilgach, to‘lovni platformaga qilasiz. Pul ish qabul qilinguncha xavfsiz turadi.', 'После принятия вы оплачиваете платформе — деньги в безопасности до приёмки.', 'After acceptance you pay the platform; funds are safe until you accept.')) + '</div><button type="button" class="key gold btn block" data-act="po-send" data-u="' + u + '" data-i="' + i + '">' + esc(L3('Buyurtma yuborish', 'Отправить заказ', 'Send order')) + '</button></div>');
+    openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(L3('Buyurtma', 'Заказ', 'Order')) + '</div><div class="card"><label class="f">' + esc(L3('Qisqa brif (ixtiyoriy)', 'Короткий бриф', 'Short brief')) + '</label><textarea id="poB" maxlength="600" placeholder="' + esc(L3('Brend, joy, uslub, namunalar…', 'Бренд, место, стиль…', 'Brand, place, style…')) + '"></textarea><div class="hint">' + esc(L3('Ijrochi taklifni qabul qilgach, to‘lovni platformaga qilasiz. Pul ish qabul qilinguncha xavfsiz turadi.', 'После принятия вы оплачиваете платформе — деньги в безопасности до приёмки.', 'After acceptance you pay the platform; funds are safe until you accept.')) + '</div><button type="button" class="key gold btn block" data-act="po-send" data-u="' + u + '" data-i="' + i + '">' + esc(L3('Buyurtma yuborish', 'Отправить заказ', 'Send order')) + '</button></div>');
   },
   'po-send': async el => {
     el.disabled = true;
@@ -4190,10 +4175,10 @@ function creatorBlock() {
   const st = S.mystats, jobs = (S.feed.posts || []).filter(p => p.role === 'Brend' && !p.mine);
   const myS = (S.me && S.me.profile && S.me.profile.specialties) || [];
   const fit = myS.length ? jobs.filter(p => myS.includes(p.cat)) : jobs;
-  return '<div class="cr-b"><div class="hero-tag">🎬 ' + esc(L3('SIZ UCHUN', 'ДЛЯ ВАС', 'FOR YOU')) + '</div>' +
+  return '<div class="cr-b"><div class="hero-tag">' + esc(L3('SIZ UCHUN', 'ДЛЯ ВАС', 'FOR YOU')) + '</div>' +
     (st && st.has ? '<div class="cr-st"><div><b>' + Number(st.views7) + '</b><span>' + esc(L3('ko‘rish (7 kun)', 'просмотров (7 дн.)', 'views (7d)')) + '</span></div><div><b>' + Number(st.chats) + '</b><span>' + esc(L3('chat', 'чатов', 'chats')) + '</span></div><div><b>' + Number(st.complete) + '%</b><span>' + esc(L3('profil to‘liq', 'профиль', 'profile')) + '</span></div></div>' :
       '<div class="desc" style="margin:6px 0 10px">' + esc(L3('Profil yarating — brendlar sizni Aqlli tanlash orqali topadi.', 'Создайте профиль — бренды найдут вас.', 'Create a profile so brands can find you.')) + '</div>') +
-    '<div class="cr-a"><button type="button" class="key gold btn sm" data-act="feed-jobs">💼 ' + esc(L3('Mos ishlar', 'Подходящие заказы', 'Matching jobs')) + ' · ' + fit.length + '</button><button type="button" class="key btn sm" data-act="ads">📢 ' + esc(L3('Reklama', 'Реклама', 'Ads')) + '</button><button type="button" class="key btn sm" data-act="tab" data-v="me">' + esc(st && st.has ? L3('Profilni kuchaytirish', 'Улучшить профиль', 'Improve profile') : L3('Profil yaratish', 'Создать профиль', 'Create profile')) + '</button></div></div>';
+    '<div class="cr-a"><button type="button" class="key gold btn sm" data-act="feed-jobs">' + esc(L3('Mos ishlar', 'Подходящие заказы', 'Matching jobs')) + ' · ' + fit.length + '</button><button type="button" class="key btn sm" data-act="ads">' + esc(L3('Reklama', 'Реклама', 'Ads')) + '</button><button type="button" class="key btn sm" data-act="tab" data-v="me">' + esc(st && st.has ? L3('Profilni kuchaytirish', 'Улучшить профиль', 'Improve profile') : L3('Profil yaratish', 'Создать профиль', 'Create profile')) + '</button></div></div>';
 }
 function applyRole() {
   const m = document.querySelector('#tab-feed .mt-cta'); if (m) m.style.display = S.role === 'creator' ? 'none' : '';
@@ -4208,21 +4193,19 @@ async function loadMyStats() {
 function statsCard() {
   const s = S.mystats; if (!s || !s.has) return '';
   const M = { photo: L3('haqiqiy rasm', 'фото', 'photo'), bio: L3('batafsil «o‘zim haqimda» (60+ belgi)', 'подробное «о себе»', 'detailed bio'), packages: L3('paket narxlar', 'пакеты', 'packages'), videos: L3('video portfolio', 'видео', 'videos'), verified: L3('✔ tasdiqlash', 'верификация', 'verification') };
-  return '<div class="card st-c"><div class="st-h"><b>📊 ' + esc(L3('Profilingiz', 'Ваш профиль', 'Your profile')) + '</b>' + (s.founder ? '<span class="fnd">🌱 ' + esc(L3('Asoschi', 'Основатель', 'Founder')) + '</span>' : '') + '</div>' +
+  return '<div class="card st-c"><div class="st-h"><b>' + esc(L3('Profilingiz', 'Ваш профиль', 'Your profile')) + '</b>' + (s.founder ? '<span class="fnd">' + esc(L3('Asoschi', 'Основатель', 'Founder')) + '</span>' : '') + '</div>' +
     '<div class="cr-st"><div><b>' + Number(s.views7) + '</b><span>' + esc(L3('7 kunda ko‘rdi', 'просм. за 7 дн.', 'views 7d')) + '</span></div><div><b>' + Number(s.views30) + '</b><span>' + esc(L3('30 kunda', 'за 30 дн.', '30d')) + '</span></div><div><b>' + Number(s.chats) + '</b><span>' + esc(L3('chat', 'чатов', 'chats')) + '</span></div><div><b>' + Number(s.deals) + '</b><span>' + esc(L3('kelishuv', 'сделок', 'deals')) + '</span></div></div>' +
-    '<div class="st-pr"><div class="sc-prog-l"><span>' + esc(L3('Profil to‘liqligi', 'Заполненность', 'Completeness')) + '</span><b>' + Number(s.complete) + '%</b></div><div class="sc-prog"><i style="width:' + Number(s.complete) + '%"></i></div>' +
-    (s.missing && s.missing.length ? '<div class="st-miss">' + esc(L3('Qo‘shing: ', 'Добавьте: ', 'Add: ') + s.missing.map(k => M[k] || k).join(', ')) + '</div>' : '<div class="st-miss ok">🎉 ' + esc(L3('Profilingiz mukammal!', 'Профиль идеален!', 'Perfect profile!')) + '</div>') + '</div>' +
-    '<div class="pv-sec"><button type="button" class="key btn sm" data-act="share-me">🔗 ' + esc(L3('Profil havolasi', 'Ссылка на профиль', 'Profile link')) + '</button>' + (s.verified ? '<span class="vf-ok">✔ ' + esc(L3('Tasdiqlangan', 'Подтверждён', 'Verified')) + '</span>' : '<button type="button" class="key gold btn sm" data-act="ig-verify">✔ ' + esc(L3('Tasdiqlash', 'Верификация', 'Verify')) + '</button>') + '</div></div>';
+    '<div class="pv-sec"><button type="button" class="key btn sm" data-act="share-me">' + esc(L3('Profil havolasi', 'Ссылка на профиль', 'Profile link')) + '</button>' + (s.verified ? '<span class="vf-ok">' + esc(L3('Tasdiqlangan', 'Подтверждён', 'Verified')) + '</span>' : '<button type="button" class="key gold btn sm" data-act="ig-verify">' + esc(L3('Tasdiqlash', 'Верификация', 'Verify')) + '</button>') + '</div></div>';
 }
 function igSheet(code, handle) {
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">✔ ' + esc(L3('Instagram orqali tasdiqlash', 'Верификация через Instagram', 'Verify via Instagram')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Tasdiqlangan profillarga brendlar ko‘proq ishonadi va ular qidiruvda yuqoriroq chiqadi.', 'Подтверждённым профилям больше доверяют.', 'Brands trust verified profiles more.')) + '</div>' +
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Instagram orqali tasdiqlash', 'Верификация через Instagram', 'Verify via Instagram')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Tasdiqlangan profillarga brendlar ko‘proq ishonadi va ular qidiruvda yuqoriroq chiqadi.', 'Подтверждённым профилям больше доверяют.', 'Brands trust verified profiles more.')) + '</div>' +
     '<div class="card"><label class="f">1. ' + esc(L3('Instagram username', 'Username в Instagram', 'Instagram username')) + '</label><input id="igH" maxlength="40" placeholder="@username" value="' + esc(handle || (S.mystats && S.mystats.ig) || '') + '">' +
     (code ? '<label class="f">2. ' + esc(L3('Shu kodni Instagram bio’ngizga qo‘ying', 'Добавьте код в био Instagram', 'Put this code in your Instagram bio')) + '</label><div class="ig-code">' + esc(code) + '</div><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(code) + '">' + esc(L3('Nusxa olish', 'Копировать', 'Copy')) + '</button>' +
-      '<label class="f">3. ' + esc(L3('Tekshirish', 'Проверка', 'Check')) + '</label><button type="button" class="key gold btn block" data-act="ig-check">🔎 ' + esc(L3('Bio’ni tekshirish', 'Проверить био', 'Check bio')) + '</button><div class="hint">' + esc(L3('Tasdiqlangach kodni bio’dan o‘chirib qo‘yishingiz mumkin.', 'После проверки код можно удалить.', 'You can remove the code afterwards.')) + '</div>'
+      '<label class="f">3. ' + esc(L3('Tekshirish', 'Проверка', 'Check')) + '</label><button type="button" class="key gold btn block" data-act="ig-check">' + esc(L3('Bio’ni tekshirish', 'Проверить био', 'Check bio')) + '</button><div class="hint">' + esc(L3('Tasdiqlangach kodni bio’dan o‘chirib qo‘yishingiz mumkin.', 'После проверки код можно удалить.', 'You can remove the code afterwards.')) + '</div>'
       : '<button type="button" class="key gold btn block" data-act="ig-code">' + esc(L3('Kod olish', 'Получить код', 'Get code')) + '</button>') + '</div>');
 }
 async function notifSheet() {
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">🔕 ' + esc(L3('Bot xabarlari', 'Сообщения бота', 'Bot messages')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Nima haqida yozishini o‘zingiz tanlang. Kelishuv xabarlari har doim keladi.', 'Выберите, о чём писать. Сообщения о сделках приходят всегда.', 'Choose what we notify you about. Deal messages always arrive.')) + '</div><div id="nfBox"><div class="sk ph"></div></div>');
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Bot xabarlari', 'Сообщения бота', 'Bot messages')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Nima haqida yozishini o‘zingiz tanlang. Kelishuv xabarlari har doim keladi.', 'Выберите, о чём писать. Сообщения о сделках приходят всегда.', 'Choose what we notify you about. Deal messages always arrive.')) + '</div><div id="nfBox"><div class="sk ph"></div></div>');
   let p; try { p = await api('/api/posts?notif=1'); } catch (e) { $('nfBox').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   S.nf = p; nfRender();
 }
@@ -4302,7 +4285,7 @@ function socBlock(p) {
 }
 function socForm(keys) {
   const s = (S.draft && S.draft.socials) || {}; keys = keys || ['ig', 'tt', 'yt', 'tg'];
-  return '<label class="f">🌐 ' + esc(L3('Ijtimoiy tarmoqlar — brendlar bir bosishda ko‘radi', 'Соцсети — бренды откроют в один клик', 'Socials — brands open them in one tap')) + '</label><div class="soc-form">' +
+  return '<label class="f">' + esc(L3('Ijtimoiy tarmoqlar — brendlar bir bosishda ko‘radi', 'Соцсети — бренды откроют в один клик', 'Socials — brands open them in one tap')) + '</label><div class="soc-form">' +
     keys.map(k => '<label class="soc-in ' + k + '"><span class="soc-i">' + SOC_IC[k] + '</span><span class="at">@</span><input data-soc="' + k + '" maxlength="60" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="' + esc(k === 'tg' ? L3('kanal', 'канал', 'channel') : 'username') + '" aria-label="' + esc(SOC[k].n) + '" value="' + esc(s[k] || '') + '"></label>').join('') +
     '</div><div class="hint">' + esc(L3('Faqat username yozing (masalan: synapse.uz) yoki havolani qo‘ying — o‘zimiz to‘g‘rilaymiz. Instagram’ni «Instagram tasdiqlash» orqali tasdiqlasangiz ✔ chiqadi.', 'Пишите username (напр. synapse.uz) или вставьте ссылку. Подтвердите Instagram — появится ✔.', 'Type a username or paste a link. Verify Instagram to get ✔.')) + '</div>';
 }
@@ -4410,17 +4393,17 @@ async function sendChatImg(file) {
   catch (e) { toast(errMsg(e.message)); }
 }
 function propNewSheet(id) {
-  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 4px">📨 ' + esc(L3('Taklif yuborish', 'Отклик', 'Send proposal')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Brend barcha takliflarni solishtirib, eng yaxshisini tanlaydi. Qisqa va aniq yozing.', 'Бренд сравнит отклики и выберет лучший.', 'The brand compares proposals and picks the best.')) + '</div><div class="card">' +
+  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 4px">' + esc(L3('Taklif yuborish', 'Отклик', 'Send proposal')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('Brend barcha takliflarni solishtirib, eng yaxshisini tanlaydi. Qisqa va aniq yozing.', 'Бренд сравнит отклики и выберет лучший.', 'The brand compares proposals and picks the best.')) + '</div><div class="card">' +
     '<div class="row2"><div><label class="f">' + esc(L3('Narxingiz (so‘m)', 'Цена (сум)', 'Price (UZS)')) + '</label><input id="prP" inputmode="numeric" maxlength="13" placeholder="500 000"></div><div><label class="f">' + esc(L3('Necha kunda', 'Срок, дней', 'Days')) + '</label><input id="prD" inputmode="numeric" maxlength="2" placeholder="3"></div></div>' +
     '<label class="f">' + esc(L3('Nega aynan siz?', 'Почему вы?', 'Why you?')) + '</label><textarea id="prN" maxlength="600" placeholder="' + esc(L3('Masalan: kofe brendlari uchun 20+ Reels qilganman, 2 ta variant va musiqa bilan topshiraman.', 'Например: снял 20+ Reels для кофеен…', 'e.g. I’ve made 20+ Reels for coffee brands…')) + '"></textarea>' +
-    '<div class="hint">💡 ' + esc(L3('Profilingizda video portfolio va paketlar bo‘lsa, tanlanish ehtimoli ancha yuqori.', 'С видео-портфолио шансы выше.', 'A video portfolio boosts your chances.')) + '</div><button type="button" class="key gold btn block" data-act="prop-send" data-id="' + Number(id) + '">' + esc(L3('Yuborish', 'Отправить', 'Send')) + '</button></div>');
+    '<div class="hint">' + esc(L3('Profilingizda video portfolio va paketlar bo‘lsa, tanlanish ehtimoli ancha yuqori.', 'С видео-портфолио шансы выше.', 'A video portfolio boosts your chances.')) + '</div><button type="button" class="key gold btn block" data-act="prop-send" data-id="' + Number(id) + '">' + esc(L3('Yuborish', 'Отправить', 'Send')) + '</button></div>');
 }
 async function propListSheet(id) {
-  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">📨 ' + esc(L3('Takliflar', 'Отклики', 'Proposals')) + '</div><div id="prL"><div class="sk ph"></div></div>');
+  openSheet('<div class="title" style="font-size:21px;margin:2px 2px 10px">' + esc(L3('Takliflar', 'Отклики', 'Proposals')) + '</div><div id="prL"><div class="sk ph"></div></div>');
   let d; try { d = await api('/api/posts?props=' + Number(id)); } catch (e) { $('prL').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   const st = { accepted: '✅ ' + L3('Qabul qilingan', 'Принят', 'Accepted'), declined: L3('Rad etilgan', 'Отклонён', 'Declined') };
   $('prL').innerHTML = '<div class="desc" style="margin:0 2px 10px">«' + esc(d.post.title) + '»</div>' + (d.items.length ? d.items.map(r => '<div class="card pr-c ' + (r.status !== 'new' ? 'dim' : '') + '"><div class="p-head">' + avatar(r.who) + '<div style="flex:1;min-width:0"><div class="p-name">' + esc(r.who.name) + (r.who.verified ? ' <span class="ver">✔</span>' : '') + (r.who.founder ? ' <span class="fnd sm">🌱</span>' : '') + '</div><div class="sub">' + esc([r.who.spec ? cat(r.who.spec) : '', r.who.city].filter(Boolean).join(' · ')) + '</div>' + (r.who.rating || r.who.done ? '<div class="trust sm">' + trustLine(r.who) + '</div>' : '') + '</div><div class="pr-p"><b>' + esc(somX(r.price)) + '</b><small>' + Number(r.days) + ' ' + esc(L3('kun', 'дн.', 'days')) + '</small></div></div><div class="dl-d" style="max-height:none">' + esc(r.note) + '</div>' +
-    (r.status === 'new' ? '<div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(r.who.id) + '">👤 ' + esc(L3('Profil', 'Профиль', 'Profile')) + '</button><button type="button" class="key btn sm" data-act="prop-dec" data-id="' + Number(r.id) + '" data-p="' + Number(id) + '">' + esc(L3('Rad', 'Отклонить', 'Decline')) + '</button><button type="button" class="key gold btn sm" data-act="prop-acc" data-id="' + Number(r.id) + '">✅ ' + esc(L3('Tanlash', 'Выбрать', 'Hire')) + '</button></div>' : '<div class="dl-meta">' + esc(st[r.status] || r.status) + '</div>') + '</div>').join('') + '<div class="hint">🤝 ' + esc(L3('«Tanlash» bosilganda chat ochiladi va kelishuv tayyor bo‘ladi: narx, muddat va bitta tuzatish yozilgan holda.', 'После выбора откроется чат с готовой сделкой.', 'Hiring opens a chat with a 50/50 deal ready.')) + '</div>'
+    (r.status === 'new' ? '<div class="dl-a"><button type="button" class="key btn sm" data-act="open-profile" data-id="' + Number(r.who.id) + '">' + esc(L3('Profil', 'Профиль', 'Profile')) + '</button><button type="button" class="key btn sm" data-act="prop-dec" data-id="' + Number(r.id) + '" data-p="' + Number(id) + '">' + esc(L3('Rad', 'Отклонить', 'Decline')) + '</button><button type="button" class="key gold btn sm" data-act="prop-acc" data-id="' + Number(r.id) + '">✅ ' + esc(L3('Tanlash', 'Выбрать', 'Hire')) + '</button></div>' : '<div class="dl-meta">' + esc(st[r.status] || r.status) + '</div>') + '</div>').join('') + '<div class="hint">' + esc(L3('«Tanlash» bosilganda chat ochiladi va kelishuv tayyor bo‘ladi: narx, muddat va bitta tuzatish yozilgan holda.', 'После выбора откроется чат с готовой сделкой.', 'Hiring opens a chat with a 50/50 deal ready.')) + '</div>'
     : '<div class="card"><div class="desc">' + esc(L3('Hali taklif yo‘q. E’lon mos ijrochilarga botdan yuborilgan — tez orada javoblar keladi.', 'Пока нет откликов. Исполнители уже получили уведомление.', 'No proposals yet — matching creators were notified.')) + '</div></div>');
 }
 const favPGet = () => { try { return JSON.parse(localStorage.getItem('syn_favp') || '[]'); } catch (e) { return []; } };
@@ -4442,11 +4425,11 @@ function howSheet(tab) {
   openSheet('<div class="how-h"><div class="hero-tag">❓ ' + esc(L3('30 SONIYADA', 'ЗА 30 СЕКУНД', 'IN 30 SECONDS')) + '</div><div class="scn-h" style="font-size:22px">' + esc(L3('SYNAPSE qanday ishlaydi', 'Как работает SYNAPSE', 'How SYNAPSE works')) + '</div></div>' +
     '<div class="seg" style="margin-bottom:12px">' + [['brand', '🏢 ' + L3('Brendlar uchun', 'Для брендов', 'For brands')], ['creator', '🎬 ' + L3('Ijrochilar uchun', 'Для исполнителей', 'For creators')]].map(([k, n]) => '<button type="button" class="key ' + (S.howTab === k ? 'on' : '') + '" data-act="how-tab" data-v="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
     steps.map(([ic, h, t], i) => '<div class="how-s"><span class="how-n">' + (i + 1) + '</span><span class="how-i">' + ic + '</span><div><b>' + esc(h) + '</b><small>' + esc(t) + '</small></div></div>').join('') +
-    '<div class="card how-safe"><b>🛡 ' + esc(L3('Xavfsizlik', 'Безопасность', 'Safety')) + '</b><div class="desc" style="margin:6px 0 0">' + esc(L3('✔ tasdiqlangan profillar · haqiqiy sharhlar · chat tarixi saqlanadi · ⚖️ nizo va 🚩 shikoyat · har bir profil avtomatik tekshiriladi.', 'Верификация, отзывы, история чата, споры и жалобы, модерация.', 'Verified profiles, real reviews, saved chat history, disputes & reports, moderation.')) + '</div></div>' +
+    '<div class="card how-safe"><b>' + esc(L3('Xavfsizlik', 'Безопасность', 'Safety')) + '</b><div class="desc" style="margin:6px 0 0">' + esc(L3('✔ tasdiqlangan profillar · haqiqiy sharhlar · chat tarixi saqlanadi · ⚖️ nizo va 🚩 shikoyat · har bir profil avtomatik tekshiriladi.', 'Верификация, отзывы, история чата, споры и жалобы, модерация.', 'Verified profiles, real reviews, saved chat history, disputes & reports, moderation.')) + '</div></div>' +
     '<button type="button" class="key gold btn block" data-act="' + (S.howTab === 'creator' ? 'tab" data-v="me' : 'match') + '">' + esc(S.howTab === 'creator' ? L3('Profil yaratish', 'Создать профиль', 'Create profile') : L3('✨ Ijrochi topish', '✨ Найти исполнителя', '✨ Find a creator')) + '</button>');
 }
 async function kitSheet() {
-  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">📣 ' + esc(L3('Bloger to‘plami', 'Набор для блогера', 'Creator kit')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('SYNAPSE’ni o‘z auditoriyangizga tanishtiring: tayyor matnlar va shaxsiy havola. Har bir profil yaratgan obunachi uchun profilingiz 3 kun tepada turadi.', 'Расскажите о SYNAPSE своей аудитории: готовые тексты и личная ссылка.', 'Share SYNAPSE with your audience: ready texts and a personal link.')) + '</div><div id="kitB"><div class="sk ph"></div></div>');
+  openSheet('<div class="title" style="font-size:22px;margin:2px 2px 4px">' + esc(L3('Bloger to‘plami', 'Набор для блогера', 'Creator kit')) + '</div><div class="desc" style="margin:0 2px 12px">' + esc(L3('SYNAPSE’ni o‘z auditoriyangizga tanishtiring: tayyor matnlar va shaxsiy havola. Har bir profil yaratgan obunachi uchun profilingiz 3 kun tepada turadi.', 'Расскажите о SYNAPSE своей аудитории: готовые тексты и личная ссылка.', 'Share SYNAPSE with your audience: ready texts and a personal link.')) + '</div><div id="kitB"><div class="sk ph"></div></div>');
   let d; try { d = await api('/api/posts?kit=1'); } catch (e) { $('kitB').innerHTML = '<div class="empty">' + esc(errMsg(e.message)) + '</div>'; return; }
   const T = [
     ['📱 Stories', L3('Mobilograf, SMM yoki model kerakmi? 👀\nSYNAPSE — Telegram ichidagi kreatorlar bozori. Toping, kelishing, xavfsiz to‘lang.\n👉 ', 'Нужен мобилограф, SMM или модель? 👀\nSYNAPSE — биржа креаторов в Telegram.\n👉 ', 'Need a mobilographer, SMM or model? 👀\nSYNAPSE — a creator marketplace in Telegram.\n👉 ') + d.link],
@@ -4455,7 +4438,7 @@ async function kitSheet() {
   ];
   $('kitB').innerHTML = '<div class="card ref-c"><div class="ref-st"><div><b>' + Number(d.invited) + '</b><span>' + esc(L3('havola orqali keldi', 'пришли по ссылке', 'joined via link')) + '</span></div><div><b>' + Number(d.joined) + '</b><span>' + esc(L3('profil yaratdi', 'создали профиль', 'created profile')) + '</span></div></div><div class="hint">' + esc(L3('Shu hafta: +', 'На этой неделе: +', 'This week: +') + d.week) + '</div><div class="ref-link">' + esc(d.link) + '</div><div class="pv-sec"><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(d.link) + '">' + esc(L3('Havolani nusxalash', 'Копировать ссылку', 'Copy link')) + '</button><button type="button" class="key btn sm" data-act="how">❓ ' + esc(L3('Tushuntirish sahifasi', 'Объяснение', 'Explainer')) + '</button></div></div>' +
     T.map(([h, txt]) => '<div class="card kit-t"><div class="dl-h"><b>' + esc(h) + '</b><button type="button" class="key btn sm" data-act="copy" data-v="' + esc(txt) + '">' + esc(L3('Nusxa', 'Копия', 'Copy')) + '</button></div><div class="kit-x">' + esc(txt) + '</div></div>').join('') +
-    '<div class="card"><b>💡 ' + esc(L3('Maslahatlar', 'Советы', 'Tips')) + '</b><div class="desc" style="margin:6px 0 0">' + esc(L3('Ekranni yozib (screen record) ilovani 10 soniyada ko‘rsating — eng yaxshi ishlaydi. Havolani bio’ga va stories “link” stikeriga qo‘ying. Tushuntirish uchun «❓ Qanday ishlaydi» sahifasini ulashing.', 'Запишите экран 10 секунд — работает лучше всего. Ссылку — в био и стикер.', 'A 10-second screen recording works best. Put the link in bio and a story link sticker.')) + '</div></div>';
+    '<div class="card"><b>' + esc(L3('Maslahatlar', 'Советы', 'Tips')) + '</b><div class="desc" style="margin:6px 0 0">' + esc(L3('Ekranni yozib (screen record) ilovani 10 soniyada ko‘rsating — eng yaxshi ishlaydi. Havolani bio’ga va stories “link” stikeriga qo‘ying. Tushuntirish uchun «❓ Qanday ishlaydi» sahifasini ulashing.', 'Запишите экран 10 секунд — работает лучше всего. Ссылку — в био и стикер.', 'A 10-second screen recording works best. Put the link in bio and a story link sticker.')) + '</div></div>';
 }
 Object.assign(A, {
   'prop-new': (el, ev) => { if (ev) ev.stopPropagation(); if (!S.initData) { toast(L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')); return; } propNewSheet(Number(el.dataset.id)); },
@@ -4818,7 +4801,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     openSheet('<div class="title" style="font-size:21px;margin:2px 2px 4px">▶️ ' + esc(L('Video qo‘llanma', 'Видео-инструкции', 'Video guide')) + '</div><div class="desc" style="margin:0 2px 10px">' + esc(L('SYNAPSE’dan qanday foydalanish — qisqa videolarda', 'Как пользоваться SYNAPSE — в коротких видео', 'How to use SYNAPSE in short videos')) + '</div>' +
       GUIDES.map((g, i) => '<div class="gd" style="flex-wrap:wrap"><div class="n">' + (i + 1) + '</div><div style="flex:1;min-width:0"><b>' + esc(g.t) + '</b><small>' + esc(g.d) + '</small></div>' +
         (g.src ? '<video src="' + esc(innerWidth >= 900 ? g.src.replace('img/guide/', 'img/guide/pc/') : g.src) + '" controls playsinline preload="metadata"></video>' : '') + '<button type="button" class="key gold btn sm" data-act="lesson" data-v="' + i + '">' + ic('book', 'sv xs') + ' ' + esc(L('Darslik', 'Урок', 'Lesson')) + '</button></div>').join('') +
-      '<button type="button" class="key gold btn block" data-act="xai" style="margin-top:12px">✨ ' + esc(L('Savol bo‘lsa — Xalilboydan so‘rang', 'Вопрос? Спросите Халилбоя', 'Questions? Ask Xalilboy')) + '</button>');
+      '<button type="button" class="key gold btn block" data-act="xai" style="margin-top:12px">' + esc(L('Savol bo‘lsa — Xalilboydan so‘rang', 'Вопрос? Спросите Халилбоя', 'Questions? Ask Xalilboy')) + '</button>');
   };
 
   // ---------- XALILBOY ----------
@@ -5178,7 +5161,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     let h = '<div class="dl-tip rv"><div class="dl-k"><span class="dl-orb">' + orb('xa-orb" style="width:26px;height:26px') + '</span>' + esc(L('Xalilboy · kun maslahati', 'Халилбой · совет дня', 'Xalilboy · tip of the day')) + '</div><b>' + esc(d.tip.title) + '</b><p>' + esc(d.tip.text || '') + '</p><button type="button" data-xa="' + esc(L('Kun maslahati haqida batafsil gapirib ber, misollar bilan: ', 'Расскажи подробнее о совете дня: ', 'Tell me more about today’s tip: ') + d.tip.title) + '">' + esc(L('Batafsil so‘rash →', 'Спросить подробнее →', 'Ask more →')) + '</button></div>';
     box.innerHTML = h; reveal(box);
     const more = $('dailyMore'); if (!more) return; h = '';
-    h += '<div class="sec-title rv">🔥 ' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea rv" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy ✨', 'Сценарий ✨', 'Script ✨')) + '</i></button>').join('') + '</div>';
+    h += '<div class="sec-title rv">' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea rv" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy ✨', 'Сценарий ✨', 'Script ✨')) + '</i></button>').join('') + '</div>';
     h += '<div class="dl-tags rv"><div class="dl-k">#️⃣ ' + esc(L('Bugungi heshteglar — bosib nusxa oling', 'Хештеги дня — нажмите, чтобы скопировать', 'Today’s hashtags — tap to copy')) + '</div><button type="button" data-tags="' + esc(d.tags.join(' ')) + '">' + d.tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</button></div>';
     more.innerHTML = h; reveal(more);
   }
@@ -5208,9 +5191,9 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=5">
+<link rel="stylesheet" href="app/v1.css?v=6">
 <script src="app/home.js?v=3"></script>
-<script src="app/art.js?v=5"></script>
+<script src="app/art.js?v=6"></script>
 <script src="app/deal.js?v=3"></script>
 </body>
 </html>
