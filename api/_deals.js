@@ -773,6 +773,13 @@ module.exports = function makeDeals(ctx) {
       const out = {};
       try { out.alive = await keepAlive(); } catch (e) { out.alive = 'xato: ' + e.message; }
       try { out.clean = await cleanup(); } catch (e) { out.clean = 'xato: ' + e.message; await reportError('🧹 Tozalashda xato', e.message).catch(() => {}); }
+      // Avto-moderatsiya: navbatda qolgan profillar standartdan o'tsa — ochiladi
+      try {
+        const pend = await db('profiles?select=user_id,name,bio,links,city,specialties,avatar_id&approved=eq.false&hidden=eq.false&created_at=lt.' + new Date(Date.now() - 2 * 36e5).toISOString() + '&limit=100');
+        const okIds = pend.filter(p => ctx.autoOk && ctx.autoOk(p).ok).map(p => Number(p.user_id));
+        if (okIds.length) await db('profiles?user_id=in.(' + okIds.join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ approved: true }) });
+        out.autoApproved = okIds.length; out.pending = pend.length - okIds.length;
+      } catch (e) { out.autoApproved = 'xato: ' + e.message; }
       const wd = new Date(Date.now() + 5 * 36e5).getUTCDay();
       if (wd === 1) { try { out.digest = await digest(); } catch (e) { out.digest = 'xato: ' + e.message; } }
       if (wd === 0) { try { out.backup = await backup(); } catch (e) { out.backup = 'xato: ' + e.message; } }
