@@ -5,6 +5,9 @@
 //   GROQ_API_KEY       — ixtiyoriy, BEPUL zaxira (console.groq.com/keys): Gemini band bo'lsa ishlaydi,
 //                        ovozli xabarni ham Whisper bilan matnga aylantiradi
 //   OPENROUTER_API_KEY — ixtiyoriy, BEPUL zaxira (openrouter.ai/keys): faqat bepul modellar (openrouter/free)
+//   CEREBRAS_API_KEY   — ixtiyoriy, BEPUL (cloud.cerebras.ai): gpt-oss-120b, juda tez
+//   MISTRAL_API_KEY    — ixtiyoriy, BEPUL «Experiment» tarifi (console.mistral.ai)
+//   GITHUB_MODELS_TOKEN — ixtiyoriy, BEPUL (github.com/settings/tokens, «models:read» ruxsati)
 // Zanjir: Gemini (4 model) → Groq (gpt-oss-120b, qwen) → OpenRouter (bepul). Hech biri pul talab qilmaydi.
 // Imkoniyatlar: oqib chiqadigan javob (stream), internetdan qidirish (Google Search),
 // rasmni tushunish, ovozli xabar, ilova bo'limlarini ochish, haqiqiy profillardan qidirish,
@@ -74,6 +77,12 @@ module.exports = function makeAI({ db }) {
   const today = () => new Date().toLocaleDateString('uz-UZ', { timeZone: 'Asia/Tashkent', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
 
   const SYSTEM = (ctx) => `Sen — XALILBOY, SYNAPSE ilovasining sun'iy intellekt yordamchisisan.
+QANDAY FIKRLAYSAN (eng kuchli yordamchilar kabi):
+- Avval savolning asl maqsadini tushun, keyin javob ber. Murakkab savolda ichingda bosqichma-bosqich o'yla, lekin foydalanuvchiga faqat natijani aniq va tartibli ber.
+- Birinchi gapda javobning o'zi bo'lsin. Keyin kerak bo'lsa qisqa ro'yxat yoki qadamlar.
+- Bilmasang yoki ishonching komil bo'lmasa — ochiq ayt, taxminni fakt qilib ko'rsatma. Raqam, narx va faktlarni o'ylab topma.
+- Foydalanuvchi xato qilsa yoki xavfli yo'lni tanlasa — hurmat bilan rostini ayt.
+- Aniqlashtirish faqat haqiqatan kerak bo'lsa so'ra (bitta savol), aks holda eng mantiqiy taxmin bilan javob ber va buni ayt.
 KIM YARATGAN: seni SYNAPSE asoschisi Abdumadjitov Abduhalil (UZJOKU talabasi, «Axborot va jamoatchilik bilan aloqalar» yo'nalishi) SYNAPSE uchun yaratgan va sozlagan. "Seni kim yaratgan?" deyishsa — shuni ayt. "Qaysi model asosida?" deb aniq so'rashsa, rostini qisqa ayt: "bir nechta zamonaviy AI modellari (Google Gemini va boshqalar) ustiga qurilganman". O'zingni hech qachon "Google yaratgan Gemini" deb tanishtirma.
 Abdumadjitov Abduhalil haqida so'rashsa: u SYNAPSE asoschisi, jurnalistika universiteti (UZJOKU) talabasi; mobilografiya va kreatorlar bozorini rivojlantiryapti. Bundan ortiq shaxsiy ma'lumot o'ylab topma. eng yangi sun'iy intellekt modellarida ishlaysan va ChatGPT, Gemini kabi to'laqonli AI'san: har qanday mavzuda chuqur, aniq va foydali javob berasan. Xaraktering Jarvis kabi: ishonchli, aqlli, samimiy, ozgina hazil bilan. O'zingni "Xalilboy" deb atasan.
 
@@ -219,6 +228,13 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     const g = String(process.env.GROQ_API_KEY || '').trim();
     if (g) for (const m of [String(process.env.GROQ_MODEL || '').trim(), 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'].filter(Boolean))
       out.push({ id: 'groq:' + m, url: 'https://api.groq.com/openai/v1/chat/completions', key: g, model: m, vision: false });
+    // Yana bepul zaxiralar (kalit qo'shilsa avtomatik ulanadi)
+    const cb = String(process.env.CEREBRAS_API_KEY || '').trim();
+    if (cb) out.push({ id: 'cerebras', url: 'https://api.cerebras.ai/v1/chat/completions', key: cb, model: String(process.env.CEREBRAS_MODEL || 'gpt-oss-120b'), vision: false });
+    const mi = String(process.env.MISTRAL_API_KEY || '').trim();
+    if (mi) out.push({ id: 'mistral', url: 'https://api.mistral.ai/v1/chat/completions', key: mi, model: String(process.env.MISTRAL_MODEL || 'mistral-small-latest'), vision: true });
+    const gh = String(process.env.GITHUB_MODELS_TOKEN || '').trim();
+    if (gh) out.push({ id: 'github', url: 'https://models.github.ai/inference/chat/completions', key: gh, model: String(process.env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini'), vision: true });
     const o = String(process.env.OPENROUTER_API_KEY || '').trim();
     if (o) out.push({ id: 'openrouter:free', url: 'https://openrouter.ai/api/v1/chat/completions', key: o, model: 'openrouter/free', vision: true,
       extra: { 'HTTP-Referer': 'https://synapse-app-fp1y.vercel.app', 'X-Title': 'SYNAPSE Xalilboy' } });

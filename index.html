@@ -1549,6 +1549,11 @@ function shell() {
 
   <div id="tab-feed" class="tab">
     <div class="hero"><div class="hero-tag">${esc(t('hero_tag'))}</div><div class="hero-h">${esc(t('hero_h'))}</div><div class="stats" id="homeStats"></div></div>
+    <div class="qa3">
+      <button type="button" data-act="tab" data-v="people"><span>🔎</span><b>${esc(L3('Ijrochi topish', 'Найти исполнителя', 'Find a creator'))}</b><small>${esc(L3('mobilograf, SMM, model…', 'мобилограф, SMM, модель…', 'creators'))}</small></button>
+      <button type="button" data-act="tab" data-v="post"><span>📣</span><b>${esc(L3('E’lon berish', 'Дать объявление', 'Post a job'))}</b><small>${esc(L3('1 daqiqada', 'за 1 минуту', 'in 1 minute'))}</small></button>
+      <button type="button" data-act="tab" data-v="me"><span>🪪</span><b>${esc(L3('Profil ochish', 'Создать профиль', 'Create profile'))}</b><small>${esc(L3('ish olish uchun', 'чтобы получать заказы', 'get hired'))}</small></button>
+    </div>
     <div id="xaiHome"></div>
     ${matchCta()}
     <div class="tiles" id="homeRoles"></div>
@@ -2433,20 +2438,33 @@ function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) |
 function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 function cnt() { const d = $('postDesc'), c = $('postCnt'); if (d && c) c.textContent = d.value.length + ' / 1100'; }
 
+const TPL_DIR = { mobi: 'media', media: 'media', smm: 'smm', design: 'design', face: 'face', art: 'art' };
+const TPL_IC = { mobi: '🎬', media: '📷', smm: '📈', design: '🎨', face: '⭐', art: '🖼' };
+// Ijrochilar e'londa birinchi nimaga qaraydi (har yo'nalishga alohida)
+const TPL_LOOK = () => ({
+  mobi: [['🎞', U2('Nechta video va qaysi platforma', 'Сколько видео и для какой площадки')], ['💳', U2('Aniq byudjet — javoblar 3 barobar tez', 'Точный бюджет — отклики втрое быстрее')], ['📍', U2('Syomka joyi va kuni', 'Место и день съёмки')]],
+  media: [['📷', U2('Syomka turi va hajmi', 'Тип и объём съёмки')], ['🗓', U2('Sana va davomiylik', 'Дата и длительность')], ['💳', U2('Byudjet', 'Бюджет')]],
+  smm: [['📱', U2('Qaysi tarmoqlar va oyiga nechta post', 'Площадки и постов в месяц')], ['🎯', U2('Maqsad: obunachi, sotuv yoki tanilish', 'Цель: подписчики, продажи, узнаваемость')], ['💰', U2('Reklama byudjeti alohidami', 'Отдельный рекламный бюджет')]],
+  design: [['📦', U2('Aniq nima kerak: logo, post, qadoq', 'Что нужно: логотип, посты, упаковка')], ['🎨', U2('Uslub va namunalar', 'Стиль и референсы')], ['🔁', U2('Tuzatishlar soni va muddat', 'Правки и срок')]],
+  face: [['✨', U2('Obraz, yosh va kiyim', 'Образ, возраст, одежда')], ['🎥', U2('Format: storis, Reels, foto', 'Формат: сторис, Reels, фото')], ['📍', U2('Joy, sana va necha soat', 'Место, дата, сколько часов')]],
+  art: [['📏', U2('O‘lcham va janr', 'Размер и жанр')], ['🎁', U2('Kim uchun: sovg‘a, interyer', 'Для чего: подарок, интерьер')], ['🗓', U2('Qachongacha kerak', 'К какому сроку')]]
+});
 function extrasHtml(catName) {
   const key = tplFor(catName);
   if (!key) return '';
-  const T = TPL[key];
+  const T = TPL[key], dir = TPL_DIR[key] || 'media';
   const fs = T.fields.map(f => {
     const id = key + '.' + f.k, val = S.pf.x[id] || '';
     if (f.o) {
       const opts = f.o.map(o => typeof o === 'string' ? o : tx(o));
-      return '<label class="f">' + esc(tx(f.l)) + '</label><select data-x="' + id + '"><option value="">' + esc(t('f_none')) + '</option>' + opts.map(o => '<option ' + (o === val ? 'selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+      return '<label class="f">' + esc(tx(f.l)) + '</label><div class="wrap dt-w">' + opts.map(o => '<button type="button" class="key ' + (o === val ? 'on' : '') + '" data-act="xopt" data-x="' + esc(id) + '" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
     }
     return '<label class="f">' + esc(tx(f.l)) + '</label><input data-x="' + id + '" type="text" maxlength="80" placeholder="' + esc(tx(f.ph || ['', '', ''])) + '" value="' + esc(val) + '">';
   }).join('');
-  return '<div class="tpl"><div class="title" style="font-size:13px;margin-bottom:6px">' + esc(t('tpl_title', { c: tx(T.name) })) + '</div><div class="tip">' + esc(tx(T.tip)) + '</div>' + fs +
-    '<button type="button" class="key btn sm" data-act="tpl-sample">' + esc(t('tpl_fill')) + '</button></div>';
+  return '<div class="dir-hero dir-' + dir + ' pf-hero"><div class="dh-top"><span class="dh-ic">' + TPL_IC[key] + '</span><div><div class="dh-k">' + esc(U2('PREMIUM E’LON', 'ПРЕМИУМ-ОБЪЯВЛЕНИЕ')) + '</div><b>' + esc(tx(T.name)) + '</b></div></div>' +
+    '<p>' + esc(tx(T.tip)) + '</p><div class="dh-tips">' + (TPL_LOOK()[key] || []).map(([i, x]) => '<div><span>' + i + '</span>' + esc(x) + '</div>').join('') + '</div></div>' +
+    '<div class="card dir-' + dir + ' pf-std"><div class="reg-sec"><span>★</span>' + esc(U2('Standart savollar', 'Стандартные вопросы')) + ' · ' + T.fields.length + '</div>' + fs +
+    '<button type="button" class="key gold btn sm" data-act="tpl-sample">' + esc(t('tpl_fill')) + '</button></div>';
 }
 function renderExtras() { const b = $('postExtra'); if (b) b.innerHTML = extrasHtml($('postCat').value); }
 
@@ -2458,11 +2476,11 @@ function renderPostForm() {
     <label class="f">${esc(t('post_type'))}</label>
     <select id="postType"><option value="Brend">${esc(t('ty_need'))}</option><option value="Ijrochi">${esc(t('ty_offer'))}</option></select>
     <label class="f">${esc(t('direction'))}</label><select id="postCat">${S.catOpts}</select>
+    <div id="postExtra"></div>
     <label class="f">${esc(t('f_title'))}</label><input id="postTitle" type="text" maxlength="120" placeholder="${esc(t('f_title_ph'))}">
     <label class="f">${esc(t('tpl_free'))} *</label><textarea id="postDesc" maxlength="1100" placeholder="${esc(t('f_desc_ph'))}"></textarea><div class="cnt" id="postCnt">0 / 1100</div>
     <label class="f">${esc(t('f_price'))}</label><input id="postPrice" type="text" maxlength="60" placeholder="${esc(t('f_price_ph'))}">
-    <details class="reg-more pf-more"><summary>${esc(L3('Qo‘shimcha: shablon, shahar, muddat (ixtiyoriy)', 'Дополнительно: шаблон, город, срок', 'More: template, city, deadline'))}</summary>
-    <div id="postExtra"></div>
+    <details class="reg-more pf-more"><summary>${esc(L3('Qo‘shimcha: shahar, format, muddat (ixtiyoriy)', 'Дополнительно: город, формат, срок', 'More: city, format, deadline'))}</summary>
     <label class="f">${esc(t('f_loc'))}</label><input id="postCity" type="text" maxlength="60" placeholder="${esc(t('f_loc_ph'))}">
     <label class="f">${esc(t('f_fmt'))}</label><select id="postFormat"><option value="">${esc(t('f_none'))}</option><option value="Ofisda">${esc(t('f_office'))}</option><option value="Masofaviy">${esc(t('f_remote'))}</option><option value="Aralash">${esc(t('f_mixed'))}</option></select>
     <label class="f">${esc(t('f_dead'))}</label><input id="postDeadline" type="text" maxlength="60" placeholder="${esc(t('f_dead_ph'))}">
@@ -3055,6 +3073,7 @@ const A = {
     el.classList.toggle('on', i < 0); haptic(); regRefresh();
   },
   lesson: el => lessonSheet(Number(el.dataset.v)),
+  xopt: el => { const id = el.dataset.x, v = el.dataset.v, on = S.pf.x[id] === v; S.pf.x[id] = on ? '' : v; el.parentElement.querySelectorAll('.key').forEach(k => k.classList.toggle('on', !on && k === el)); saveDraft(); haptic && haptic(); },
   snd: () => { SND.set(!SND.on); toast(SND.on ? L3('🔊 Tovushlar yoqildi', '🔊 Звуки включены', '🔊 Sounds on') : L3('🔇 Tovushlar o‘chirildi', '🔇 Звуки выключены', '🔇 Sounds off')); try { renderShell && 0; } catch (e) {} document.querySelectorAll('.ns-r[data-act=snd]').forEach(b => { b.lastChild.textContent = L3('Tovushlar: ', 'Звуки: ', 'Sounds: ') + (SND.on ? L3('yoniq', 'вкл', 'on') : L3('o‘chiq', 'выкл', 'off')); }); },
   hire: () => { const r = document.querySelector('#sheet .pk-row'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse'); } },
   'fav-i': (el, ev) => { if (ev) ev.stopPropagation(); const id = Number(el.dataset.id); if (FAV.has(id)) FAV.delete(id); else FAV.add(id); saveFav(); el.classList.toggle('on', FAV.has(id)); haptic(); if (FAV.has(id)) toast('♥ ' + L3('Saqlandi', 'Сохранено', 'Saved')); },
@@ -4968,6 +4987,11 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
 #xai.chat .xa-st{margin-top:3px;font-size:9.5px;letter-spacing:1.6px;min-height:12px}
 .xa-msgs{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 16px),transparent 100%);padding-top:22px!important}
 .xa-hero,.xa-top{background:none!important;box-shadow:none!important;border:0!important}
+.pf-hero{margin-top:12px}.pf-std{margin-top:0}.pf-std .reg-sec{margin-top:0}
+.qa3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.qa3 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(243,220,160,.22);background:linear-gradient(180deg,rgba(243,220,160,.09),rgba(255,255,255,.02));color:var(--text);font:inherit;cursor:pointer;transition:transform .25s var(--spring,ease)}
+.qa3 button:active{transform:scale(.95)}.qa3 span{font-size:24px}.qa3 b{font-size:13px}.qa3 small{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.25}
+#dailyBox .dl-two{display:none}
 </style>
 <script>
 (function () {
