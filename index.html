@@ -2723,7 +2723,7 @@ function worksTab() {
   const w = S.wdraft, isArt = p.kind === 'artist', art = isArt && window.useArt;
   const list = m.works.map(x => `<div class="work-row">${IMG(img(x.image_id, 't'), '', x.title)}
     <div class="grow"><div class="p-name" style="font-size:13px">${esc(x.title)}</div><div class="sub">${esc(x.price || '')}${x.status === 'sold' ? ' · ' + esc(t('sold')) : ''}</div></div>
-    <div class="acts" style="flex-direction:column">${isArt ? '<button type="button" class="key btn sm" data-act="sold" data-id="' + Number(x.id) + '" data-v="' + (x.status === 'sold' ? 'active' : 'sold') + '">' + esc(x.status === 'sold' ? t('back_sale') : t('mark_sold')) + '</button>' : ''}
+    <div class="acts" style="flex-direction:column">${x.section !== 'art' ? '<button type="button" class="key gold btn sm" data-act="to-art" data-id="' + Number(x.id) + '">' + esc(L3('Galereyaga', 'В галерею', '')) + '</button>' : ''}${x.section === 'art' ? '<button type="button" class="key btn sm" data-act="sold" data-id="' + Number(x.id) + '" data-v="' + (x.status === 'sold' ? 'active' : 'sold') + '">' + esc(x.status === 'sold' ? t('back_sale') : t('mark_sold')) + '</button>' : ''}
     <button type="button" class="key btn sm danger" data-act="del-work" data-id="${Number(x.id)}">${esc(t('del'))}</button></div></div>`).join('');
   if (art) return '<div class="g-inv"><b>' + esc(L3('Galereyada ' + m.works.length + ' ta asaringiz bor.', 'В галерее ваших работ: ' + m.works.length, '')) + '</b><p>' + esc(L3('O‘lchami yozilgan asar tezroq sotiladi: odam uni o‘z devorida ko‘radi.', 'Работы с размером видно на стене покупателя.', '')) + '</p><button type="button" class="key gold btn block" data-act="art-add">' + esc(L3('Asar qo‘shish', 'Добавить работу', '')) + '</button></div>' + (list ? '<div class="card">' + list + '</div>' : '');
   return `<div class="card">
@@ -5209,9 +5209,9 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=3">
+<link rel="stylesheet" href="app/v1.css?v=4">
 <script src="app/home.js?v=3"></script>
-<script src="app/art.js?v=3"></script>
+<script src="app/art.js?v=4"></script>
 <script src="app/deal.js?v=3"></script>
 </body>
 </html>

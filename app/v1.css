@@ -81,3 +81,4 @@ h1,h2{font-family:Unbounded,Manrope,sans-serif;font-weight:700;letter-spacing:-.
 .dir-smm,.dir-media,.dir-face,.dir-design,.dir-art{--acc:#e8c987;--acc2:#c9a050}
 .dir-hero{border-radius:22px}.mt-cta{border-radius:22px;background:linear-gradient(120deg,rgba(232,201,135,.16),rgba(255,255,255,.025) 75%)}
 #peopleSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#peopleSeg .key{padding-left:6px;padding-right:6px;font-size:13.5px}
+.ad-old{display:flex;gap:9px;overflow-x:auto;padding:4px 2px}.ad-old button{flex:none;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.12)}.ad-old button.on{border-color:var(--au)}.ad-old img{width:84px;height:84px;object-fit:cover;display:block}

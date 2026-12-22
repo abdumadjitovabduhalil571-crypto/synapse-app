@@ -229,8 +229,9 @@ return async (req, res) => {
         else res.setHeader('Cache-Control', 'public, s-maxage=6, stale-while-revalidate=30');
         const [works, profs] = await Promise.all([
           db('works?select=*&section=eq.art&order=created_at.desc&limit=300'),
-          db('profiles?select=*&hidden=eq.false&approved=not.is.false&kind=eq.artist&order=created_at.desc&limit=300')
+          db('profiles?select=*&hidden=eq.false&approved=not.is.false&order=created_at.desc&limit=1000')
         ]);
+        // Galereya hammaga ochiq: mobilograf ham rasm chizishi mumkin. Rassom = turi rassom YOKI galereyada asari bor
         const byId = new Map(profs.map(p => [String(p.user_id), p]));
         const planMap = await plans();
         const s = lc(q.q), style = String(q.style || '');
@@ -246,7 +247,8 @@ return async (req, res) => {
           .filter(w => (!style || w.style === style) && (!s || lc([w.title, w.description, w.style, w.artist.name].join(' ')).includes(s)))
           .sort((a, b) => (a.status === 'sold') - (b.status === 'sold') || PLAN_RANK[b.artist.plan] - PLAN_RANK[a.artist.plan]);
         const nOf = {}; works.forEach(w => { nOf[w.user_id] = (nOf[w.user_id] || 0) + 1; });
-        const artists = profs.map(a => ({ id: a.user_id, name: a.name, city: a.city, verified: a.verified, founder: !!a.founder, avatar: avatarUrl(a), styles: a.specialties || [], works: nOf[a.user_id] || 0 }))
+        const stOf = {}; works.forEach(w => { if (w.style) (stOf[w.user_id] = stOf[w.user_id] || new Set()).add(w.style); });
+        const artists = profs.filter(a => a.kind === 'artist' || nOf[a.user_id]).map(a => ({ id: a.user_id, name: a.name, city: a.city, verified: a.verified, founder: !!a.founder, avatar: avatarUrl(a), styles: a.kind === 'artist' ? a.specialties || [] : [...(stOf[a.user_id] || [])], works: nOf[a.user_id] || 0 }))
           .sort((a, b) => (b.works > 0) - (a.works > 0) || b.works - a.works).slice(0, 30);
         return send(200, { items: items.slice(0, 120), artists, total: works.filter(w => byId.has(String(w.user_id))).length });
       }
@@ -410,7 +412,7 @@ return async (req, res) => {
         if (act === 'work') {
       const [p] = await db('profiles?select=*&user_id=eq.' + uid);
       if (!p) return send(400, { error: 'Avval profil yarating' });
-      const section = SECTION[p.kind];
+      const section = b.art === true ? 'art' : SECTION[p.kind];
       const title = clean(b.title, 80), description = clean(b.description, 500);
       const price = section === 'art' ? clean(b.price, 40) : '';
       const style = section === 'art' ? clean(b.style, 40) : '';
@@ -436,6 +438,16 @@ return async (req, res) => {
       }
       if (!isAdmin) await notify(adminId(), 'YANGI ISH\n' + p.name + ' (@' + p.username + ')\n' + title + (price ? ' · ' + price : ''));
       return send(201, { ok: true });
+    }
+
+    // Portfoliodagi rasmni galereyaga o'tkazish (rasm qayta yuklanmaydi)
+    if (act === 'toart') {
+      const title = clean(b.title, 80), description = clean(b.description, 500), price = clean(b.price, 40), style = clean(b.style, 40);
+      if (!/^\d+$/.test(String(b.id)) || !title) return send(400, { error: 'Asar nomini yozing' });
+      if (!meta.GROUPS.art.items.includes(style)) return send(400, { error: 'Rasm turini tanlang' });
+      { const bad = !isAdmin && judgeText(title, description, price); if (bad) return send(400, { error: bad }); }
+      const r = await db('works?id=eq.' + Number(b.id) + '&user_id=eq.' + uid, { ...patch({ section: 'art', title, description: description || null, price: price || null, style, status: 'active' }), headers: { Prefer: 'return=representation' } });
+      return Array.isArray(r) && r.length ? send(200, { ok: true }) : send(404, { error: 'Topilmadi' });
     }
 
     if (act === 'workstatus') {

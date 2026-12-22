@@ -129,11 +129,13 @@
   const money = v => { const n = N(String(v).replace(/\D/g, '')); return n ? somX(n) : ''; };
 
   // ---------- ASAR QO'YISH ----------
-  const D = { image: null, prev: '', title: '', style: '', w: '', h: '', price: '', desc: '', name: '', city: '', bio: '', agree: false }; let saving = false;
+  const D = { move: 0, image: null, prev: '', title: '', style: '', w: '', h: '', price: '', desc: '', name: '', city: '', bio: '', agree: false }; let saving = false;
   function addHtml() {
     const p = S.me && S.me.profile, need = !p, inp = (k, l, ph, x) => '<label class="f">' + esc(l) + '</label><input data-ad="' + k + '" maxlength="80" placeholder="' + esc(ph) + '" value="' + esc(D[k]) + '" ' + (x || '') + '>';
-    return '<div class="sh-h"><h2>' + esc(U('Asaringizni devorga ilamiz', 'Вешаем вашу работу')) + '</h2><p>' + esc(U('Suratga oling, nomini yozing — tamom. Bepul.', 'Сфотографируйте, назовите — готово. Бесплатно.')) + '</p></div><label class="ad-w ' + (D.prev ? 'has' : '') + '"><i class="beam"></i>' + (D.prev ? '<span class="fr"><img src="' + D.prev + '" alt=""></span><em>' + esc(U('Almashtirish', 'Заменить')) + '</em>' : '<span class="ad-e"><b>+</b>' + esc(U('Asar suratini tanlang', 'Выберите фото работы')) + '<small>' + esc(U('Kunduzgi yorug‘likda, to‘g‘ridan, soyasiz', 'При дневном свете, прямо, без теней')) + '</small></span>') + '<input type="file" accept="image/*" id="adF" hidden></label><div class="card">' +
-      (D.prev && window.askXai ? '<button type="button" class="key btn block" data-act="ad-ai">' + esc(U('Xalilboy nom va tavsif yozib bersin', 'Пусть Халилбой придумает название')) + '</button>' : '') +
+    const old = ((S.me && S.me.works) || []).filter(w => w.section !== 'art' && w.image_id);
+    const pickOld = old.length ? '<div class="card"><label class="f">' + esc(U('Portfoliongizdagi rasm shu asarmi? Bosing — galereyaga o‘tadi', 'Работа уже в портфолио? Нажмите — перенесём в галерею')) + '</label><div class="ad-old">' + old.map(w => '<button type="button" class="' + (D.move === N(w.id) ? 'on' : '') + '" data-act="ad-old" data-id="' + N(w.id) + '">' + IMG(img(w.image_id, 't'), '', w.title) + '</button>').join('') + '</div></div>' : '';
+    return '<div class="sh-h"><h2>' + esc(U('Asaringizni devorga ilamiz', 'Вешаем вашу работу')) + '</h2><p>' + esc(U('Suratga oling, nomini yozing — tamom. Bepul.', 'Сфотографируйте, назовите — готово. Бесплатно.')) + '</p></div>' + pickOld + '<label class="ad-w ' + (D.prev ? 'has' : '') + '"><i class="beam"></i>' + (D.prev ? '<span class="fr"><img src="' + esc(D.prev) + '" alt=""></span><em>' + esc(U('Almashtirish', 'Заменить')) + '</em>' : '<span class="ad-e"><b>+</b>' + esc(U('Asar suratini tanlang', 'Выберите фото работы')) + '<small>' + esc(U('Kunduzgi yorug‘likda, to‘g‘ridan, soyasiz', 'При дневном свете, прямо, без теней')) + '</small></span>') + '<input type="file" accept="image/*" id="adF" hidden></label><div class="card">' +
+      (D.image && window.askXai ? '<button type="button" class="key btn block" data-act="ad-ai">' + esc(U('Xalilboy nom va tavsif yozib bersin', 'Пусть Халилбой придумает название')) + '</button>' : '') +
       inp('title', U('Asar nomi', 'Название') + ' *', U('Masalan: Eski shahar', 'Например: Старый город')) + '<label class="f">' + esc(U('Texnika', 'Техника')) + ' *</label><div class="wrap">' + S.meta.groups.art.items.map(v => '<button type="button" class="key ' + (D.style === v ? 'on' : '') + '" data-act="ad-st" data-v="' + esc(v) + '">' + esc(cat(v)) + '</button>').join('') + '</div>' +
       '<div class="row3"><div>' + inp('w', U('Eni, sm', 'Ширина, см'), '50', 'inputmode="numeric"') + '</div><div>' + inp('h', U('Bo‘yi, sm', 'Высота, см'), '70', 'inputmode="numeric"') + '</div><div>' + inp('price', U('Narxi, so‘m', 'Цена, сум'), '900 000', 'inputmode="numeric"') + '</div></div><div class="hint">' + esc(U('O‘lchamni yozsangiz, xaridor asarni o‘z devorida haqiqiy kattalikda ko‘radi.', 'Укажите размер — покупатель увидит работу на своей стене в масштабе.')) + '</div>' +
       '<label class="f">' + esc(U('Hikoyasi', 'История')) + '</label><textarea data-ad="desc" maxlength="440" placeholder="' + esc(U('Nima tasvirlangan, qanday paydo bo‘lgan?', 'Что изображено, как появилась?')) + '">' + esc(D.desc) + '</textarea>' +
@@ -146,27 +148,26 @@
     try { S.me = await api(P + '&me=1'); } catch (e) { return setSheet('<div class="card"><div class="title">' + esc(errMsg(e.message)) + '</div></div>'); }
     const p = S.me.profile;
     if (!S.me.username) return setSheet('<div class="g-inv"><b>' + esc(U('Avval Telegram’da @username qo‘ying.', 'Сначала задайте @username в Telegram.')) + '</b><p>' + esc(U('Telegram → Sozlamalar → Foydalanuvchi nomi. Keyin shu yerga qayting.', 'Telegram → Настройки → Имя пользователя. Затем вернитесь сюда.')) + '</p></div>');
-    if (p && p.kind !== 'artist') return setSheet('<div class="g-inv"><b>' + esc(U('Profilingiz rassom emas.', 'Ваш профиль не художника.')) + '</b><p>' + esc(S.me.works.length ? U('Bitta odamda bitta profil. Rassom bo‘lish uchun avval «Ishlarim»dagi ishlarni olib tashlang, keyin yo‘nalishni «Rassom»ga o‘zgartiring.', 'Один человек — один профиль. Уберите работы из «Мои работы» и смените направление на «Художник».') : U('Profilda yo‘nalishni «Rassom»ga o‘zgartiring — 1 daqiqa.', 'Смените направление на «Художник» — 1 минута.')) + '</p><button type="button" class="key gold btn block" data-act="tab" data-v="me">' + esc(U('Profilga o‘tish', 'К профилю')) + '</button></div>');
     if (!D.name && S.user) D.name = [S.user.first_name, S.user.last_name].filter(Boolean).join(' ');
     setSheet(addHtml());
   }
   async function addSave() {
     const p = S.me.profile, no = m => toast(m); if (saving) return;
-    if (!D.image) return no(U('Asar suratini tanlang', 'Выберите фото')); if (D.title.trim().length < 2) return no(U('Asar nomini yozing', 'Напишите название')); if (!D.style) return no(U('Texnikani tanlang', 'Выберите технику'));
+    if (!D.image && !D.move) return no(U('Asar suratini tanlang', 'Выберите фото')); if (D.title.trim().length < 2) return no(U('Asar nomini yozing', 'Напишите название')); if (!D.style) return no(U('Texnikani tanlang', 'Выберите технику'));
     if (!p) { if (D.name.trim().length < 2) return no(U('Ismingizni yozing', 'Напишите имя')); if (D.bio.trim().length < 10) return no(U('O‘zingiz haqingizda bir gap yozing', 'Напишите о себе одно предложение')); if (!D.agree) return no(U('Qoidalarga rozilik bering', 'Подтвердите согласие')); }
     saving = true; setSheet(addHtml());
     try {
       if (!p) { await api(P + '&act=profile', 'POST', { kind: 'artist', name: D.name.trim(), bio: D.bio.trim(), city: D.city.trim(), specialties: [D.style], agree: true }); S.me.profile = { kind: 'artist', name: D.name }; S.draft = null; }
       const z = N(D.w) >= 5 && N(D.h) >= 5 ? N(D.w) + '×' + N(D.h) + ' sm. ' : '';
-      await api(P + '&act=work', 'POST', { title: D.title.trim(), style: D.style, price: money(D.price), description: (z + D.desc.trim()).trim(), image: D.image });
-      window._fresh = Date.now() + 60000; Object.assign(D, { image: null, prev: '', title: '', style: '', w: '', h: '', price: '', desc: '' }); saving = false; S.home = null; G.style = G.q = '';
+      await api(P + (D.move ? '&act=toart' : '&act=work'), 'POST', { id: D.move || undefined, art: true, title: D.title.trim(), style: D.style, price: money(D.price), description: (z + D.desc.trim()).trim(), image: D.image });
+      window._fresh = Date.now() + 60000; Object.assign(D, { move: 0, image: null, prev: '', title: '', style: '', w: '', h: '', price: '', desc: '' }); saving = false; S.home = null; G.style = G.q = '';
       closeSheet(); if ($('artBox')) $('artBox').innerHTML = ''; showTab('art'); scrollTo({ top: 0 }); confetti(); toast(U('Asaringiz galereyada!', 'Работа в галерее!'));
     } catch (e) { saving = false; setSheet(addHtml()); toast(errMsg(e.message)); }
   }
   /** Xalilboy tayyorlagan kartochka */
-  window.useArt = d => { Object.assign(D, { title: d.title || D.title, style: d.style || D.style, desc: d.description || D.desc, price: d.price || D.price }); if (d.prev && d.image) { D.prev = d.prev; D.image = d.image; } addOpen(); };
+  window.useArt = d => { Object.assign(D, { title: d.title || D.title, style: d.style || D.style, desc: d.description || D.desc, price: d.price || D.price }); if (d.prev && d.image) { D.move = 0; D.prev = d.prev; D.image = d.image; } addOpen(); };
   document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ad; if (k) D[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
-  document.addEventListener('change', async e => { if (e.target.id !== 'adF' || !e.target.files[0]) return; const f = e.target.files[0]; try { const o = await prep(f, false); D.image = o; D.prev = 'data:image/jpeg;base64,' + o.thumb; setSheet(addHtml()); } catch (x) { toast(errMsg(x.message)); } });
+  document.addEventListener('change', async e => { if (e.target.id !== 'adF' || !e.target.files[0]) return; const f = e.target.files[0]; try { const o = await prep(f, false); D.move = 0; D.image = o; D.prev = 'data:image/jpeg;base64,' + o.thumb; setSheet(addHtml()); } catch (x) { toast(errMsg(x.message)); } });
 
   Object.assign(A, {
     'art-room': el => room(N(el.dataset.id)),
@@ -183,7 +184,9 @@
       try { await api('/api/posts', 'POST', { cat: 'Rassom (buyurtma)', role: 'Brend', title: O.kind + (O.size ? ' · ' + O.size : ''), desc: L || O.kind, price: b || U('Kelishiladi', 'Договорная'), city: O.city.trim(), deadline: O.when }); Object.assign(O, { kind: '', size: '', when: '', budget: '', note: '' }); window._fresh = Date.now() + 60000; closeSheet(); confetti(); toast(U('Buyurtma chiqdi. Rassomlarga xabar ketdi', 'Заказ опубликован, художники уведомлены')); loadFeed(); }
       catch (e) { toast(errMsg(e.message)); el.disabled = false; }
     },
-    'art-add': () => addOpen(), 'ad-st': el => { D.style = el.dataset.v; const y = $('sheet').scrollTop; setSheet(addHtml()); $('sheet').scrollTop = y; }, 'ad-save': () => addSave(),
+    'art-add': () => addOpen(),
+    'to-art': async el => { await addOpen(); A['ad-old'](el); },
+    'ad-old': el => { const w = S.me.works.find(x => N(x.id) === N(el.dataset.id)); if (!w) return; Object.assign(D, { move: N(w.id), image: null, prev: img(w.image_id, 't'), title: w.title || '', desc: w.description || '', price: D.price }); setSheet(addHtml()); }, 'ad-st': el => { D.style = el.dataset.v; const y = $('sheet').scrollTop; setSheet(addHtml()); $('sheet').scrollTop = y; }, 'ad-save': () => addSave(),
     'ad-ai': () => { const im = D.image, pv = D.prev; closeSheet(); askXai(U('Bu mening asarim. Rasmga qarab nom, texnika va jonli tavsif yozib, kartochkasini tayyorla.', 'Это моя работа. Придумай название, технику и описание и заполни карточку.'), im, pv); }
   });
 })();

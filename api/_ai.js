@@ -206,9 +206,10 @@ Suhbatdosh: ${ctx.name || 'mehmon'}; hozir turgan joyi: ${ctx.tab || 'feed'}; bu
   }
 
   async function findArt({ query, city }) {
-    const [works, artists] = await Promise.all([
+    const [works, profs] = await Promise.all([
       db('works?select=id,user_id,title,description,price,style,status,image_id&section=eq.art&order=created_at.desc&limit=400').catch(() => []),
-      db('profiles?select=user_id,name,city,specialties,bio,verified&kind=eq.artist&hidden=eq.false&approved=not.is.false&limit=400').catch(() => [])]);
+      db('profiles?select=user_id,name,city,specialties,bio,verified,kind&hidden=eq.false&approved=not.is.false&limit=1000').catch(() => [])]);
+    const withArt = new Set(works.map(w => String(w.user_id))), artists = profs.filter(x => x.kind === 'artist' || withArt.has(String(x.user_id)));
     const by = new Map(artists.map(x => [String(x.user_id), x])), q = words(query).filter(w => !/^(rasm|kartina|asar|surat|sovg|devor)/.test(w)), c = lc(city);
     const score = (hay, town) => { let s = q.length ? 0 : 1; for (const w of q) if (hit(hay, w)) s++; if (c) s += hit(lc(town), c) ? 1 : -1; return s; };
     const items = works.filter(w => by.has(String(w.user_id)) && w.status !== 'sold').map(w => { const o = by.get(String(w.user_id)); return { w, o, s: score(lc([w.title, w.style, w.description, o.name].join(' ')), o.city) }; })

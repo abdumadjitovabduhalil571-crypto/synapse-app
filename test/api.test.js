@@ -168,6 +168,16 @@ test('rasm buyurtmasi: barcha rassomlarga xabar boradi, boshqalarga bormaydi', a
   const r = await call(c, '', 'POST', { cat: 'Rassom (buyurtma)', role: 'Brend', title: 'Portret 50x70', desc: 'Onamning 60 yoshiga portret kerak', price: '800 000', city: 'Toshkent' }); A.ok(r.code < 300, JSON.stringify(r));
   await new Promise(r => setTimeout(r, 50)); const to = JSON.stringify(log); for (const u of [r1, r2]) A.ok(to.includes(String(u)), 'xabar bormadi ' + u); for (const u of [off, mob]) A.ok(!to.includes(String(u)), 'ortiqcha xabar ' + u);
 });
+test('galereya: rassom bo‘lmagan profil ham asar qo‘yadi, portfoliodan o‘tkazadi, birovnikiga tegolmaydi', async () => {
+  const u = id(), x = id(), W = (a, who, b) => call(who, 'r=people&act=' + a, 'POST', b); await save(u); await save(x);
+  A.equal((await W('work', u, { title: 'Ish', image: { full: jpg, thumb: jpg } })).code, 201); A.equal(T.works[0].section, 'portfolio');
+  const g = async () => call(0, 'r=people&art=1&fresh=1'); A.equal((await g()).items.length, 0);
+  A.equal((await W('toart', x, { id: T.works[0].id, title: 'O‘g‘irlik', style: 'Akril' })).code, 404); A.equal(T.works[0].title, 'Ish');
+  A.equal((await W('toart', u, { id: T.works[0].id, title: 'Tog‘', style: 'yo‘q' })).code, 400);
+  A.equal((await W('toart', u, { id: T.works[0].id, title: 'Tog‘', style: 'Akril', price: '900 000 so‘m' })).code, 200);
+  A.equal((await W('work', u, { art: true, title: 'Daryo', style: 'Akvarel', image: { full: jpg, thumb: jpg } })).code, 201);
+  const d = await g(); A.deepEqual(d.items.map(w => w.title).sort(), ['Daryo', 'Tog‘']); A.equal(d.artists.length, 1); A.equal(d.artists[0].works, 2);
+});
 test('yuklama: 300 ta parallel o‘qish', async () => {
   for (let i = 0; i < 300; i++) T.profiles.push({ user_id: 7e5 + i, kind: i % 3 ? 'specialist' : 'artist', name: 'P' + i, username: 'p' + i, bio: GOOD, specialties: ['Mobilograf'], hidden: false, approved: true, created_at: new Date().toISOString() });
   const t = Date.now(), r = await Promise.all(Array.from({ length: 300 }, (_, i) => call(i % 2 ? 0 : id(), ['r=people&kind=specialist', 'r=people&art=1', 'r=people&home=1', 'meta=1', ''][i % 5]))); A.ok(r.every(x => x.code === 200), JSON.stringify(r.find(x => x.code !== 200))); A.ok(Date.now() - t < 8000, Date.now() - t + 'ms');
