@@ -17,8 +17,18 @@ module.exports = function makeAI({ db }) {
   const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'].filter(Boolean))];
   let WORK = null; // oxirgi ishlagan model
   const MODEL = () => WORK || MODELS()[0];
-  const SWITCH = /timeout|fetch failed|no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
-  const COOL = new Map(); // band model 5 daqiqa chetlab o'tiladi
+  const SWITCH = /bo‘sh javob|timeout|fetch failed|no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
+  const COOL = new Map(); // band model vaqtincha chetlab o'tiladi
+  // Gemini xatosi: qaysi limit tugagani (daqiqalik yoki kunlik) ham qo'shiladi
+  const gemErr = (d, st) => { const e = (d && d.error) || (Array.isArray(d) && d[0] && d[0].error) || {}; const ids = (e.details || []).flatMap(x => (x.violations || []).map(v => v.quotaId || '')).filter(Boolean); return new Error((e.message || 'Gemini ' + st) + (ids.length ? ' [' + ids.join(',') + ']' : '')); };
+  // Model qancha dam oladi: bo'sh javob — 0, daqiqalik limit — aytilgan soniya, kunlik limit — 1 soat
+  function coolMs(msg) {
+    if (/bo‘sh javob/.test(msg)) return 0;
+    if (/no longer|not found/i.test(msg)) return 864e5;
+    if (/PerDay|limit: 0/i.test(msg)) return 36e5;
+    const s = String(msg).match(/retry in ([\d.]+)\s*s/i); if (s) return Math.min(36e5, Number(s[1]) * 1000 + 2000);
+    return /timeout|quota|exceeded/i.test(msg) ? 6e4 : 15e4;
+  }
   async function withModel(fn) {
     const all = [...new Set([...MODELS()])];
     const list = all.filter(m => !(COOL.get(m) > Date.now())); if (!list.length) list.push(...all);
@@ -26,7 +36,7 @@ module.exports = function makeAI({ db }) {
     for (const m of list) {
       if (last && left() < 12000) break; // vaqt kam qoldi — zaxiraga o'tamiz
       try { const r = await fn(m); WORK = m; return r; }
-      catch (e) { last = e; if (SWITCH.test(e.message) && !/stream started/.test(e.message)) COOL.set(m, Date.now() + (/no longer|not found/i.test(e.message) ? 864e5 : /current quota|exceeded/i.test(e.message) ? 36e5 : /timeout/i.test(e.message) ? 6e4 : 15e4)); const hint = String(e.message).match(/models\/(gemini-[\w.-]+)/g); if (hint) for (const h of hint) { const n = h.slice(7); if (!list.includes(n) && /use models\//.test(e.message)) list.push(n); } if (!SWITCH.test(e.message)) throw e; if (/timeout/.test(e.message) && hasFallback()) throw e; }
+      catch (e) { last = e; if (SWITCH.test(e.message) && !/stream started/.test(e.message)) COOL.set(m, Date.now() + coolMs(e.message)); const hint = String(e.message).match(/models\/(gemini-[\w.-]+)/g); if (hint) for (const h of hint) { const n = h.slice(7); if (!list.includes(n) && /use models\//.test(e.message)) list.push(n); } if (!SWITCH.test(e.message)) throw e; if (/timeout/.test(e.message) && hasFallback()) throw e; }
     }
     throw last;
   }
@@ -167,7 +177,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() }, body: JSON.stringify(body)
     }, 25000);
     const d = await r.json().catch(() => ({})); clearTimeout(r._tm);
-    if (!r.ok) throw new Error((d.error && d.error.message) || 'Gemini ' + r.status);
+    if (!r.ok) throw gemErr(d, r.status);
     return d;
   }
   // Google Search bilan alohida so'rov (funksiyalar bilan bir so'rovda birlashtirib bo'lmaydi)
@@ -197,8 +207,8 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     const r = await tfetch(BASE + encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() }, body: JSON.stringify(body)
     }, 9000);
-    if (!r.ok || !r.body) { const d = await r.json().catch(() => ({})); throw new Error((d.error && d.error.message) || (d[0] && d[0].error && d[0].error.message) || 'Gemini ' + r.status); }
-    const parts = []; let buf = '', finish = '';
+    if (!r.ok || !r.body) { const d = await r.json().catch(() => ({})); clearTimeout(r._tm); throw gemErr(d, r.status); }
+    const parts = []; let buf = '', finish = '', seen = false;
     const dec = new TextDecoder();
     const chunks = chunksOf(r);
     for await (const chunk of chunks) {
@@ -208,16 +218,20 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
         const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
         if (!line.startsWith('data:')) continue;
         let j; try { j = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (j.error) throw gemErr(j, 500);
+        if (j.promptFeedback && j.promptFeedback.blockReason) finish = 'SAFETY';
         const c = j.candidates && j.candidates[0]; if (!c) continue;
         if (c.finishReason) finish = c.finishReason;
         for (const p of (c.content && c.content.parts) || []) {
           if (p.thought) continue;
           if (p.functionCall) parts.push(p);
-          else if (typeof p.text === 'string' && p.text) { onText(p.text); const last = parts[parts.length - 1]; if (last && typeof last.text === 'string' && !last.thoughtSignature) last.text += p.text; else parts.push({ ...p }); }
+          else if (typeof p.text === 'string' && p.text) { if (!seen && !p.text.trim() && !p.thoughtSignature) continue; if (p.text.trim()) seen = true; if (seen) onText(p.text); const last = parts[parts.length - 1]; if (last && typeof last.text === 'string' && !last.thoughtSignature) last.text += p.text; else parts.push({ ...p }); }
           else if (p.thoughtSignature) parts.push(p);
         }
       }
     }
+    // Matn ham, asbob chaqiruvi ham yo'q — bu javob emas: keyingi modelga o'tamiz
+    if (!seen && !parts.some(p => p.functionCall)) throw new Error(/SAFETY|PROHIBITED|BLOCKLIST|SPII/.test(finish) ? 'xavfsizlik filtri' : 'bo‘sh javob (' + model + ', ' + (finish || 'sababsiz') + ')');
     return { parts, finish };
   }
 
@@ -279,8 +293,8 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     if (json && !/openrouter/.test(p.id)) body.response_format = { type: 'json_object' };
     const r = await tfetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key, ...(p.extra || {}) }, body: JSON.stringify(body) }, 15000);
     if (!r.ok || !r.body) { clearTimeout(r._tm); const d = await r.json().catch(() => ({})); throw new Error(p.id + ': ' + ((d.error && (d.error.message || d.error.code)) || 'HTTP ' + r.status)); }
-    if (!stream) { const d = await r.json(); clearTimeout(r._tm); const m = d.choices && d.choices[0] && d.choices[0].message || {}; return { text: m.content || '', calls: [] }; }
-    let buf = '', text = ''; const calls = []; const dec = new TextDecoder();
+    if (!stream) { const d = await r.json(); clearTimeout(r._tm); const m = d.choices && d.choices[0] && d.choices[0].message || {}; if (!String(m.content || '').trim()) throw new Error(p.id + ': bo‘sh javob'); return { text: m.content || '', calls: [] }; }
+    let buf = '', text = '', seen = false; const calls = []; const dec = new TextDecoder();
     const chunks = chunksOf(r);
     for await (const chunk of chunks) {
       buf += dec.decode(chunk, { stream: true }); let i;
@@ -290,13 +304,14 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
         let j; try { j = JSON.parse(raw); } catch (e) { continue; }
         if (j.error) throw new Error(p.id + ': ' + (j.error.message || 'xato'));
         const d = j.choices && j.choices[0] && j.choices[0].delta; if (!d) continue;
-        if (typeof d.content === 'string' && d.content) { text += d.content; onText(d.content); }
+        if (typeof d.content === 'string' && d.content && (seen || d.content.trim())) { seen = true; text += d.content; onText(d.content); }
         for (const tc of d.tool_calls || []) {
           const k = tc.index || 0; const c = calls[k] || (calls[k] = { id: tc.id || 'call_' + k, name: '', args: '' });
           if (tc.id) c.id = tc.id; if (tc.function && tc.function.name) c.name += tc.function.name; if (tc.function && tc.function.arguments) c.args += tc.function.arguments;
         }
       }
     }
+    if (!seen && !calls.some(Boolean)) throw new Error(p.id + ': bo‘sh javob');
     return { text, calls: calls.filter(Boolean) };
   }
   // Provayderlar bo'ylab: biri ishlamasa — keyingisi (matn oqib boshlangan bo'lsa to'xtaydi)
@@ -312,8 +327,8 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       try {
         const msgs = !p.vision && need ? messages.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === 'text').map(x => x.text).join('\n') + '\n(Rasm yuborildi, lekin bu model rasmni ko‘ra olmaydi — buni ayt.)' } : m) : messages;
         try { return { ...(await oaiOnce(p, msgs, { ...opt, onText: on })), prov: p.id }; }
-        catch (e) { if (opt.tools && !started && /tool|function/i.test(e.message)) return { ...(await oaiOnce(p, msgs, { ...opt, tools: false, onText: on })), prov: p.id }; throw e; }
-      } catch (e) { last = e; if (started) throw e; PCOOL.set(p.id, Date.now() + (/429|rate|limit|quota/i.test(e.message) ? 12e4 : /timeout/i.test(e.message) ? 6e4 : 6e5)); }
+        catch (e) { if (opt.tools && !started && /tool|function|bo‘sh javob/i.test(e.message)) return { ...(await oaiOnce(p, msgs, { ...opt, tools: false, onText: on })), prov: p.id }; throw e; }
+      } catch (e) { last = e; if (started) throw e; PCOOL.set(p.id, Date.now() + (/bo‘sh javob/.test(e.message) ? 0 : /429|rate|limit|quota/i.test(e.message) ? 12e4 : /timeout/i.test(e.message) ? 6e4 : 6e5)); }
     }
     throw last;
   }
@@ -354,7 +369,9 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
   }
 
   // TEKSHIRUV: brauzerda /api/posts?aidiag=1 oching — kalit va model holatini ko'rsatadi
-  async function diag() {
+  let DIAG = null; // har ochilganda bepul limit yeyilmasin — 1 daqiqa eslab qolinadi
+  async function diag() { if (!DIAG || Date.now() - DIAG.at > 6e4) DIAG = { at: Date.now(), p: diagRun() }; return DIAG.p; }
+  async function diagRun() {
     const out = { kalit: KEY() ? 'bor (' + KEY().length + ' belgi)' : 'YO‘Q — Vercel’da GEMINI_API_KEY qo‘shing va Redeploy qiling' };
     for (const p of PROV()) {
       try { const r = await oaiOnce(p, [{ role: 'user', content: 'Bir so‘z bilan javob ber: salom' }], { stream: false, maxTokens: 300 }); out[p.id] = 'ISHLAYAPTI: ' + String(r.text).slice(0, 40); }
@@ -423,6 +440,8 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     const b = req.body || {};
     const hist = (Array.isArray(b.messages) ? b.messages : []).slice(-20)
       .filter(m => m && typeof m.text === 'string' && m.text.trim())
+      // eski «javob tayyorlay olmadim» xabarlari modelni chalg'itmasin (javobsiz savoli bilan birga olinadi)
+      .reduce((a, m) => { if (m.role === 'ai' && /^Kechirasiz, hozir javob tayyorlay olmadim/.test(m.text)) { if (a.length && a[a.length - 1].role !== 'ai') a.pop(); } else a.push(m); return a; }, [])
       .map(m => ({ role: m.role === 'ai' ? 'model' : 'user', parts: [{ text: m.text.slice(0, 4000) }] }));
     const last = { role: 'user', parts: [] };
     if (b.image && typeof b.image.b64 === 'string' && b.image.b64.length < 2.5e6) last.parts.push({ inline_data: { mime_type: 'image/jpeg', data: b.image.b64 } });
@@ -481,31 +500,41 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
         }
       }
     }
+    async function geminiRun() {
+      for (let step = 0; step < 5; step++) {
+        const { parts } = await streamTurn(body(), out);
+        const calls = parts.filter(p => p.functionCall).map(p => p.functionCall);
+        if (!calls.length) return;
+        contents.push({ role: 'model', parts });
+        const resp = [];
+        for (const c of calls) { const r = await runTool(c); resp.push({ functionResponse: c.id ? { id: c.id, name: c.name, response: r } : { name: c.name, response: r } }); }
+        contents.push({ role: 'user', parts: resp });
+      }
+    }
     try {
       // barcha Gemini modellari band bo'lsa, vaqt yo'qotmay to'g'ri zaxiraga o'tamiz
       let viaFallback = !KEY() || (hasFallback() && MODELS().every(m => COOL.get(m) > Date.now()));
       if (!viaFallback) {
         try {
-          for (let step = 0; step < 5; step++) {
-            const { parts } = await streamTurn(body(), out);
-            const calls = parts.filter(p => p.functionCall).map(p => p.functionCall);
-            if (!calls.length) break;
-            contents.push({ role: 'model', parts });
-            const resp = [];
-            for (const c of calls) { const r = await runTool(c); resp.push({ functionResponse: c.id ? { id: c.id, name: c.name, response: r } : { name: c.name, response: r } }); }
-            contents.push({ role: 'user', parts: resp });
-          }
+          await geminiRun();
         } catch (e) {
-          if (streamed || !hasFallback()) throw e;
+          if (streamed || /xavfsizlik filtri/.test(e.message) || !hasFallback()) throw e;
           console.error('gemini → zaxira', e.message); viaFallback = true;
         }
       }
-      if (viaFallback) await fallbackRun();
-      if (!streamed) out('Kechirasiz, hozir javob tayyorlay olmadim — savolni qisqaroq qilib qayta yozing.');
+      if (viaFallback) {
+        try { await fallbackRun(); }
+        catch (e) { // zaxira ham yiqildi — vaqt bo'lsa Gemini'ga oxirgi marta urinamiz
+          console.error('zaxira', e.message);
+          if (streamed || !KEY() || left() < 12000) throw e;
+          await geminiRun();
+        }
+      }
+      if (!streamed) throw new Error('bo‘sh javob');
       ev({ t: 'end' });
     } catch (e) {
       console.error('ai', e.message);
-      ev({ t: 'err', v: (/timeout/i.test(e.message) ? 'Javob juda uzoq tayyorlandi — savolni qisqaroq qilib qayta yozing' : /high demand|overloaded|unavailable|try again/i.test(e.message) ? 'AI serverlari hozir juda band — 1 daqiqadan keyin qayta yozing' : /quota|exhausted|429/i.test(e.message) ? 'Bugungi bepul limit tugadi — ertaga yana gaplashamiz' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });
+      ev({ t: 'err', v: (/xavfsizlik filtri/.test(e.message) ? 'Bu so‘rovga javob bera olmayman — boshqacha savol bering' : /timeout/i.test(e.message) ? 'Javob kechikdi — «Qayta urinish»ni bosing' : /high demand|overloaded|unavailable|try again/i.test(e.message) ? 'AI serverlari hozir juda band — 1 daqiqadan keyin qayta yozing' : /quota|exhausted|429/i.test(e.message) ? 'Bepul AI limiti hozircha tugadi — birozdan keyin qayta urinib ko‘ring' : /api key|API_KEY|permission|401|403/i.test(e.message) ? 'Gemini kaliti noto‘g‘ri yoki yoqilmagan' : /location|region|not supported in your country/i.test(e.message) ? 'Gemini bu hududda ishlamayapti' : 'Xalilboy hozir javob bera olmadi. Birozdan keyin urinib ko‘ring') + (isAdmin ? '\n\n[admin] ' + String(e.message).slice(0, 300) : '') });
     }
     res.end();
   }
