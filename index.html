@@ -1175,7 +1175,7 @@ const D = {
   pl_cmp: ['Taqqoslash', 'Сравнение', 'Compare'], pl_perks: ['Imkoniyatlar', 'Возможности', 'Features'], pl_know: ['Bilish muhim', 'Важно знать', 'Good to know'],
   pl_posts: ['E’lon / 24 soat', 'Объявл. / 24 ч', 'Posts / 24h'], pl_works: ['Portfolio ishlari', 'Работ в портфолио', 'Portfolio works'], pl_badge: ['Belgi', 'Метка', 'Badge'], pl_place: ['Ro‘yxatda o‘rin', 'Место в списке', 'List position'],
   pl_free: ['Bepul', 'Бесплатно', 'Free'], pl_up: ['yuqori', 'выше', 'higher'], pl_top: ['eng yuqori', 'самый верх', 'top'], pl_norm: ['oddiy', 'обычное', 'normal'],
-  n_feed: ['Lenta', 'Лента', 'Feed'], n_people: ['Ijrochilar', 'Талант', 'Talent'], n_art: ['San’at', 'Арт', 'Art'],
+  n_feed: ['Bosh', 'Главная', 'Home'], n_people: ['Ijrochilar', 'Талант', 'Talent'], n_art: ['San’at', 'Арт', 'Art'],
   n_post: ['E’lon', 'Подать', 'Post'], n_pay: ['Ko‘tarish', 'Продвижение', 'Boost'], n_chat: ['Chat', 'Чат', 'Chat'], n_me: ['Profil', 'Профиль', 'Profile'],
   hero_tag: ['JONLI BOZOR · PROFILLAR OCHIQ', 'ЖИВОЙ РЫНОК · ПРОФИЛИ ОТКРЫТЫ', 'LIVE MARKET · OPEN PROFILES'],
   hero_h: ['Brend, mutaxassis, model va bloger va rassom bir joyda', 'Бренды, специалисты, модели и блогеры и художники в одном месте', 'Brands, specialists, models & bloggers and artists in one place'],
@@ -1552,8 +1552,10 @@ function shell() {
     <div class="sec-title">${esc(t('all_posts'))}</div>
     <input id="feedSearch" type="search" placeholder="${esc(t('search_feed'))}" value="${esc(S.feed.q)}">
     <div class="chips" id="feedTypes"></div>
+    <details class="ez"><summary>${esc(L3('Filtr va xabarnoma', 'Фильтр и уведомления', ''))}</summary>
     <button type="button" class="al-cta" data-act="alert-here">🔔 ${esc(L3('Mos e’lon chiqsa xabar bering', 'Уведомлять о новых объявлениях', 'Notify me about new posts'))}</button>
     <div class="row2"><input id="feedCity" type="search" placeholder="${esc(t('by_city'))}" value="${esc(S.feed.city)}"><select id="feedCat"></select></div>
+    </details>
     <div id="feedList"></div>
     <div id="feedSamples"></div>
     <div id="dailyBox"></div>
@@ -2379,10 +2381,7 @@ function extrasHtml(catName) {
     }
     return '<label class="f">' + esc(tx(f.l)) + '</label><input data-x="' + id + '" type="text" maxlength="80" placeholder="' + esc(tx(f.ph || ['', '', ''])) + '" value="' + esc(val) + '">';
   }).join('');
-  return '<div class="dir-hero dir-' + dir + ' pf-hero"><div class="dh-top"><span class="dh-ic">' + TPL_IC[key] + '</span><div><div class="dh-k">' + esc(U2('YAXSHI E’LON SIRI', 'СЕКРЕТ ХОРОШЕГО ОБЪЯВЛЕНИЯ')) + '</div><b>' + esc(tx(T.name)) + '</b></div></div>' +
-    '<p>' + esc(tx(T.tip)) + '</p><div class="dh-tips">' + (TPL_LOOK()[key] || []).map(([i, x]) => '<div><span>' + i + '</span>' + esc(x) + '</div>').join('') + '</div></div>' +
-    '<div class="card dir-' + dir + ' pf-std"><div class="reg-sec"><span>★</span>' + esc(U2('Standart savollar', 'Стандартные вопросы')) + ' · ' + T.fields.length + '</div>' + fs +
-    '<button type="button" class="key gold btn sm" data-act="tpl-sample">' + esc(t('tpl_fill')) + '</button></div>';
+  return '<details class="ez"><summary>' + esc(U2('Aniqroq yozish (ixtiyoriy)', 'Уточнить (необязательно)')) + '</summary><div class="hint">' + esc(tx(T.tip)) + '</div>' + fs + '<button type="button" class="key gold btn sm" data-act="tpl-sample">' + esc(t('tpl_fill')) + '</button></details>';
 }
 function renderExtras() { const b = $('postExtra'); if (b) b.innerHTML = extrasHtml($('postCat').value); }
 
@@ -2610,7 +2609,7 @@ const dirFilled = d => { const x = DIR[d.reg]; if (!x) return 0; const v = d.det
 function dirHero(d) {
   const x = DIR[d.reg], r = RG(d.reg); if (!x) return '';
   const s = x.sample;
-  return '<div class="dir-hero dir-' + d.reg + '"><div class="dh-top"><span class="dh-ic">' + r.ic + '</span><div><div class="dh-k">' + esc(U2('PREMIUM ANKETA', 'ПРЕМИУМ-АНКЕТА')) + '</div><b>' + esc(r.n[LI]) + '</b></div></div>' +
+  return '<div class="dir-hero dir-' + d.reg + '"><div class="dh-top"><span class="dh-ic">' + r.ic + '</span><div><div class="dh-k">' + esc(U2('ANKETA', 'АНКЕТА')) + '</div><b>' + esc(r.n[LI]) + '</b></div></div>' +
     '<p>' + esc(x.tag()) + '</p><div class="dh-tips">' + x.tips().map(([ic, t]) => '<div><span>' + ic + '</span>' + esc(t) + '</div>').join('') + '</div>' +
     '<details class="dh-sample"><summary>👁 ' + esc(U2('Namunaviy profilni ko‘rish', 'Посмотреть образец профиля')) + '</summary>' +
     '<div class="dh-card"><div class="dh-sk">' + esc(U2('NAMUNA', 'ОБРАЗЕЦ')) + '</div><div class="dh-p"><span class="dh-av">' + esc(s.name[0]) + '</span><div><b>' + esc(s.name) + '</b><small>' + esc(s.spec + ' · ' + s.city) + '</small></div></div>' +
@@ -5209,9 +5208,9 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=4">
+<link rel="stylesheet" href="app/v1.css?v=5">
 <script src="app/home.js?v=3"></script>
-<script src="app/art.js?v=4"></script>
+<script src="app/art.js?v=5"></script>
 <script src="app/deal.js?v=3"></script>
 </body>
 </html>

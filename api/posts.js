@@ -440,6 +440,14 @@ return async (req, res) => {
       return send(201, { ok: true });
     }
 
+    // O'z profilini yashirinlikdan chiqarish: qoidadan o'tsa darrov ochiladi
+    if (act === 'show') {
+      const [p] = await db('profiles?select=*&user_id=eq.' + uid); if (!p) return send(400, { error: 'Avval profil yarating' });
+      const j = RULES.judge(p), ok = isAdmin || j.ok; await db('profiles?user_id=eq.' + uid, patch({ hidden: false, approved: ok }));
+      ['home', 'rows:' + p.kind].forEach(k => cache.delete(k));
+      return send(200, { ok: true, open: ok, why: ok ? [] : j.why });
+    }
+
     // Portfoliodagi rasmni galereyaga o'tkazish (rasm qayta yuklanmaydi)
     if (act === 'toart') {
       const title = clean(b.title, 80), description = clean(b.description, 500), price = clean(b.price, 40), style = clean(b.style, 40);
@@ -796,6 +804,11 @@ async function health(rehook) {
   const st = await Promise.all(TABLES.map(t => db(t + '?select=*&limit=1').then(() => '', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato')));
   out.jadvallar = TABLES.length - st.filter(Boolean).length + '/' + TABLES.length;
   const bad = TABLES.filter((t, i) => st[i]); if (bad.length) out.yetishmaydi = bad.join(', ');
+  try {
+    const [ws, ps] = await Promise.all([db('works?select=user_id&section=eq.art&limit=1000'), db('profiles?select=user_id,name,hidden,approved&limit=1000')]), by = new Map(ps.map(p => [String(p.user_id), p])), off = {};
+    ws.forEach(w => { const p = by.get(String(w.user_id)), why = !p ? 'profili yo‘q' : p.hidden ? p.name + ' — profil yashirin' : p.approved === false ? p.name + ' — tekshiruvda' : ''; if (why) off[why] = (off[why] || 0) + 1; });
+    out.asarlar = ws.length; if (Object.keys(off).length) out.korinmayotgan_asarlar = Object.entries(off).map(([k, n]) => n + ' ta: ' + k).join('; ');
+  } catch (e) { out.asarlar = 'xato'; }
   out.maxfiy_arxiv = process.env.ARCHIVE_CHAT_ID ? 'alohida kanal' : 'o‘chiq';
   out.cron_kaliti = process.env.CRON_SECRET ? 'bor' : 'yo‘q (kuniga 1 marta cheklangan)';
   return out;

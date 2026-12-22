@@ -178,6 +178,12 @@ test('galereya: rassom bo‘lmagan profil ham asar qo‘yadi, portfoliodan o‘t
   A.equal((await W('work', u, { art: true, title: 'Daryo', style: 'Akvarel', image: { full: jpg, thumb: jpg } })).code, 201);
   const d = await g(); A.deepEqual(d.items.map(w => w.title).sort(), ['Daryo', 'Tog‘']); A.equal(d.artists.length, 1); A.equal(d.artists[0].works, 2);
 });
+test('yashirin profil: egasi bitta tugma bilan ochadi, qoidabuzar ocholmaydi', async () => {
+  const u = id(), b = id(), g = async () => (await call(0, 'r=people&art=1&fresh=1')).items.length; await save(u); await save(b);
+  await call(u, 'r=people&act=work', 'POST', { art: true, title: 'Daryo', style: 'Akvarel', image: { full: jpg, thumb: jpg } });
+  row(u).hidden = true; A.equal(await g(), 0); let r = await call(u, 'r=people&act=show', 'POST', {}); A.equal(r.open, true); A.equal(await g(), 1);
+  Object.assign(row(b), { approved: false, bio: 'Kazino va stavka: 1xbet orqali pul ishlang, yozing hoziroq' }); r = await call(b, 'r=people&act=show', 'POST', {}); A.equal(r.open, false); A.equal(row(b).approved, false);
+});
 test('yuklama: 300 ta parallel o‘qish', async () => {
   for (let i = 0; i < 300; i++) T.profiles.push({ user_id: 7e5 + i, kind: i % 3 ? 'specialist' : 'artist', name: 'P' + i, username: 'p' + i, bio: GOOD, specialties: ['Mobilograf'], hidden: false, approved: true, created_at: new Date().toISOString() });
   const t = Date.now(), r = await Promise.all(Array.from({ length: 300 }, (_, i) => call(i % 2 ? 0 : id(), ['r=people&kind=specialist', 'r=people&art=1', 'r=people&home=1', 'meta=1', ''][i % 5]))); A.ok(r.every(x => x.code === 200), JSON.stringify(r.find(x => x.code !== 200))); A.ok(Date.now() - t < 8000, Date.now() - t + 'ms');
