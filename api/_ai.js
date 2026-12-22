@@ -234,15 +234,16 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     const mi = String(process.env.MISTRAL_API_KEY || '').trim();
     if (mi) out.push({ id: 'mistral', url: 'https://api.mistral.ai/v1/chat/completions', key: mi, model: String(process.env.MISTRAL_MODEL || 'mistral-small-latest'), vision: true });
     const gh = String(process.env.GITHUB_MODELS_TOKEN || '').trim();
-    if (gh) out.push({ id: 'github', url: 'https://models.github.ai/inference/chat/completions', key: gh, model: String(process.env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini'), vision: true });
+    if (gh) out.push({ id: 'github', url: 'https://models.github.ai/inference/chat/completions', key: gh, model: String(process.env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini'), vision: true,
+      extra: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
     const o = String(process.env.OPENROUTER_API_KEY || '').trim();
     if (o) out.push({ id: 'openrouter:free', url: 'https://openrouter.ai/api/v1/chat/completions', key: o, model: 'openrouter/free', vision: true,
       extra: { 'HTTP-Referer': 'https://synapse-app-fp1y.vercel.app', 'X-Title': 'SYNAPSE Xalilboy' } });
     // Oxirgi zaxira: Pollinations (kalitsiz ham ishlaydi, lekin sekin va cheklangan; kalit bilan tezroq)
     const po = String(process.env.POLLINATIONS_API_KEY || '').trim();
     if (process.env.POLLINATIONS_OFF !== '1') out.push(po
-      ? { id: 'pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', key: po, model: 'openai', vision: true }
-      : { id: 'pollinations', url: 'https://text.pollinations.ai/openai', key: 'anon', model: 'openai', vision: true, extra: { Referer: 'https://synapse-app-fp1y.vercel.app' } });
+      ? { id: 'pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', key: po, model: 'openai-fast', vision: false }
+      : { id: 'pollinations', url: 'https://text.pollinations.ai/openai', key: 'anon', model: 'openai-fast', vision: false, extra: { Referer: 'https://synapse-app-fp1y.vercel.app' } });
     return [...new Map(out.map(p => [p.id, p])).values()];
   };
   const hasFallback = () => PROV().length > 0;
