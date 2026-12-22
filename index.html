@@ -5231,7 +5231,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   }
   function bubble(m, idx) {
     if (m.role === 'u') return '<div class="xm u">' + (m.thumb ? '<img class="xthumb" src="' + m.thumb + '" alt="">' : '') + esc(m.text) + '</div>';
-    return '<div class="xm a' + (m.err ? ' err' : '') + '">' + (m.err ? esc(m.text) : md(m.text)) + extras(m, idx) + '</div>';
+    return '<div class="xm a' + (m.err ? ' err' : '') + '">' + (m.err ? esc(m.text) : md(m.text)) + extras(m, idx) + (m.err && idx === XA.msgs.length - 1 ? '<button type="button" class="xa-go" data-re>' + icon('refresh') + ' ' + esc(L('Qayta urinish', 'Повторить', 'Try again')) + '</button>' : '') + '</div>';
   }
   function paint() {
     const o = $('xai'); o.classList.toggle('chat', XA.msgs.length > 0);
@@ -5285,6 +5285,7 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
       }
     } catch (e) { if (e.name === 'AbortError') { if (!m.text) err = L('To‘xtatildi', 'Остановлено', 'Stopped'); } else err = L('Internet bilan bog‘lanib bo‘lmadi', 'Нет соединения', 'Connection failed'); }
     clearTimeout(tm); XA.ctl = null; if (raf) clearTimeout(raf);
+    if (!err && !m.text && !m.open && !m.post && !m.bio && !m.people) err = L('Javob yetib kelmadi — qayta urinib ko‘ring', 'Ответ не пришёл — попробуйте ещё раз', 'No reply arrived — try again');
     if (err && !m.text) XA.msgs.push({ role: 'a', text: err, err: true });
     else { if (!m.text) m.text = m.open ? L('Mana, ochyapman.', 'Открываю.', 'Opening.') : '…'; XA.msgs.push(m); }
     save(); XA.busy = false; $('xaS').textContent = '➤'; $('xaS').classList.remove('stop'); state(''); paint();
