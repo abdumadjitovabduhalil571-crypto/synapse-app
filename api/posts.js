@@ -36,6 +36,19 @@ const WORKS_LIMIT = { free: 20, middle: 40, pro: 80 };
 return { GROUPS, FEED_CATS, WORKS_LIMIT, kindItems };
 
 })();
+// Avto-moderatsiya qoidalari: rasm, ism, kasb, 30+ belgili tavsif; havola, spam va so'kinish yo'q
+const BAD = /(sex|seks|porno|18\+|casino|kazino|stavka|bet\b|1xbet|kripto ?signal|qarz beraman|наркот|секс|казино|ставк)/i;
+function autoOk(d) {
+  const why = [], bio = String(d.bio || ''), all = [d.name, bio, d.links, d.city].join(' ');
+  if (!d.avatar_id) why.push('rasm yo‘q');
+  if (String(d.name || '').trim().length < 2) why.push('ism');
+  if (!Array.isArray(d.specialties) || !d.specialties.length) why.push('kasb');
+  if (bio.trim().length < 30) why.push('tavsif qisqa');
+  if (/(https?:\/\/|t\.me\/|www\.)/i.test(bio)) why.push('tavsifda havola');
+  if (BAD.test(all)) why.push('taqiqlangan so‘z');
+  if (/(.)\1{6,}/.test(bio) || (bio.match(/[A-ZА-Я]/g) || []).length > bio.length * .6) why.push('spamga o‘xshaydi');
+  return { ok: !why.length, why };
+}
 const peopleHandler = (() => {
 
 const KINDS = ['specialist', 'face', 'artist'];
@@ -112,19 +125,6 @@ async function plans() {
 }
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max + 1);
-// Avto-moderatsiya qoidalari: rasm, ism, kasb, 30+ belgili tavsif; havola, spam va so'kinish yo'q
-const BAD = /(sex|seks|porno|18\+|casino|kazino|stavka|bet\b|1xbet|kripto ?signal|qarz beraman|наркот|секс|казино|ставк)/i;
-function autoOk(d) {
-  const why = [], bio = String(d.bio || ''), all = [d.name, bio, d.links, d.city].join(' ');
-  if (!d.avatar_id) why.push('rasm yo‘q');
-  if (String(d.name || '').trim().length < 2) why.push('ism');
-  if (!Array.isArray(d.specialties) || !d.specialties.length) why.push('kasb');
-  if (bio.trim().length < 30) why.push('tavsif qisqa');
-  if (/(https?:\/\/|t\.me\/|www\.)/i.test(bio)) why.push('tavsifda havola');
-  if (BAD.test(all)) why.push('taqiqlangan so‘z');
-  if (/(.)\1{6,}/.test(bio) || (bio.match(/[A-ZА-Я]/g) || []).length > bio.length * .6) why.push('spamga o‘xshaydi');
-  return { ok: !why.length, why };
-}
 const avatarUrl = p => (p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null);
 const rt = p => (p.rating_n ? p.rating_sum / p.rating_n : 0);
 const boosted = p => !!(p.boost_until && new Date(p.boost_until) > new Date());

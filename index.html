@@ -3460,8 +3460,7 @@ const SND = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(key ? .05 : .07, t + .004); g.gain.exponentialRampToValueAtTime(0.0001, t + (key ? .04 : .09));
     o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .1);
   }
-  document.addEventListener('keydown', e => { const x = e.target; if (x && (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA') && !e.repeat && e.key.length <= 1 || e.key === 'Backspace' || e.key === 'Enter') tick('key'); }, true);
-  document.addEventListener('input', e => { const x = e.target; if (x && (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA') && e.inputType && /insert|delete/.test(e.inputType)) tick('key'); }, true);
+  // klaviatura ovozi olib tashlandi — faqat bosish ovozi qoldi
   document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button,[data-act],.key,a.btn')) tick('tap'); }, true);
   return { tick, get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem('syn_snd', on ? '1' : '0'); } catch (e) {} } };
 })();
@@ -4298,7 +4297,7 @@ function meTools() {
       tile('xai', 'ai', 'Xalilboy', L3('AI yordamchi', 'AI-помощник', 'AI assistant')) +
       tile('how', 'help', L3('Qanday ishlaydi', 'Как это работает', 'How it works'), L3('4 qadam', '4 шага', '4 steps')) +
       tile('help', 'chat', t('help_btn'), L3('adminga yozish', 'написать админу', 'contact admin')) +
-      tile('snd', 'speaker', L3('Tovushlar', 'Звуки', 'Sounds'), SND.on ? L3('klaviatura va bosish — yoniq', 'клавиатура и нажатия — вкл', 'on') : L3('o‘chiq', 'выкл', 'off')) +
+      tile('snd', 'speaker', L3('Tovushlar', 'Звуки', 'Sounds'), SND.on ? L3('bosish ovozi — yoniq', 'звук нажатий — вкл', 'on') : L3('o‘chiq', 'выкл', 'off')) +
       tile('terms', 'book', L3('Shartlar', 'Условия', 'Terms'), L3('va maxfiylik', 'и приватность', '& privacy')) +
       (S.isAdmin ? tile('admin', 'kit', 'Admin', L3('tasdiqlash, nizo, statistika', 'модерация, споры', 'moderation, disputes')) : ''));
 }
