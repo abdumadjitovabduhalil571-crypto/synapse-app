@@ -1,20 +1,23 @@
 // XALILBOY — SYNAPSE ichidagi sun'iy intellekt (Google Gemini).
 // Vercel → Settings → Environment Variables:
 //   GEMINI_API_KEY  — aistudio.google.com/apikey dan olingan kalit (majburiy)
-//   GEMINI_MODEL    — ixtiyoriy, standart: gemini-3.8-flash (zaxira: 3.6-flash, 3.5/3.1-flash-lite)
+//   GEMINI_MODEL    — ixtiyoriy, «chuqur o'ylash» rejimidagi birinchi model (standart: gemini-3.8-flash)
 //   GROQ_API_KEY       — ixtiyoriy, BEPUL zaxira (console.groq.com/keys): Gemini band bo'lsa ishlaydi,
 //                        ovozli xabarni ham Whisper bilan matnga aylantiradi
 //   OPENROUTER_API_KEY — ixtiyoriy, BEPUL zaxira (openrouter.ai/keys): faqat bepul modellar (openrouter/free)
 //   CEREBRAS_API_KEY   — ixtiyoriy, BEPUL (cloud.cerebras.ai): gpt-oss-120b, juda tez
-//   MISTRAL_API_KEY    — ixtiyoriy, BEPUL «Experiment» tarifi (console.mistral.ai)
-//   GITHUB_MODELS_TOKEN — ixtiyoriy, BEPUL (github.com/settings/tokens, «models:read» ruxsati)
 // Zanjir: Gemini (4 model) → Groq (gpt-oss-120b, qwen) → OpenRouter (bepul). Hech biri pul talab qilmaydi.
 // Imkoniyatlar: oqib chiqadigan javob (stream), internetdan qidirish (Google Search),
 // rasmni tushunish, ovozli xabar, ilova bo'limlarini ochish, haqiqiy profillardan qidirish,
 // "chuqur o'ylash" rejimi, lenta uchun kunlik maslahat va g'oyalar.
 module.exports = function makeAI({ db }) {
   // Modellar navbati: birinchisi ishlamasa (yopilgan/limit), keyingisiga o'tiladi
-  const MODELS = () => [...new Set([String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'].filter(Boolean))];
+  // Oddiy savol: tez (lite) modellar oldin. "Chuqur o'ylash": kuchli modellar oldin.
+  const MODELS = () => {
+    const fast = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], strong = [String(process.env.GEMINI_MODEL || '').trim(), 'gemini-3.8-flash', 'gemini-3.6-flash'];
+    const st = ALS.getStore();
+    return [...new Set((st && st.deep ? [...strong, ...fast] : [...fast, ...strong]).filter(Boolean))];
+  };
   let WORK = null; // oxirgi ishlagan model
   const MODEL = () => WORK || MODELS()[0];
   const SWITCH = /bo‘sh javob|timeout|fetch failed|no longer available|not found|not supported|unsupported|quota|exhausted|billing|permission|free tier|limit: 0|high demand|overloaded|unavailable|try again later|internal|503|500|429/i;
@@ -245,19 +248,9 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
     // Yana bepul zaxiralar (kalit qo'shilsa avtomatik ulanadi)
     const cb = String(process.env.CEREBRAS_API_KEY || '').trim();
     if (cb) out.push({ id: 'cerebras', url: 'https://api.cerebras.ai/v1/chat/completions', key: cb, model: String(process.env.CEREBRAS_MODEL || 'gpt-oss-120b'), vision: false });
-    const mi = String(process.env.MISTRAL_API_KEY || '').trim();
-    if (mi) out.push({ id: 'mistral', url: 'https://api.mistral.ai/v1/chat/completions', key: mi, model: String(process.env.MISTRAL_MODEL || 'mistral-small-latest'), vision: true });
-    const gh = String(process.env.GITHUB_MODELS_TOKEN || '').trim();
-    if (gh) out.push({ id: 'github', url: 'https://models.github.ai/inference/chat/completions', key: gh, model: String(process.env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini'), vision: true,
-      extra: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
     const o = String(process.env.OPENROUTER_API_KEY || '').trim();
     if (o) out.push({ id: 'openrouter:free', url: 'https://openrouter.ai/api/v1/chat/completions', key: o, model: 'openrouter/free', vision: true,
       extra: { 'HTTP-Referer': 'https://synapse-app-fp1y.vercel.app', 'X-Title': 'SYNAPSE Xalilboy' } });
-    // Oxirgi zaxira: Pollinations (kalitsiz ham ishlaydi, lekin sekin va cheklangan; kalit bilan tezroq)
-    const po = String(process.env.POLLINATIONS_API_KEY || '').trim();
-    if (process.env.POLLINATIONS_OFF !== '1') out.push(po
-      ? { id: 'pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', key: po, model: 'openai-fast', vision: false }
-      : { id: 'pollinations', url: 'https://text.pollinations.ai/openai', key: 'anon', model: 'openai-fast', vision: false, extra: { Referer: 'https://synapse-app-fp1y.vercel.app' } });
     return [...new Map(out.map(p => [p.id, p])).values()];
   };
   const hasFallback = () => PROV().length > 0;
@@ -460,6 +453,7 @@ Foydalanuvchi: ${ctx.name || 'mehmon'}; ilovadagi joyi: ${ctx.tab || 'feed'}; bu
       generationConfig: { maxOutputTokens: b.deep ? 12000 : 4000, thinkingConfig: { thinkingLevel: b.deep ? 'high' : 'low' } } });
 
     // Oqim (SSE): mijoz matnni yozilayotgandek ko'radi
+    ALS.getStore().deep = !!b.deep;
     ALS.getStore().until = Date.now() + 52000; // Vercel 60 soniyada uzadi — undan oldin albatta tugatamiz
     res.status(200);
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
