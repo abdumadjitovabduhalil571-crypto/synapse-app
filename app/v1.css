@@ -77,3 +77,7 @@ h1,h2{font-family:Unbounded,Manrope,sans-serif;font-weight:700;letter-spacing:-.
 .aw-w,.ad-w{border-radius:22px;border:1px solid rgba(255,255,255,.075)}.ad-e{border-radius:16px}.aw-m img{border-radius:14px}
 .hm-d button:active,.hm-a:active{transform:scale(.98)}.hm-d button,.hm-a{transition:transform .18s}
 .hm-ap img{border-radius:3px}
+/* binafsha va boshqa ranglar o'rniga hamma yo'nalishda bitta oltin */
+.dir-smm,.dir-media,.dir-face,.dir-design,.dir-art{--acc:#e8c987;--acc2:#c9a050}
+.dir-hero{border-radius:22px}.mt-cta{border-radius:22px;background:linear-gradient(120deg,rgba(232,201,135,.16),rgba(255,255,255,.025) 75%)}
+#peopleSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#peopleSeg .key{padding-left:6px;padding-right:6px;font-size:13.5px}

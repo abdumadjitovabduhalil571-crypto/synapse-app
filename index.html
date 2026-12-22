@@ -1578,7 +1578,7 @@ function shell() {
 
   <div id="tab-post" class="tab"><div class="voice">${esc(L3('Nima kerakligini ayting. Qolganini bozor qiladi.', 'Скажите, что нужно. Остальное сделает рынок.', 'Nima kerakligini ayting. Qolganini bozor qiladi.'))}</div><div id="postBox"></div></div>
   <div id="tab-chat" class="tab"><div id="chatBox"></div></div>
-  <div id="tab-scen" class="tab"><div id="scenBox"></div></div>
+  <div id="tab-scen" class="tab"><div id="scenBox"></div><div id="dailyMore"></div></div>
   <div id="tab-pay" class="tab"><button type="button" class="key btn sm back-me" data-act="tab" data-v="me">← ${esc(t('n_me'))}</button><div id="payBox"></div></div>
   <div id="tab-me" class="tab"><div class="voice">${esc(L3('Ismingizni bozor eslab qolsin.', 'Пусть рынок запомнит ваше имя.', 'Ismingizni bozor eslab qolsin.'))}</div><div id="meTools"></div><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
@@ -2097,7 +2097,7 @@ function openPost(id) {
 // ============ IJROCHILAR / BREND YUZI ============
 function renderPeopleFilters() {
   const p = S.people;
-  $('peopleSeg').innerHTML = [['specialist', 'p_spec'], ['face', 'p_face']].map(([k, n]) => '<button type="button" class="key ' + (p.kind === k ? 'on' : '') + '" data-act="people-kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('');
+  $('peopleSeg').innerHTML = [['specialist', 'p_spec'], ['face', 'p_face']].map(([k, n]) => '<button type="button" class="key ' + (p.kind === k ? 'on' : '') + '" data-act="people-kind" data-v="' + k + '">' + esc(t(n)) + '</button>').join('') + '<button type="button" class="key" data-act="tab" data-v="art">' + esc(L3('Rassomlar', 'Художники', '')) + '</button>';
   const chip = (act, v, n, on) => '<button type="button" class="key ' + (on ? 'on' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(n) + '</button>';
   if (p.kind === 'specialist') {
     $('peopleGroups').style.display = 'flex';
@@ -2379,7 +2379,7 @@ function extrasHtml(catName) {
     }
     return '<label class="f">' + esc(tx(f.l)) + '</label><input data-x="' + id + '" type="text" maxlength="80" placeholder="' + esc(tx(f.ph || ['', '', ''])) + '" value="' + esc(val) + '">';
   }).join('');
-  return '<div class="dir-hero dir-' + dir + ' pf-hero"><div class="dh-top"><span class="dh-ic">' + TPL_IC[key] + '</span><div><div class="dh-k">' + esc(U2('PREMIUM E’LON', 'ПРЕМИУМ-ОБЪЯВЛЕНИЕ')) + '</div><b>' + esc(tx(T.name)) + '</b></div></div>' +
+  return '<div class="dir-hero dir-' + dir + ' pf-hero"><div class="dh-top"><span class="dh-ic">' + TPL_IC[key] + '</span><div><div class="dh-k">' + esc(U2('YAXSHI E’LON SIRI', 'СЕКРЕТ ХОРОШЕГО ОБЪЯВЛЕНИЯ')) + '</div><b>' + esc(tx(T.name)) + '</b></div></div>' +
     '<p>' + esc(tx(T.tip)) + '</p><div class="dh-tips">' + (TPL_LOOK()[key] || []).map(([i, x]) => '<div><span>' + i + '</span>' + esc(x) + '</div>').join('') + '</div></div>' +
     '<div class="card dir-' + dir + ' pf-std"><div class="reg-sec"><span>★</span>' + esc(U2('Standart savollar', 'Стандартные вопросы')) + ' · ' + T.fields.length + '</div>' + fs +
     '<button type="button" class="key gold btn sm" data-act="tpl-sample">' + esc(t('tpl_fill')) + '</button></div>';
@@ -5175,12 +5175,11 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
     if (dayLoading && !DAY) { box.innerHTML = '<div class="dl-sk"></div><div class="ai4"><i class="dl-sk s"></i><i class="dl-sk s"></i><i class="dl-sk s"></i><i class="dl-sk s"></i></div>'; return; }
     const d0 = DAY || {}, d = { tip: d0.tip && d0.tip.title ? d0.tip : FB.tip, ideas: (d0.ideas && d0.ideas.length >= 4 ? d0.ideas : FB.ideas).slice(0, 6), quote: d0.quote || FB.quote, tags: d0.tags && d0.tags.length ? d0.tags : FB.tags, question: d0.question || FB.question, scen: d0.scen || null };
     let h = '<div class="dl-tip rv"><div class="dl-k"><span class="dl-orb">' + orb('xa-orb" style="width:26px;height:26px') + '</span>' + esc(L('Xalilboy · kun maslahati', 'Халилбой · совет дня', 'Xalilboy · tip of the day')) + '</div><b>' + esc(d.tip.title) + '</b><p>' + esc(d.tip.text || '') + '</p><button type="button" data-xa="' + esc(L('Kun maslahati haqida batafsil gapirib ber, misollar bilan: ', 'Расскажи подробнее о совете дня: ', 'Tell me more about today’s tip: ') + d.tip.title) + '">' + esc(L('Batafsil so‘rash →', 'Спросить подробнее →', 'Ask more →')) + '</button></div>';
-    h += '<div class="sec-title rv">🔥 ' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea rv" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy ✨', 'Сценарий ✨', 'Script ✨')) + '</i></button>').join('') + '</div>';
-    if (d.scen) h += '<button type="button" class="dl-scen rv" data-act="scen-open" data-id="' + Number(d.scen.id) + '"><span class="hero-tag">🎬 ' + esc(L('Kun senariysi · bepul', 'Сценарий дня · пока бесплатно', 'Script of the day · free for now')) + '</span><b>' + esc(d.scen.title) + '</b><small>' + esc(d.scen.idea || '') + '</small><em>⏱ ' + Number(d.scen.dur || 0) + ' s · ' + esc(L('Ochish', 'Открыть', 'Open')) + ' →</em></button>';
-    h += '<div class="dl-two"><button type="button" class="dl-ask rv" data-xa="' + esc(d.question) + '"><span class="dl-k">💭 ' + esc(L('Kun savoli', 'Вопрос дня', 'Question of the day')) + '</span><b>' + esc(d.question) + '</b><i>' + esc(L('Xalilboy bilan muhokama →', 'Обсудить с Халилбоем →', 'Discuss →')) + '</i></button>' +
-      '<div class="dl-q rv">“' + esc(d.quote) + '”<small>— Xalilboy</small></div></div>';
-    h += '<div class="dl-tags rv"><div class="dl-k">#️⃣ ' + esc(L('Bugungi heshteglar — bosib nusxa oling', 'Хештеги дня — нажмите, чтобы скопировать', 'Today’s hashtags — tap to copy')) + '</div><button type="button" data-tags="' + esc(d.tags.join(' ')) + '">' + d.tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</button></div>';
     box.innerHTML = h; reveal(box);
+    const more = $('dailyMore'); if (!more) return; h = '';
+    h += '<div class="sec-title rv">🔥 ' + esc(L('Bugungi Reels g‘oyalari', 'Идеи Reels на сегодня', 'Today’s Reels ideas')) + '</div><div class="dl-ideas">' + d.ideas.map(x => '<button type="button" class="dl-idea rv" data-xa="' + esc(L('Shu g‘oya uchun to‘liq Reels senariy yoz (kadrlar, matn, musiqa g‘oyasi, caption): ', 'Напиши полный сценарий Reels для идеи: ', 'Write a full Reels script for this idea: ') + x.title + ' — ' + (x.hook || '') + ' (' + (x.for || '') + ')') + '"><span class="e">' + esc(x.emoji || '🎬') + '</span><b>' + esc(x.title || '') + '</b><small>“' + esc(x.hook || '') + '”</small><em>' + esc(x.for || '') + '</em><i>' + esc(L('Senariy ✨', 'Сценарий ✨', 'Script ✨')) + '</i></button>').join('') + '</div>';
+    h += '<div class="dl-tags rv"><div class="dl-k">#️⃣ ' + esc(L('Bugungi heshteglar — bosib nusxa oling', 'Хештеги дня — нажмите, чтобы скопировать', 'Today’s hashtags — tap to copy')) + '</div><button type="button" data-tags="' + esc(d.tags.join(' ')) + '">' + d.tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</button></div>';
+    more.innerHTML = h; reveal(more);
   }
   document.addEventListener('click', e => {
     const p = e.target.closest('[data-xp]'); if (p) { open(); setTimeout(() => { const t = $('xaT'); if (t) { t.value = p.dataset.xp; grow(); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} } }, 380); return; }
@@ -5204,13 +5203,13 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
 
   Object.assign(A, { xai: () => { if (document.body.classList.contains('sheet-on')) closeSheet(); open(); }, guide: () => openGuide() });
   const _show = showTab;
-  showTab = function (tab, keep) { const r = _show.apply(this, arguments); document.body.classList.toggle('xb-hide', tab === 'chat'); if (tab === 'feed') { homeCards(); loadDaily(); } const np = $('navPill'); if (np && !reduce) { np.classList.remove('jelly'); void np.offsetWidth; np.classList.add('jelly'); } return r; };
+  showTab = function (tab, keep) { const r = _show.apply(this, arguments); document.body.classList.toggle('xb-hide', tab === 'chat'); if (tab === 'feed' || tab === 'scen') { homeCards(); loadDaily(); } const np = $('navPill'); if (np && !reduce) { np.classList.remove('jelly'); void np.offsetWidth; np.classList.add('jelly'); } return r; };
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=2">
-<script src="app/home.js?v=2"></script>
-<script src="app/art.js?v=2"></script>
-<script src="app/deal.js?v=2"></script>
+<link rel="stylesheet" href="app/v1.css?v=3">
+<script src="app/home.js?v=3"></script>
+<script src="app/art.js?v=3"></script>
+<script src="app/deal.js?v=3"></script>
 </body>
 </html>
