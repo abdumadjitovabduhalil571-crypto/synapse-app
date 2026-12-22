@@ -36,19 +36,8 @@ const WORKS_LIMIT = { free: 20, middle: 40, pro: 80 };
 return { GROUPS, FEED_CATS, WORKS_LIMIT, kindItems };
 
 })();
-// Avto-moderatsiya qoidalari: rasm, ism, kasb, 30+ belgili tavsif; havola, spam va so'kinish yo'q
-const BAD = /(sex|seks|porno|18\+|casino|kazino|stavka|bet\b|1xbet|kripto ?signal|qarz beraman|наркот|секс|казино|ставк)/i;
-function autoOk(d) {
-  const why = [], bio = String(d.bio || ''), all = [d.name, bio, d.links, d.city].join(' ');
-  if (!d.avatar_id) why.push('rasm yo‘q');
-  if (String(d.name || '').trim().length < 2) why.push('ism');
-  if (!Array.isArray(d.specialties) || !d.specialties.length) why.push('kasb');
-  if (bio.trim().length < 30) why.push('tavsif qisqa');
-  if (/(https?:\/\/|t\.me\/|www\.)/i.test(bio)) why.push('tavsifda havola');
-  if (BAD.test(all)) why.push('taqiqlangan so‘z');
-  if (/(.)\1{6,}/.test(bio) || (bio.match(/[A-ZА-Я]/g) || []).length > bio.length * .6) why.push('spamga o‘xshaydi');
-  return { ok: !why.length, why };
-}
+const RULES = require('./_rules');
+const judgeText = (...t) => { const w = RULES.banned(...t); return w ? 'Bu matnni joylab bo‘lmaydi: ' + w + '. Matnni o‘zgartiring.' : ''; };
 const peopleHandler = (() => {
 
 const KINDS = ['specialist', 'face', 'artist'];
@@ -128,7 +117,7 @@ const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u00
 const avatarUrl = p => (p.avatar_id ? '/api/posts?r=people&img=' + p.avatar_id + '&s=t' : null);
 const rt = p => (p.rating_n ? p.rating_sum / p.rating_n : 0);
 const boosted = p => !!(p.boost_until && new Date(p.boost_until) > new Date());
-const score = x => (x.p.approved === false ? -5 : 0) + PLAN_RANK[x.plan] + (x.p.verified ? 1 : 0) + Math.min(2, (x.p.deals_done || 0) / 5) + (boosted(x.p) ? 3 : 0) + (rt(x.p) >= 4.5 ? 1 : 0) - (x.p.busy === 'away' ? 2 : 0);
+const score = x => PLAN_RANK[x.plan] + (x.p.verified ? 1 : 0) + Math.min(2, (x.p.deals_done || 0) / 5) + (boosted(x.p) ? 3 : 0) + (rt(x.p) >= 4.5 ? 1 : 0) - (x.p.busy === 'away' ? 2 : 0);
 const lc = v => String(v || '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
 
 // Base64 rasmni tekshiradi: faqat JPEG va kichik hajm
@@ -167,33 +156,6 @@ return async (req, res) => {
     }
 
     res.setHeader('Cache-Control', 'no-store');
-    // BOT TEKSHIRUVI: brauzerda /api/posts?diag=1 oching — bot, webhook va admin holatini ko'rsatadi va webhookni qayta ulaydi
-  if (req.query.diag) {
-    const out = {};
-    try {
-      if (!process.env.BOT_TOKEN) return res.status(200).json({ xato: 'Vercel’da BOT_TOKEN yo‘q' });
-      const me = await tg('getMe', {}).catch(e => { throw new Error('BOT_TOKEN noto‘g‘ri yoki eskirgan: ' + e.message); });
-      out.bot = '@' + me.username;
-      out.admin_id = adminId() ? 'o‘rnatilgan' : 'YO‘Q — Vercel’da ADMIN_ID qo‘shing';
-      if (Date.now() - lastDiag > 15000) {
-        lastDiag = Date.now();
-        await tg('setWebhook', { url: 'https://' + req.headers.host + '/api/posts?hook=1', secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query', 'callback_query'] });
-        out.webhook_qayta_ulandi = 'ha';
-        if (adminId()) out.adminga_sinov_xabari = await tg('sendMessage', { chat_id: adminId(), text: '✅ SYNAPSE bot ishlayapti. Shikoyat va to‘lov xabarlari shu yerga keladi.' }).then(() => 'yuborildi', e => 'XATO: ' + e.message + ' (botga /start yozganmisiz? ADMIN_ID to‘g‘rimi?)');
-      }
-      const w = await tg('getWebhookInfo', {});
-      out.webhook = w.url || 'YO‘Q';
-      out.kutilayotgan_xabarlar = w.pending_update_count;
-      out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
-      // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals', 'profile_views', 'notif_prefs', 'digest_runs', 'click_tx', 'app_opens', 'rate_limits', 'proposals', 'chat_images'];
-      const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
-      out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
-      if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
-    } catch (e) { out.xato = e.message; }
-    return res.status(200).json(out);
-  }
-
   const user = getUser(req.headers['x-telegram-init-data']);
     const isAdmin = !!user && String(user.id) === adminId();
 
@@ -211,13 +173,13 @@ return async (req, res) => {
       }
       if (q.home) return send(200, await memo('home', 15000, async () => {
         const [ps, ws, posts, nProfiles, nWorks, nPosts, nArtists] = await Promise.all([
-          db('profiles?select=user_id,name,kind,specialties,verified,avatar_id&hidden=eq.false&order=created_at.desc&limit=300'),
+          db('profiles?select=user_id,name,kind,specialties,verified,avatar_id&hidden=eq.false&approved=not.is.false&order=created_at.desc&limit=300'),
           db('works?select=id,user_id,section,title,price,image_id,status&order=created_at.desc&limit=300'),
           Promise.resolve([]),
-          dbCount('profiles?select=user_id&hidden=eq.false').catch(() => null),
+          dbCount('profiles?select=user_id&hidden=eq.false&approved=not.is.false').catch(() => null),
           dbCount('works?select=id').catch(() => null),
           dbCount('posts?select=id').catch(() => null),
-          dbCount('profiles?select=user_id&hidden=eq.false&kind=eq.artist').catch(() => null)
+          dbCount('profiles?select=user_id&hidden=eq.false&approved=not.is.false&kind=eq.artist').catch(() => null)
         ]);
         const byId = new Map(ps.map(p => [String(p.user_id), p]));
         const planMap = await plans();
@@ -252,7 +214,7 @@ return async (req, res) => {
         const id = String(q.profile);
         if (!/^\d+$/.test(id)) return send(400, { error: 'ID noto‘g‘ri' });
         const [p] = await db('profiles?select=*&user_id=eq.' + id);
-        if (!p || (p.hidden && !isAdmin && !(user && String(user.id) === id))) return send(404, { error: 'Profil topilmadi' });
+        if (!p || ((p.hidden || p.approved === false) && !isAdmin && !(user && String(user.id) === id))) return send(404, { error: 'Profil topilmadi' });
         if (user && String(user.id) !== id) await db('profile_views?on_conflict=profile_id,viewer,day', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ profile_id: Number(id), viewer: Number(user.id), day: new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10) }) }).catch(() => {});
         const works = await db('works?select=*&user_id=eq.' + id + '&order=created_at.desc');
         const plan = (await plans()).get(id) || 'free';
@@ -265,9 +227,10 @@ return async (req, res) => {
       if (q.art) {
         if (q.fresh) cache.delete('plans');
         else res.setHeader('Cache-Control', 'public, s-maxage=6, stale-while-revalidate=30');
-        const works = await db('works?select=*&section=eq.art&order=created_at.desc&limit=150');
-        const ids = [...new Set(works.map(w => w.user_id))];
-        const profs = ids.length ? await db('profiles?select=*&hidden=eq.false&user_id=in.(' + ids.join(',') + ')') : [];
+        const [works, profs] = await Promise.all([
+          db('works?select=*&section=eq.art&order=created_at.desc&limit=300'),
+          db('profiles?select=*&hidden=eq.false&approved=not.is.false&kind=eq.artist&order=created_at.desc&limit=300')
+        ]);
         const byId = new Map(profs.map(p => [String(p.user_id), p]));
         const planMap = await plans();
         const s = lc(q.q), style = String(q.style || '');
@@ -276,13 +239,16 @@ return async (req, res) => {
           .map(w => {
             const p = byId.get(String(w.user_id));
             return {
-              id: w.id, title: w.title, description: w.description, price: w.price, style: w.style, status: w.status,
+              id: w.id, title: w.title, description: w.description, price: w.price, style: w.style, status: w.status, at: w.created_at,
               image_id: w.image_id, artist: { id: p.user_id, city: p.city, name: p.name, username: p.username, verified: p.verified, plan: planMap.get(String(p.user_id)) || 'free', avatar: avatarUrl(p) }
             };
           })
           .filter(w => (!style || w.style === style) && (!s || lc([w.title, w.description, w.style, w.artist.name].join(' ')).includes(s)))
           .sort((a, b) => (a.status === 'sold') - (b.status === 'sold') || PLAN_RANK[b.artist.plan] - PLAN_RANK[a.artist.plan]);
-        return send(200, { items: items.slice(0, 80) });
+        const nOf = {}; works.forEach(w => { nOf[w.user_id] = (nOf[w.user_id] || 0) + 1; });
+        const artists = profs.map(a => ({ id: a.user_id, name: a.name, city: a.city, verified: a.verified, founder: !!a.founder, avatar: avatarUrl(a), styles: a.specialties || [], works: nOf[a.user_id] || 0 }))
+          .sort((a, b) => (b.works > 0) - (a.works > 0) || b.works - a.works).slice(0, 30);
+        return send(200, { items: items.slice(0, 120), artists, total: works.filter(w => byId.has(String(w.user_id))).length });
       }
 
       // Profillar ro'yxati (Ijrochilar / Model va bloger)
@@ -290,7 +256,7 @@ return async (req, res) => {
       if (q.fresh) { cache.delete('rows:' + kind); cache.delete('plans'); }
       else res.setHeader('Cache-Control', 'public, s-maxage=6, stale-while-revalidate=30');
       const [rows, planMap] = await Promise.all([
-        memo('rows:' + kind, 8000, () => db('profiles?select=*&hidden=eq.false&kind=eq.' + kind + '&order=created_at.desc&limit=500')),
+        memo('rows:' + kind, 8000, () => db('profiles?select=*&hidden=eq.false&approved=not.is.false&kind=eq.' + kind + '&order=created_at.desc&limit=500')),
         plans()
       ]);
       const s = lc(q.q), city = lc(q.city), spec = String(q.spec || '');
@@ -362,6 +328,7 @@ return async (req, res) => {
         if (old && old.avatar_id) await db('images?id=eq.' + old.avatar_id, { method: 'DELETE' }).catch(() => {});
       }
 
+      const unver = { on: false };
       const data = {
         kind, name, bio, city: city || null, specialties: specs, experience: experience || null, price_from: price_from || null,
         params: params || null, links: links || null, avatar_id: avatarId, hidden: b.hidden === true, updated_at: new Date().toISOString()
@@ -417,25 +384,28 @@ return async (req, res) => {
       // SQL hali ishga tushmagan bo'lsa (ustun yo'q), profil baribir saqlanadi
       const noCol = e => /details|avatar_cfg|mediakit|packages|videos|busy|founder|approved|socials|pstatus|tg_premium|column/i.test(String(e && e.message));
       const dropExtra = () => { Object.keys(extra).forEach(k => delete data[k]); delete data.founder; delete data.approved; delete data.tg_premium; };
+      // Moderatsiya yaratishda ham, TAHRIRLASHDA ham bir xil ishlaydi
+      const j = RULES.judge(data);
+      if (!isAdmin && j.fix.length) return send(400, { error: j.fix[0] });
+      data.approved = isAdmin || j.ok;
+      if (old && !isAdmin && RULES.identityChanged(old, data)) { data.verified = false; unver.on = true; }
       if (old) {
         await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username })).catch(async e => {
           if (!noCol(e)) throw e; dropExtra(); await db('profiles?user_id=eq.' + uid, patch({ ...data, username: user.username }));
         });
-        if (!isAdmin) await notify(adminId(), 'PROFIL YANGILANDI\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', '));
+        if (!isAdmin && !j.ok) await notify(adminId(), '🛑 TAHRIRDAN KEYIN YASHIRILDI (' + j.why.join(', ') + ')\n' + name + ' (@' + user.username + ')\n\n' + bio.slice(0, 300), [[{ text: '✅ Tasdiqlash', callback_data: 'ap:' + uid }, { text: '🙈 Yashirish', callback_data: 'rh:' + uid }]]);
+        else if (!isAdmin && unver.on) await notify(adminId(), '✔ belgisi olindi: ' + old.name + ' → ' + name + ' (@' + user.username + ')');
       } else {
         const total = await dbCount('profiles?select=user_id').catch(() => 999999);
         if (total < 100) data.founder = true;
-        // AVTO-MODERATSIYA: standartdan o'tgan profil darhol ochiladi, admin faqat xabar oladi (siz bo'lmasangiz ham ilova ishlaydi)
-        const auto = autoOk(data);
-        data.approved = auto.ok;
         await db('profiles', post({ ...data, user_id: uid, username: user.username })).catch(async e => {
           if (!noCol(e)) throw e; dropExtra(); await db('profiles', post({ ...data, user_id: uid, username: user.username }));
         });
-        if (auto.ok) await notify(adminId(), '✅ AVTOMATIK TASDIQLANDI\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', ') + '\n\n' + bio.slice(0, 300), [[{ text: '🙈 Yashirish', callback_data: 'rh:' + uid }]]).catch(() => {});
-        else await notify(adminId(), 'YANGI PROFIL (tekshiring: ' + auto.why.join(', ') + ')\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', ') + '\n\n' + bio.slice(0, 300), [[{ text: '✅ Tasdiqlash', callback_data: 'ap:' + uid }, { text: '🙈 Yashirish', callback_data: 'rh:' + uid }]]);
+        if (j.ok) await notify(adminId(), '✅ YANGI PROFIL (avtomatik ochildi)\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', ') + '\n\n' + bio.slice(0, 300), [[{ text: '🙈 Yashirish', callback_data: 'rh:' + uid }]]).catch(() => {});
+        else await notify(adminId(), 'YANGI PROFIL (tekshiring: ' + j.why.join(', ') + ')\n' + name + ' (@' + user.username + ')\n' + kind + ': ' + specs.join(', ') + '\n\n' + bio.slice(0, 300), [[{ text: '✅ Tasdiqlash', callback_data: 'ap:' + uid }, { text: '🙈 Yashirish', callback_data: 'rh:' + uid }]]);
         await DEALS().onProfileCreated(uid);
       }
-      return send(200, { ok: true });
+      return send(200, { ok: true, review: !data.approved, why: data.approved ? [] : j.why, tips: j.tips, unverified: unver.on });
     }
         if (act === 'work') {
       const [p] = await db('profiles?select=*&user_id=eq.' + uid);
@@ -446,6 +416,7 @@ return async (req, res) => {
       const style = section === 'art' ? clean(b.style, 40) : '';
       if (!title || title.length > 80) return send(400, { error: 'Nomi 1–80 belgi bo‘lsin' });
       if (description.length > 500 || price.length > 40) return send(400, { error: 'Matn juda uzun' });
+      { const bad = !isAdmin && judgeText(title, description, price); if (bad) return send(400, { error: bad }); }
       if (section === 'art' && !meta.GROUPS.art.items.includes(style)) return send(400, { error: 'Rasm turini tanlang' });
 
       const plan = (await plans()).get(String(uid)) || 'free';
@@ -796,8 +767,27 @@ async function onAdminButton(q) {
 }
 
 let DEALS_M = null;
-const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl, dbCount, groups: meta.GROUPS, autoOk }));
+const DEALS = () => DEALS_M || (DEALS_M = require('./_deals.js')({ db, tg, adminId, appUrl, dbCount, groups: meta.GROUPS, judge: RULES.judge, rules: RULES }));
 const hookSecret = () => crypto.createHmac('sha256', process.env.BOT_TOKEN.trim()).update('webhook').digest('hex');
+
+// ===== TIZIM HOLATI (faqat admin): bot, webhook, jadvallar =====
+const TABLES = ['posts', 'profiles', 'works', 'images', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals', 'profile_views', 'notif_prefs', 'digest_runs', 'click_tx', 'app_opens', 'rate_limits', 'proposals', 'chat_images'];
+const setHook = () => tg('setWebhook', { url: appUrl() + '/api/posts?hook=1', secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query', 'callback_query'] });
+async function health(rehook) {
+  const out = { versiya: '1.0', pul: RULES.PAID ? 'yoqilgan' : 'o‘chiq (1.0 bepul)' };
+  try {
+    out.bot = '@' + (await tg('getMe', {})).username;
+    if (rehook) { await setHook(); out.webhook_qayta_ulandi = 'ha'; }
+    const w = await tg('getWebhookInfo', {});
+    out.webhook = w.url || 'YO‘Q'; out.kutilayotgan = w.pending_update_count || 0; out.oxirgi_xato = w.last_error_message || 'yo‘q';
+  } catch (e) { out.bot_xato = e.message; }
+  const st = await Promise.all(TABLES.map(t => db(t + '?select=*&limit=1').then(() => '', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato')));
+  out.jadvallar = TABLES.length - st.filter(Boolean).length + '/' + TABLES.length;
+  const bad = TABLES.filter((t, i) => st[i]); if (bad.length) out.yetishmaydi = bad.join(', ');
+  out.maxfiy_arxiv = process.env.ARCHIVE_CHAT_ID ? 'alohida kanal' : 'o‘chiq';
+  out.cron_kaliti = process.env.CRON_SECRET ? 'bor' : 'yo‘q (kuniga 1 marta cheklangan)';
+  return out;
+}
 
 async function activeSub(userId) {
   const [s] = await db('subs?select=*&user_id=eq.' + Number(userId) + '&expires_at=gt.' + new Date().toISOString());
@@ -807,6 +797,7 @@ async function activeSub(userId) {
 // Sotib olish mumkinligini tekshiradi, xato bo'lsa matn qaytaradi
 async function cannotBuy(userId, product, postId) {
   if (!PRODUCTS[product]) return 'Bunday tarif yo‘q';
+  if (!RULES.PAID) return 'SYNAPSE 1.0 to‘liq bepul — hech narsa uchun to‘lash shart emas';
   if (product === 'vip') {
     const [p] = await db('posts?select=*&id=eq.' + Number(postId) + '&user_id=eq.' + Number(userId));
     if (!p) return 'E’lon topilmadi';
@@ -826,24 +817,24 @@ const BOT = {
   uz: {
     open: '🚀 SYNAPSE ni ochish', share: '📣 Do‘stlarga ulashish', shareText: 'SYNAPSE: brend, mutaxassis, model va bloger va rassomlar bozori',
     start: 'Salom{name}! 👋\nSYNAPSE: brend, mutaxassis, model va bloger va rassomlarni birlashtiruvchi onlayn bozor.\n\n⭐ Model va bloger · 📈 SMM · 🎬 Mobilograf · 🖌 Dizayn · 🎨 Rassomlar\n\nBoshlash uchun pastdagi tugmani bosing 👇',
-    help: 'Yordam ℹ️\n\n1) E’lon berish: ilovada «E’lon» → yo‘nalish tanlang → shablonni to‘ldiring.\n2) Profil: «Kabinet» → profil yarating va portfolio qo‘shing.\n3) Rasmlar avtomatik kichraytiriladi, tiniqligi saqlanadi.\n4) Uchqun (VIP), Parvoz va Cho‘qqi: «Tariflar» bo‘limi.\n5) Telegram sozlamalarida @username o‘rnatilgan bo‘lishi kerak.\n\nMuammo bo‘lsa: /paysupport muammo matni\nShartlar: /terms',
-    terms: 'Shartlar: VIP e’lonni lentada yuqoriga chiqaradi. Parvoz va Cho‘qqi 30 kun amal qiladi, avtomatik uzaytirilmaydi. Xizmat yoqilmasa, pul qaytariladi. SYNAPSE e’lon egalari o‘rtasidagi bitimga kafil emas. Yordam: /paysupport',
+    help: 'Yordam ℹ️\n\n1) E’lon berish: ilovada «E’lon» → yo‘nalish tanlang → shablonni to‘ldiring.\n2) Profil: «Kabinet» → profil yarating va portfolio qo‘shing.\n3) Rasmlar avtomatik kichraytiriladi, tiniqligi saqlanadi.\n4) Rassomlar: asaringizni galereyaga qo‘ying. Hammasi bepul.\n5) Telegram sozlamalarida @username o‘rnatilgan bo‘lishi kerak.\n\nMuammo bo‘lsa: /paysupport muammo matni\nShartlar: /terms',
+    terms: 'SYNAPSE 1.0 to‘liq bepul: obuna, komissiya va pullik e’lon yo‘q. Ilova pul qabul qilmaydi va saqlamaydi. To‘lovni tomonlar o‘zaro kelishadi — ishni ko‘rmay turib to‘liq summani oldindan bermang. Muammo bo‘lsa kelishuvda «Nizo» oching. Yordam: /support',
     supportAsk: 'Muammoni shunday yozing:\n/paysupport muammo matni', supportSent: 'So‘rovingiz adminga yuborildi ✅',
     unknown: 'Buyruqlar: /help — yordam, /terms — shartlar. Ilovani pastdagi tugma orqali oching 👇'
   },
   ru: {
     open: '🚀 Открыть SYNAPSE', share: '📣 Поделиться с друзьями', shareText: 'SYNAPSE: площадка брендов, специалистов, моделей и блогеров и художников',
     start: 'Привет{name}! 👋\nSYNAPSE — онлайн-площадка для брендов, специалистов, моделей и блогеров и художников.\n\n⭐ Модель и блогер · 📈 SMM · 🎬 Мобилограф · 🖌 Дизайн · 🎨 Художники\n\nНажмите кнопку ниже, чтобы начать 👇',
-    help: 'Помощь ℹ️\n\n1) Объявление: в приложении «Объявл.» → выберите направление → заполните шаблон.\n2) Профиль: «Кабинет» → создайте профиль и добавьте портфолио.\n3) Фото сжимаются автоматически, чёткость сохраняется.\n4) Uchqun (VIP), Parvoz и Cho‘qqi: раздел «Тарифы».\n5) В настройках Telegram должен быть задан @username.\n\nЕсли проблема: /paysupport текст проблемы\nУсловия: /terms',
-    terms: 'Условия: VIP поднимает объявление в ленте. Parvoz и Cho‘qqi действуют 30 дней и не продлеваются автоматически. Если услугу не удалось включить, деньги возвращаются. SYNAPSE не гарантирует сделки между пользователями. Помощь: /paysupport',
+    help: 'Помощь ℹ️\n\n1) Объявление: в приложении «Объявл.» → выберите направление → заполните шаблон.\n2) Профиль: «Кабинет» → создайте профиль и добавьте портфолио.\n3) Фото сжимаются автоматически, чёткость сохраняется.\n4) Художники: добавьте картины в галерею. Всё бесплатно.\n5) В настройках Telegram должен быть задан @username.\n\nЕсли проблема: /paysupport текст проблемы\nУсловия: /terms',
+    terms: 'SYNAPSE 1.0 полностью бесплатен: без подписок, комиссий и платных объявлений. Приложение не принимает и не хранит деньги. Об оплате стороны договариваются сами — не платите всю сумму вперёд. При проблеме откройте «Спор» в сделке. Помощь: /support',
     supportAsk: 'Опишите проблему так:\n/paysupport текст проблемы', supportSent: 'Ваш запрос отправлен администратору ✅',
     unknown: 'Команды: /help — помощь, /terms — условия. Откройте приложение кнопкой ниже 👇'
   },
   en: {
     open: '🚀 Open SYNAPSE', share: '📣 Share with friends', shareText: 'SYNAPSE: a marketplace for brands, specialists, models & bloggers and artists',
     start: 'Hi{name}! 👋\nSYNAPSE is an online marketplace that connects brands, specialists, models & bloggers and artists.\n\n⭐ Model & blogger · 📈 SMM · 🎬 Mobile video · 🖌 Design · 🎨 Artists\n\nTap the button below to start 👇',
-    help: 'Help ℹ️\n\n1) Post: in the app open “Post” → pick a category → fill in the template.\n2) Profile: “Account” → create a profile and add a portfolio.\n3) Images are resized automatically and stay sharp.\n4) Uchqun (VIP), Parvoz and Cho‘qqi: the “Plans” section.\n5) A Telegram @username must be set in your Telegram settings.\n\nProblem? /paysupport your message\nTerms: /terms',
-    terms: 'Terms: VIP moves a post to the top of the feed. Parvoz and Cho‘qqi last 30 days and do not renew automatically. If a service cannot be activated, you are refunded. SYNAPSE does not guarantee deals between users. Help: /paysupport',
+    help: 'Help ℹ️\n\n1) Post: in the app open “Post” → pick a category → fill in the template.\n2) Profile: “Account” → create a profile and add a portfolio.\n3) Images are resized automatically and stay sharp.\n4) Artists: add your work to the gallery. Everything is free.\n5) A Telegram @username must be set in your Telegram settings.\n\nProblem? /paysupport your message\nTerms: /terms',
+    terms: 'SYNAPSE 1.0 is completely free: no subscriptions, fees or paid posts. The app never takes or holds money; parties arrange payment themselves, so never pay the full amount upfront. Open a Dispute in the deal if something goes wrong. Help: /support',
     supportAsk: 'Describe the problem like this:\n/paysupport your message', supportSent: 'Your request was sent to the admin ✅',
     unknown: 'Commands: /help for help, /terms for terms. Open the app with the button below 👇'
   }
@@ -923,6 +914,10 @@ async function webhook(update) {
     catch (e) { return reply('XATO: yangilik saqlanmadi.\n' + String(e.message).slice(0, 300) + '\n\nSupabase’da news jadvali yaratilganmi?'); }
     return tg('sendMessage', { chat_id: m.chat.id, text: 'YANGILIK #' + row.id + ' (qoralama)\n\n' + body + '\n\nHammaga yuborilsinmi? (barcha faol bot foydalanuvchilari)', reply_markup: { inline_keyboard: [[{ text: '📣 Hammaga yuborish', callback_data: 'nw:' + row.id }], [{ text: '❌ Bekor qilish', callback_data: 'nx:' + row.id }]] } }).catch(e => console.error(e));
   }
+  if (cmd === '/holat' && String(m.from.id) === adminId()) {
+    if (/\bai\b/i.test(text)) { AI = AI || require('./_ai')({ db }); return reply(Object.entries(await AI.diag()).map(([k, v]) => k + ': ' + v).join('\n').slice(0, 3900)); }
+    return reply(Object.entries(await health(true)).map(([k, v]) => k + ': ' + v).join('\n').slice(0, 3900));
+  }
   if (cmd === '/terms') return reply(L.terms);
   if (cmd === '/paysupport' || cmd === '/support') {
     const rest = text.slice(cmd.length).trim();
@@ -956,7 +951,6 @@ const botSeen = new Map(); // bot: bir foydalanuvchiga juda tez-tez javob bermas
 const lastFb = new Map();
 let feedC = null;
 const seenViews = new Set();
-let lastDiag = 0; // bot tekshiruvi tez-tez chaqirilmasin // lenta uchun qisqa xotira (4 soniya)
 
 module.exports = async (req, res) => {
   if (req.query.r === 'people') return peopleHandler(req, res);
@@ -982,38 +976,14 @@ module.exports = async (req, res) => {
     }
   }
 
-  // BOT TEKSHIRUVI: brauzerda /api/posts?diag=1 oching — bot, webhook va admin holatini ko'rsatadi va webhookni qayta ulaydi
-  if (req.query.diag) {
-    const out = {};
-    try {
-      if (!process.env.BOT_TOKEN) return res.status(200).json({ xato: 'Vercel’da BOT_TOKEN yo‘q' });
-      const me = await tg('getMe', {}).catch(e => { throw new Error('BOT_TOKEN noto‘g‘ri yoki eskirgan: ' + e.message); });
-      out.bot = '@' + me.username;
-      out.admin_id = adminId() ? 'o‘rnatilgan' : 'YO‘Q — Vercel’da ADMIN_ID qo‘shing';
-      if (Date.now() - lastDiag > 15000) {
-        lastDiag = Date.now();
-        await tg('setWebhook', { url: 'https://' + req.headers.host + '/api/posts?hook=1', secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query', 'callback_query'] });
-        out.webhook_qayta_ulandi = 'ha';
-        if (adminId()) out.adminga_sinov_xabari = await tg('sendMessage', { chat_id: adminId(), text: '✅ SYNAPSE bot ishlayapti. Shikoyat va to‘lov xabarlari shu yerga keladi.' }).then(() => 'yuborildi', e => 'XATO: ' + e.message + ' (botga /start yozganmisiz? ADMIN_ID to‘g‘rimi?)');
-      }
-      const w = await tg('getWebhookInfo', {});
-      out.webhook = w.url || 'YO‘Q';
-      out.kutilayotgan_xabarlar = w.pending_update_count;
-      out.oxirgi_xato = w.last_error_message ? w.last_error_message + ' (' + new Date(w.last_error_date * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' }) + ')' : 'yo‘q';
-      // Jadvallar holati: yo'q bo'lsa — qaysi SQL kerakligi ko'rinadi
-      const TABLES = ['posts', 'profiles', 'works', 'payments', 'subs', 'scen_access', 'bot_users', 'news', 'quotes', 'quote_likes', 'orders', 'campaigns', 'campaign_apps', 'news_likes', 'news_comments', 'chats', 'messages', 'deals', 'reviews', 'reports', 'saved_searches', 'referrals', 'profile_views', 'notif_prefs', 'digest_runs', 'click_tx', 'app_opens', 'rate_limits', 'proposals', 'chat_images'];
-      const st = []; for (const t of TABLES) st.push(await db(t + '?select=*&limit=1').then(() => 'bor', e => /42P01|PGRST205|does not exist|schema cache/.test(e.message) ? 'YO‘Q' : 'xato: ' + String(e.message).slice(0, 140)));
-      out.jadvallar = Object.fromEntries(TABLES.map((t, i) => [t, st[i]]));
-      if (st.includes('YO‘Q')) out.maslahat = 'Supabase → SQL Editor → sql/HAMMASI.sql faylini to‘liq qo‘yib Run bosing';
-    } catch (e) { out.xato = e.message; }
-    return res.status(200).json(out);
-  }
-
   const user = getUser(req.headers['x-telegram-init-data']);
     const isAdmin = !!user && String(user.id) === String(process.env.ADMIN_ID || '').trim();
   const send = (code, data) => res.status(code).json(data);
 
   try {
+    // Tizim holati: faqat admin (ilovadan yoki botda /holat)
+    if (req.query.diag != null) { if (!isAdmin) return send(403, { error: 'Faqat admin. Botda /holat yozing' }); return send(200, await health(req.query.rehook != null)); }
+    if (req.query.aidiag != null && !isAdmin) return send(403, { error: 'Faqat admin. Botda /holat ai yozing' });
     // Xalilboy — sun'iy intellekt yordamchisi (api/_ai.js)
     if (req.query.ai != null || req.query.aitts != null || req.query.aidaily != null || req.query.aidiag != null) { AI = AI || require('./_ai')({ db }); return await AI(req, user, isAdmin, send, res); }
     // Chat, kelishuv, baho, shikoyat — api/_deals.js
@@ -1065,6 +1035,7 @@ module.exports = async (req, res) => {
       const format = CAMP_FMT.includes(b.format) ? b.format : 'post';
       const budget = Math.max(0, Math.min(1e11, Math.floor(Number(b.budget) || 0)));
       const deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(b.deadline || '')) ? b.deadline : null;
+      { const bad = !isAdmin && judgeText(title, brand, reqs, niche); if (bad) return send(400, { error: bad }); }
       if (title.length < 5) return send(400, { error: 'Kampaniya nomini yozing (kamida 5 belgi)' });
       if (!platforms.length) return send(400, { error: 'Kamida bitta platformani tanlang' });
       if (reqs.length < 15) return send(400, { error: 'Talablarni batafsilroq yozing (kamida 15 belgi)' });
@@ -1089,6 +1060,7 @@ module.exports = async (req, res) => {
       if (String(c.user_id) === String(user.id)) return send(400, { error: 'O‘z kampaniyangizga ariza bera olmaysiz' });
       const price = Math.max(0, Math.min(1e11, Math.floor(Number(b.price) || 0)));
       const message = String(b.message || '').trim().slice(0, 500);
+      { const bad = judgeText(message); if (bad) return send(400, { error: bad }); }
       if (message.length < 10) return send(400, { error: 'Brendga qisqacha yozing: auditoriyangiz va g‘oyangiz (kamida 10 belgi)' });
       const [prof] = await db('profiles?select=name,mediakit&user_id=eq.' + Number(user.id)).catch(() => []);
       const name = String((prof && prof.name) || user.first_name || user.username).slice(0, 60);
@@ -1153,6 +1125,7 @@ module.exports = async (req, res) => {
       const k = String(req.query.ncom); if (!/^[a-f0-9]{16}$/.test(k)) return send(400, { error: 'Noto‘g‘ri so‘rov' });
       const text = String((req.body || {}).text || '').replace(/\s+/g, ' ').trim().slice(0, 300);
       if (text.length < 2) return send(400, { error: 'Izoh juda qisqa' });
+      { const bad = judgeText(text); if (bad) return send(400, { error: bad }); }
       const recent = await db('news_comments?select=id&user_id=eq.' + Number(user.id) + '&created_at=gte.' + new Date(Date.now() - 36e5).toISOString() + '&limit=20');
       if (recent.length >= 15 && !isAdmin) return send(429, { error: 'Biroz dam oling — soatiga 15 tagacha izoh' });
       const name = String(user.first_name || user.username || 'Mehmon').slice(0, 40);
@@ -1211,7 +1184,8 @@ module.exports = async (req, res) => {
         pay = {
           products: PRODUCTS, limits: LIMITS, scenSale: SCEN_SALE,
           me: { ...(mine ? { plan: mine.plan, expires: mine.expires_at, vipLeft: mine.vip_left } : { plan: 'free' }), scen: !!user && (isAdmin || await hasScen(user.id)) },
-          card: user && process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null,
+          paid: RULES.PAID,
+          card: RULES.PAID && user && process.env.PAY_CARD ? { number: process.env.PAY_CARD.trim(), name: String(process.env.PAY_NAME || '').trim() } : null,
           pending: isAdmin ? await db('payments?select=*&status=eq.pending&method=eq.card&order=created_at.asc') : []
         };
       } catch (e) {
@@ -1270,6 +1244,7 @@ module.exports = async (req, res) => {
       if (!user) return send(401, { error: 'Ilovani Telegram bot ichidan oching' });
       const text = String((req.body || {}).text || '').trim().slice(0, 200);
       if (text.length < 3) return send(400, { error: 'Kamida 3 belgi yozing' });
+      { const bad = judgeText(text); if (bad) return send(400, { error: bad }); }
       const recent = await db('quotes?select=id&user_id=eq.' + Number(user.id) + '&created_at=gte.' + new Date(Date.now() - 864e5).toISOString() + '&limit=3');
       if (recent.length >= 3) return send(429, { error: 'Kuniga 3 tagacha sitata yozish mumkin' });
       const name = String(user.first_name || user.username || 'Mehmon').slice(0, 40);
@@ -1309,10 +1284,7 @@ module.exports = async (req, res) => {
       }
 
       if (act === 'setup' && isAdmin) {
-        await tg('setWebhook', {
-          url: 'https://' + req.headers.host + '/api/posts?hook=1',
-          secret_token: hookSecret(), allowed_updates: ['message', 'pre_checkout_query', 'callback_query']
-        });
+        await setHook();
         // Bot menyusi, buyruqlar va tavsif (3 tilda)
         const cmds = {
           uz: [['start', 'Boshlash'], ['help', 'Yordam'], ['terms', 'Shartlar'], ['paysupport', 'To‘lov bo‘yicha yordam']],
@@ -1407,6 +1379,7 @@ module.exports = async (req, res) => {
       if (!contact) return send(400, { error: 'Telegram sozlamalarida username o‘rnating' });
 
       if (!meta.FEED_CATS.includes(b.cat) || !POST_TYPES.includes(b.role)) return send(400, { error: 'Yo‘nalish noto‘g‘ri' });
+      { const bad = !isAdmin && judgeText(title, desc, price, b.city, b.deadline); if (bad) return send(400, { error: bad }); }
       if (!title || title.length > 120) return send(400, { error: 'Sarlavha 1–120 belgi bo‘lsin' });
       if (!desc || desc.length > 1500) return send(400, { error: 'Tavsif 1–1500 belgi bo‘lsin' });
       if (price.length > 60) return send(400, { error: 'Narx juda uzun' });
