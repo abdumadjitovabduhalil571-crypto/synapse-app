@@ -107,3 +107,12 @@ h1,h2{font-family:Unbounded,Manrope,sans-serif;font-weight:700;letter-spacing:-.
 input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;width:24px;height:24px;min-width:24px;padding:0;margin:0;flex:0 0 auto;border-radius:8px!important;border:1.5px solid rgba(232,201,135,.5)!important;background:rgba(255,255,255,.035) center/15px no-repeat!important;cursor:pointer}
 input[type=checkbox]:checked{border-color:var(--au)!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231a1408' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.4 3.4L13 4.8'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(135deg,#f7e7bd,#c9a050)!important}
 .chk{cursor:pointer}
+
+/* bosh sahifa: ikki yo'l, qolgani yig'ilgan */
+.hm-g{display:grid;gap:12px;margin:16px 0 0}
+.hm-b{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:18px 16px;text-align:left;border-radius:22px;border:1px solid rgba(232,201,135,.35);background:rgba(255,255,255,.045);color:var(--bone);transition:transform .18s}
+.hm-b:active{transform:scale(.98)}.hm-b svg{width:28px;height:28px;flex:none;color:var(--au)}.hm-b span{flex:1;min-width:0}.hm-b b{display:block;font-size:17.5px;font-weight:700}.hm-b small{display:block;margin-top:3px;font-size:14px;color:var(--mut)}.hm-b i{font-style:normal;font-size:20px;color:var(--au)}
+.hm-b.brand{background:linear-gradient(135deg,#f7e7bd 0%,#e3c27f 38%,#b8893d 100%);color:#1a1206}.hm-b.brand svg,.hm-b.brand i{color:#1a1206}.hm-b.brand small{color:#3b2b10}
+.hm-m{margin-top:22px}.hm-m button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 4px;text-align:left;font-size:15px;color:var(--bone);border-top:1px solid rgba(255,255,255,.07)}.hm-m button i{font-style:normal;color:var(--au)}
+.tg-go{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;text-decoration:none}
+@media (min-width:361px) and (max-width:899px){.nav .key span{font-size:10.5px}}

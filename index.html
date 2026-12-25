@@ -5,7 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>SYNAPSE — Creator & Brand Network</title>
+<title>SYNAPSE — mobilograf, SMM, model va rassom toping</title>
+<meta name="description" content="Mobilograf, SMM, model, bloger yoki rassom toping. Yoki o‘zingiz buyurtma oling. Bepul.">
+<meta property="og:title" content="SYNAPSE — kerakli ijrochini toping">
+<meta property="og:description" content="Mobilograf, SMM, model, bloger va rassomlar. E’lon berish bepul.">
+<meta property="og:type" content="website">
 <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1572,15 +1576,15 @@ function shell() {
   </div>
 
   <div id="tab-people" class="tab">
-    <div class="voice">${esc(L3('Gap emas, ish ko‘rsatadiganlar.', 'Те, кто показывает дела, а не слова.', 'Gap emas, ish ko‘rsatadiganlar.'))}</div>
+    <div class="voice">${esc(L3('Ijrochi tanlang', 'Выберите исполнителя', ''))}</div>
     <div class="seg" id="peopleSeg"></div>
-    <div class="cta" id="peopleCta"></div>
     <input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}">
     <div class="chips" id="peopleGroups"></div>
     <div class="chips" id="peopleSpecs"></div>
     <details class="ez"><summary>${esc(L3('Filtr: shahar, reyting', 'Фильтр: город, рейтинг', ''))}</summary><input id="pcity" type="search" placeholder="${esc(t('p_city'))}" value="${esc(S.people.city)}"><div class="chips sortc" id="peopleSort"></div></details>
     <div id="peopleList"></div>
     <div id="peopleSamples"></div>
+    <div class="cta" id="peopleCta"></div>
     <div class="sec-title">${esc(L3('Siz ham ijrochimisiz?', 'Вы тоже исполнитель?', ''))}</div><div class="g2" id="peopleAdd"></div>
   </div>
 
@@ -1588,11 +1592,11 @@ function shell() {
     <div id="artBox"></div>
   </div>
 
-  <div id="tab-post" class="tab"><div class="voice">${esc(L3('Nima kerakligini ayting. Qolganini bozor qiladi.', 'Скажите, что нужно. Остальное сделает рынок.', 'Nima kerakligini ayting. Qolganini bozor qiladi.'))}</div><div id="postBox"></div></div>
+  <div id="tab-post" class="tab"><div class="voice">${esc(L3('E’lon berish', 'Подать объявление', ''))}</div><div id="postBox"></div></div>
   <div id="tab-chat" class="tab"><div id="chatBox"></div></div>
   <div id="tab-scen" class="tab"><div id="scenBox"></div><div id="dailyMore"></div></div>
   <div id="tab-pay" class="tab"><button type="button" class="key btn sm back-me" data-act="tab" data-v="me">← ${esc(t('n_me'))}</button><div id="payBox"></div></div>
-  <div id="tab-me" class="tab"><div class="voice">${esc(L3('Ismingizni bozor eslab qolsin.', 'Пусть рынок запомнит ваше имя.', 'Ismingizni bozor eslab qolsin.'))}</div><div id="meTools"></div><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
+  <div id="tab-me" class="tab"><div class="voice">${esc(L3('Mening profilim', 'Мой профиль', ''))}</div><div id="meTools"></div><div class="seg three" id="meTabs"></div><div id="meBody"></div></div>`;
 
   $('nav').innerHTML = '<i class="nav-pill" id="navPill"></i>' + NAV.map(k => '<button type="button" class="key ' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg><span>' + esc(t('n_' + k)) + '</span>' + (k === 'chat' ? '<i class="nb" id="chatBadge" style="display:none"></i>' : '') + '</button>').join('') + '<button type="button" class="key ai-n" data-act="xai" aria-label="Xalilboy"><svg viewBox="0 0 24 24">' + SV.ai + '</svg><span>Xalilboy</span></button>' + navSettings();
   document.documentElement.lang = LANGS[LI];
@@ -1973,7 +1977,7 @@ function buildFeedCats() {
 }
 function renderFeedTypes() {
   const ty = [['', 'f_all'], ['need', 'f_need'], ['offer', 'f_offer'], ['fav', 'f_fav']];
-  $('feedTypes').innerHTML = ty.map(([v, k]) => '<button type="button" class="key ' + (S.feed.type === v ? 'on' : '') + '" data-act="feed-type" data-v="' + v + '">' + esc(t(k)) + '</button>').join('') + '<button type="button" class="key" data-act="ads">' + ic('need', 'sv xs') + ' ' + esc(L3('Bloger reklamasi', 'Реклама', 'Influencer ads')) + '</button>';
+  $('feedTypes').innerHTML = ty.map(([v, k]) => '<button type="button" class="key ' + (S.feed.type === v ? 'on' : '') + '" data-act="feed-type" data-v="' + v + '">' + esc(t(k)) + '</button>').join('');
 }
 async function loadFeed() {
   let same = false;
@@ -2039,10 +2043,11 @@ function renderStories() {
     (S.meta && S.meta.instagram ? it('soc', ic('ig'), 'Instagram', ' data-k="ig" data-v="' + esc(S.meta.instagram) + '"', 'ig') : '') +
     pr.map(p => '<button type="button" class="st pr" data-act="open-profile" data-id="' + Number(p.id) + '"><span class="st-r new">' + avatar(p) + '</span><small>' + esc(String(p.name || '').split(' ')[0]) + '</small></button>').join('');
 }
+const priceL = v => /^kelishiladi$/i.test(String(v || '').trim()) ? L3('Kelishiladi', 'Договорная', '') : v;
 function postCard(p, sample) {
   const loc = [p.city, p.format].filter(Boolean).join(' · ');
   return `<div class="card tap ${p.vip ? 'vip' : ''}" ${sample ? 'data-act="sample"' : 'data-act="open-post" data-id="' + Number(p.id) + '"'}>
-    <div class="card-top"><div class="pills">${sample ? '<span class="tag sample">' + esc(t('sample')) + '</span>' : ''}${p.vip ? '<span class="tag gold">VIP</span>' : ''}${FAV.has(p.id) ? '<span class="tag fav">♥</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'f_need' : 'f_offer'))}</span></div><div class="price">${esc(p.price)}</div></div>
+    <div class="card-top"><div class="pills">${sample ? '<span class="tag sample">' + esc(t('sample')) + '</span>' : ''}${p.vip ? '<span class="tag gold">VIP</span>' : ''}${FAV.has(p.id) ? '<span class="tag fav">♥</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'f_need' : 'f_offer'))}</span></div><div class="price">${esc(priceL(p.price))}</div></div>
     <div class="title">${esc(p.title)}</div>
     <div class="desc">${esc(p.desc.length > 150 ? p.desc.slice(0, 150) + '…' : p.desc)}</div>
     ${loc ? '<div class="sub">' + esc(loc) + '</div>' : ''}
@@ -2096,7 +2101,7 @@ function openPost(id) {
   openSheet(`<div class="card ${p.vip ? 'vip' : ''}">
     <div class="pills" style="margin-bottom:10px">${p.vip ? '<span class="tag gold">VIP</span>' : ''}${p.plan ? '<span class="tag gold">' + esc(PN(p.plan)) + '</span>' : ''}<span class="tag cat">${esc(cat(p.cat))}</span><span class="tag">${esc(t(p.role === 'Brend' ? 'need_tag' : 'offer_tag'))}</span></div>
     <div class="title" style="font-size:19px;margin-bottom:8px">${esc(p.title)}</div>
-    <div class="price" style="font-size:18px;text-align:left;margin-bottom:12px">${esc(p.price)}</div>
+    <div class="price" style="font-size:18px;text-align:left;margin-bottom:12px">${esc(priceL(p.price))}</div>
     ${row('city_l', p.city)}${row('format_l', p.format ? t({ Ofisda: 'f_office', Masofaviy: 'f_remote', Aralash: 'f_mixed' }[p.format]) : '')}${row('deadline_l', p.deadline)}${row('posted', date)}${row('views_l', String(Number(p.views || 0)))}
     <div class="title" style="margin:12px 0 6px;font-size:13px">${esc(t('detail'))}</div>
     <div class="desc" style="white-space:pre-wrap">${esc(p.desc)}</div>
@@ -3687,11 +3692,10 @@ function runIntro() {
     try { localStorage.setItem('syn_seen', '1'); } catch (e) {}
     resolve();
   };
-  const total = seen ? 1900 : 2500;
+  const total = 1600;
   timers.push(setTimeout(async () => { hap('light'); const ok = await play(); if (!ok && !mute) blocked = true; }, 450));
   timers.push(setTimeout(() => {
-    // Telefon ovozni avtomatik chalishga ruxsat bermasa — "Boshlash" tugmasi chiqadi, bosilganda ovoz chalinadi
-    if (blocked && !played) { goBtn.classList.add('show'); skipBtn.style.display = 'none'; return; }
+    // Ovozga ruxsat bo'lmasa ham kutmaymiz: ilova darrov ochiladi
     finish();
   }, total));
   goBtn.addEventListener('click', () => { play(); hap('medium'); goBtn.classList.remove('show'); setTimeout(finish, 700); });
@@ -3732,11 +3736,11 @@ async function loadChats() {
 }
 function renderChats() {
   const box = $('chatBox'); if (!box) return;
-  const head = '<div class="ch-top"><div><div class="title" style="font-size:22px;margin:0">' + esc(L3('Gaplashing. Kelishing. Boshlang.', 'Обсудили. Договорились. Начали.', 'Talk. Agree. Start.')) + '</div><div class="desc" style="margin:2px 0 0">' + esc(L3('Yozishma va kelishuv shartlari shu yerda saqlanadi', 'Переписка и условия сделки хранятся здесь', 'Chats and deal terms live here')) + '</div></div></div>';
+  const head = '<div class="ch-top"><div><div class="title" style="font-size:22px;margin:0">' + esc(L3('Suhbatlar', 'Сообщения', '')) + '</div><div class="desc" style="margin:2px 0 0">' + esc(L3('Yozishma va kelishuv shartlari shu yerda saqlanadi', 'Переписка и условия сделки хранятся здесь', 'Chats and deal terms live here')) + '</div></div></div>';
   const my = CH.my, sum = my && my.earned ? '<div class="ch-sum"><div><b>' + Number(my.active || 0) + '</b><span>' + esc(L3('faol kelishuv', 'активных сделок', 'active deals')) + '</span></div><div><b>' + esc(somX(my.earned || 0)) + '</b><span>' + esc(L3('ishlab topildi', 'заработано', 'earned')) + '</span></div></div>' : '';
   const how = '<details class="ch-how"><summary>' + esc(L3('Kelishuv qanday ishlaydi?', 'Как работает сделка?', 'How deals work')) + '</summary><ol>' +
     [L3('Chatda «🤝 Kelishuv»ni bosing: ish, narx, muddat', 'Нажмите «🤝 Сделка» в чате: работа, цена, срок', 'Tap Deal'), L3('Ikkinchi tomon rozi bo‘lsa — ish boshlandi', 'Второй согласен — работа началась', 'Accepted'), L3('Tayyor ish shu yerda topshiriladi, buyurtmachi qabul qiladi yoki tuzatish so‘raydi', 'Готовая работа сдаётся здесь; заказчик принимает или просит правки', 'Deliver'), L3('Ikki tomon baho qo‘yadi. Muammo bo‘lsa — «Nizo», admin ko‘radi', 'Обе стороны ставят оценку. Проблема — «Спор», смотрит админ', 'Review'), L3('SYNAPSE pul olmaydi: to‘lovni o‘zaro kelishasiz. To‘liq summani oldindan bermang', 'SYNAPSE не берёт денег: об оплате договариваетесь сами. Не платите всё вперёд', 'We never hold money')].map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>';
-  if (!S.initData) { box.innerHTML = head + '<div class="card"><div class="desc">' + esc(t('open_in_tg') || L3('Ilovani Telegram bot ichidan oching', 'Откройте приложение в Telegram', 'Open the app inside Telegram')) + '</div></div>' + how; return; }
+  if (!S.initData) { box.innerHTML = head + '<div class="card"><div class="desc">' + esc(L3('Yozishish uchun ilovani Telegram’da oching.', 'Чтобы переписываться, откройте приложение в Telegram.', '')) + '</div><a class="key gold btn block tg-go" href="https://t.me/synapse_uz_bot/app" target="_blank" rel="noopener">' + esc(L3('Telegram’da ochish', 'Открыть в Telegram', '')) + '</a></div>' + how; return; }
   if (CH.list === null) { box.innerHTML = head + skeleton(3); return; }
   if (CH.err && !CH.list.length) { box.innerHTML = head + '<div class="card"><div class="title">' + esc(CH.err) + '</div><button type="button" class="key btn block" data-act="chats-retry">' + esc(t('retry')) + '</button></div>'; return; }
   const items = CH.list.map(c => '<button type="button" class="ch-it" data-act="chat-open" data-id="' + Number(c.id) + '"><span class="ch-av">' + esc(String(c.name || '?').slice(0, 1).toUpperCase()) + '</span><span class="ch-m"><b>' + esc(c.name || '') + '</b><small>' + (c.blocked ? '🚫 ' : '') + esc(c.last || '…') + '</small></span><span class="ch-r"><small>' + esc(dshort(c.at)) + '</small>' + (c.unread ? '<i>' + Number(c.unread) + '</i>' : '') + '</span></button>').join('');
@@ -4503,7 +4507,7 @@ document.addEventListener('DOMContentLoaded', async function init() {
     const u = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
     if (u) S.user = u;
   }
-  const hide = () => { const s = $('splash'); if (!s) return; s.classList.add('off'); requestAnimationFrame(movePill); setTimeout(() => s.remove(), 650); setTimeout(onboard, 700); };
+  const hide = () => { const s = $('splash'); if (!s) return; s.classList.add('off'); requestAnimationFrame(movePill); setTimeout(() => s.remove(), 650); };
   // Oldingi ma'lumotlar bo'lsa, darrov ko'rsatamiz; yangisi orqada yuklanadi
   const cachedMeta = cget('meta');
   const freshMeta = api(P + '&meta=1').then(m => { cset('meta', m); return m; });
@@ -5227,8 +5231,8 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=8">
-<script src="app/home.js?v=3"></script>
+<link rel="stylesheet" href="app/v1.css?v=9">
+<script src="app/home.js?v=4"></script>
 <script src="app/art.js?v=7"></script>
 <script src="app/deal.js?v=3"></script>
 </body>
