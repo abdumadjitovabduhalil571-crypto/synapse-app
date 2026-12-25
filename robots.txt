@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://synapse-app-fp1y.vercel.app/sitemap.xml

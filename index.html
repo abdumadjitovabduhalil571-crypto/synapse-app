@@ -10,6 +10,10 @@
 <meta property="og:title" content="SYNAPSE — kerakli ijrochini toping">
 <meta property="og:description" content="Mobilograf, SMM, model, bloger va rassomlar. E’lon berish bepul.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://synapse-app-fp1y.vercel.app/">
+<meta property="og:image" content="https://synapse-app-fp1y.vercel.app/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://synapse-app-fp1y.vercel.app/">
 <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1116,7 +1120,7 @@ const img = (id, s) => P + '&img=' + Number(id) + (s ? '&s=' + s : '');
 // ============ TILLAR: uz / ru / en ============
 const LANGS = ['uz', 'ru']; // EN olib tashlandi: auditoriya — O'zbekiston
 const D = {
-  tagline: ['Creator & Brand Network', 'Сеть креаторов и брендов', 'Creator & Brand Network'],
+  tagline: ['Odam va ish topish', 'Люди и заказы', 'Creator & Brand Network'],
   soon_badge: ['TEZ KUNDA', 'СКОРО', 'COMING SOON'],
   soon_big: ['Tez kunda ko‘rishamiz', 'Скоро увидимся', 'See you very soon'],
   avb_make: ['Avatar yaratish', 'Создать аватар', 'Create avatar'],
@@ -1179,7 +1183,7 @@ const D = {
   pl_cmp: ['Taqqoslash', 'Сравнение', 'Compare'], pl_perks: ['Imkoniyatlar', 'Возможности', 'Features'], pl_know: ['Bilish muhim', 'Важно знать', 'Good to know'],
   pl_posts: ['E’lon / 24 soat', 'Объявл. / 24 ч', 'Posts / 24h'], pl_works: ['Portfolio ishlari', 'Работ в портфолио', 'Portfolio works'], pl_badge: ['Belgi', 'Метка', 'Badge'], pl_place: ['Ro‘yxatda o‘rin', 'Место в списке', 'List position'],
   pl_free: ['Bepul', 'Бесплатно', 'Free'], pl_up: ['yuqori', 'выше', 'higher'], pl_top: ['eng yuqori', 'самый верх', 'top'], pl_norm: ['oddiy', 'обычное', 'normal'],
-  n_feed: ['Bosh', 'Главная', 'Home'], n_people: ['Ijrochilar', 'Талант', 'Talent'], n_art: ['San’at', 'Арт', 'Art'],
+  n_feed: ['Bosh', 'Главная', 'Home'], n_people: ['Odamlar', 'Люди', 'Talent'], n_art: ['San’at', 'Арт', 'Art'],
   n_post: ['E’lon', 'Подать', 'Post'], n_pay: ['Ko‘tarish', 'Продвижение', 'Boost'], n_chat: ['Chat', 'Чат', 'Chat'], n_me: ['Profil', 'Профиль', 'Profile'],
   hero_tag: ['JONLI BOZOR · PROFILLAR OCHIQ', 'ЖИВОЙ РЫНОК · ПРОФИЛИ ОТКРЫТЫ', 'LIVE MARKET · OPEN PROFILES'],
   hero_h: ['Brend, mutaxassis, model va bloger va rassom bir joyda', 'Бренды, специалисты, модели и блогеры и художники в одном месте', 'Brands, specialists, models & bloggers and artists in one place'],
@@ -1188,13 +1192,13 @@ const D = {
   t_design: ['Dizayn', 'Дизайн', 'Design'], t_art: ['Rassomlar', 'Художники', 'Artists'], t_need: ['Brend e’lonlari', 'Заказы брендов', 'Brand jobs'],
   new_profiles: ['Yangi va tasdiqlangan profillar', 'Новые и проверенные профили', 'New & verified profiles'],
   art_sale: ['Sotuvdagi rasmlar', 'Картины в продаже', 'Artworks for sale'], all: ['Hammasi →', 'Все →', 'All →'],
-  all_posts: ['Barcha e’lonlar', 'Все объявления', 'All listings'],
+  all_posts: ['E’lonlar', 'Все объявления', 'All listings'],
   first: ['Birinchi bo‘ling', 'Будьте первым', 'Be the first'],
   first_d: ['Hali profil yo‘q. Profil bo‘limi orqali o‘zingizni qo‘shing: brendlar sizni shu yerdan topadi.', 'Профилей пока нет. Создайте свой в Профиль: бренды найдут вас здесь.', 'No profiles yet. Create yours in Me → Profile so brands can find you.'],
   create_profile: ['Profil yaratish', 'Создать профиль', 'Create profile'],
   search_feed: ['Qidirish: kafe, montaj, @username...', 'Поиск: кафе, монтаж, @username...', 'Search: cafe, editing, @username...'],
   by_city: ['Shahar bo‘yicha', 'По городу', 'By city'], all_dirs: ['Barcha yo‘nalishlar', 'Все направления', 'All categories'],
-  f_all: ['Barchasi', 'Все', 'All'], f_need: ['Kerak', 'Нужны', 'Wanted'], f_offer: ['Xizmat', 'Услуги', 'Services'], f_vip: ['VIP', 'VIP', 'VIP'],
+  f_all: ['Barchasi', 'Все', 'All'], f_need: ['Odam kerak', 'Ищут людей', 'Wanted'], f_offer: ['Xizmatlar', 'Услуги', 'Services'], f_vip: ['VIP', 'VIP', 'VIP'],
   no_found: ['Hech narsa topilmadi.', 'Ничего не найдено.', 'Nothing found.'],
   no_posts: ['Hozircha e’lon yo‘q. “E’lon” orqali birinchi bo‘lib joylang.', 'Объявлений пока нет. Разместите первое через «Подать».', 'No listings yet. Be the first to post.'],
   contact: ['Bog‘lanish', 'Связаться', 'Contact'], report: ['Shikoyat', 'Жалоба', 'Report'], make_vip: ['VIP qilish', 'Сделать VIP', 'Make VIP'], del: ['O‘chirish', 'Удалить', 'Delete'],
@@ -1576,7 +1580,7 @@ function shell() {
   </div>
 
   <div id="tab-people" class="tab">
-    <div class="voice">${esc(L3('Ijrochi tanlang', 'Выберите исполнителя', ''))}</div>
+    <div class="voice">${esc(L3('Kerakli odamni tanlang', 'Выберите специалиста', ''))}</div>
     <div class="seg" id="peopleSeg"></div>
     <input id="pq" type="search" placeholder="${esc(t('p_q'))}" value="${esc(S.people.q)}">
     <div class="chips" id="peopleGroups"></div>
@@ -5231,8 +5235,8 @@ body.xai-on #root,body.xai-on .app,body.xai-on .nav,body.xai-on #cv{visibility:h
   homeCards(); loadDaily(); document.body.classList.toggle('xb-hide', S.tab === 'chat');
 })();
 </script>
-<link rel="stylesheet" href="app/v1.css?v=9">
-<script src="app/home.js?v=4"></script>
+<link rel="stylesheet" href="app/v1.css?v=10">
+<script src="app/home.js?v=5"></script>
 <script src="app/art.js?v=7"></script>
 <script src="app/deal.js?v=3"></script>
 </body>

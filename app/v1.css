@@ -116,3 +116,5 @@ input[type=checkbox]:checked{border-color:var(--au)!important;background:url("da
 .hm-m{margin-top:22px}.hm-m button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 4px;text-align:left;font-size:15px;color:var(--bone);border-top:1px solid rgba(255,255,255,.07)}.hm-m button i{font-style:normal;color:var(--au)}
 .tg-go{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;text-decoration:none}
 @media (min-width:361px) and (max-width:899px){.nav .key span{font-size:10.5px}}
+.hm h1{font-size:25px;line-height:1.2}.hm-p{margin-top:10px;font-size:15.5px;line-height:1.45;color:var(--mut)}
+.hm-s{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0;padding:0}.hm-s li{counter-increment:s;font-size:13px;line-height:1.3;text-align:center;color:var(--bone)}.hm-s li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;margin:0 auto 7px;border-radius:50%;border:1px solid var(--au);color:var(--au);font-weight:700}

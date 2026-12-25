@@ -2,11 +2,11 @@
 (() => {
   const U = (uz, ru) => L3(uz, ru, uz), N = v => Number(v) || 0;
   const SVG = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
-  const GO = () => [['brand', 'people', U('Menga ijrochi kerak', 'Мне нужен исполнитель'), U('Mobilograf, SMM, model, bloger', 'Мобилограф, SMM, модель, блогер')], ['creator', 'post', U('Menga buyurtma kerak', 'Мне нужны заказы'), U('Ochiq ishlarni ko‘raman', 'Посмотреть открытые заказы')]];
+  const GO = () => [['brand', 'people', U('Odam topmoqchiman', 'Ищу специалиста'), U('Videochi, SMM, dizayner, model', 'Видео, SMM, дизайн, модель')], ['creator', 'post', U('Ish topmoqchiman', 'Ищу заказы'), U('Kimga odam kerakligini ko‘raman', 'Посмотреть, кому нужны люди')]];
   const MORE = () => [['tab', 'art', U('Rassomlar va rasmlar', 'Художники и картины')], ['tab', 'scen', U('Tayyor video senariylar', 'Готовые сценарии видео')], ['ads', '', U('Bloger reklamasi', 'Реклама у блогеров')], ['xai', '', U('Xalilboy — AI yordamchi', 'Халилбой — AI-помощник')]];
-  window.homeHtml = () => '<div class="hm"><h1>' + esc(U('Sizga nima kerak?', 'Что вам нужно?')) + '</h1></div><div class="hm-g">' +
+  window.homeHtml = () => '<div class="hm"><h1>' + esc(U('Video, reklama yoki dizayn uchun odam toping', 'Найдите человека для видео, рекламы или дизайна')) + '</h1><p class="hm-p">' + esc(U('Biznes odam topadi, mutaxassis ish topadi. Bepul.', 'Бизнес находит людей, специалисты — заказы. Бесплатно.')) + '</p></div><div class="hm-g">' +
     GO().map(([r, ic, n, d]) => '<button type="button" class="hm-b ' + r + '" data-act="hm-go" data-v="' + r + '">' + SVG(ic) + '<span><b>' + esc(n) + '</b><small>' + esc(d) + '</small></span><i>→</i></button>').join('') + '</div>' +
-    '<div id="homeRows"></div><details class="ez hm-m"><summary>' + esc(U('Yana nimalar bor?', 'Что ещё есть?')) + '</summary>' + MORE().map(([a, v, n]) => '<button type="button" data-act="' + a + '" data-v="' + v + '">' + esc(n) + '<i>→</i></button>').join('') + '</details>';
+    '<ol class="hm-s">' + [U('Odamni tanlang', 'Выберите'), U('Chatda yozing', 'Напишите'), U('Narxni kelishing', 'Договоритесь')].map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><div id="homeRows"></div><details class="ez hm-m"><summary>' + esc(U('Yana nimalar bor?', 'Что ещё есть?')) + '</summary>' + MORE().map(([a, v, n]) => '<button type="button" data-act="' + a + '" data-v="' + v + '">' + esc(n) + '<i>→</i></button>').join('') + '</details>';
   // Rol shu yerda tanlanadi: alohida «Siz kimsiz?» oynasi kerak emas
   A['hm-go'] = el => { const v = el.dataset.v; A['onb-set']({ dataset: { v } }); if (v === 'brand') return openTab('people'); S.feed.cat = ''; A['feed-jobs'](el); };
   renderHome = function () {
